@@ -1,0 +1,7 @@
+name = "sketchware-ai-users"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[[kv_namespaces]]
+binding = "USERS"
+id = "<put the id that `wrangler kv namespace create USERS` prints here>"

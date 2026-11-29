@@ -38,6 +38,11 @@ public final class AuthGuard {
         unavailable = true;
     }
 
+    /** v2.1.7: sign-in was found unusable on this phone in this run (the sign-in gates stand aside too). */
+    public static boolean isUnavailable() {
+        return unavailable;
+    }
+
     /** True when a sign-in exists that this phone can decrypt (hardware-bound). */
     public static synchronized boolean verifyHardwareBoundSession(Context context) {
         if (session == null || !session) {

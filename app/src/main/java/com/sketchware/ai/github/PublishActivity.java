@@ -116,6 +116,9 @@ public class PublishActivity extends BaseAppCompatActivity {
 
     private void build() {
         list.removeAllViews();
+        // v2.1.7: "▶ Watch Tutorial" for publishing (with a video for it)
+        TextView watch = com.sketchware.ai.guide.Tutorials.watchPill(this, "publish");
+        if (watch != null) list.addView(watch, new android.widget.LinearLayout.LayoutParams(-2, v.dp(36)));
         list.addView(v.line(edit ? "Change what the project's public page says; later versions keep it up to date by "
                 + "themselves."
                 : "Everything is ready from the project itself; change anything you like. After publishing, every new "

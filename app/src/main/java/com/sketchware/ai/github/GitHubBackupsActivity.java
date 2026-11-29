@@ -972,6 +972,9 @@ public class GitHubBackupsActivity extends BaseAppCompatActivity {
                 ui(() -> {
                     if (id == null) {
                         android.widget.Toast.makeText(this, "The demo couldn't be made.", android.widget.Toast.LENGTH_LONG).show();
+                    } else {
+                        // v2.1.7: the demo's video card waits on Home (once, with a video for it)
+                        com.sketchware.ai.guide.Tutorials.demoMade(this);
                     }
                     if (tab == TAB_DEMO) show(TAB_DEMO);
                 });
@@ -1383,6 +1386,8 @@ public class GitHubBackupsActivity extends BaseAppCompatActivity {
 
     private void restoreLocal(File f) {
         if (!AuthGuard.check(this)) return;
+        // v2.1.7: importing a .swb needs a sign-in; this restore goes on after it
+        if (!SignInGate.allow(this, SignInGate.Feature.IMPORT, null, () -> restoreLocal(f), null)) return;
         boolean libraries = BackupFactory.zipContainsFile(f.getAbsolutePath(), "local_libs");
         Runnable go = () -> {
             GitHubProgress progress = GitHubProgress.show(this, R.drawable.ob_ic_restore, "Restore " + f.getName());

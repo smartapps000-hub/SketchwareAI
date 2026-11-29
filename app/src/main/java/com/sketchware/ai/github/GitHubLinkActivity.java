@@ -62,6 +62,30 @@ public class GitHubLinkActivity extends Activity {
                 && (data.getHost().equalsIgnoreCase("github.com") || data.getHost().equalsIgnoreCase("www.github.com"))) {
             return data.toString();
         }
+        // v2.1.7: a .swb file on raw.githubusercontent.com
+        if ("https".equals(scheme) && "raw.githubusercontent.com".equalsIgnoreCase(data.getHost())) {
+            String link = data.toString();
+            return GitHubImport.parse(link) != null ? link : null;
+        }
+        // v2.1.7 (owner's directive "1-tap deep-link import"): https://aitechapp.in/import?url=<GitHub link> or
+        // ?repo=<owner>/<repository>: only GitHub links import (whatever the page says, nothing else is fetched)
+        if ("https".equals(scheme) && data.getHost() != null && (data.getHost().equalsIgnoreCase("aitechapp.in")
+                || data.getHost().equalsIgnoreCase("www.aitechapp.in"))) {
+            return siteLink(data.getPath(), data.getQueryParameter("url"), data.getQueryParameter("repo"));
+        }
         return null;
+    }
+
+    /** The GitHub link an aitechapp.in/import link names (pure, for the tests), or null. */
+    static String siteLink(String path, String url, String repo) {
+        if (path == null || !(path.equals("/import") || path.startsWith("/import/"))) return null;
+        String link = url;
+        if (link == null && repo != null && repo.matches("[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}")) {
+            link = "https://github.com/" + repo;
+        }
+        if (link == null) return null;
+        link = link.trim();
+        if (!link.startsWith("https://github.com/") && !link.startsWith("https://raw.githubusercontent.com/")) return null;
+        return GitHubImport.parse(link) != null ? link : null;
     }
 }

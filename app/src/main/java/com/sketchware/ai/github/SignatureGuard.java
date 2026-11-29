@@ -11,21 +11,38 @@ import java.util.Locale;
 
 /**
  * v2.1.6 (owner's directive "ANTI-TAMPER / ANTI-HACK SECURITY HARDENING"): the APK's signing certificate is checked
- * at run time against the release certificate's SHA-256. A copy signed with another key (the usual result of
- * repacking, patching or "modding" an APK) keeps working as an editor, but GitHub sign-in, every request with the
- * GitHub token (backups, restores of private repositories, Play Store publishing, Follow) and the in-app updater are
- * off, with one message saying why.
+ * at run time. A copy signed with another key (the usual result of repacking, patching or "modding" an APK) keeps
+ * working as an editor, but GitHub sign-in, every request with the GitHub token (backups, restores of private
+ * repositories, Play Store publishing, Follow) and the in-app updater are off, with one message saying why.
  * <p>
- * What it can't do (said plainly to the owner): the release is signed with the repository's public test key
- * ({@code testkey.keystore}), so anyone can re-sign a changed copy with that same key and pass this check; real
- * protection needs a private release key kept off GitHub (the owner's decision: installs would then not update over
- * the current ones without a key rotation). A copy patched to skip this class also passes. When the certificate can't
- * be read at all (an unusual ROM, the desktop tests, the runtime harness) the check never locks anyone out.
+ * v2.1.7 (owner's directive "PRIVATE SIGNING KEY + SIGNATUREGUARD LOCK"): releases are signed with a private key kept
+ * off GitHub ({@link #RELEASE_CERT_SHA256}) through APK Signature Scheme v3 key rotation: the v3 block (read by Android
+ * 9 / API 28 and newer) is signed by the private key and carries the lineage from the old public test key, the v2 block
+ * (Android 8.x reads only that one) stays signed by the test key, so every installed version updates in place on every
+ * Android version. The check follows what the phone's own package manager verified:
+ * <ul>
+ * <li>Android 9+: the current signer must be the private key. A copy re-signed with the public test key (or any
+ * other key) is refused there; the test key alone no longer passes.</li>
+ * <li>Android 8.0-8.1: the platform never reads v3, so the v2 signer is all there is: the test key
+ * ({@link #LEGACY_CERT_SHA256}) or the private key passes. On these two versions a copy re-signed with the public test
+ * key still passes (said plainly to the owner).</li>
+ * </ul>
+ * A copy patched to skip this class also passes. When the certificate can't be read at all (an unusual ROM, the
+ * desktop tests, the runtime harness) the check never locks anyone out.
  */
 public final class SignatureGuard {
 
-    /** SHA-256 of the certificate every release since v1.0 is signed with (apksigner: "Signer #1 certificate SHA-256"). */
-    public static final String RELEASE_CERT_SHA256 = "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc";
+    /**
+     * v2.1.7: SHA-256 of the private release key's certificate (CN=Sketchware AI, OU=Release, O=AiTechApp; apksigner
+     * "Signer #2 in lineage certificate SHA-256 digest"). Every release from v2.1.7 is signed with it (v3 scheme).
+     */
+    public static final String RELEASE_CERT_SHA256 = "29377c7ef0105b25cc1ed51a281bb8279cb06fe8ed762485863c503081258f7c";
+    /**
+     * The repository's public test key ({@code testkey.keystore}): every release up to v2.1.6, and the v2 block of every
+     * release since (the first entry of the rotation lineage). Accepted only where the platform reads nothing newer
+     * than v2 (Android 8.x).
+     */
+    public static final String LEGACY_CERT_SHA256 = "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc";
 
     public static final String REFUSAL = "This copy of Sketchware AI isn't signed with the official release key, so "
             + "GitHub sign-in, backups to GitHub, Play Store publishing and in-app updates are turned off. Install the "
@@ -53,13 +70,15 @@ public final class SignatureGuard {
         return v == null || v;
     }
 
-    /** Any of the signer's certificates (its current one, or one in its rotation history) is the release's. */
-    static boolean matches(String[] sha256s) {
-        if (sha256s == null) return false;
-        for (String s : sha256s) {
-            if (s != null && RELEASE_CERT_SHA256.equals(s.trim().toLowerCase(Locale.ROOT))) return true;
-        }
-        return false;
+    /**
+     * The rule (pure, for the tests): on Android 9+ ({@code sdk >= 28}) the current signer's certificate must be the
+     * private release key's; below that the v2 signer may be the test key or the private key. null: nothing read.
+     */
+    static Boolean verdict(int sdk, String currentSha256) {
+        if (currentSha256 == null) return null;
+        String sha = currentSha256.trim().toLowerCase(Locale.ROOT);
+        if (RELEASE_CERT_SHA256.equals(sha)) return true;
+        return sdk < 28 && LEGACY_CERT_SHA256.equals(sha);
     }
 
     /** For tests: the verdict as if read ({@code null}: not read). */
@@ -68,36 +87,37 @@ public final class SignatureGuard {
     }
 
     /**
-     * The verdict from the package's signatures: one signer: its certificate or one in its rotation history is the
-     * release's; several signers (never this app): every one must be. null when nothing could be read.
+     * The verdict from the package's signatures, as the package manager verified them. Android 9+: the current signer
+     * (the v3 signer when the APK has one; several signers, never this app: every one must pass); below: the v2 signer.
+     * null when nothing could be read.
      */
     private static Boolean read(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
-            if (Build.VERSION.SDK_INT >= 28) {
+            int sdk = Build.VERSION.SDK_INT;
+            if (sdk >= 28) {
                 PackageInfo info = pm.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNING_CERTIFICATES);
                 if (info.signingInfo == null) return null;
-                if (info.signingInfo.hasMultipleSigners()) {
-                    Signature[] all = info.signingInfo.getApkContentsSigners();
-                    if (all == null || all.length == 0) return null;
-                    for (Signature s : all) if (!matches(new String[]{sha256(s.toByteArray())})) return false;
+                Signature[] current = info.signingInfo.getApkContentsSigners();
+                if (current == null || current.length == 0) return null;
+                if (current.length > 1 || info.signingInfo.hasMultipleSigners()) {
+                    for (Signature s : current) {
+                        if (!Boolean.TRUE.equals(verdict(sdk, sha256(s.toByteArray())))) return false;
+                    }
                     return true;
                 }
-                return verdictOf(info.signingInfo.getSigningCertificateHistory());
+                return verdict(sdk, sha256(current[0].toByteArray()));
             }
             @SuppressWarnings("deprecation")
             PackageInfo info = pm.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES);
-            return verdictOf(info.signatures);
+            if (info.signatures == null || info.signatures.length == 0) return null;
+            for (Signature s : info.signatures) {
+                if (!Boolean.TRUE.equals(verdict(sdk, sha256(s.toByteArray())))) return false;
+            }
+            return true;
         } catch (Exception e) {
             return null;
         }
-    }
-
-    private static Boolean verdictOf(Signature[] signatures) throws java.security.NoSuchAlgorithmException {
-        if (signatures == null || signatures.length == 0) return null;
-        String[] out = new String[signatures.length];
-        for (int i = 0; i < signatures.length; i++) out[i] = sha256(signatures[i].toByteArray());
-        return matches(out);
     }
 
     static String sha256(byte[] der) throws java.security.NoSuchAlgorithmException {

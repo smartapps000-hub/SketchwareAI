@@ -701,6 +701,8 @@ public class NewProjectActivity extends BaseAppCompatActivity {
         // v2.1.3: the project's id is read on its own thread (a moment after the screen opens)
         if (!idReady()) return;
         if (creating || mB.a()) return;
+        // v2.1.7: a second own project needs a sign-in (the first one is free); Create goes on after it
+        if (!com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.NEW_PROJECT, null, this::create, null)) return;
         if (!(packageValidator.b() & projectNameValidator.b() & appNameValidator.b())) {
             return;
         }

@@ -233,6 +233,10 @@ public class ManageLibraryActivity extends BaseAppCompatActivity implements View
             finish();
             return;
         }
+        // v2.1.7: libraries are a pro feature: a sign-in first (closed without it: the screen closes)
+        if (com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.LIBRARIES, null, null, this::finish)) {
+            com.sketchware.ai.guide.Tutorials.remindOnce(this, "libraries", "New here? Watch: adding libraries");
+        }
 
         if (savedInstanceState == null) {
             sc_id = getIntent().getStringExtra("sc_id");

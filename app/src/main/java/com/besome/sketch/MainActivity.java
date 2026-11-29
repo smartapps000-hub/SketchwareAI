@@ -388,6 +388,9 @@ public class MainActivity extends BasePermissionAppCompatActivity implements Vie
         com.sketchware.ai.github.GitHubSession.recheckOnline(this);
         com.sketchware.ai.github.AppControl.refresh(this);
         com.sketchware.ai.github.CloudSync.get(this).syncPendingSoon();
+        // v2.1.7: the course feed (at most every 6 h) and the users counter's daily ping (only after the user agreed)
+        com.sketchware.ai.guide.Tutorials.refresh(this);
+        com.sketchware.ai.guide.UsersCounter.ping(this);
         /* Check if the device is running low on storage space */
         long freeMegabytes = GB.c();
         if (freeMegabytes < 100 && freeMegabytes > 0) {

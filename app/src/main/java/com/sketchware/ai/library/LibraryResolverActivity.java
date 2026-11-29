@@ -84,6 +84,10 @@ public class LibraryResolverActivity extends BaseAppCompatActivity {
             finish();
             return;
         }
+        // v2.1.7: libraries are a pro feature: a sign-in first (closed without it: the screen closes)
+        if (com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.LIBRARIES, null, null, this::finish)) {
+            com.sketchware.ai.guide.Tutorials.remindOnce(this, "libraries", "New here? Watch: adding libraries");
+        }
         String id = getIntent().getStringExtra("sc_id");
         scId = id == null || id.equals("system") ? null : id;
         ((TextView) findViewById(R.id.lr_subtitle)).setText(scId == null ? "Every project's local libraries" : "Project #" + scId);

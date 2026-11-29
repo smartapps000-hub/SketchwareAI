@@ -77,10 +77,48 @@ public final class AppControl {
         public final java.util.List<String> updateNotes = new java.util.ArrayList<>();
         /** v2.1.3: up to three lines of what the update fixes or makes faster (the card's "Bugs fixed" section). */
         public final java.util.List<String> updateFixes = new java.util.ArrayList<>();
+        /**
+         * v2.1.7: the sign-in gates ({@link SignInGate}: one free project, pro features after a sign-in). On unless the
+         * file says {@code "gate_after_first_project": false}: the owner's emergency switch (e.g. while GitHub sign-in
+         * changes), read by every installed v2.1.7+ at its next start or 6-hourly refresh, no new APK.
+         */
+        public boolean signInGates = true;
+        /** v2.1.7: the creator links, tutorial videos and the users counter ({@code com.sketchware.ai.guide.Creator}). */
+        public com.sketchware.ai.guide.Creator creator = com.sketchware.ai.guide.Creator.defaults();
 
         /** The status message as {@code versionCode} sees it (v2.1.2: empty above its last version). */
         public String statusMessageFor(int versionCode) {
             return statusMessageMaxVersionCode > 0 && versionCode > statusMessageMaxVersionCode ? "" : statusMessage;
+        }
+    }
+
+    /**
+     * v2.1.7: hosts an update APK may come from: GitHub (the Release asset first, the binaries branch's LFS copy), and,
+     * so the owner can move downloads off the LFS quota without a new APK, a Cloudflare R2 bucket ({@code *.r2.dev})
+     * or his own site ({@code aitechapp.in} and its subdomains). Whatever the host, only a file whose SHA-256 is the
+     * one in app-control installs ({@link AppUpdater}).
+     */
+    public static boolean updateHostAllowed(String host) {
+        if (host == null) return false;
+        String h = host.toLowerCase(java.util.Locale.ROOT);
+        return h.equals("github.com") || h.equals("raw.githubusercontent.com") || h.endsWith(".githubusercontent.com")
+                || (h.endsWith(".r2.dev") && h.length() > ".r2.dev".length())
+                || h.equals("aitechapp.in") || h.endsWith(".aitechapp.in");
+    }
+
+    /** v2.1.7: an update link: the owner's GitHub links ({@link #safeUrl}), or https on {@link #updateHostAllowed}. */
+    static String updateUrl(String url) {
+        String github = safeUrl(url);
+        if (github != null) return github;
+        if (url == null || url.contains("..") || url.contains(" ") || !url.startsWith("https://")) return null;
+        try {
+            java.net.URI u = new java.net.URI(url);
+            if (u.getUserInfo() != null || (u.getPort() != -1 && u.getPort() != 443)) return null;
+            String host = u.getHost();
+            return host != null && !host.endsWith("githubusercontent.com") && !host.equals("github.com")
+                    && updateHostAllowed(host) ? url : null;
+        } catch (Exception e) {
+            return null;
         }
     }
 
@@ -121,11 +159,11 @@ public final class AppControl {
             String message = DeviceFlow.string(o, "status_message");
             c.statusMessage = message == null ? "" : message.trim();
             if (c.statusMessage.length() > 500) c.statusMessage = c.statusMessage.substring(0, 500);
-            c.updateUrl = safeUrl(DeviceFlow.string(o, "update_url"));
+            c.updateUrl = updateUrl(DeviceFlow.string(o, "update_url"));
             if (o.has("update_urls") && o.get("update_urls").isJsonArray()) {
                 for (com.google.gson.JsonElement e : o.getAsJsonArray("update_urls")) {
                     if (c.updateUrls.size() >= 4) break;
-                    String link = e.isJsonPrimitive() ? safeUrl(e.getAsString()) : null;
+                    String link = e.isJsonPrimitive() ? updateUrl(e.getAsString()) : null;
                     if (link != null && !c.updateUrls.contains(link)) c.updateUrls.add(link);
                 }
             }
@@ -155,6 +193,14 @@ public final class AppControl {
             c.updateReason = reason == null ? "" : reason.trim().length() > 300 ? reason.trim().substring(0, 300) : reason.trim();
             lines(o, "update_notes", c.updateNotes);
             lines(o, "update_fixes", c.updateFixes);
+            if (o.has("gate_after_first_project") && o.get("gate_after_first_project").isJsonPrimitive()) {
+                try {
+                    c.signInGates = o.get("gate_after_first_project").getAsBoolean();
+                } catch (RuntimeException ignored) {
+                    // a bad value: the gates stay on, the rest of the file stands
+                }
+            }
+            c.creator = com.sketchware.ai.guide.Creator.parse(o);
             return c;
         } catch (RuntimeException e) {
             return null;

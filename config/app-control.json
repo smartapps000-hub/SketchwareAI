@@ -1,28 +1,37 @@
 {
   "app_enabled": true,
-  "min_version_code": 213,
+  "min_version_code": 214,
   "require_login": false,
-  "status_message": "Sketchware AI v2.1.6 is required: the GitHub + JSON Live Demo, the sign-in window opens by itself when GitHub ends a sign-in (waiting backups go on after it), 8-digit codes are matched, follow notifications can be switched off, and the app checks its own signature. Tap Update: it installs over this version and your projects stay.",
-  "status_message_max_version_code": 211,
-  "update_reason": "This update is required: it fixes problems in the version you have, and that version is no longer supported. It installs over it: your projects, settings and GitHub sign-in stay.",
+  "status_message": "Sketchware AI v2.1.7 is ready: a private release key protects sign-in and updates, your first project is free and more need a free GitHub sign-in, tutorials from @aitechapp, and a new Settings page. Tap Update: it installs over this version and your projects, settings and GitHub sign-in stay.",
+  "status_message_max_version_code": 213,
+  "update_reason": "A safer Sketchware AI: from this version releases are signed with a private key (key rotation), so copies signed by anyone else can't sign in or update. It installs over your version: projects, settings and GitHub sign-in stay.",
   "update_notes": [
-    "GitHub + JSON Live Demo, first in Restore → Demo",
-    "Sign-in opens by itself when GitHub ends it; backups go on",
-    "Switch off follow notifications in Settings"
+    "Your first project is free; sign in to make more",
+    "Tutorials and the official course from @aitechapp",
+    "New Settings: creator links, Share, App Users"
   ],
   "update_fixes": [
-    "A 6-digit code never goes into GitHub's 8-digit field",
-    "The security log note names your signed-in account",
-    "Signature check, token only to GitHub's API, safer updates"
+    "Private release key with v3 key rotation",
+    "Sign-in kept across the key change",
+    "Updates from the GitHub Release first"
   ],
-  "update_url": "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.6.apk",
+  "update_url": "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk",
   "update_urls": [
-    "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.6/Sketchware_AI_v2.1.6.apk",
-    "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.6.apk"
+    "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.7/Sketchware_AI_v2.1.7.apk",
+    "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk"
   ],
-  "update_sha256": "844fe2c07841f99614bc10597f88b21260b305a2abed8ca18dac52f02d662aad",
-  "force_update": true,
-  "latest_version_code": 213,
-  "latest_version_name": "v2.1.6",
-  "coming_soon": ""
+  "update_sha256": "PENDING",
+  "force_update": false,
+  "latest_version_code": 214,
+  "latest_version_name": "v2.1.7",
+  "coming_soon": "",
+  "gate_after_first_project": true,
+  "youtube_channel_url": "https://www.youtube.com/@aitechapp?sub_confirmation=1",
+  "youtube_playlist_id": "PLf1QWi3vk_Qg",
+  "youtube_playlist_rss_url": "https://www.youtube.com/feeds/videos.xml?playlist_id=PLf1QWi3vk_Qg",
+  "youtube_channel_rss_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ3CJgGZfWunvRcegqX0Xtg",
+  "whatsapp_channel_url": "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E",
+  "website_url": "https://aitechapp.in",
+  "analytics_url": "",
+  "tutorials": {}
 }

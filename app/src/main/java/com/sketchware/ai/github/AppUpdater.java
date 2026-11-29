@@ -179,15 +179,14 @@ public final class AppUpdater {
         throw new IOException("No update link.");
     }
 
-    /** Downloads {@code url} (GitHub's hosts only, redirects followed by hand) into {@code to}; returns its SHA-256. */
+    /** Downloads {@code url} (AppControl.updateHostAllowed hosts only, redirects followed by hand) into {@code to}; returns its SHA-256. */
     static String download(String url, File to, boolean[] cancelled, Bytes bytes) throws Exception {
         String next = url;
         for (int hop = 0; hop < 6; hop++) {
             URL u = new URL(next);
             String host = u.getHost();
-            if (!"https".equals(u.getProtocol()) || !(host.equals("github.com") || host.equals("raw.githubusercontent.com")
-                    || host.equals("media.githubusercontent.com") || host.equals("objects.githubusercontent.com")
-                    || host.endsWith(".githubusercontent.com"))) {
+            // v2.1.7: GitHub, or the owner's R2 bucket / site (AppControl.updateHostAllowed); the SHA-256 decides
+            if (!"https".equals(u.getProtocol()) || !AppControl.updateHostAllowed(host)) {
                 throw new IOException("The update link leads away from GitHub (" + host + "): not downloaded.");
             }
             HttpURLConnection c = (HttpURLConnection) u.openConnection();

@@ -98,7 +98,15 @@ public final class TokenStore {
             if (Build.VERSION.SDK_INT >= 28) {
                 android.content.pm.PackageInfo info = pm.getPackageInfo(context.getPackageName(),
                         android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES);
-                der = info.signingInfo.getApkContentsSigners()[0].toByteArray();
+                // v2.1.7: the ORIGINAL certificate of the rotation lineage (index 0: the old test key every release up
+                // to v2.1.6 was signed with), not the current signer: releases since v2.1.7 are signed with a private
+                // key through v3 key rotation, and binding to the current signer would make every saved sign-in
+                // undecryptable after the update (= signed out). Before the rotation index 0 was the only signer, so
+                // the binding is the same value v2.1.6 sealed with.
+                android.content.pm.Signature[] history = info.signingInfo.hasMultipleSigners() ? null
+                        : info.signingInfo.getSigningCertificateHistory();
+                der = history != null && history.length > 0 ? history[0].toByteArray()
+                        : info.signingInfo.getApkContentsSigners()[0].toByteArray();
             } else {
                 @SuppressWarnings("deprecation")
                 android.content.pm.PackageInfo info = pm.getPackageInfo(context.getPackageName(),

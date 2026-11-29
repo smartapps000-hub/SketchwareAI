@@ -106,6 +106,15 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- v2.1.7: one-time guide cards (beginner / update video, demo video, new course video, users counter
+             question), filled by com.sketchware.ai.guide.Tutorials.homeCards -->
+        <LinearLayout
+            android:id="@+id/ob_guide_cards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <!-- v2.0.5: the Demo row (demo projects, newest demo version first), filled by GC -->
         <LinearLayout
             android:id="@+id/ob_demo_section"

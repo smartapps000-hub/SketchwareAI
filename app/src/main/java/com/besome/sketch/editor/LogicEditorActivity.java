@@ -2801,7 +2801,13 @@ public class LogicEditorActivity extends BaseAppCompatActivity implements View.O
             } else if (v instanceof Rs) {
                 this.p.a(this.v);
                 Rs rs13 = (Rs) v;
-                if (rs13.getBlockType() == 1) {
+                com.sketchware.ai.github.SignInGate.Feature gated = rs13.getBlockType() == 1
+                        ? com.sketchware.ai.github.SignInGate.blockFeature(rs13.getBean().opCode) : null;
+                if (gated != null && !com.sketchware.ai.github.SignInGate.allow(this, gated, null, () -> android.widget.Toast.makeText(
+                        getApplicationContext(), "Signed in: drag the block in again.", android.widget.Toast.LENGTH_SHORT)
+                        .show(), null)) {
+                    // v2.1.7: a JSON power pack or GitHub block from the drawer needs a sign-in: not added (the sheet asks)
+                } else if (rs13.getBlockType() == 1) {
                     int addTargetId = this.o.getAddTargetId();
                     BlockBean clone3 = addTargetId >= 0 ? this.o.a(addTargetId).getBean().clone() : null;
                     Rs a4 = a(rs13, this.v[0], this.v[1], false);

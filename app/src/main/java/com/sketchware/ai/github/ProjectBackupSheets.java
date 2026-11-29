@@ -35,6 +35,15 @@ public final class ProjectBackupSheets {
         GitHubViews.BackupSheet sheet = new GitHubViews(activity).backupSheet(name,
                 TokenStore.get(activity).login() != null, prefs.getBoolean("option_local_libraries", true),
                 prefs.getBoolean("option_custom_blocks", true));
+        // v2.1.7: "▶ Watch Tutorial" for GitHub backups (with a video for it)
+        android.widget.TextView watch = com.sketchware.ai.guide.Tutorials.watchPill(activity, "github_backup");
+        if (watch != null) {
+            android.widget.LinearLayout column = (android.widget.LinearLayout) sheet.github.getParent();
+            android.widget.LinearLayout.LayoutParams wp = new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, new GitHubViews(activity).dp(36));
+            wp.topMargin = new GitHubViews(activity).dp(10);
+            column.addView(watch, wp);
+        }
         AlertDialog dialog = new ObAlertBuilder(activity, R.style.SketchwareAI_GlassAlertDialog)
                 .setView(sheet.root)
                 .setNegativeButton(android.R.string.cancel, null)

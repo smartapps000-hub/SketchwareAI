@@ -122,7 +122,15 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         initializeExportSrcViews();
         initializeAppBundleExportViews();
         // v1.9.9: exporting needs a sign-in when app-control.json requires it (after the views exist: onDestroy uses them)
-        if (!com.sketchware.ai.github.AuthGuard.check(this)) finish();
+        if (!com.sketchware.ai.github.AuthGuard.check(this)) {
+            finish();
+            return;
+        }
+        // v2.1.7: exporting a project other than the first own one (or a demo) needs a sign-in
+        if (com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.EXPORT, sc_id, null, this::finish)) {
+            // first time on this screen: the AAB tutorial's reminder (only with a video for it)
+            com.sketchware.ai.guide.Tutorials.remindOnce(this, "aab", "New to App Bundles? Watch the AAB export");
+        }
     }
 
     @Override
@@ -454,6 +462,16 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
         ViewParent plannedParent = findViewById(R.id.icon_apk).getParent().getParent().getParent();
         if (plannedParent instanceof LinearLayout) {
             ((LinearLayout) plannedParent).addView(exportAppBundleRoot);
+            // v2.1.7: "▶ Watch Tutorial" for App Bundles under the AAB card (with a video for it)
+            TextView watchAab = com.sketchware.ai.guide.Tutorials.watchPill(this, "aab");
+            if (watchAab != null) {
+                LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        (int) getDip(36));
+                wp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+                wp.topMargin = (int) getDip(4);
+                wp.bottomMargin = (int) getDip(8);
+                ((LinearLayout) plannedParent).addView(watchAab, wp);
+            }
         }
 
         titleExportAppBundle.setText("Export Android App Bundle");
@@ -1034,7 +1052,8 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
             // Dismiss the ProgressDialog
             activity.get().i();
 
-            if (new File(getCorrectResultFilename(project_metadata.releaseApkPath)).exists()) {
+            boolean exportedApk = new File(getCorrectResultFilename(project_metadata.releaseApkPath)).exists();
+            if (exportedApk) {
                 activity.get().f(getCorrectResultFilename(project_metadata.projectName + "_release.apk"));
             }
 
@@ -1047,7 +1066,13 @@ public class ExportProjectActivity extends BaseAppCompatActivity {
                 dialog.a("You can find the generated, signed AAB file at:\n" +
                         "/Internal storage/sketchware/signed_aab/" + aabFilename);
                 dialog.b(Helper.getResString(R.string.common_word_ok), Helper.getDialogDismissListener(dialog));
+                // v2.1.7: the first exported AAB: the "Next step" tutorial once this dialog is closed
+                ExportProjectActivity screen = activity.get();
+                dialog.setOnDismissListener(d -> com.sketchware.ai.guide.Tutorials.afterExport(screen));
                 dialog.show();
+            } else if (exportedApk) {
+                // v2.1.7: the first exported APK: the "Next step" tutorial with Subscribe
+                com.sketchware.ai.guide.Tutorials.afterExport(activity.get());
             }
         }
 

@@ -50,6 +50,8 @@ public class ComponentsMaker extends Activity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.add_custom_attribute);
+        // v2.1.7: custom components are a pro feature: a sign-in first (closed without it: the screen closes)
+        com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.CUSTOM_COMPONENTS, null, null, this::finish);
         setToolbar();
         setupViews();
     }

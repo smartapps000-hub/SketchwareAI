@@ -82,3 +82,14 @@ fastlane/screenshots
 fastlane/test_output
 fastlane/readme.md
 /.kotlin/
+
+# v2.1.7: the private release key, its password and the v3 rotation lineage never enter the repository (owner's rule):
+# they stay with the owner (tools/release/sign-release.sh takes them from outside the tree).
+release-private.jks
+*.jks
+*.p12
+*.pfx
+release-private.pass
+*.pass
+/keys/
+*.lineage

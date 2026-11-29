@@ -232,6 +232,27 @@
                     android:host="import"
                     android:scheme="sketchwareai" />
             </intent-filter>
+            <!-- v2.1.7: one-tap import links on the creator's site (verified through
+                 https://aitechapp.in/.well-known/assetlinks.json, config/assetlinks.json in the repository) -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="aitechapp.in" />
+                <data android:host="www.aitechapp.in" />
+                <data android:pathPrefix="/import" />
+            </intent-filter>
+            <!-- v2.1.7: a .swb backup on GitHub (a file link in a repository) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="github.com" />
+                <data android:host="raw.githubusercontent.com" />
+                <data android:pathPattern="/.*\\.swb" />
+            </intent-filter>
         </activity>
         <activity
             android:name="com.sketchware.ai.github.GitHubActivity"

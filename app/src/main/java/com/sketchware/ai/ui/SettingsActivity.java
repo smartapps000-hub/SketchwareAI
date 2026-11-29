@@ -84,8 +84,16 @@ public class SettingsActivity extends BaseAppCompatActivity {
         if (list == null || isFinishing() || isDestroyed()) return;
         list.removeAllViews();
 
-        list.addView(title("GitHub account"), v.full(-1, 4));
+        // v2.1.7 (owner's directive "SETTINGS REORDER"): the proof banner, the account, then the creator & support card
+        list.addView(proofBanner(), v.full(-1, 4));
+        list.addView(title("GitHub account"), v.full(-1, 18));
         list.addView(accountCard(), v.full(-1, 6));
+
+        list.addView(title("Official creator & support"), v.full(-1, 22));
+        list.addView(creatorCard(), v.full(-1, 6));
+        if (com.sketchware.ai.guide.UsersCounter.available(this)) {
+            list.addView(usersCard(), v.full(-1, 8));
+        }
 
         list.addView(title("Backups & sync"), v.full(-1, 22));
         android.widget.CheckBox autoBackup = v.checkBox("Back up to GitHub after saving a project",
@@ -142,10 +150,123 @@ public class SettingsActivity extends BaseAppCompatActivity {
             i.putExtra("select", "changelog");
             startActivity(i);
         }), v.full(-1, 8));
-        list.addView(v.actionCard(R.drawable.ob_ic_help, "About Modders", "Who made Sketchware Pro and this fork",
-                x -> start(AboutModActivity.class)), v.full(-1, 8));
         list.addView(v.actionCard(R.drawable.ob_ic_help, "Program information", "Licences and open-source parts",
                 x -> start(ProgramInfoActivity.class)), v.full(-1, 8));
+
+        // v2.1.7: the legacy Sketchware Pro community at the very bottom
+        list.addView(title("Sketchware Pro community (legacy)"), v.full(-1, 22));
+        list.addView(v.actionCard(R.drawable.ob_ic_community, "About Modders",
+                "The upstream Sketchware Pro modders and their Discord", x -> start(AboutModActivity.class)), v.full(-1, 4));
+    }
+
+    /**
+     * v2.1.7: the top banner. What it claims is what the build engine does today: projects compile against the bundled
+     * android-37 and target API 37 by default, Material 3, Export to Android Studio as a Gradle 9.8 / AGP 9.5 project.
+     */
+    private View proofBanner() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setBackgroundResource(R.drawable.ob_accent_box);
+        card.setPadding(v.dp(14), v.dp(12), v.dp(14), v.dp(12));
+        android.widget.ImageView tile = new android.widget.ImageView(this);
+        tile.setBackgroundResource(R.drawable.ob_tile_orange);
+        tile.setImageResource(R.drawable.ob_ic_check);
+        tile.setPadding(v.dp(9), v.dp(9), v.dp(9), v.dp(9));
+        card.addView(tile, new LinearLayout.LayoutParams(v.dp(40), v.dp(40)));
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView head = new TextView(this, null, 0, R.style.Ob_Text);
+        head.setText("Android 17 · API 37 Ready · Latest Build Engine (Material 3 & Gradle)");
+        head.setTypeface(v.bold());
+        head.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        texts.addView(head);
+        TextView sub = v.line("Your apps target API 37 · D8 8.13 · aapt2 2.20 · Material 3 · Export to Gradle 9.8 / AGP 9.5",
+                false);
+        sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        texts.addView(sub, v.full(-1, 3));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tp.leftMargin = v.dp(12);
+        card.addView(texts, tp);
+        return card;
+    }
+
+    /**
+     * v2.1.7: @aitechapp on YouTube (subscribe), the official WhatsApp channel, aitechapp.in, the 20-video course and
+     * Share Sketchware AI. Rows come from app-control (com.sketchware.ai.guide.Creator): a row without its link is left
+     * out (never a button that does nothing).
+     */
+    private View creatorCard() {
+        com.sketchware.ai.guide.Creator c = com.sketchware.ai.guide.Tutorials.creator(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(v.actionCard(R.drawable.ob_w_youtube_player, "YouTube · @aitechapp",
+                "Tutorials for Sketchware AI · tap to subscribe",
+                x -> com.sketchware.ai.guide.Tutorials.open(this, c.subscribeUrl())), v.full(-1, 0));
+        if (c.whatsappChannelUrl != null) {
+            box.addView(v.actionCard(R.drawable.ob_ic_community, "AiTechApp WhatsApp Channel",
+                    "Official channel: releases and tips", x -> com.sketchware.ai.guide.Tutorials.open(this,
+                            c.whatsappChannelUrl)), v.full(-1, 8));
+        }
+        box.addView(v.actionCard(R.drawable.ob_ic_open_browser, "aitechapp.in", "The creator's website",
+                x -> com.sketchware.ai.guide.Tutorials.open(this, c.websiteUrl)), v.full(-1, 8));
+        if (com.sketchware.ai.guide.Tutorials.courseReady(this)) {
+            box.addView(v.actionCard(R.drawable.ob_ic_play, "Official 20-Video App Development Course",
+                    "The full course playlist on YouTube", x -> com.sketchware.ai.guide.Tutorials.open(this,
+                            c.playlistUrl())), v.full(-1, 8));
+        }
+        box.addView(v.actionCard(R.drawable.ob_ic_share, "Share Sketchware AI", "The APK link, YouTube and WhatsApp in "
+                + "one message", x -> share()), v.full(-1, 8));
+        return box;
+    }
+
+    /** One message: what it is, the APK link (app-control's update link, else the repository), YouTube, WhatsApp. */
+    private void share() {
+        AppControl.Config config = AppControl.cached(this);
+        com.sketchware.ai.guide.Creator c = com.sketchware.ai.guide.Tutorials.creator(this);
+        String text = shareText(config == null ? null : config.updateUrl, c.channelPage(), c.whatsappChannelUrl);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                .putExtra(Intent.EXTRA_SUBJECT, "Sketchware AI");
+        try {
+            startActivity(Intent.createChooser(send, "Share Sketchware AI"));
+        } catch (RuntimeException e) {
+            android.widget.Toast.makeText(this, "No app on this phone can share text.", android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** The share message (pure, for the tests). */
+    static String shareText(String apkUrl, String channelUrl, String whatsappUrl) {
+        StringBuilder b = new StringBuilder("Sketchware AI: build real Android apps on your phone with blocks "
+                + "(Material 3, API 37, GitHub backups).\n\nDownload the APK: ");
+        b.append(apkUrl != null ? apkUrl : "https://github.com/smartapps000-hub/SketchwareAI");
+        b.append("\nTutorials on YouTube: ").append(channelUrl);
+        if (whatsappUrl != null) b.append("\nWhatsApp channel: ").append(whatsappUrl);
+        return b.toString();
+    }
+
+    /** v2.1.7: "App Users" (the counter's last answer) and the switch for being counted. */
+    private View usersCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.ob_pill16);
+        card.setPadding(v.dp(14), v.dp(12), v.dp(12), v.dp(8));
+        LinearLayout top = new LinearLayout(this);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        TextView label = new TextView(this, null, 0, R.style.Ob_Text_Label);
+        label.setText("App Users");
+        label.setTypeface(v.bold());
+        GitHubViews.oneLine(label);
+        top.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView count = badge(com.sketchware.ai.guide.UsersCounter.label(com.sketchware.ai.guide.UsersCounter.count(this,
+                () -> runOnUiThread(this::build))), true);
+        top.addView(count, new LinearLayout.LayoutParams(-2, v.dp(26)));
+        card.addView(top);
+        android.widget.CheckBox me = v.checkBox("Count this phone (a random number once a day: no account, no projects)",
+                Boolean.TRUE.equals(com.sketchware.ai.guide.UsersCounter.consent(this)));
+        me.setOnCheckedChangeListener((b, on) -> com.sketchware.ai.guide.UsersCounter.setConsent(this, on));
+        card.addView(me, v.full(-1, 4));
+        return card;
     }
 
     /**

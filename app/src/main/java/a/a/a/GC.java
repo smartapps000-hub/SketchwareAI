@@ -58,6 +58,8 @@ public class GC extends DA implements View.OnClickListener {
     /** v2.0.5 review (HIGH): found in initialize (getView() is still null during the first load in onCreateView). */
     private View demoSection;
     private LinearLayout demoRow;
+    /** v2.1.7: the one-time guide cards above the Demo row. */
+    private LinearLayout guideCards;
     /** Every project on disk; {@link #projectsList} is what the search filter lets through. */
     private ArrayList<HashMap<String, Object>> allProjects = new ArrayList<>();
     private String searchQuery = "";
@@ -104,6 +106,7 @@ public class GC extends DA implements View.OnClickListener {
         cvCreateNew.setOnClickListener(this);
         demoSection = parent.findViewById(R.id.ob_demo_section);
         demoRow = parent.findViewById(R.id.ob_demo_row);
+        guideCards = parent.findViewById(R.id.ob_guide_cards);
 
         isCollapsed = false;
 
@@ -533,6 +536,20 @@ public class GC extends DA implements View.OnClickListener {
             toProjectSettingsActivity();
         } else if (viewId == R.id.cv_restore_projects && super.a(REQUEST_CODE_RESTORE_PROJECT)) {
             chooseRestore();
+        }
+    }
+
+    /** v2.1.7: the one-time guide cards are decided again each time Home comes back (a video watched, a demo made). */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getActivity() != null && guideCards != null) {
+            try {
+                com.sketchware.ai.guide.Tutorials.homeCards(getActivity(), guideCards);
+            } catch (RuntimeException e) {
+                // a guide card never stops Home
+                guideCards.setVisibility(View.GONE);
+            }
         }
     }
 

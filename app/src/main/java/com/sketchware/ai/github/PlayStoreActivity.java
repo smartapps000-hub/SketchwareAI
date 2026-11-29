@@ -343,6 +343,9 @@ public class PlayStoreActivity extends BaseAppCompatActivity {
         // v2.1.3 (owner's 22 Nov screenshot: the Publish row marked "Remove", a tick beside the title): Publish is a
         // pill at the right of the header; it opens the publish page
         addPublishButton();
+        // v2.1.7: the official course banner at the top (once the course playlist lists a video)
+        View course = courseBanner();
+        if (course != null) list.addView(course, v.full(-1, 6));
         listStatus = v.line("", false);
         listStatus.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         list.addView(listStatus, v.full(-1, 10));
@@ -354,6 +357,20 @@ public class PlayStoreActivity extends BaseAppCompatActivity {
         showApps();
         refreshList(null);
         refreshFollowing();
+    }
+
+    /**
+     * v2.1.7 (owner's directive): "Official Full App Development Course", a glass banner that opens the course
+     * playlist in the YouTube app. Hidden until the playlist's feed lists a video (an empty playlist shows nothing).
+     */
+    private View courseBanner() {
+        if (!com.sketchware.ai.guide.Tutorials.courseReady(this)) return null;
+        String url = com.sketchware.ai.guide.Tutorials.creator(this).playlistUrl();
+        LinearLayout card = v.actionCard(R.drawable.ob_ic_play, "Official Full App Development Course",
+                "Sketchware AI Full Course by @aitechapp · watch on YouTube",
+                x -> com.sketchware.ai.guide.Tutorials.open(this, url));
+        card.setBackgroundResource(R.drawable.ob_accent_box);
+        return card;
     }
 
     /** v2.1.5: whom you follow, from GitHub (also a Follow made on github.com), for the section and the notices. */
@@ -2273,6 +2290,9 @@ public class PlayStoreActivity extends BaseAppCompatActivity {
         chosenNumber = prefs().getLong("chosen_" + login, 0);
         // v2.1.4 (owner's 22 Nov review: "Your project and its paragraph are too big: one line; once chosen, steps 2
         // and 3 come up; Change goes back"): one heading line, the chosen project as one row with Change
+        // v2.1.7: "▶ Watch Tutorial" for publishing (with a video for it)
+        TextView watchPublish = com.sketchware.ai.guide.Tutorials.watchPill(this, "publish");
+        if (watchPublish != null) list.addView(watchPublish, new LinearLayout.LayoutParams(-2, v.dp(36)));
         list.addView(heading("1 · Your project"), v.full(-1, 4));
         reposBox = new LinearLayout(this);
         reposBox.setOrientation(LinearLayout.VERTICAL);

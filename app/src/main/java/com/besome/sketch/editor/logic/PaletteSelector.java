@@ -61,6 +61,16 @@ public class PaletteSelector extends LinearLayout implements View.OnClickListene
             Ws paletteView = (Ws) v;
             paletteView.setSelected(true);
             onBlockCategorySelectListener.a(paletteView.getId(), paletteView.getColor());
+            // v2.1.7: the first time the Operators drawer (it holds the JSON power pack) or the GitHub drawer opens:
+            // a reminder pill for its tutorial (only with a video for it)
+            if (context instanceof android.app.Activity) {
+                android.app.Activity screen = (android.app.Activity) context;
+                if (paletteView.getId() == 3) {
+                    com.sketchware.ai.guide.Tutorials.remindOnce(screen, "json", "New: JSON power pack blocks · Watch how");
+                } else if (paletteView.getId() == com.sketchware.ai.project.GitHubCode.PALETTE_ID) {
+                    com.sketchware.ai.guide.Tutorials.remindOnce(screen, "github", "New: GitHub blocks · Watch how");
+                }
+            }
         }
     }
 

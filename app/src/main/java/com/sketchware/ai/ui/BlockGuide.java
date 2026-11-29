@@ -363,6 +363,19 @@ public final class BlockGuide {
         root.addView(new PermissionPicker.Capped(context, scroll, maxHeight), new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         if (gitHub) root.addView(gitHubActions(context));
+        // v2.1.7: "▶ Watch Tutorial" under the JSON power pack's and the GitHub blocks' guide (with a video for it)
+        boolean json = false;
+        for (String opCode : opCodes) json |= com.sketchware.ai.project.JsonCode.isJsonBlock(opCode);
+        if ((json || gitHub) && context instanceof android.app.Activity) {
+            TextView watch = com.sketchware.ai.guide.Tutorials.watchPill((android.app.Activity) context, json ? "json" : "github");
+            if (watch != null) {
+                LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                        PermissionPicker.dp(context, 36));
+                wp.topMargin = PermissionPicker.dp(context, 8);
+                wp.bottomMargin = PermissionPicker.dp(context, 6);
+                root.addView(watch, wp);
+            }
+        }
         return root;
     }
 

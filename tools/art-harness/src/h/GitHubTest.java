@@ -266,37 +266,52 @@ public final class GitHubTest {
         String repoFile = new String(java.nio.file.Files.readAllBytes(new File(System.getProperty("h.appcontrol",
                 "/home/user/SketchwareAI/config/app-control.json")).toPath()), "UTF-8");
         Object shipped = call(control, "parse", repoFile);
-        String lfs216 = "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.6.apk";
-        String releaseUrl216 = "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.6/Sketchware_AI_v2.1.6.apk";
-        check("repository's app-control.json reads: enabled, min 213, no login", shipped != null
-                && Boolean.TRUE.equals(get(shipped, "appEnabled")) && Integer.valueOf(213).equals(get(shipped, "minVersionCode"))
+        String lfs216 = "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk";
+        String releaseUrl216 = "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.7/Sketchware_AI_v2.1.7.apk";
+        check("repository's app-control.json reads: enabled, min 214, no login", shipped != null
+                && Boolean.TRUE.equals(get(shipped, "appEnabled")) && Integer.valueOf(214).equals(get(shipped, "minVersionCode"))
                 && Boolean.FALSE.equals(get(shipped, "requireLogin")), null);
-        check("v2.1.6 (213) with it: no notice (its status message is for 211 and older)",
-                call(control, "decide", shipped, 213, false, null) == null, null);
-        Object old212 = call(control, "decide", shipped, 212, false, null);
-        check("v2.1.5 (212): Update with the v2.1.6 binaries link (what v2.1.5 reads), forced",
-                old212 != null && "update".equals(get(old212, "kind")) && Boolean.TRUE.equals(get(old212, "force"))
-                        && String.valueOf(get(old212, "url")).equals(lfs216),
+        check("v2.1.7 (214) with it: no notice (its status message is for 213 and older)",
+                call(control, "decide", shipped, 214, false, null) == null, null);
+        Object old212 = call(control, "decide", shipped, 213, false, null);
+        check("v2.1.6 (213): Update with the v2.1.7 binaries link (update_url, what v2.1.5 and older read), not forced "
+                        + "until the owner has seen the key-rotated APK install over v2.1.6 on his phone",
+                old212 != null && "update".equals(get(old212, "kind")) && Boolean.FALSE.equals(get(old212, "force"))
+                        && String.valueOf(get(old212, "url")).equals(lfs216)
+                        && String.valueOf(get(old212, "text")).startsWith("Sketchware AI v2.1.7 is ready"),
                 old212 == null ? null : get(old212, "url"));
         Object old198 = call(control, "decide", shipped, 208, false, null);
-        check("an older version (v2.1.1, 208): Update with the v2.1.6 link, forced, with the file's words in v2.1.1's own "
-                        + "dialog (owner, 21 Nov: the live in-app update)",
-                old198 != null && "update".equals(get(old198, "kind")) && Boolean.TRUE.equals(get(old198, "force"))
+        check("an older version (v2.1.1, 208): Update with the v2.1.7 link and the file's words in v2.1.1's own dialog",
+                old198 != null && "update".equals(get(old198, "kind"))
                 && String.valueOf(get(old198, "url")).equals(lfs216)
-                && String.valueOf(get(old198, "text")).startsWith("Sketchware AI v2.1.6 is required"),
+                && String.valueOf(get(old198, "text")).startsWith("Sketchware AI v2.1.7 is ready"),
                 old198 == null ? null : get(old198, "url"));
         java.util.List<?> shippedLinks = (java.util.List<?>) get(shipped, "updateUrls");
-        check("v2.1.6: the repository's file names the APK's SHA-256 (the in-app updater checks it), latest 213 "
-                        + "\"v2.1.6\", update forced, the card's reason, three key features and three fixes; links: the "
-                        + "GitHub Release asset first, the binaries copy second",
+        check("v2.1.7: the repository's file names the APK's SHA-256 (the in-app updater checks it), latest 214 "
+                        + "\"v2.1.7\", the card's reason, three key features and three fixes; links: the GitHub Release "
+                        + "asset first, the binaries copy second; the sign-in gates on",
                 String.valueOf(get(shipped, "updateSha256")).matches("[0-9a-f]{64}")
-                        && Integer.valueOf(213).equals(get(shipped, "latestVersionCode"))
-                        && "v2.1.6".equals(get(shipped, "latestVersionName")) && Boolean.TRUE.equals(get(shipped, "forceUpdate"))
+                        && Integer.valueOf(214).equals(get(shipped, "latestVersionCode"))
+                        && "v2.1.7".equals(get(shipped, "latestVersionName")) && Boolean.FALSE.equals(get(shipped, "forceUpdate"))
                         && ((java.util.List<?>) get(shipped, "updateNotes")).size() == 3
                         && ((java.util.List<?>) get(shipped, "updateFixes")).size() == 3
-                        && String.valueOf(get(shipped, "updateReason")).startsWith("This update is required")
-                        && shippedLinks.size() == 2 && releaseUrl216.equals(shippedLinks.get(0)) && lfs216.equals(shippedLinks.get(1)),
+                        && String.valueOf(get(shipped, "updateReason")).startsWith("A safer Sketchware AI")
+                        && shippedLinks.size() == 2 && releaseUrl216.equals(shippedLinks.get(0)) && lfs216.equals(shippedLinks.get(1))
+                        && Boolean.TRUE.equals(get(shipped, "signInGates")),
                 get(shipped, "updateSha256") + " " + shippedLinks);
+        Object creator217 = get(shipped, "creator");
+        check("v2.1.7: the repository's creator links: subscribe link, course PLf1QWi3vk_Qg (+ its feed), channel feed "
+                        + "fallback UCJ3CJgGZfWunvRcegqX0Xtg, the official WhatsApp channel, aitechapp.in, no counter yet",
+                "https://www.youtube.com/@aitechapp?sub_confirmation=1".equals(call(creator217, "subscribeUrl"))
+                        && "https://www.youtube.com/@aitechapp".equals(call(creator217, "channelPage"))
+                        && "PLf1QWi3vk_Qg".equals(get(creator217, "playlistId"))
+                        && "https://www.youtube.com/feeds/videos.xml?playlist_id=PLf1QWi3vk_Qg".equals(get(creator217, "playlistRssUrl"))
+                        && "https://www.youtube.com/playlist?list=PLf1QWi3vk_Qg".equals(call(creator217, "playlistUrl"))
+                        && "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ3CJgGZfWunvRcegqX0Xtg".equals(get(creator217, "channelRssUrl"))
+                        && "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E".equals(get(creator217, "whatsappChannelUrl"))
+                        && "https://aitechapp.in".equals(get(creator217, "websiteUrl"))
+                        && get(creator217, "analyticsUrl") == null,
+                get(creator217, "playlistId") + " " + get(creator217, "whatsappChannelUrl"));
         Object forced = call(control, "parse", "{\"min_version_code\":300,\"force_update\":true,\"update_sha256\":\""
                 + "ABCDEF0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789\",\"latest_version_code\":301,"
                 + "\"latest_version_name\":\"v3.0.1\",\"coming_soon\":\"  Wear OS projects  \","
@@ -2000,13 +2015,21 @@ public final class GitHubTest {
         Object conn216 = call(c("com.sketchware.ai.github.GitHubHttp"), "open", "https://api.github.com/user", "GET", "gho_test");
         String auth216 = (String) call(conn216, "getRequestProperty", "Authorization");
         call(conn216, "disconnect");
-        check("v2.1.6: SignatureGuard: the release certificate (a40da80a…), any case, in a rotation history; another key "
+        String legacy217 = (String) get(guard216, "LEGACY_CERT_SHA256");
+        check("v2.1.7: SignatureGuard: the private release key (29377c7e…, any case) on every Android version, the old "
+                        + "test key (a40da80a…) only below Android 9 (v2 only there), another key never; another key "
                         + "refuses every request with the token (anonymous ones go on); not read = never a lock-out",
-                "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc".equals(release216)
-                        && Boolean.TRUE.equals(call(guard216, "matches", (Object) new String[]{release216}))
-                        && Boolean.TRUE.equals(call(guard216, "matches", (Object) new String[]{"00", release216.toUpperCase()}))
-                        && Boolean.FALSE.equals(call(guard216, "matches", (Object) new String[]{"ab"}))
-                        && Boolean.FALSE.equals(call(guard216, "matches", (Object) null))
+                "29377c7ef0105b25cc1ed51a281bb8279cb06fe8ed762485863c503081258f7c".equals(release216)
+                        && "a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc".equals(legacy217)
+                        && Boolean.TRUE.equals(call(guard216, "verdict", 35, release216))
+                        && Boolean.TRUE.equals(call(guard216, "verdict", 28, release216.toUpperCase()))
+                        && Boolean.TRUE.equals(call(guard216, "verdict", 26, release216))
+                        && Boolean.TRUE.equals(call(guard216, "verdict", 27, legacy217))
+                        && Boolean.FALSE.equals(call(guard216, "verdict", 28, legacy217))
+                        && Boolean.FALSE.equals(call(guard216, "verdict", 35, legacy217))
+                        && Boolean.FALSE.equals(call(guard216, "verdict", 35, "ab"))
+                        && Boolean.FALSE.equals(call(guard216, "verdict", 26, "ab"))
+                        && call(guard216, "verdict", 35, (Object) null) == null
                         && trustedUnread && untrusted && refusedOpen != null && refusedOpen.contains("official release key")
                         && anonymousStill && "Bearer gho_test".equals(auth216),
                 refusedOpen + " | " + auth216);
@@ -2109,6 +2132,132 @@ public final class GitHubTest {
         }
         check("v2.1.6: the updater tries each link and never leaves GitHub's hosts (no file kept)",
                 firstFailure != null && firstFailure.contains("leads away from GitHub") && !part216.exists(), firstFailure);
+
+        // --- v2.1.7: sign-in gates, creator links, the course feed, the users counter, update hosts, import links
+        Class<?> gate217 = c("com.sketchware.ai.github.SignInGate");
+        Class<?> feat217 = c("com.sketchware.ai.github.SignInGate$Feature");
+        Object fNew = Enum.valueOf((Class) feat217, "NEW_PROJECT"), fRun = Enum.valueOf((Class) feat217, "RUN"),
+                fExp = Enum.valueOf((Class) feat217, "EXPORT"), fLib = Enum.valueOf((Class) feat217, "LIBRARIES"),
+                fImp = Enum.valueOf((Class) feat217, "IMPORT");
+        check("v2.1.7: sign-in gate rule: the first own project is free (create, Run, Export), a second one asks; demos "
+                        + "never ask; libraries / imports always ask; signed in, offline or gates off: never",
+                Boolean.FALSE.equals(call(gate217, "needed", fNew, false, true, 0, false, false))
+                        && Boolean.TRUE.equals(call(gate217, "needed", fNew, false, true, 1, false, false))
+                        && Boolean.FALSE.equals(call(gate217, "needed", fRun, false, true, 3, false, true))
+                        && Boolean.TRUE.equals(call(gate217, "needed", fRun, false, true, 3, false, false))
+                        && Boolean.FALSE.equals(call(gate217, "needed", fExp, false, true, 3, true, false))
+                        && Boolean.TRUE.equals(call(gate217, "needed", fExp, false, true, 3, false, false))
+                        && Boolean.TRUE.equals(call(gate217, "needed", fLib, false, true, 0, false, false))
+                        && Boolean.TRUE.equals(call(gate217, "needed", fImp, false, true, 0, false, false))
+                        && Boolean.FALSE.equals(call(gate217, "needed", fImp, true, true, 0, false, false))
+                        && Boolean.FALSE.equals(call(gate217, "needed", fRun, false, false, 5, false, false)), null);
+        check("v2.1.7: JSON power pack and GitHub blocks are gated, other blocks not",
+                "JSON_BLOCKS".equals(String.valueOf(call(gate217, "blockFeature", "sketchJsonGetText")))
+                        && "GITHUB_BLOCKS".equals(String.valueOf(call(gate217, "blockFeature", "gitHubGetUser")))
+                        && call(gate217, "blockFeature", "setText") == null && call(gate217, "blockFeature", (Object) null) == null,
+                call(gate217, "blockFeature", "sketchJsonGetText"));
+        Object gatesOff = call(control, "parse", "{\"gate_after_first_project\": false}");
+        Object gatesBad = call(control, "parse", "{\"gate_after_first_project\": \"maybe\"}");
+        check("v2.1.7: \"gate_after_first_project\": false switches the gates off (the owner's emergency bypass); missing or "
+                        + "unreadable: on",
+                Boolean.FALSE.equals(get(gatesOff, "signInGates")) && Boolean.TRUE.equals(get(gatesBad, "signInGates"))
+                        && Boolean.TRUE.equals(get(call(control, "parse", "{}"), "signInGates")), null);
+        Class<?> creatorK = c("com.sketchware.ai.guide.Creator");
+        Object bad217 = call(control, "parse", "{\"youtube_channel_url\":\"https://evil.example/@aitechapp\","
+                + "\"whatsapp_channel_url\":\"https://chat.whatsapp.com/AbCdEfGhIjKl\",\"website_url\":\"https://aitechapp.in.evil.example\","
+                + "\"analytics_url\":\"http://aitechapp.in/x\",\"youtube_playlist_id\":\"PL x\","
+                + "\"youtube_channel_rss_url\":\"https://www.youtube.com/feeds/videos.xml?channel_id=nope\","
+                + "\"tutorials\":{\"json\":\"https://youtu.be/abcdefghijk\",\"aab\":\"https://evil.example/v\"}}");
+        Object cr = get(bad217, "creator");
+        check("v2.1.7: creator links refused by kind (a YouTube link only to YouTube, the WhatsApp row only to a "
+                        + "channel, the site only aitechapp.in, the counter only https); a refused link keeps the default "
+                        + "or hides its row; a topic's video is used, a refused one isn't",
+                "https://www.youtube.com/@aitechapp".equals(get(cr, "channelUrl")) && get(cr, "whatsappChannelUrl") == null
+                        && "https://aitechapp.in".equals(get(cr, "websiteUrl")) && get(cr, "analyticsUrl") == null
+                        && get(cr, "playlistId") == null && get(cr, "channelRssUrl") == null
+                        && "https://youtu.be/abcdefghijk".equals(call(cr, "ownTutorial", "json"))
+                        && call(cr, "ownTutorial", "aab") == null
+                        && "https://www.youtube.com/@aitechapp?sub_confirmation=1".equals(call(cr, "subscribeUrl")),
+                get(cr, "channelUrl"));
+        Class<?> tut217 = c("com.sketchware.ai.guide.Tutorials");
+        String emptyCourse = "<?xml version=\"1.0\"?><feed xmlns:yt=\"http://www.youtube.com/xml/schemas/2015\" "
+                + "xmlns=\"http://www.w3.org/2005/Atom\"><yt:playlistId>PLf1QWi3vk_Qg</yt:playlistId><title>Sketchware AI "
+                + "Full Course (2027)</title><published>2026-11-29T03:42:35+00:00</published></feed>";
+        String channelFeed = "<feed><title>AiTechApps</title><entry><id>yt:video:aaaaaaaaaaa</id><yt:videoId>aaaaaaaaaaa"
+                + "</yt:videoId><title>DBT 3.77 Is Finally Here</title><published>2026-11-27T10:00:00+00:00</published></entry>"
+                + "<entry><yt:videoId>bbbbbbbbbbb</yt:videoId><title>Sketchware AI &amp; GitHub: back up in one tap</title>"
+                + "<published>2026-11-26T10:00:00+00:00</published></entry></feed>";
+        java.util.List<?> none = (java.util.List<?>) call(tut217, "parseFeed", emptyCourse);
+        java.util.List<?> chan = (java.util.List<?>) call(tut217, "parseFeed", channelFeed);
+        java.util.List<?> sw = (java.util.List<?>) call(tut217, "sketchwareOnly", chan);
+        long now217 = (Long) call(tut217, "time", "2026-11-29T12:00:00+00:00");
+        Object newest217 = call(tut217, "newest", sw, null, null, now217);
+        check("v2.1.7: course feed: the empty playlist parses to no video (no card, no crash); the channel fallback "
+                        + "keeps only Sketchware titles (entities decoded); newest within 30 days, not after a close / open",
+                none.isEmpty() && chan.size() == 2 && sw.size() == 1 && newest217 != null
+                        && "bbbbbbbbbbb".equals(get(newest217, "id"))
+                        && "Sketchware AI & GitHub: back up in one tap".equals(get(newest217, "title"))
+                        && "https://www.youtube.com/watch?v=bbbbbbbbbbb".equals(call(newest217, "url"))
+                        && call(tut217, "newest", sw, "bbbbbbbbbbb", null, now217) == null
+                        && call(tut217, "newest", sw, null, "bbbbbbbbbbb", now217) == null
+                        && call(tut217, "newest", sw, null, null, now217 + 40L * 86400000L) == null
+                        && ((java.util.List<?>) call(tut217, "parseFeed", "<feed><entry><title>x</title></entry>")).isEmpty()
+                        && ((java.util.List<?>) call(tut217, "parseFeed", (Object) null)).isEmpty(),
+                chan.size() + " " + sw.size());
+        String u1 = "https://youtu.be/update11111", u2 = "https://youtu.be/update22222";
+        check("v2.1.7: one-time cards don't clash: beginner only on a fresh install (once, with a video); the update "
+                        + "video only after an update, once per video (a video already there at install is not news)",
+                "beginner".equals(call(tut217, "onboardingCard", true, false, true, u1, null))
+                        && call(tut217, "onboardingCard", true, true, true, u1, null) == null
+                        && call(tut217, "onboardingCard", true, false, false, u1, null) == null
+                        && "update".equals(call(tut217, "onboardingCard", false, false, true, u2, u1))
+                        && call(tut217, "onboardingCard", false, false, true, u1, u1) == null
+                        && call(tut217, "onboardingCard", false, true, true, null, null) == null, null);
+        Class<?> users217 = c("com.sketchware.ai.guide.UsersCounter");
+        long[] counts217 = (long[]) call(users217, "parseCount", "{\"total_users\":1234,\"active_today\":56}");
+        long day217 = 86400000L;
+        check("v2.1.7: users counter: nothing before a yes; the install ping first, then one a day; the answer "
+                        + "{total_users, active_today} read and shown as \"1,234 users · 56 today\"",
+                call(users217, "due", false, false, -1L, 5 * day217) == null
+                        && "install".equals(call(users217, "due", true, false, -1L, 5 * day217))
+                        && "day".equals(call(users217, "due", true, true, 4L, 5 * day217 + 10))
+                        && call(users217, "due", true, true, 5L, 5 * day217 + 10) == null
+                        && counts217[0] == 1234 && counts217[1] == 56
+                        && "1,234 users · 56 today".equals(call(users217, "label", counts217))
+                        && ((long[]) call(users217, "parseCount", "{\"users\":3}"))[0] == -1
+                        && ((long[]) call(users217, "parseCount", "not json"))[0] == -1
+                        && "Counting…".equals(call(users217, "label", (Object) new long[]{-1, -1})),
+                call(users217, "label", counts217));
+        check("v2.1.7: update links: GitHub, a Cloudflare R2 bucket or aitechapp.in (the SHA-256 still decides); "
+                        + "anything else refused",
+                Boolean.TRUE.equals(call(control, "updateHostAllowed", "release-assets.githubusercontent.com"))
+                        && Boolean.TRUE.equals(call(control, "updateHostAllowed", "pub-123.r2.dev"))
+                        && Boolean.TRUE.equals(call(control, "updateHostAllowed", "downloads.aitechapp.in"))
+                        && Boolean.FALSE.equals(call(control, "updateHostAllowed", "r2.dev"))
+                        && Boolean.FALSE.equals(call(control, "updateHostAllowed", "evil.example"))
+                        && Boolean.FALSE.equals(call(control, "updateHostAllowed", "aitechapp.in.evil.example"))
+                        && "https://pub-123.r2.dev/Sketchware_AI_v2.1.7.apk".equals(call(control, "updateUrl",
+                        "https://pub-123.r2.dev/Sketchware_AI_v2.1.7.apk"))
+                        && call(control, "updateUrl", "http://pub-123.r2.dev/a.apk") == null
+                        && call(control, "updateUrl", "https://github.com/someone-else/x/raw/a.apk") == null
+                        && call(control, "updateUrl", "https://evil.example/a.apk") == null, null);
+        Class<?> link217 = c("com.sketchware.ai.github.GitHubLinkActivity");
+        check("v2.1.7: aitechapp.in/import links import GitHub links only (?url= or ?repo=), nothing else",
+                "https://github.com/octocat/SketchwareAI-Demo".equals(call(link217, "siteLink", "/import", null, "octocat/SketchwareAI-Demo"))
+                        && "https://github.com/o/r/blob/main/a.swb".equals(call(link217, "siteLink", "/import",
+                        "https://github.com/o/r/blob/main/a.swb", null))
+                        && call(link217, "siteLink", "/import", "https://evil.example/a.swb", null) == null
+                        && call(link217, "siteLink", "/elsewhere", "https://github.com/o/r", null) == null
+                        && call(link217, "siteLink", "/import", null, "../../etc") == null
+                        && call(link217, "siteLink", "/import", null, null) == null, null);
+        String share217 = (String) call(c("com.sketchware.ai.ui.SettingsActivity"), "shareText",
+                "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk",
+                "https://www.youtube.com/@aitechapp", "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E");
+        check("v2.1.7: Share Sketchware AI: the APK link, YouTube and the WhatsApp channel in one message",
+                share217.contains("Download the APK: https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/")
+                        && share217.contains("\nTutorials on YouTube: https://www.youtube.com/@aitechapp")
+                        && share217.contains("\nWhatsApp channel: https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E"),
+                share217);
 
         // --- a .swb with an entry outside its folder is refused
         File evilZip = new File(swb.getParentFile(), "evil.swb");

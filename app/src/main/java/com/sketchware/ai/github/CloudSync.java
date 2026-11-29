@@ -537,6 +537,10 @@ public final class CloudSync {
 
     /** v2.0.4: an import into a new project, with its sheet. */
     public static GitHubProgress importProject(Activity activity, Import source) {
+        // v2.1.7: importing a project needs a sign-in (the demos don't come this way); the import goes on after it
+        if (!SignInGate.allow(activity, SignInGate.Feature.IMPORT, null, () -> importProject(activity, source), null)) {
+            return null;
+        }
         CloudSync sync = get(activity);
         Job job = new Job("import", IMPORT, source.title, Options.AUTOMATIC, true);
         job.source = source;

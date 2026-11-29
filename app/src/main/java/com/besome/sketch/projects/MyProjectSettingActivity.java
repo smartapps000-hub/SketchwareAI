@@ -165,6 +165,8 @@ public class MyProjectSettingActivity extends BaseDialogActivity implements View
             finish();
             return;
         }
+        // v2.1.7: a second own project needs a sign-in (closed without signing in: the screen closes)
+        if (!updatingExistingProject) com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.NEW_PROJECT, null, null, this::finish);
         boolean expandAdvancedOptions = getIntent().getBooleanExtra("advanced_open", false);
 
         ((TextView) findViewById(R.id.tv_change_icon)).setText(Helper.getResString(R.string.myprojects_settings_description_change_icon));

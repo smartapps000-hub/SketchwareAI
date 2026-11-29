@@ -431,6 +431,8 @@ public class DesignActivity extends BaseAppCompatActivity implements OnClickList
             if (v.getId() == R.id.btn_execute) {
                 // v1.9.9: building needs a sign-in when app-control.json requires it
                 if (!com.sketchware.ai.github.AuthGuard.check(this)) return;
+                // v2.1.7: Run of a project other than the first own one (or a demo) needs a sign-in; Run goes on after it
+                if (!com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.RUN, sc_id, () -> onClick(v), null)) return;
                 com.sketchware.ai.project.LibraryHeal.userStartedBuild();
                 com.sketchware.ai.project.BuiltInCache.userStartedBuild();
                 new BuildAsyncTask(getApplicationContext()).execute();
@@ -1305,6 +1307,8 @@ public class DesignActivity extends BaseAppCompatActivity implements OnClickList
                         runOnUiThread(() -> indicateBuildWarnings(report, warningCount));
                     }
                     installBuiltApk();
+                    // v2.1.7: the first successful Run: its tutorial, once
+                    runOnUiThread(() -> com.sketchware.ai.guide.Tutorials.afterFirstBuild(DesignActivity.this));
                 } catch (MissingFileException e) {
                     runOnUiThread(() -> {
                         boolean isMissingDirectory = e.isMissingDirectory();
