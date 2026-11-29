@@ -2187,14 +2187,14 @@ public final class GitHubTest {
                 + "</yt:videoId><title>DBT 3.77 Is Finally Here</title><published>2026-11-27T10:00:00+00:00</published></entry>"
                 + "<entry><yt:videoId>bbbbbbbbbbb</yt:videoId><title>Sketchware AI &amp; GitHub: back up in one tap</title>"
                 + "<published>2026-11-26T10:00:00+00:00</published></entry></feed>";
-        java.util.List<?> none = (java.util.List<?>) call(tut217, "parseFeed", emptyCourse);
+        java.util.List<?> noVideo217 = (java.util.List<?>) call(tut217, "parseFeed", emptyCourse);
         java.util.List<?> chan = (java.util.List<?>) call(tut217, "parseFeed", channelFeed);
         java.util.List<?> sw = (java.util.List<?>) call(tut217, "sketchwareOnly", chan);
         long now217 = (Long) call(tut217, "time", "2026-11-29T12:00:00+00:00");
         Object newest217 = call(tut217, "newest", sw, null, null, now217);
         check("v2.1.7: course feed: the empty playlist parses to no video (no card, no crash); the channel fallback "
                         + "keeps only Sketchware titles (entities decoded); newest within 30 days, not after a close / open",
-                none.isEmpty() && chan.size() == 2 && sw.size() == 1 && newest217 != null
+                noVideo217.isEmpty() && chan.size() == 2 && sw.size() == 1 && newest217 != null
                         && "bbbbbbbbbbb".equals(get(newest217, "id"))
                         && "Sketchware AI & GitHub: back up in one tap".equals(get(newest217, "title"))
                         && "https://www.youtube.com/watch?v=bbbbbbbbbbb".equals(call(newest217, "url"))

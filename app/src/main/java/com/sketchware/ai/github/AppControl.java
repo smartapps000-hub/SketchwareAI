@@ -194,11 +194,10 @@ public final class AppControl {
             lines(o, "update_notes", c.updateNotes);
             lines(o, "update_fixes", c.updateFixes);
             if (o.has("gate_after_first_project") && o.get("gate_after_first_project").isJsonPrimitive()) {
-                try {
-                    c.signInGates = o.get("gate_after_first_project").getAsBoolean();
-                } catch (RuntimeException ignored) {
-                    // a bad value: the gates stay on, the rest of the file stands
-                }
+                // only an explicit false switches the gates off (Gson reads any other string as false: "maybe", typos)
+                com.google.gson.JsonPrimitive gate = o.getAsJsonPrimitive("gate_after_first_project");
+                c.signInGates = !(gate.isBoolean() ? !gate.getAsBoolean()
+                        : gate.isString() && "false".equalsIgnoreCase(gate.getAsString().trim()));
             }
             c.creator = com.sketchware.ai.guide.Creator.parse(o);
             return c;

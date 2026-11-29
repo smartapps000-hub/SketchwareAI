@@ -517,6 +517,42 @@ map; component inventory section 0b. GITHUBTEST 171/171, OTPSCRIPT 42/42, JSONDE
 V210CLIENT 27/27, V211CLIENT 17/17; renders `setup_v216.sh` + `V216Test` / `V216LargeFontTest`; three review passes.
 Creating the GitHub Release is refused by the session's proxy: the owner makes it. APK v2.1.6-4d14af8, versionCode 213
 (next 214), sha256 `844fe2c0...2d662aad`, 130,423,825 bytes.
+v2.1.7 (owner's 28-29 Nov "MASTER BUILD & RELEASE DIRECTIVE (v2.1.7 / versionCode 214)" + "Continue and finalize v2.1.7";
+record `engineering/v2.1.7-verification.md`): **private release key** (`release-private.jks`, PKCS12, alias
+`sketchware-ai-release`, RSA 4096, cert SHA-256 `29377c7e…258f7c`) through **APK Signature Scheme v3 key rotation**: v2 block
+= the public test key (Android 8.0-8.1 read only v2, so installed versions update there), v3 block = the private key with
+the lineage test key → private key (`--rotation-min-sdk-version 28`, rollback off); `tools/release/sign-release.sh` signs
+the Gradle APK after the build (`SWAI_KEYSTORE`, `SWAI_KEYSTORE_PASS_FILE`, `SWAI_LINEAGE` from outside the tree; refuses
+paths inside the repository); **the keystore, its password and the lineage are never in git** (owner's rule; `.gitignore`
+`*.jks *.p12 *.pass *.lineage /keys/`); a lost key = API 28+ phones can never update again in place: the owner keeps
+backups. `SignatureGuard`: Android 9+ the current signer must be the private key; below 9 the test key or the private key
+(`verdict(sdk, sha)`). `TokenStore` binds sign-ins to the **original** certificate (`signingCertificateHistory[0]`, the
+test key): binding to the current signer would have signed everyone out after the update. **Sign-in gates**
+(`github.SignInGate`): one own project free; a second project (New Project's Create, the old settings screen), Run / Export
+of any other own project, Library Manager / Resolver, custom components (`ComponentsMaker`), JSON power pack / GitHub
+blocks dropped from the drawer, imports (`CloudSync.importProject`, `.swb` restore) open a glass sheet → in-app sign-in →
+the action goes on; demos never ask; signed-in users never (offline too: the saved sign-in is read on the phone); no gate
+offline, for an untrusted copy, when sign-in is unavailable, or with app-control `"gate_after_first_project": false`
+(only an explicit false). **Tutorials** (`com.sketchware.ai.guide`): `Creator` (app-control links, checked by kind:
+`youtube_channel_url` @aitechapp `?sub_confirmation=1`, course `youtube_playlist_id` **PLf1QWi3vk_Qg** (13-character id,
+"Sketchware AI Full Course (2027)", empty on 29 Nov), `youtube_channel_rss_url` channel UCJ3CJgGZfWunvRcegqX0Xtg,
+`whatsapp_channel_url` 0029Va9o1HZCsU9NCUeaWl0E (the owner's official channel; his Anu Fonts videos link to the same
+channel), `website_url` aitechapp.in, `analytics_url`, `tutorials` per topic); `Tutorials` (feed every 6 h: course first,
+while it is empty the channel feed's titles naming Sketchware only; Home cards: beginner on a fresh install
+(`beginner_guide_shown`), update video once per video (`last_seen_update_video_url` / `_version`), demo, new course video,
+users question; `first_build_guide_shown`, `next_step_shown` (+ Subscribe), `reminded_<topic>`; "▶ Watch Tutorial" pills
+only with a link (a topic's video, else the course once it lists a video: never an empty playlist); `UsersCounter` (opt-in,
+random UUID in no-backup, `{"id","kind","v"}`, GET `{"total_users","active_today"}`; backends `tools/analytics/index.php` +
+`worker.js`, password dashboards). Settings: proof banner, account, Official creator & support (YouTube, WhatsApp, site,
+course, Share), App Users, …, "Sketchware Pro community (legacy)" last. Play Store course banner. `aitechapp.in/import?url=…
+|repo=…` (autoVerify; `config/assetlinks.json` for the owner's site, both certificates) and `.swb` links on github.com /
+raw.githubusercontent.com: GitHub links only. Update links may also be `*.r2.dev` / aitechapp.in (SHA-256 still decides).
+app-control: min 214 **not forced** until the owner has seen v2.1.7 install over v2.1.6 on his phone (then
+`force_update: true`). `.github/workflows/auto-release.yml` (tag `v*` or Run workflow): pulls the one APK from `binaries`
+by `git lfs pull --include` (never the whole LFS history), makes the Release with `Sketchware_AI_<tag>.apk` +
+`Sketchware_AI_latest.apk` + SHA256SUMS. In-repo skill `.claude/skills/sketchware-ai-engine/SKILL.md`. Renders
+`setup_v217.sh` + `V217Test` / `V217LargeFontTest`. GITHUBTEST GH217_RESULT; APK v2.1.7-HASH217, versionCode 214 (next
+215), sha256 `SHA217`, SIZE217 bytes.
 Local branch
 `main` = GitHub main; `fork-linear` is the pre-merge
 linear branch. Built files: branch `binaries` (up to v1.8.8 per release `v<version>/` with the APK and patches zip as two
@@ -901,6 +937,8 @@ Google sign-in: they need another path.
    assembleMinApi26Debug compileMinApi21DebugJavaWithJavac`. Output:
    `app/build/outputs/apk/minApi26/debug/app-minApi26-debug.apk`, signed with
    `testkey.keystore` (SHA-1 61:ed:37:...:af:81, same every release, so it installs over the last one; v2 signature).
+4. Since v2.1.7 the release APK is that APK re-signed by `tools/release/sign-release.sh <apk> <out>` (v2 = test key, v3 =
+   the owner's private key with the rotation lineage; key, password file and lineage from outside the repository).
 
 Cloud sessions (claude.ai/code, repo at `/home/user/SketchwareAI`): the owner's **Default** environment refuses
 `dl.google.com`, `maven.google.com` and `jitpack.io` (no SDK, no Google Maven, no ART image). His environments
@@ -930,8 +968,8 @@ library changes). Don't replace them with v7's 4 KB-aligned binaries.
 
 All of these, on the final APK, before calling it done:
 
-- `aapt2 dump badging` (package, version, min 26, target 35, compileSdk 37), `apksigner verify` (v2 scheme, as every
-  release), `tools/linkcheck/kotlin_stdlib.py <apk>` (0 unresolved),
+- `aapt2 dump badging` (package, version, min 26, target 35, compileSdk 37), `apksigner verify` (v2 + v3 since v2.1.7:
+  API 26-27 the test key, API 28+ the private key 29377c7e…), `tools/linkcheck/kotlin_stdlib.py <apk>` (0 unresolved),
   `zipalign -c -P 16 4`, every ELF in the APK (also inside nested zips) LOAD-aligned 0x4000,
   `tools/linkcheck/run.sh <apk>` ending in `TOTAL risky calls: 0` (then delete its `/tmp/tmp.*` dir by exact path; set
   `PLATFORM_JAR` to `platforms/android-30/android.jar` when android-36 is not installed), `tools/linkcheck/api_level.py`
@@ -1174,7 +1212,7 @@ puzzle button and AAPT2 -> ECJ -> D8 pipeline are its own and are not part of th
 it in a separate session from its own repo bundle.
 
 
-## 12. Shipped feature map (v2.1.6 consolidation; details in the per-release records)
+## 12. Shipped feature map (v2.1.6 consolidation, v2.1.7 added; details in the per-release records)
 
 Collected on 28 Nov 2026 (owner's v2.1.6 directive: "audit CLAUDE.md, design/README.md and engineering records for
 missed items"). Each line is what exists in the code now; the release list above says when and why.
@@ -1217,6 +1255,15 @@ missed items"). Each line is what exists in the code now; the release list above
   Honest limit: the release key is the repository's public test key, so a re-signed copy with that key passes; real
   protection needs a private release key (owner's decision; installs would then need a key rotation). Declined before
   and still out of scope: remote kill switch, build expiry, an OAuth client secret in the APK.
+- **Release key (v2.1.7)**: private key + v3 rotation (see the v2.1.7 entry); sign every release with
+  `tools/release/sign-release.sh` after the Gradle build, with the owner's keystore, password file and lineage passed from
+  outside the repository; `apksigner verify --min-sdk-version 26 --max-sdk-version 27` must print the test key and 28+ the
+  private key (29377c7e…). Without the owner's files a session cannot make a release that API 28+ phones accept: ask him
+  for them (never commit them, never put them in an environment variable).
+- **Sign-in gates (v2.1.7)**: `SignInGate`; switch `gate_after_first_project` in app-control.
+- **Tutorials & creator links (v2.1.7)**: `com.sketchware.ai.guide`; all links live in app-control (no APK for a change).
+- **Design skill**: when `.claude/skills/design-skill/` exists in the repository, load it for every YouTube video, teaser,
+  script or thumbnail task (the owner's skill; not in the repository yet on 29 Nov 2026: he re-uploads it).
 - **Facts the owner's section below states differently**: the IDE targets API **35** (compileSdk 37, min 26); new
   *projects* target 37 with min 21. Build speed today comes from the Run build cache (`RClassCache`, `ResourceCache`,
   v1.9.0), not an incremental D8 / aapt2 daemon; the Library Resolver (v1.8.8-v1.8.13) already keeps the highest
