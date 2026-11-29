@@ -393,15 +393,18 @@ public final class Tutorials {
     static LinearLayout card(Activity activity, String title, String line, String url, Runnable seen, LinearLayout box) {
         GitHubViews v = new GitHubViews(activity);
         LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.ob_glass);
         card.setPadding(v.dp(12), v.dp(12), v.dp(8), v.dp(12));
+        // top row: ▶ tile, title and line (whole, up to three lines at large font sizes), ✕
+        LinearLayout top = new LinearLayout(activity);
+        top.setOrientation(LinearLayout.HORIZONTAL);
+        top.setGravity(Gravity.CENTER_VERTICAL);
         ImageView tile = new ImageView(activity);
         tile.setBackgroundResource(R.drawable.ob_tile_orange);
         tile.setImageResource(R.drawable.ob_ic_play);
         tile.setPadding(v.dp(10), v.dp(10), v.dp(10), v.dp(10));
-        card.addView(tile, new LinearLayout.LayoutParams(v.dp(44), v.dp(44)));
+        top.addView(tile, new LinearLayout.LayoutParams(v.dp(44), v.dp(44)));
         LinearLayout texts = new LinearLayout(activity);
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(activity, null, 0, R.style.Ob_Text);
@@ -414,28 +417,36 @@ public final class Tutorials {
         TextView l = new TextView(activity, null, 0, R.style.Ob_Text);
         l.setText(line);
         l.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        l.setMaxLines(2);
+        l.setMaxLines(3);
         l.setEllipsize(android.text.TextUtils.TruncateAt.END);
         l.setPadding(0, v.dp(2), 0, 0);
         texts.addView(l);
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         tp.leftMargin = v.dp(12);
-        tp.rightMargin = v.dp(8);
-        card.addView(texts, tp);
+        tp.rightMargin = v.dp(4);
+        top.addView(texts, tp);
+        ImageView close = v.iconButton(R.drawable.ob_ic_close, "Close");
+        Runnable gone = () -> {
+            box.removeView(card);
+            if (box.getChildCount() == 0) box.setVisibility(View.GONE);
+        };
+        close.setOnClickListener(x -> {
+            seen.run();
+            gone.run();
+        });
+        top.addView(close, new LinearLayout.LayoutParams(v.dp(40), v.dp(40)));
+        card.addView(top);
+        // bottom row: ▶ Watch at the right, under the text
         TextView watch = v.smallPill("▶ Watch", true, true, x -> {
             seen.run();
             open(activity, url);
-            box.removeView(card);
-            if (box.getChildCount() == 0) box.setVisibility(View.GONE);
+            gone.run();
         });
-        card.addView(watch, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, v.dp(36)));
-        ImageView close = v.iconButton(R.drawable.ob_ic_close, "Close");
-        close.setOnClickListener(x -> {
-            seen.run();
-            box.removeView(card);
-            if (box.getChildCount() == 0) box.setVisibility(View.GONE);
-        });
-        card.addView(close, new LinearLayout.LayoutParams(v.dp(40), v.dp(40)));
+        LinearLayout.LayoutParams wp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, v.dp(36));
+        wp.gravity = Gravity.END;
+        wp.topMargin = v.dp(8);
+        wp.rightMargin = v.dp(4);
+        card.addView(watch, wp);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
         cp.topMargin = v.dp(10);
@@ -517,33 +528,39 @@ public final class Tutorials {
 
     static AlertDialog sheet(Activity activity, String title, String text, String action, String url, boolean subscribe) {
         if (activity.isFinishing() || activity.isDestroyed()) return null;
-        GitHubViews v = new GitHubViews(activity);
         ScrollView scroll = new ScrollView(activity);
-        LinearLayout content = new LinearLayout(activity);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(v.dp(20), v.dp(8), v.dp(20), v.dp(8));
-        scroll.addView(content);
-        LinearLayout head = v.header(R.drawable.ob_ic_play, title, "Sketchware AI tutorials · @aitechapp");
-        content.addView(head);
-        TextView body = v.line(text, false);
-        body.setTextColor(v.color(R.color.ob_text));
-        content.addView(body, v.full(-1, 14));
+        final AlertDialog[] made = new AlertDialog[1];
+        scroll.addView(sheetContent(activity, title, text, action, url, subscribe, () -> {
+            if (made[0] != null) made[0].dismiss();
+        }));
         AlertDialog dialog = new ObAlertBuilder(activity, R.style.SketchwareAI_GlassAlertDialog).setView(scroll)
                 .setNegativeButton("Later", null).create();
-        TextView watch = v.pill(action, false, true, x -> {
-            dialog.dismiss();
-            open(activity, url);
-        });
-        content.addView(watch, v.full(52, 18));
-        if (subscribe) {
-            TextView sub = subscribePill(activity);
-            content.addView(sub, v.full(44, 10));
-        }
+        made[0] = dialog;
         try {
             dialog.show();
         } catch (RuntimeException e) {
             return null;
         }
         return dialog;
+    }
+
+    /** The tutorial sheet's column: header, the words, the watch button, Subscribe (also for the render tests). */
+    static LinearLayout sheetContent(Activity activity, String title, String text, String action, String url,
+                                     boolean subscribe, Runnable dismiss) {
+        GitHubViews v = new GitHubViews(activity);
+        LinearLayout content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(v.dp(20), v.dp(8), v.dp(20), v.dp(8));
+        content.addView(v.header(R.drawable.ob_ic_play, title, "Sketchware AI tutorials · @aitechapp"));
+        TextView body = v.line(text, false);
+        body.setTextColor(v.color(R.color.ob_text));
+        content.addView(body, v.full(-1, 14));
+        TextView watch = v.pill(action, false, true, x -> {
+            dismiss.run();
+            open(activity, url);
+        });
+        content.addView(watch, v.full(52, 18));
+        if (subscribe) content.addView(subscribePill(activity), v.full(44, 10));
+        return content;
     }
 }
