@@ -407,3 +407,18 @@ Whether a generated APK runs on a given Android version depends on that project'
 - Demo app (fixture 937): min SDK 21, target 37, INTERNET only; `SketchJson` + `SketchGitHub` as before (org.json,
   HttpURLConnection).
 
+
+## v2.1.7 (29 Nov 2026)
+
+- Key rotation: apksigner verify shows the test key for API 26-27 (v2) and the private key for API 28-36 (v3 with the
+  lineage). Installing over v2.1.6 relies on the platform's v3 rotation support (API 28+) and on v2 (26-27). **Not run on
+  a phone** (no device or emulator here): the owner's first install over v2.1.6 is the check; app-control keeps the update
+  optional until then.
+- SignatureGuard / TokenStore: `SigningInfo.getApkContentsSigners` / `getSigningCertificateHistory` (API 28),
+  `GET_SIGNATURES` below (the v2 signer). Not run on a phone; the harness has no PackageManager.
+- App Links for aitechapp.in: Android 12+ verifies per host (after the owner uploads assetlinks.json); Android 11 and
+  older verify all hosts of the app's https filters together, and github.com can't verify, so there the link opens a
+  chooser (or the browser).
+- YouTube / WhatsApp hand-off: `Intent.setPackage("com.google.android.youtube" / "com.whatsapp")`, the browser when not
+  installed. Not run on a phone.
+- Users counter: HttpURLConnection to the owner's https endpoint; nothing until consent and an `analytics_url`.

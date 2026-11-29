@@ -1157,6 +1157,30 @@
       "checks": [
         "images out/v216_*.png"
       ]
+    },
+    {
+      "id": "940 githubtest (v2.1.7)",
+      "kind": "ART h.GitHubTest on a fresh m3 project",
+      "content": "v2.1.6's checks with app-control 214 / v2.1.7 (min 214 not forced, Release asset first, creator links) plus: SignatureGuard verdict per SDK (private key everywhere, test key below 28 only), sign-in gate rule (first project free, demos, signed in / offline / gates off), JSON / GitHub block gating, gate_after_first_project parsing, creator link checks by kind, feed parser (empty course, channel fallback with Sketchware titles only, newest within 30 days), one-time card rules, users counter (due, parse, label, Off), update hosts (R2 / aitechapp.in with SHA-256, GitHub only without), aitechapp.in/import links, Share text",
+      "checks": [
+        "GITHUBTEST 182/182"
+      ]
+    },
+    {
+      "id": "V217Test / V217LargeFontTest (v2.1.7)",
+      "kind": "layoutlib renders (setup_v217.sh)",
+      "content": "Settings in the new order (proof banner, account, creator & support, App Users, legacy last), the sign-in gate sheet (new project, libraries, run), Home's guide cards and the users question, the Next step sheet with Subscribe, the Play Store course banner; 360 dp at font 1.3",
+      "checks": [
+        "images out/v217_*.png"
+      ]
+    },
+    {
+      "id": "tools/analytics (v2.1.7)",
+      "kind": "PHP built-in server + Node with an in-memory KV",
+      "content": "index.php and worker.js: install and day pings, bad ping refused (400), {total_users, active_today}, dashboard only with the owner password",
+      "checks": [
+        "counts 0 → 1 → 1 → 2, bad ping 400, wrong password shows the form, right password the dashboard (both backends)"
+      ]
     }
   ]
 }

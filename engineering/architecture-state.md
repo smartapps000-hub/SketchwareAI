@@ -1763,3 +1763,38 @@ account). Record: `engineering/v2.1.6-verification.md`.
   `kotlinc`'s JavacLogger.kt and the compiler jar: the module's private class is now `JavacMessageWriter` (same code; the
   v2.1.5 APK already loaded the module's copy, classes8.dex before classes38.dex).
 
+
+## v2.1.7 additions (29 Nov 2026): private release key with v3 rotation, sign-in gates, tutorials, creator links, users counter, auto-release
+
+Owner's 28-29 Nov directives "MASTER BUILD & RELEASE DIRECTIVE (v2.1.7 / versionCode 214)" and "Continue and finalize
+v2.1.7". Record: `engineering/v2.1.7-verification.md`.
+
+- **Release signing**: Gradle still signs with `testkey.keystore`; `tools/release/sign-release.sh` re-signs the APK with
+  apksigner: v2 = test key (API 26-27), v3 = the owner's private key `sketchware-ai-release` + lineage (test key → private,
+  rollback off, `--rotation-min-sdk-version 28`), `--alignment-preserved`, v1 off; it checks the signer for API 26-36 and
+  zipalign -P 16 and deletes the output on any failure. Key, password file and lineage come from outside the repository
+  (`.gitignore` refuses `*.jks *.p12 *.pfx *.pass *.lineage /keys/`).
+- `github.SignatureGuard.verdict(sdk, sha)`: API 28+ current signer = `RELEASE_CERT_SHA256` (29377c7e…); below 28 also
+  `LEGACY_CERT_SHA256` (a40da80a…). `TokenStore.readDevice` binds to `signingCertificateHistory[0]`.
+- `github.SignInGate`: `needed(feature, signedIn, canSignIn, ownProjects, demo, firstProject)`; `canSignIn` = trusted copy,
+  sign-in usable, Keystore, GitHub answered in this run (`AppControl.fetchedOnline`), not within 30 min of a sign-in that
+  failed on the network / 5xx / 429 (`standAside`), validated network, app-control `gate_after_first_project` not false.
+  Own projects = `mysc/list/<id>/project` minus demos (mark, else Home's list `GC.lastList()`, else `lC.b(id)`). Sheet →
+  `GitHubInAppAuthDialog` → resume; a replaced sheet runs its caller's cancel only while that screen lives.
+  Call sites: NewProjectActivity.create, MyProjectSettingActivity (new), DesignActivity Run, ExportProjectActivity,
+  ManageLibraryActivity, LibraryResolverActivity, ComponentsMaker, LogicEditorActivity drawer drop (JSON / GitHub
+  opcodes), CloudSync.importProject, BackupRestoreManager.restore, GitHubBackupsActivity.restoreLocal, MainActivity .swb
+  ACTION_VIEW.
+- `com.sketchware.ai.guide`: `Creator` (app-control links by kind), `Tutorials` (feed every 6 h on its own thread,
+  course then channel fallback with Sketchware titles, 30-min backoff; Home cards `homeCards` in `GC.onResume` into
+  `ob_guide_cards`; `watchPill`, `remindOnce`, `afterFirstBuild`, `afterExport`, `open` in the YouTube / WhatsApp app),
+  `UsersCounter` (consent, no-backup UUID, daily ping, GET counts only with consent, generic User-Agent).
+- SettingsActivity: proof banner, account, creator & support card, App Users, Backups, Notifications, Sound, Updates,
+  More, "Sketchware Pro community (legacy)". PlayStoreActivity: course banner. Watch pills in BlockGuide (JSON / GitHub),
+  ProjectBackupSheets, PublishActivity, PlayStoreActivity publish page, ExportProjectActivity AAB card.
+- `GitHubLinkActivity.siteLink`: https://aitechapp.in/import?url=|repo= (autoVerify), `.swb` on github.com /
+  raw.githubusercontent.com (1-4 dots in the path). `config/assetlinks.json` for the owner's site.
+- `AppControl`: `updateHostAllowed` (GitHub, `*.r2.dev`, aitechapp.in) for update links with a SHA-256 (GitHub only
+  without one); `gate_after_first_project`; `creator`.
+- `tools/analytics/` (PHP + Worker, password dashboards), `.github/workflows/auto-release.yml`,
+  `.claude/skills/sketchware-ai-engine/SKILL.md`.

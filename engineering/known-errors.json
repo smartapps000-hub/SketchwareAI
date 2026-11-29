@@ -1253,6 +1253,36 @@
         "assembleMinApi26Debug",
         "ART suite on the final APK (Kotlin fixture 904)"
       ]
+    },
+    {
+      "fingerprint": "A copy of Sketchware AI re-signed with the repository's public test key passes SignatureGuard and can sign in / update",
+      "rootCause": "up to v2.1.6 every release was signed with testkey.keystore, which is public",
+      "repair": "v2.1.7: releases signed with a private key (APK Signature Scheme v3 rotation from the test key, --rotation-min-sdk-version 28); SignatureGuard on API 28+ requires the current signer 29377c7e…; below 28 the v2 signer may be the test key (Android 8.x reads only v2)",
+      "scope": "IDE, release signing",
+      "verifiedOn": [
+        "apksigner verify per SDK 26-36 on the final APK",
+        "ART GitHubTest (verdict rule)",
+        "not run on a phone"
+      ]
+    },
+    {
+      "fingerprint": "Signed out after an update that changes the signing key",
+      "rootCause": "TokenStore's GCM associated data included the current signer's certificate (getApkContentsSigners()[0]); after a v3 rotation that is the new key",
+      "repair": "v2.1.7: the binding uses signingCertificateHistory[0] (the original certificate, the same value v2.1.6 sealed with)",
+      "scope": "IDE, GitHub sign-in",
+      "verifiedOn": [
+        "code read + three review passes",
+        "not run on a phone"
+      ]
+    },
+    {
+      "fingerprint": "\"gate_after_first_project\": \"maybe\" (or any typo) switched the sign-in gates off",
+      "rootCause": "Gson's JsonPrimitive.getAsBoolean() reads any string other than \"true\" as false",
+      "repair": "v2.1.7: only a JSON false or the string \"false\" switches the gates off",
+      "scope": "IDE, app-control",
+      "verifiedOn": [
+        "ART GitHubTest (found by it on the dev APK, passes on the final)"
+      ]
     }
   ]
 }

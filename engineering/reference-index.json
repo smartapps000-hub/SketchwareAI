@@ -477,6 +477,30 @@
       "file": "https://github.com/<owner>/<repo>/releases/download/<tag>/<asset> (redirects to release-assets / objects.githubusercontent.com)",
       "purpose": "v2.1.6: update_urls (Release asset first)",
       "available": true
+    },
+    {
+      "id": "apk-signature-scheme-v3-rotation",
+      "file": "apksigner rotate / sign --next-signer --lineage --rotation-min-sdk-version (build-tools 36.1.0)",
+      "purpose": "v2.1.7: private release key with the lineage from the test key",
+      "available": true
+    },
+    {
+      "id": "youtube-feeds",
+      "file": "https://www.youtube.com/feeds/videos.xml?playlist_id=… / ?channel_id=… (Atom, yt:videoId, published)",
+      "purpose": "v2.1.7: Tutorials course feed and channel fallback",
+      "available": true
+    },
+    {
+      "id": "android-app-links",
+      "file": "Digital Asset Links /.well-known/assetlinks.json, intent-filter android:autoVerify",
+      "purpose": "v2.1.7: aitechapp.in/import (config/assetlinks.json for the owner's site)",
+      "available": true
+    },
+    {
+      "id": "github-actions-release",
+      "file": "actions/checkout@v4, git lfs pull --include, gh release create/edit/upload --latest",
+      "purpose": "v2.1.7: .github/workflows/auto-release.yml",
+      "available": true
     }
   ],
   "workspaceRebuild": "Two uploads are needed for a fresh workspace: Sketchware-Pro-6_4_0-rc05.zip (base, sha256 ac9c6310...) and the latest SketchwareAI-v<version>-patches.zip (from v1.8.3 it is larger than one chat file and is delivered as 7z parts: extract them with ZArchiver and upload the .zip). Sketchware-Pro-7_0_0.zip only as reading reference."
