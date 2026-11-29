@@ -1798,3 +1798,46 @@ v2.1.7". Record: `engineering/v2.1.7-verification.md`.
   without one); `gate_after_first_project`; `creator`.
 - `tools/analytics/` (PHP + Worker, password dashboards), `.github/workflows/auto-release.yml`,
   `.claude/skills/sketchware-ai-engine/SKILL.md`.
+
+## v2.1.8 additions (29 Nov 2026): 8-hour token renewal, welcome sheet, GitHub-native users counter, share link, release on push
+
+Owner's 29 Nov directive "v2.1.8 (versionCode 215)" (4 variants; variant 1 "100% GitHub-native" governs). Record:
+`engineering/v2.1.8-verification.md`.
+
+- Client ID `Ov23liRZYoX7Y9YTJmfJ` (the only one ever committed, since 57a5f90) is an **OAuth App**: `gho_` tokens that
+  don't expire unless the app opted in to expiring tokens on GitHub (8 h + 6-month refresh token) or a sign-in asks for
+  `offline_access` (this app doesn't). Everything below is a no-op for a token without expiry.
+- `DeviceFlow`: `Poll.refreshToken / expiresIn / refreshExpiresIn` (`readExpiry`), `waitForGrant`, `refresh(clientId,
+  refresh)` (grant_type=refresh_token, no client secret; 15 s / 20 s timeouts).
+- `TokenStore`: `saveSession` (refresh token sealed like the token: same Keystore key and associated data), `expiresAt`,
+  `refreshExpiresAt`, `hasRefreshToken`, `refreshToken()`, `refreshKey()` (fingerprint of the sealed refresh token: never
+  re-sealed), `renew(expectedRefreshKey, …)` → new sealed key or null (compare-and-set under LOCK), `dropRefresh(refreshKey)`,
+  `clear()` removes all; harness seams `keysForTests` / `bindingForTests`.
+- `TokenRefresher`: one single-thread executor `RENEWER` (a job's Cancel can't cut a refresh after GitHub rotated the pair;
+  callers wait ≤ 45 s); `due` = run out or within 2 min (`EARLY_MS`; never earlier: a refresh ends the old token);
+  `renewIfDue` (Home resume via `renewIfDueAsync`, every screen's resume via `SignInPrompt.onActivityResumed`,
+  `CloudSync.session()`, the 6-h re-check), `freshToken` (imports, Play Store / Restore / repository / community screens,
+  the import sheet, RepoCache; FollowWatch keeps the stored token), `afterRefusal` → Outcome (RENEWED / TRY_LATER /
+  REFUSED / NOT_NEEDED); any OAuth error GitHub answers = REFUSED (+ dropRefresh), 5xx / 429 / no JSON = TRY_LATER (2 min);
+  after a renewal: `noteRenewed` (token_print), SessionLog, `readAhead`, `clearRefused`, and `resumeAfterSignIn` when a
+  refusal had been marked.
+- `GitHubSession.markRefused` returns boolean and marks only on REFUSED / NOT_NEEDED; `noteTokenKind` (token_kind 1 / 2;
+  profile 3 = 8-hour without a kept refresh token) → drawer / Settings card line; the 8-hour line of a refusal note in
+  `mark()`.
+- `CloudSync.refusal(session, note, message, backup)` → "refused" / `RENEWED` (rerun once) / `RENEWAL_WAITING` (wait ≤ 60 s
+  for the renewal once, then a backup stays pending, other jobs Retry); `refusedNow` says which way the sign-in changed.
+- `WelcomeSignIn` (once per install, `welcome_signin_shown` in `sketchware_ai_welcome`, after the start-up gate from
+  `AppControl.passGate` / Home resume, `SignInGate.signInWorks`, weak reference to its sheet, rows by the gates switch);
+  `SignInGate` words "100% Free — Unlock Advanced Features", "Sign In (100% Free)", "advanced feature".
+- `UsersCounter`: once-per-device GET of `install_ping_url` (app-stats release asset), done flag
+  `install_ping_done_<16 hex of SHA-256(ANDROID_ID + salt)>` in `sketchware_ai_users` (Android backup keeps it), retry
+  30 min, `enabled` (count_me, else v2.1.7's consent, else on); `count` reads `stats_url` (`{total_users,
+  latest_apk_downloads}`, 6 h). `Creator`: `install_ping_url` (this repository's release assets), `stats_url` (its raw
+  files / Pages), `share_url` (aitechapp.in), `share_text` (`{url}`). Settings: Share from them; App Users badge = users,
+  APK downloads below; headings wrap; the Update pill on its own row. `tools/analytics` removed.
+- `.github/workflows/update-stats.yml` (hourly / release / manual; `bash -eo pipefail`; app-stats pre-release + 1-byte
+  install.bin; stats.json + `tools/stats/index.html` on `gh-pages`, a commit only when a count changes; "Total App Users"
+  between `<!-- app-users -->` marks in the newest release's notes). `auto-release.yml`: also on a push to main that changes
+  `config/app-control.json` (its `latest_version_name`; skipped without a version or when the release exists), per-tag
+  concurrency, idempotent create, then `gh workflow run update-stats.yml`. README shields badges read stats.json.
+- `.claude/skills/design-skill/` (the owner's design skill).

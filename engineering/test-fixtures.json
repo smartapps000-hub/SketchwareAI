@@ -1181,6 +1181,40 @@
       "checks": [
         "counts 0 → 1 → 1 → 2, bad ping 400, wrong password shows the form, right password the dashboard (both backends)"
       ]
+    },
+    {
+      "id": "940 githubtest (v2.1.8)",
+      "kind": "ART h.GitHubTest on a fresh m3 project",
+      "content": "v2.1.7's checks with app-control 215 / v2.1.8 (min 215 not forced, Release asset first) plus: device flow answer with and without expiry (refresh token, 8 h, ~6 months), TokenStore saveSession / refreshKey / renew compare-and-set / dropRefresh / clear, renewal due only as the token runs out, GitHub's refresh errors (any OAuth error refuses, 5xx / slow_down waits), renewIfDue and a 401 on the app's own store with GitHub's answers stubbed (one request, new pair saved, no refusal mark; a stale 401 sees it renewed; 502 = nothing marked; bad_refresh_token = forgotten and marked), the account card's token kind (2 / 3 / 1), counter on by default with v2.1.7's No thanks kept, GitHub-native counter rules (device key, done mark, due), stats.json label, creator keys (install_ping_url / stats_url / share_url / share_text) and refusals, Share text from app-control, welcome sheet rule, gate words",
+      "checks": [
+        "GITHUBTEST 192/192"
+      ]
+    },
+    {
+      "id": "GitHubClientTest (v2.1.8)",
+      "kind": "JVM against a fake GitHub (tools/jvm-tests)",
+      "content": "v2.1.7's checks plus the refresh request: client_id + grant_type=refresh_token + refresh_token only (no secret, no Authorization), the new pair read, a 502 read as no answer, bad_refresh_token read as GitHub's error",
+      "checks": [
+        "GITHUBCLIENT 113/113",
+        "V210CLIENT 27/27",
+        "V211CLIENT 17/17"
+      ]
+    },
+    {
+      "id": "V218Test / V218LargeFontTest (v2.1.8)",
+      "kind": "layoutlib renders (setup_v218.sh)",
+      "content": "the welcome sheet (100% Free GitHub Sign-In), the gate sheets' new words (new project, JSON blocks, libraries), Settings with the account card's sign-in kind line, App Users (users badge, APK downloads line, Count this install switch), Share line, headings that wrap and the Update pill on its own row; 360 dp at font 1.3",
+      "checks": [
+        "images out/v218_sheets.png, v218_settings.png, v218_large.png"
+      ]
+    },
+    {
+      "id": "tools/stats/index.html (v2.1.8)",
+      "kind": "Chromium (Playwright) at 390 and 1100 px with a sample stats.json",
+      "content": "the gh-pages dashboard: Total App Users, latest version, APK downloads, per-version bars, links; no sideways scroll",
+      "checks": [
+        "scrollWidth 390 / 1100"
+      ]
     }
   ]
 }

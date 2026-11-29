@@ -1,6 +1,6 @@
 # Sketchware AI v2.1.8
 
-versionCode 215, `@@VERSION@@`, @@SIZE@@ bytes, sha256 `@@SHA@@`. Installs over v2.1.7 and older:
+versionCode 215, `v2.1.8-e7117dd-minApi26`, 130,410,661 bytes, sha256 `4888d5c46b37abf3e73720a4afad3e63293e8eef99d61d28188ab880e12fd856`. Installs over v2.1.7 and older:
 projects, settings and the GitHub sign-in stay. v2.1.7 offers it at start (Update, or Later until the owner makes it
 required).
 
@@ -16,13 +16,17 @@ The owner's 29 Nov directive "v2.1.8 (versionCode 215)". The full record is `eng
 
 ## You stay signed in
 
-- GitHub's sign-in for this app lasts 8 hours. v2.1.7 kept only that 8-hour token, so about 8 hours after signing in
-  GitHub refused it and the app said "Sign in again".
-- v2.1.8 keeps the renewal key GitHub gives with it (sealed on the phone like the token) and renews the sign-in by
-  itself: an hour before it runs out, when you come back to the app, before a backup, and right after GitHub refuses
-  it. A backup that met the refusal goes on by itself.
-- Only if GitHub refuses the renewal too (after about six months without opening the app, or when you remove the app's
-  access on GitHub) does the card ask you to sign in again.
+- The app's GitHub sign-in is an OAuth app. Its sign-ins don't expire, unless the app is set on GitHub to give
+  8-hour sign-ins (an optional setting). v2.1.7 kept only the sign-in itself, so with that setting on, GitHub refused it
+  after 8 hours and the app said "Sign in again".
+- v2.1.8 keeps the renewal key GitHub gives with an 8-hour sign-in (sealed on the phone like the sign-in) and renews it
+  by itself when it runs out: when you come back to any screen, before a backup or import, and right after GitHub
+  refuses it. A backup that met the refusal goes on by itself. If GitHub doesn't answer the renewal (no network), nothing
+  is marked: it is tried again.
+- Only if GitHub refuses the renewal itself (after about six months without opening the app, or when you remove the
+  app's access on GitHub) does the card ask you to sign in again.
+- Settings → GitHub account now says which kind of sign-in GitHub gave: "sign-in doesn't expire" or "8-hour sign-in,
+  renewed by itself".
 - Nothing extra is in the app: the renewal needs only the app's public Client ID.
 
 ## Welcome: GitHub sign-in is 100% free

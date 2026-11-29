@@ -1,29 +1,29 @@
 {
   "app_enabled": true,
-  "min_version_code": 214,
+  "min_version_code": 215,
   "require_login": false,
-  "status_message": "Sketchware AI v2.1.7 is ready: a private release key protects sign-in and updates, your first project is free and more need a free GitHub sign-in, tutorials from @aitechapp, and a new Settings page. Tap Update: it installs over this version and your projects, settings and GitHub sign-in stay.",
-  "status_message_max_version_code": 213,
-  "update_reason": "A safer Sketchware AI: from this version releases are signed with a private key (key rotation), so copies signed by anyone else can't sign in or update. It installs over your version: projects, settings and GitHub sign-in stay.",
+  "status_message": "Sketchware AI v2.1.8 is ready: you stay signed in to GitHub (no more \"Sign in again\" after 8 hours), a free GitHub sign-in welcome, App Users counted by GitHub itself, and Share sends the website link. Tap Update: it installs over this version and your projects, settings and GitHub sign-in stay.",
+  "status_message_max_version_code": 214,
+  "update_reason": "Stay signed in: GitHub's sign-in lasts 8 hours and v2.1.7 then asked you to sign in again. v2.1.8 renews it by itself. It installs over your version: projects, settings and GitHub sign-in stay.",
   "update_notes": [
-    "Your first project is free; sign in to make more",
-    "Tutorials and the official course from @aitechapp",
-    "New Settings: creator links, Share, App Users"
+    "Stay signed in: the 8-hour GitHub sign-in renews itself",
+    "Welcome sheet: GitHub sign-in is 100% free",
+    "App Users counted by GitHub (no server, no id)"
   ],
   "update_fixes": [
-    "Private release key with v3 key rotation",
-    "Sign-in kept across the key change",
-    "Updates from the GitHub Release first"
+    "No more \"Sign in again\" after 8 hours",
+    "Backups go on by themselves after a renewal",
+    "Share sends aitechapp.in, not a GitHub file link"
   ],
-  "update_url": "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk",
+  "update_url": "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.8.apk",
   "update_urls": [
-    "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.7/Sketchware_AI_v2.1.7.apk",
-    "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk"
+    "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.8/Sketchware_AI_v2.1.8.apk",
+    "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.8.apk"
   ],
-  "update_sha256": "92b04eca0116fd5962752cee9e9caa49334fe3caeeff650293a67865f13852a6",
+  "update_sha256": "4888d5c46b37abf3e73720a4afad3e63293e8eef99d61d28188ab880e12fd856",
   "force_update": false,
-  "latest_version_code": 214,
-  "latest_version_name": "v2.1.7",
+  "latest_version_code": 215,
+  "latest_version_name": "v2.1.8",
   "coming_soon": "",
   "gate_after_first_project": true,
   "youtube_channel_url": "https://www.youtube.com/@aitechapp?sub_confirmation=1",

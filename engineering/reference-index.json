@@ -501,6 +501,24 @@
       "file": "actions/checkout@v4, git lfs pull --include, gh release create/edit/upload --latest",
       "purpose": "v2.1.7: .github/workflows/auto-release.yml",
       "available": true
+    },
+    {
+      "id": "github-oauth-expiring-tokens",
+      "file": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps",
+      "purpose": "v2.1.8: OAuth apps' expiring tokens (opt-in under Optional features, or offline_access per sign-in); after a refresh the old pair stops working (read 29 Nov 2026)",
+      "available": true
+    },
+    {
+      "id": "github-refresh-user-tokens",
+      "file": "https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/refreshing-user-access-tokens",
+      "purpose": "v2.1.8: refresh parameters (client_secret required unless the device flow made the token) (read 29 Nov 2026)",
+      "available": true
+    },
+    {
+      "id": "github-token-revocation",
+      "file": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation",
+      "purpose": "v2.1.8: why GitHub ends OAuth tokens (a year unused, 10 per user/app/scope, found in public) (read 29 Nov 2026)",
+      "available": true
     }
   ],
   "workspaceRebuild": "Two uploads are needed for a fresh workspace: Sketchware-Pro-6_4_0-rc05.zip (base, sha256 ac9c6310...) and the latest SketchwareAI-v<version>-patches.zip (from v1.8.3 it is larger than one chat file and is delivered as 7z parts: extract them with ZArchiver and upload the .zip). Sketchware-Pro-7_0_0.zip only as reading reference."

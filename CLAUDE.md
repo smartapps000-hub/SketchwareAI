@@ -579,7 +579,15 @@ release's notes; README shields badges read stats.json); `auto-release.yml` also
 `config/app-control.json` (its `latest_version_name`, skipped when that release exists; then `gh workflow run
 update-stats.yml`). Settings headings wrap (2 lines), the Update pill on its own row, App Users badge = users only.
 Design skill in `.claude/skills/design-skill/` (the zip copy: it has `watch-hours-roadmap.md`). Monetization roadmap and
-the 3-minute teaser were delivered as files, not committed. @@NUMBERS218@@
+the 3-minute teaser were delivered as files, not committed. History check (owner's question): one Client ID ever
+(`Ov23liRZYoX7Y9YTJmfJ`, 57a5f90), an OAuth App (`gho_`, no expiry unless opted in); the refresh request can't be tried
+from a session (the proxy answers github.com/login/* itself). Three review passes (MEDIUMs: early renewal ending a used
+token, a Cancel losing a rotated pair, zero users from an API error, any failed renewal marking the sign-in, renewal on
+three paths only, a waiting job never resumed, unknown refresh errors waiting for ever; all fixed). GITHUBTEST 192/192,
+GITHUBCLIENT 113/113, V210CLIENT 27/27, V211CLIENT 17/17, JAVAEDIT 101/101, JAVAEDIT-OPEN 17/17, CACHETEST 31/31, DOCTORTEST
+21/21, JSONCALL 15/15, GITHUBCALL 23/23, JSONDEMO 9/9; renders `setup_v218.sh` + `V218Test` / `V218LargeFontTest`
+(a render stand-in `TokenRefresher` and `Profile.tokenKind`). app-control: min 215 not forced. APK v2.1.8-e7117dd,
+versionCode 215 (next 216), sha256 `4888d5c4...e12fd856`, 130,410,661 bytes; signer API 26-27 test key, 28+ private key.
 Local branch
 `main` = GitHub main; `fork-linear` is the pre-merge
 linear branch. Built files: branch `binaries` (up to v1.8.8 per release `v<version>/` with the APK and patches zip as two
@@ -1239,7 +1247,7 @@ puzzle button and AAPT2 -> ECJ -> D8 pipeline are its own and are not part of th
 it in a separate session from its own repo bundle.
 
 
-## 12. Shipped feature map (v2.1.6 consolidation, v2.1.7 added; details in the per-release records)
+## 12. Shipped feature map (v2.1.6 consolidation, v2.1.7 and v2.1.8 added; details in the per-release records)
 
 Collected on 28 Nov 2026 (owner's v2.1.6 directive: "audit CLAUDE.md, design/README.md and engineering records for
 missed items"). Each line is what exists in the code now; the release list above says when and why.

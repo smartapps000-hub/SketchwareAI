@@ -422,3 +422,14 @@ Whether a generated APK runs on a given Android version depends on that project'
 - YouTube / WhatsApp hand-off: `Intent.setPackage("com.google.android.youtube" / "com.whatsapp")`, the browser when not
   installed. Not run on a phone.
 - Users counter: HttpURLConnection to the owner's https endpoint; nothing until consent and an `analytics_url`.
+
+## v2.1.8 (29 Nov 2026)
+
+- Token renewal: only for a sign-in GitHub gave an expiring token (the OAuth app's expiring-tokens option). Ran on the
+  API 31 ART runtime with a software key and GitHub's answers stubbed (GITHUBTEST) and the refresh request against a
+  fake GitHub on the JVM (GITHUBCLIENT). **Not run against github.com** (this session's proxy refuses
+  github.com/login/*) and not on a phone: the Settings card's "sign-in doesn't expire" / "8-hour sign-in, renewed by
+  itself" line shows on the owner's phone which case applies.
+- Users counter: one HttpURLConnection GET that follows GitHub's https redirect to its asset host; stats.json read from
+  raw.githubusercontent.com. Not run on a phone; the workflows run only on GitHub (not run here).
+- Welcome sheet and gate words: layoutlib renders (Android 14 view code), 393 dp and 360 dp at font 1.3. Not run on a phone.

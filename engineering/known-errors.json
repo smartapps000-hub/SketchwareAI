@@ -1283,6 +1283,24 @@
       "verifiedOn": [
         "ART GitHubTest (found by it on the dev APK, passes on the final)"
       ]
+    },
+    {
+      "fingerprint": "\"Sign in again\" about 8 hours after signing in (HTTP 401 Bad credentials on every GitHub request)",
+      "rootCause": "An OAuth app that opted in to expiring user tokens gives 8-hour tokens with a refresh token; v2.1.7 kept only the token. (Without that option the app's gho_ tokens don't expire: then GitHub ended the token for another reason: 10 tokens per user/app/scope, a year unused, a token found in public; its security log says.)",
+      "repair": "v2.1.8: refresh token sealed beside the token; TokenRefresher renews as it runs out and after a 401 (no client secret: device-flow tokens); only a renewal GitHub refuses marks the sign-in; the account card says which kind of token GitHub gave",
+      "scope": "IDE GitHub sign-in",
+      "verifiedOn": [
+        "ART GITHUBTEST 192/192 (renewal with GitHub's answers stubbed), JVM GITHUBCLIENT 113/113 (refresh request against a fake GitHub); not against github.com, not on a phone"
+      ]
+    },
+    {
+      "fingerprint": "update-stats.yml would publish total_users 0 / \"Total App Users: 0\"",
+      "rootCause": "A failing gh api call inside a pipe (bash -e without pipefail) leaves an empty list for jq",
+      "repair": "v2.1.8 (first review): bash -eo pipefail; nothing published unless app-stats/install.bin is in GitHub's answer",
+      "scope": "GitHub workflow",
+      "verifiedOn": [
+        "YAML parse, bash -n of every run block, jq on sample data; the workflow itself runs only on GitHub"
+      ]
     }
   ]
 }
