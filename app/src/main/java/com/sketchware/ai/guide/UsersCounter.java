@@ -154,8 +154,9 @@ public final class UsersCounter {
 
     /** "1,234 users · 56 today" (pure, for the tests). */
     public static String label(long[] n) {
+        // third review (MEDIUM): "Off" first (a phone that never agreed has no kept count either)
+        if (n != null && n.length > 2 && n[2] == 0) return "Off";
         if (n == null || n[0] < 0) return "Counting…";
-        if (n.length > 2 && n[2] == 0) return "Off";
         String total = String.format(java.util.Locale.US, "%,d", n[0]) + (n[0] == 1 ? " user" : " users");
         return n[1] >= 0 ? total + " · " + String.format(java.util.Locale.US, "%,d", n[1]) + " today" : total;
     }

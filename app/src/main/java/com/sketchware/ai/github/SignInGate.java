@@ -125,8 +125,8 @@ public final class SignInGate {
         if (!need) return true;
         boolean shown;
         try {
-            ask(activity, feature, resume, cancelled);
-            shown = open != null;
+            // third review (LOW): ask() says itself whether its sheet is on screen (an older sheet's "open" never counts)
+            shown = ask(activity, feature, resume, cancelled);
         } catch (RuntimeException e) {
             shown = false;
         }
@@ -235,10 +235,11 @@ public final class SignInGate {
         return com.sketchware.ai.project.Demos.isDemo(p);
     }
 
-    private static void ask(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {
+    /** Shows the sheet; true once it is on screen. */
+    private static boolean ask(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {
         if (activity.isFinishing() || activity.isDestroyed()) {
-            // allow()'s catch is the one place that runs it when ask fails: nothing here
-            return;
+            // allow() runs the caller's cancel when nothing was shown: nothing here
+            return false;
         }
         AlertDialog previous = open;
         Runnable previousCancelled = openCancelled;
@@ -282,6 +283,7 @@ public final class SignInGate {
         open = dialog;
         openCancelled = cancelled;
         openOwner = new java.lang.ref.WeakReference<>(activity);
+        return true;
     }
 
     private static void openWindow(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {
@@ -309,7 +311,11 @@ public final class SignInGate {
             public void closed() {
                 if (done[0]) return;
                 done[0] = true;
-                if (cancelled != null) MAIN.post(cancelled);
+                // third review (LOW): not for a screen already gone (a re-created screen shares its token: the old
+                // screen's finish() would close the new one)
+                if (cancelled != null) MAIN.post(() -> {
+                    if (!activity.isFinishing() && !activity.isDestroyed()) cancelled.run();
+                });
             }
         });
     }

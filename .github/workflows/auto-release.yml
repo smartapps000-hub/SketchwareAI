@@ -74,8 +74,8 @@ jobs:
           NOTES="main/releases/${TAG}/RELEASE-NOTES.md"
           [ -f "$NOTES" ] || { printf 'Sketchware AI %s\n' "$TAG" > /tmp/notes.md; NOTES=/tmp/notes.md; }
           # "latest" (and Sketchware_AI_latest.apk) only for the newest version tag: a re-run for an older tag keeps it
-          NEWEST=$({ gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name'; echo "$TAG"; } \
-            | grep -E '^v[0-9]+(\.[0-9]+){1,3}$' | sort -V | tail -1)
+          TAGS=$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name')
+          NEWEST=$(printf '%s\n%s\n' "$TAGS" "$TAG" | grep -E '^v[0-9]+(\.[0-9]+){1,3}$' | sort -V | tail -1)
           LATEST=false; [ "$NEWEST" = "$TAG" ] || [ -z "$NEWEST" ] && LATEST=true
           echo "newest tag: $NEWEST, latest: $LATEST"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

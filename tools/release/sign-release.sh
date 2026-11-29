@@ -23,6 +23,8 @@ for f in "$KS" "$PASS" "$LINEAGE"; do
   case "$(cd "$(dirname "$f")" && pwd)/" in "$ROOT"/*) echo "refusing: $f is inside the repository" >&2; exit 2;; esac
 done
 unset JAVA_TOOL_OPTIONS
+# any failed step leaves no output APK behind
+trap 'rm -f "$OUT"' ERR
 "$BT/apksigner" sign --in "$IN" --out "$OUT" --alignment-preserved \
   --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
   --ks "$ROOT/testkey.keystore" --ks-key-alias testkey --ks-pass pass:testkey --key-pass pass:testkey \
@@ -35,7 +37,8 @@ PRIVATE=29377c7ef0105b25cc1ed51a281bb8279cb06fe8ed762485863c503081258f7c
 for sdk in 26 27 28 30 32 33 34 35 36; do
   got=$("$BT/apksigner" verify --min-sdk-version $sdk --max-sdk-version $sdk --print-certs "$OUT" 2>/dev/null | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}' || true)
   want=$PRIVATE; [ $sdk -lt 28 ] && want=$TEST
-  printf 'API %s: %s\n' "$sdk" "$got"
+  printf 'API %s: %s\n' "$sdk" "${got:-verify failed}"
   [ "$got" = "$want" ] || { echo "WRONG SIGNER for API $sdk (want $want)" >&2; rm -f "$OUT"; exit 3; }
 done
-"$BT/zipalign" -c -P 16 4 "$OUT" && echo "zipalign -P 16: ok"
+"$BT/zipalign" -c -P 16 4 "$OUT" || { echo "not 16 KB aligned" >&2; rm -f "$OUT"; exit 4; }
+echo "zipalign -P 16: ok"
