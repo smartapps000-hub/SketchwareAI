@@ -47,6 +47,17 @@ jobs:
           test -s "apk/Sketchware_AI_${TAG}.apk" || { echo "apk/Sketchware_AI_${TAG}.apk is not on binaries"; exit 1; }
           head -c 2 "apk/Sketchware_AI_${TAG}.apk" | grep -q PK || { echo "still an LFS pointer"; exit 1; }
           mkdir -p ../out
+          # never publish an APK the installed phones would not trust: Android 9+ must see the private release key
+          # (29377c7e…), Android 8.x the old test key (a40da80a…); see tools/release/sign-release.sh
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for sdk in 26 28 33 35; do
+            got=$("$BT/apksigner" verify --min-sdk-version $sdk --max-sdk-version $sdk --print-certs "apk/Sketchware_AI_${TAG}.apk" \
+              | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+            want=29377c7ef0105b25cc1ed51a281bb8279cb06fe8ed762485863c503081258f7c
+            [ "$sdk" -lt 28 ] && want=a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc
+            echo "API $sdk: $got"
+            [ "$got" = "$want" ] || { echo "wrong signer for API $sdk: not published"; exit 1; }
+          done
           cp "apk/Sketchware_AI_${TAG}.apk" "../out/Sketchware_AI_${TAG}.apk"
           cp "apk/Sketchware_AI_${TAG}.apk" ../out/Sketchware_AI_latest.apk
           (cd ../out && sha256sum Sketchware_AI_*.apk | tee SHA256SUMS)
@@ -62,12 +73,18 @@ jobs:
         run: |
           NOTES="main/releases/${TAG}/RELEASE-NOTES.md"
           [ -f "$NOTES" ] || { printf 'Sketchware AI %s\n' "$TAG" > /tmp/notes.md; NOTES=/tmp/notes.md; }
+          # "latest" (and Sketchware_AI_latest.apk) only for the newest version tag: a re-run for an older tag keeps it
+          NEWEST=$(gh api "repos/$GITHUB_REPOSITORY/tags" --paginate --jq '.[].name' | grep -E '^v[0-9]+(\.[0-9]+){1,3}$' \
+            | sort -V | tail -1)
+          LATEST=false; [ "$NEWEST" = "$TAG" ] || [ -z "$NEWEST" ] && LATEST=true
+          echo "newest tag: $NEWEST, latest: $LATEST"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" --latest
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" --latest=$LATEST
           else
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" \
-              --target main --latest
+              --target main --latest=$LATEST
           fi
-          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
-            "out/Sketchware_AI_${TAG}.apk" out/Sketchware_AI_latest.apk out/SHA256SUMS
+          FILES=("out/Sketchware_AI_${TAG}.apk" out/SHA256SUMS)
+          [ "$LATEST" = true ] && FILES+=(out/Sketchware_AI_latest.apk)
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${FILES[@]}"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring))'

@@ -126,16 +126,33 @@ public final class Tutorials {
         long now = System.currentTimeMillis();
         long at = p.getLong("feed_at", 0);
         if (key.equals(p.getString("feed_url", null)) && now - at < FEED_EVERY_MS && now >= at) return;
+        // review (MEDIUM): after a failed read, 30 minutes before the next try (not one request per resume)
+        long failed = p.getLong("feed_failed_at", 0);
+        if (now - failed < 30 * 60 * 1000L && now >= failed) return;
         fetching = true;
         Thread t = new Thread(() -> {
             try {
-                List<Video> course = c.playlistRssUrl == null ? new ArrayList<>() : parseFeed(get(c.playlistRssUrl));
+                // review (MEDIUM): a playlist that can't be read (404, private, YouTube busy) falls through to the
+                // channel's feed like an empty one
+                List<Video> course = new ArrayList<>();
+                boolean courseRead = false;
+                if (c.playlistRssUrl != null) {
+                    try {
+                        course = parseFeed(get(c.playlistRssUrl));
+                        courseRead = true;
+                    } catch (Exception ignored) {
+                        // the channel's feed stands in
+                    }
+                }
                 List<Video> videos = course;
                 if (course.isEmpty() && c.channelRssUrl != null) videos = sketchwareOnly(parseFeed(get(c.channelRssUrl)));
-                p.edit().putString("feed_url", key).putLong("feed_at", System.currentTimeMillis())
-                        .putString("feed", toJson(videos)).putInt("course_videos", course.size()).apply();
+                SharedPreferences.Editor e = p.edit().putString("feed_url", key).putLong("feed_at", System.currentTimeMillis())
+                        .putString("feed", toJson(videos));
+                // an unreadable playlist keeps what was known about it
+                if (courseRead) e.putInt("course_videos", course.size());
+                e.apply();
             } catch (Exception ignored) {
-                // offline or YouTube busy: the kept list stays, the next start tries again
+                p.edit().putLong("feed_failed_at", System.currentTimeMillis()).apply();
             } finally {
                 fetching = false;
             }
@@ -479,6 +496,14 @@ public final class Tutorials {
         if (p.getBoolean(key, false)) return;
         String url = link(activity, topic);
         if (url == null) return;
+        // review (LOW): after the screen's own content is set (a pill added before setContentView would be removed)
+        MAIN.post(() -> addReminder(activity, key, url, text));
+    }
+
+    private static void addReminder(Activity activity, String key, String url, String text) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
+        SharedPreferences p = prefs(activity);
+        if (p.getBoolean(key, false)) return;
         View root = activity.findViewById(android.R.id.content);
         if (!(root instanceof FrameLayout)) return;
         p.edit().putBoolean(key, true).apply();
@@ -510,9 +535,11 @@ public final class Tutorials {
         if (p.getBoolean("first_build_guide_shown", false)) return;
         String url = link(activity, "first_build");
         if (url == null) return;
-        p.edit().putBoolean("first_build_guide_shown", true).apply();
-        sheet(activity, "Your first app is built!", "Install it, then watch what to do next: change screens, add "
-                + "blocks, export it.", "▶ Watch: after your first build", url, false);
+        // review (LOW): counted as shown only once it is on screen
+        if (sheet(activity, "Your first app is built!", "Install it, then watch what to do next: change screens, add "
+                + "blocks, export it.", "▶ Watch: after your first build", url, false) != null) {
+            p.edit().putBoolean("first_build_guide_shown", true).apply();
+        }
     }
 
     /** After an exported APK or AAB (the first time only): the "Next Step Tutorial" card with Subscribe. */
@@ -521,9 +548,10 @@ public final class Tutorials {
         if (p.getBoolean("next_step_shown", false)) return;
         String url = link(activity, "next_step");
         if (url == null) return;
-        p.edit().putBoolean("next_step_shown", true).apply();
-        sheet(activity, "Next step tutorial", "Your app is exported. Next: publish it, add a store listing, and grow "
-                + "it. Watch the next lesson.", "▶ Watch the next step", url, true);
+        if (sheet(activity, "Next step tutorial", "Your app is exported. Next: publish it, add a store listing, and grow "
+                + "it. Watch the next lesson.", "▶ Watch the next step", url, true) != null) {
+            p.edit().putBoolean("next_step_shown", true).apply();
+        }
     }
 
     static AlertDialog sheet(Activity activity, String title, String text, String action, String url, boolean subscribe) {

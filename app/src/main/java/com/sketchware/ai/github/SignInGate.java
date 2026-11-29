@@ -67,8 +67,9 @@ public final class SignInGate {
     }
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** One sheet at a time. */
+    /** One sheet at a time, and what its caller does when it closes without a sign-in. */
     private static AlertDialog open;
+    private static Runnable openCancelled;
 
     private SignInGate() {
     }
@@ -115,7 +116,8 @@ public final class SignInGate {
         try {
             ask(activity, feature, resume, cancelled);
         } catch (RuntimeException e) {
-            // the screen is going away: nothing shown, nothing done
+            // review (LOW): nothing could be shown: the caller's "closed without signing in" path (never left ungated)
+            if (cancelled != null) cancelled.run();
             return false;
         }
         return false;
@@ -132,12 +134,15 @@ public final class SignInGate {
         int own = 0;
         if (feature == Feature.NEW_PROJECT || feature == Feature.RUN || feature == Feature.EXPORT) {
             String firstId = null;
+            java.util.Map<String, java.util.HashMap<String, Object>> known = listData();
             for (String id : projectIds()) {
-                if (isDemo(id)) continue;
+                if (isDemo(id, known)) {
+                    if (id.equals(scId)) demo = true;
+                    continue;
+                }
                 own++;
                 if (firstId == null || Long.parseLong(id) < Long.parseLong(firstId)) firstId = id;
             }
-            demo = scId != null && isDemo(scId);
             first = scId != null && scId.equals(firstId);
         }
         return needed(feature, false, true, own, demo, first);
@@ -146,6 +151,9 @@ public final class SignInGate {
     /** Sign-in can work right now (see the class comment). */
     static boolean canSignIn(Context app) {
         if (!SignatureGuard.trusted() || AuthGuard.isUnavailable() || !TokenStore.supported()) return false;
+        // review (MEDIUM): GitHub must have answered in this run (app-control read from it), not only Android's
+        // "validated" network: a blocked github.com, an outage or a captive portal never locks anything
+        if (!AppControl.fetchedOnline()) return false;
         AppControl.Config config = AppControl.cached(app);
         if (config != null && !config.signInGates) return false;
         return online(app);
@@ -177,22 +185,54 @@ public final class SignInGate {
         return out;
     }
 
-    private static boolean isDemo(String scId) {
-        java.util.HashMap<String, Object> p = new java.util.HashMap<>();
-        p.put("sc_id", scId);
-        // the mark is enough here (a demo made by v2.0.3 / v2.0.4 has none: then it counts as the user's own)
+    /** Home's last project list (name and package of each project), keyed by id; empty before Home has read it. */
+    private static java.util.Map<String, java.util.HashMap<String, Object>> listData() {
+        java.util.Map<String, java.util.HashMap<String, Object>> out = new java.util.HashMap<>();
+        java.util.List<java.util.HashMap<String, Object>> list = a.a.a.GC.lastList();
+        if (list != null) for (java.util.HashMap<String, Object> p : list) out.put(String.valueOf(p.get("sc_id")), p);
+        return out;
+    }
+
+    /**
+     * review (MEDIUM): a demo made by v2.0.3 / v2.0.4 has no mark: Demos.isDemo then needs the project's name and
+     * package (Home's list, else the project's own list file).
+     */
+    private static boolean isDemo(String scId, java.util.Map<String, java.util.HashMap<String, Object>> known) {
+        java.util.HashMap<String, Object> p = known.get(scId);
+        if (p == null) {
+            p = new java.util.HashMap<>();
+            p.put("sc_id", scId);
+            File mark = new File(android.os.Environment.getExternalStorageDirectory(), ".sketchware/data/" + scId + "/"
+                    + com.sketchware.ai.project.Demos.MARK);
+            if (!mark.isFile()) {
+                try {
+                    java.util.HashMap<String, Object> read = a.a.a.lC.b(scId);
+                    if (read != null) p = read;
+                } catch (RuntimeException ignored) {
+                    // unreadable: counted as the user's own
+                }
+            }
+        }
         return com.sketchware.ai.project.Demos.isDemo(p);
     }
 
     private static void ask(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {
-        if (activity.isFinishing() || activity.isDestroyed()) return;
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            if (cancelled != null) cancelled.run();
+            return;
+        }
         AlertDialog previous = open;
+        Runnable previousCancelled = openCancelled;
+        open = null;
+        openCancelled = null;
         if (previous != null && previous.isShowing()) {
             try {
                 previous.setOnDismissListener(null);
                 previous.dismiss();
             } catch (RuntimeException ignored) {
             }
+            // review (LOW): the replaced sheet's caller hears that it closed (an Export screen behind it closes)
+            if (previousCancelled != null) previousCancelled.run();
         }
         ScrollView scroll = new ScrollView(activity);
         final boolean[] toWindow = {false};
@@ -205,15 +245,22 @@ public final class SignInGate {
         AlertDialog dialog = new ObAlertBuilder(activity, R.style.SketchwareAI_GlassAlertDialog).setView(scroll).create();
         made[0] = dialog;
         dialog.setOnDismissListener(d -> {
-            if (open == dialog) open = null;
+            if (open == dialog) {
+                open = null;
+                openCancelled = null;
+            }
             if (!toWindow[0] && cancelled != null) cancelled.run();
         });
         open = dialog;
+        openCancelled = cancelled;
         dialog.show();
     }
 
     private static void openWindow(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {
-        if (activity.isFinishing() || activity.isDestroyed()) return;
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            if (cancelled != null) cancelled.run();
+            return;
+        }
         final boolean[] done = {false};
         GitHubInAppAuthDialog.show(activity, new GitHubInAppAuthDialog.Done() {
             @Override

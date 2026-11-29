@@ -28,6 +28,8 @@ public final class UsersCounter {
     static final long DAY_MS = 24L * 60 * 60 * 1000;
     static final long COUNT_EVERY_MS = 6L * 60 * 60 * 1000;
     private static volatile boolean sending;
+    /** review (MEDIUM): a generic User-Agent (Android's default names the phone's model and build). */
+    static final String AGENT = "SketchwareAI/" + com.sketchware.remod.BuildConfig.VERSION_CODE;
 
     private UsersCounter() {
     }
@@ -103,6 +105,8 @@ public final class UsersCounter {
         SharedPreferences p = prefs(app);
         String url = Tutorials.creator(app).analyticsUrl;
         long[] kept = {p.getLong("count", -1), p.getLong("today", -1)};
+        // review (MEDIUM): nothing at all goes to the counter (not even the read) unless the user said yes
+        if (!Boolean.TRUE.equals(consent(app))) return kept;
         long at = p.getLong("count_at", 0);
         long now = System.currentTimeMillis();
         if (url != null && (now - at > COUNT_EVERY_MS || now < at)) {
@@ -179,6 +183,7 @@ public final class UsersCounter {
         conn.setRequestMethod("POST");
         conn.setDoOutput(true);
         conn.setRequestProperty("Content-Type", "application/json");
+        conn.setRequestProperty("User-Agent", AGENT);
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         conn.setFixedLengthStreamingMode(bytes.length);
         try {
@@ -195,6 +200,7 @@ public final class UsersCounter {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(10000);
         conn.setReadTimeout(15000);
+        conn.setRequestProperty("User-Agent", AGENT);
         try {
             if (conn.getResponseCode() != 200) throw new java.io.IOException("HTTP " + conn.getResponseCode());
             InputStream in = conn.getInputStream();

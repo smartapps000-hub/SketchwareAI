@@ -20,6 +20,9 @@ record is `engineering/v2.1.7-verification.md`.
   can't use the GitHub token and gets no in-app updates. Android 8.0-8.1 read only the older v2 signature, which stays the
   old key so installed versions update there too.
 - Your GitHub sign-in stays across the update (it is tied to the first certificate, which hasn't changed).
+- What it can't stop, said plainly: on Android 8.0-8.1 a copy re-signed with the old public key still passes (that
+  Android reads only the old signature); a "signature killer" that patches the app's own package-manager answers inside a
+  modified copy can make any check pass; a copy whose code was changed to skip the check passes too.
 
 ## One free project, then a free sign-in
 

@@ -175,6 +175,13 @@ public final class AppControl {
             String sha = DeviceFlow.string(o, "update_sha256");
             c.updateSha256 = sha != null && sha.trim().toLowerCase(java.util.Locale.ROOT).matches("[0-9a-f]{64}")
                     ? sha.trim().toLowerCase(java.util.Locale.ROOT) : null;
+            if (c.updateSha256 == null) {
+                // v2.1.7 review (LOW): without a SHA-256 the link opens in the browser unchecked: GitHub links only then
+                c.updateUrls.removeIf(link -> safeUrl(link) == null);
+                if (c.updateUrl != null && safeUrl(c.updateUrl) == null) {
+                    c.updateUrl = c.updateUrls.isEmpty() ? null : c.updateUrls.get(0);
+                }
+            }
             if (o.has("latest_version_code") && o.get("latest_version_code").isJsonPrimitive()) {
                 c.latestVersionCode = o.get("latest_version_code").getAsInt();
             }

@@ -263,6 +263,12 @@ public class GC extends DA implements View.OnClickListener {
             });
     /** v2.1.2: the list as last read in this process (shown at once while it is read again). */
     private static volatile ArrayList<HashMap<String, Object>> LAST_LIST;
+
+    /** v2.1.7: a copy of Home's last project list (the sign-in gate tells demos from own projects), or null. */
+    public static ArrayList<HashMap<String, Object>> lastList() {
+        ArrayList<HashMap<String, Object>> list = LAST_LIST;
+        return list == null ? null : new ArrayList<>(list);
+    }
     private int loadGeneration;
 
     /** v2.1.2: what a(boolean) did after reading the list, on the main thread with the list read. */

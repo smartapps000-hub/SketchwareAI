@@ -252,6 +252,9 @@
                 <data android:host="github.com" />
                 <data android:host="raw.githubusercontent.com" />
                 <data android:pathPattern="/.*\\.swb" />
+                <data android:pathPattern="/.*\\..*\\.swb" />
+                <data android:pathPattern="/.*\\..*\\..*\\.swb" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.swb" />
             </intent-filter>
         </activity>
         <activity

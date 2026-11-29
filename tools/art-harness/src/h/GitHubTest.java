@@ -2228,8 +2228,8 @@ public final class GitHubTest {
                         && ((long[]) call(users217, "parseCount", "not json"))[0] == -1
                         && "Counting…".equals(call(users217, "label", (Object) new long[]{-1, -1})),
                 call(users217, "label", counts217));
-        check("v2.1.7: update links: GitHub, a Cloudflare R2 bucket or aitechapp.in (the SHA-256 still decides); "
-                        + "anything else refused",
+        check("v2.1.7: update links: GitHub, a Cloudflare R2 bucket or aitechapp.in (the SHA-256 still decides; "
+                        + "without a SHA-256 GitHub links only); anything else refused",
                 Boolean.TRUE.equals(call(control, "updateHostAllowed", "release-assets.githubusercontent.com"))
                         && Boolean.TRUE.equals(call(control, "updateHostAllowed", "pub-123.r2.dev"))
                         && Boolean.TRUE.equals(call(control, "updateHostAllowed", "downloads.aitechapp.in"))
@@ -2240,7 +2240,12 @@ public final class GitHubTest {
                         "https://pub-123.r2.dev/Sketchware_AI_v2.1.7.apk"))
                         && call(control, "updateUrl", "http://pub-123.r2.dev/a.apk") == null
                         && call(control, "updateUrl", "https://github.com/someone-else/x/raw/a.apk") == null
-                        && call(control, "updateUrl", "https://evil.example/a.apk") == null, null);
+                        && call(control, "updateUrl", "https://evil.example/a.apk") == null
+                        && ((java.util.List<?>) get(call(control, "parse", "{\"update_urls\":[\"https://pub-1.r2.dev/a.apk\","
+                        + "\"https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/x.apk\"]}"), "updateUrls")).size() == 1
+                        && ((java.util.List<?>) get(call(control, "parse", "{\"update_urls\":[\"https://pub-1.r2.dev/a.apk\","
+                        + "\"https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/x.apk\"],\"update_sha256\":\""
+                        + "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}"), "updateUrls")).size() == 2, null);
         Class<?> link217 = c("com.sketchware.ai.github.GitHubLinkActivity");
         check("v2.1.7: aitechapp.in/import links import GitHub links only (?url= or ?repo=), nothing else",
                 "https://github.com/octocat/SketchwareAI-Demo".equals(call(link217, "siteLink", "/import", null, "octocat/SketchwareAI-Demo"))

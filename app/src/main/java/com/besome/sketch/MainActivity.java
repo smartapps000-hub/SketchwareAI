@@ -282,7 +282,8 @@ public class MainActivity extends BasePermissionAppCompatActivity implements Vie
             Uri data = getIntent().getData();
             if (data != null) {
                 // TODO: Progress indicator while restoring project, possibly from background + notifications
-                new SingleCopyAsyncTask(data, this, new CallBackTask() {
+                // v2.1.7 review (LOW): a .swb opened from another app is an import: a sign-in first, the copy after it
+                Runnable importOpened = () -> new SingleCopyAsyncTask(data, this, new CallBackTask() {
                     @Override
                     public void onCopyPreExecute() {
                     }
@@ -315,6 +316,10 @@ public class MainActivity extends BasePermissionAppCompatActivity implements Vie
                         }
                     }
                 }).execute(data);
+                if (com.sketchware.ai.github.SignInGate.allow(this, com.sketchware.ai.github.SignInGate.Feature.IMPORT,
+                        null, importOpened, null)) {
+                    importOpened.run();
+                }
             }
         } else if (hasStorageAccess && !LegacyProjectMigrator.shouldOffer(this)
                 && !ConfigActivity.isSettingEnabled(ConfigActivity.SETTING_SKIP_MAJOR_CHANGES_REMINDER)) {
