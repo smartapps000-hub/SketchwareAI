@@ -14,9 +14,14 @@ real() { sed -e 's/^import com\.sketchware\.remod\.R;/import pz.render.R;/' \
 mkdir -p $J/com/sketchware/ai/guide
 for f in Creator Tutorials UsersCounter; do real $SRC/java/com/sketchware/ai/guide/$f.java $J/com/sketchware/ai/guide/$f.java; done
 real $SRC/java/com/sketchware/ai/github/SignInGate.java $G/SignInGate.java
+# the gate's facts outside the sheet: Home's list, the list file reader, the window-less base as its screen type
+sed -i -e 's/a\.a\.a\.GC\.lastList()/null/; s/a\.a\.a\.lC\.b(scId)/null/' \
+  -e 's/java\.lang\.ref\.WeakReference<Activity>/java.lang.ref.WeakReference<com.besome.sketch.lib.base.BaseAppCompatActivity>/g' \
+  -e 's/        Activity previousOwner = /        com.besome.sketch.lib.base.BaseAppCompatActivity previousOwner = /' -e 's/com\.sketchware\.ai\.project\.Demos\.MARK/"demo.json"/' $G/SignInGate.java
 # BlockGuide (copied by setup_v215.sh) hands its screen to the watch pill: the window-less base here
 sed -i 's/android\.app\.Activity/com.besome.sketch.lib.base.BaseAppCompatActivity/g' $U/BlockGuide.java
 # the stand-ins: what the real classes read
+grep -q "fetchedOnline" $G/AppControl.java || sed -i 's/    public static Config CONFIG;/&\n    public static boolean fetchedOnline() { return true; }/' $G/AppControl.java
 grep -q "public com.sketchware.ai.guide.Creator creator" $G/AppControl.java || sed -i 's/public int latestVersionCode; public String latestVersionName; public String comingSoon = "";/& public boolean signInGates = true; public com.sketchware.ai.guide.Creator creator = com.sketchware.ai.guide.Creator.defaults();/' $G/AppControl.java
 cat > $G/AuthGuard.java <<'X'
 package com.sketchware.ai.github;
