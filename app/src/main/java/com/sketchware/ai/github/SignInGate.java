@@ -40,22 +40,23 @@ public final class SignInGate {
 
     /** What the user is doing (the sheet's words). */
     public enum Feature {
+        // v2.1.8 (owner's 29 Nov directive): "100% free", "advanced feature" (never "pro": nothing is paid)
         NEW_PROJECT("create another project", "Your first project is free without an account. Sign in with GitHub "
-                + "(free) to create more."),
-        RUN("run this project", "Your first project runs without an account. Sign in with GitHub (free) to run your "
-                + "other projects."),
-        EXPORT("export this project", "Your first project exports without an account. Sign in with GitHub (free) to "
-                + "export your other projects."),
-        LIBRARIES("use the Library Manager", "Libraries are a pro feature: sign in with GitHub (free) to add and "
-                + "manage them."),
-        CUSTOM_COMPONENTS("make custom components", "Custom components are a pro feature: sign in with GitHub (free) "
-                + "to make them."),
-        JSON_BLOCKS("use the JSON blocks", "The JSON power pack is a pro feature: sign in with GitHub (free) to use its "
-                + "blocks. The demos keep working."),
-        GITHUB_BLOCKS("use the GitHub blocks", "The GitHub blocks are a pro feature: sign in with GitHub (free) to use "
-                + "them. The demos keep working."),
+                + "(100% free) to create more."),
+        RUN("run this project", "Your first project runs without an account. Sign in with GitHub (100% free) to run "
+                + "your other projects."),
+        EXPORT("export this project", "Your first project exports without an account. Sign in with GitHub (100% free) "
+                + "to export your other projects."),
+        LIBRARIES("use the Library Manager", "Libraries are an advanced feature: sign in with GitHub (100% free) to add "
+                + "and manage them."),
+        CUSTOM_COMPONENTS("make custom components", "Custom components are an advanced feature: sign in with GitHub "
+                + "(100% free) to make them."),
+        JSON_BLOCKS("use the JSON blocks", "The JSON Power Pack is an advanced feature: sign in with GitHub (100% free) "
+                + "to use its blocks. The demos keep working."),
+        GITHUB_BLOCKS("use the GitHub blocks", "The GitHub blocks are an advanced feature: sign in with GitHub (100% "
+                + "free) to use them. The demos keep working."),
         IMPORT("import a project", "Importing a project (.swb file, GitHub backup or link) needs a sign-in with GitHub "
-                + "(free). The built-in demos don't.");
+                + "(100% free). The built-in demos don't.");
 
         public final String action;
         public final String why;
@@ -168,13 +169,18 @@ public final class SignInGate {
 
     /** Sign-in can work right now (see the class comment). */
     static boolean canSignIn(Context app) {
+        if (!signInWorks(app)) return false;
+        AppControl.Config config = AppControl.cached(app);
+        return config == null || config.signInGates;
+    }
+
+    /** v2.1.8: signing in can work right now (the gates' switch aside: the welcome sheet asks whatever it says). */
+    static boolean signInWorks(Context app) {
         if (!SignatureGuard.trusted() || AuthGuard.isUnavailable() || !TokenStore.supported()) return false;
         // review (MEDIUM): GitHub must have answered in this run (app-control read from it), not only Android's
         // "validated" network: a blocked github.com, an outage or a captive portal never locks anything
         if (!AppControl.fetchedOnline()) return false;
         if (android.os.SystemClock.elapsedRealtime() < standAsideUntil) return false;
-        AppControl.Config config = AppControl.cached(app);
-        if (config != null && !config.signInGates) return false;
         return online(app);
     }
 
@@ -326,14 +332,16 @@ public final class SignInGate {
         LinearLayout content = new LinearLayout(activity);
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(v.dp(20), v.dp(8), v.dp(20), v.dp(8));
-        content.addView(v.header(R.drawable.ob_ic_github, "Sign in to " + feature.action, "Free · your GitHub account"));
+        // v2.1.8 (owner's wording): "100% Free — Unlock Advanced Features"
+        content.addView(v.header(R.drawable.ob_ic_github, "100% Free — Unlock Advanced Features",
+                "Sign in with GitHub to " + feature.action));
         TextView why = v.line(feature.why, false);
         why.setTextColor(v.color(R.color.ob_text));
         content.addView(why, v.full(-1, 14));
         TextView after = v.line("After signing in, it goes on by itself. Your projects stay on this phone.", false);
         after.setTextSize(13);
         content.addView(after, v.full(-1, 8));
-        TextView signIn = v.pill("Sign in with GitHub", true, true, go);
+        TextView signIn = v.pill("Sign In (100% Free)", true, true, go);
         signIn.setGravity(Gravity.CENTER);
         content.addView(signIn, v.full(52, 18));
         content.addView(v.glassPill("Not now", true, later), v.full(48, 10));

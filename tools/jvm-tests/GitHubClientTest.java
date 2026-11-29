@@ -99,6 +99,20 @@ public class GitHubClientTest {
         check("token after authorization_pending + slow_down", "gho_fake_token_123".equals(token), token);
         check("waits the interval, then interval + 5 after slow_down", sleeps.equals(java.util.Arrays.asList(5000L, 5000L, 10000L)), sleeps);
         check("device requests carry client_id and grant type, no client secret", fake.formsOk, fake.formProblems);
+        // v2.1.8: the 8-hour token renewed with its refresh token (no client secret: device-flow tokens)
+        DeviceFlow.Poll renewed = DeviceFlow.refresh("Iv1.testclient", "ghr_1");
+        DeviceFlow.Poll busyRenew = DeviceFlow.refresh("Iv1.testclient", "ghr_busy");
+        DeviceFlow.Poll deadRenew = DeviceFlow.refresh("Iv1.testclient", "ghr_used");
+        check("v2.1.8: refresh: POST client_id + grant_type=refresh_token + refresh_token (nothing else, no secret, no "
+                        + "Authorization); the new token, refresh token and lifetimes read; a 502 is no answer; "
+                        + "bad_refresh_token read as GitHub's error",
+                "ghu_2".equals(renewed.token) && "ghr_2".equals(renewed.refreshToken) && renewed.expiresIn == 28800
+                        && renewed.refreshExpiresIn == 15811200 && busyRenew.token == null && busyRenew.httpCode == 502
+                        && busyRenew.error == null && deadRenew.token == null && "bad_refresh_token".equals(deadRenew.error)
+                        && fake.refreshForms.size() == 3 && fake.refreshForms.get(0).equals(
+                        "{client_id=Iv1.testclient, grant_type=refresh_token, refresh_token=ghr_1}")
+                        && fake.formsOk && !fake.webSawAuthorization,
+                renewed.token + " " + busyRenew.httpCode + " " + deadRenew.error + " " + fake.refreshForms);
         check("no Authorization header ever sent to github.com", !fake.webSawAuthorization, null);
         fake.mode = "disabled";
         try {
@@ -983,6 +997,7 @@ public class GitHubClientTest {
         int polls;
         boolean formsOk = true;
         final List<String> formProblems = new ArrayList<>();
+        final List<String> refreshForms = new ArrayList<>();
         boolean webSawAuthorization;
         boolean apiAuthorizedAll = true;
         final List<String> apiUnauthorized = new ArrayList<>();
@@ -1083,6 +1098,17 @@ public class GitHubClientTest {
                     if (!"repo user:email user:follow".equals(form.get("scope"))) formProblems.add("scope " + form.get("scope"));
                     return new Object[]{200, "{\"device_code\":\"dc-1\",\"user_code\":\"WDJB-MJHT\",\"verification_uri\":"
                             + "\"https://github.com/login/device\",\"expires_in\":900,\"interval\":5}"};
+                }
+                if (target.equals("/web/login/oauth/access_token") && "refresh_token".equals(form.get("grant_type"))) {
+                    // v2.1.8: renewing an 8-hour token: client id, grant type and the refresh token only
+                    refreshForms.add(new java.util.TreeMap<>(form).toString());
+                    if ("ghr_1".equals(form.get("refresh_token"))) {
+                        return new Object[]{200, "{\"access_token\":\"ghu_2\",\"expires_in\":28800,\"refresh_token\":\"ghr_2\","
+                                + "\"refresh_token_expires_in\":15811200,\"token_type\":\"bearer\",\"scope\":\"\"}"};
+                    }
+                    if ("ghr_busy".equals(form.get("refresh_token"))) return new Object[]{502, "<html>Bad gateway</html>"};
+                    return new Object[]{200, "{\"error\":\"bad_refresh_token\",\"error_description\":\"The refresh token "
+                            + "passed is incorrect or expired.\"}"};
                 }
                 if (target.equals("/web/login/oauth/access_token")) {
                     if (!"dc-1".equals(form.get("device_code")) || !"urn:ietf:params:oauth:grant-type:device_code".equals(form.get("grant_type"))) {

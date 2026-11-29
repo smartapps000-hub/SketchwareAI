@@ -32,6 +32,9 @@
   "youtube_channel_rss_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ3CJgGZfWunvRcegqX0Xtg",
   "whatsapp_channel_url": "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E",
   "website_url": "https://aitechapp.in",
-  "analytics_url": "",
+  "install_ping_url": "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin",
+  "stats_url": "https://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json",
+  "share_url": "https://aitechapp.in",
+  "share_text": "Sketchware AI: build real Android apps on your phone with blocks (Material 3, API 37, GitHub backups). 100% free. Download: {url}",
   "tutorials": {}
 }

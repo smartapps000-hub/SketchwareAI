@@ -215,16 +215,18 @@ public class SettingsActivity extends BaseAppCompatActivity {
                     "The full course playlist on YouTube", x -> com.sketchware.ai.guide.Tutorials.open(this,
                             c.playlistUrl())), v.full(-1, 8));
         }
-        box.addView(v.actionCard(R.drawable.ob_ic_share, "Share Sketchware AI", "The APK link, YouTube and WhatsApp in "
+        box.addView(v.actionCard(R.drawable.ob_ic_share, "Share Sketchware AI", "The website, YouTube and WhatsApp in "
                 + "one message", x -> share()), v.full(-1, 8));
         return box;
     }
 
-    /** One message: what it is, the APK link (app-control's update link, else the repository), YouTube, WhatsApp. */
+    /**
+     * One message: what it is, the download page (app-control's {@code share_url}, aitechapp.in by default: v2.1.8, the
+     * owner's directive "never show raw GitHub URLs"), YouTube, WhatsApp.
+     */
     private void share() {
-        AppControl.Config config = AppControl.cached(this);
         com.sketchware.ai.guide.Creator c = com.sketchware.ai.guide.Tutorials.creator(this);
-        String text = shareText(config == null ? null : config.updateUrl, c.channelPage(), c.whatsappChannelUrl);
+        String text = shareText(c.shareText, c.shareUrl, c.channelPage(), c.whatsappChannelUrl);
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
                 .putExtra(Intent.EXTRA_SUBJECT, "Sketchware AI");
         try {
@@ -234,17 +236,26 @@ public class SettingsActivity extends BaseAppCompatActivity {
         }
     }
 
-    /** The share message (pure, for the tests). */
-    static String shareText(String apkUrl, String channelUrl, String whatsappUrl) {
-        StringBuilder b = new StringBuilder("Sketchware AI: build real Android apps on your phone with blocks "
-                + "(Material 3, API 37, GitHub backups).\n\nDownload the APK: ");
-        b.append(apkUrl != null ? apkUrl : "https://github.com/smartapps000-hub/SketchwareAI");
+    /** The share message (pure, for the tests): app-control's words (else the app's own), then the links. */
+    static String shareText(String words, String siteUrl, String channelUrl, String whatsappUrl) {
+        String site = siteUrl != null ? siteUrl : com.sketchware.ai.guide.Creator.DEFAULT_WEBSITE;
+        StringBuilder b = new StringBuilder();
+        if (words != null && words.contains("{url}")) {
+            b.append(words.replace("{url}", site));
+        } else {
+            b.append(words != null ? words : "Sketchware AI: build real Android apps on your phone with blocks "
+                    + "(Material 3, API 37, GitHub backups). 100% free.");
+            b.append("\n\nDownload: ").append(site);
+        }
         b.append("\nTutorials on YouTube: ").append(channelUrl);
         if (whatsappUrl != null) b.append("\nWhatsApp channel: ").append(whatsappUrl);
         return b.toString();
     }
 
-    /** v2.1.7: "App Users" (the counter's last answer) and the switch for being counted. */
+    /**
+     * v2.1.7: "App Users" (the counter's last answer) and the switch for being counted; v2.1.8: GitHub's download count
+     * of the app-stats file, counted once per phone, on unless switched off here.
+     */
     private View usersCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -258,14 +269,21 @@ public class SettingsActivity extends BaseAppCompatActivity {
         label.setTypeface(v.bold());
         GitHubViews.oneLine(label);
         top.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView count = badge(com.sketchware.ai.guide.UsersCounter.label(com.sketchware.ai.guide.UsersCounter.count(this,
-                () -> runOnUiThread(this::build))), true);
+        long[] n = com.sketchware.ai.guide.UsersCounter.count(this, () -> runOnUiThread(this::build));
+        // v2.1.8: the badge holds the users only (the label stays whole at font 1.3); the APK downloads go below
+        TextView count = badge(com.sketchware.ai.guide.UsersCounter.label(new long[]{n[0], -1}), true);
         top.addView(count, new LinearLayout.LayoutParams(-2, v.dp(26)));
         card.addView(top);
-        android.widget.CheckBox me = v.checkBox("Count this phone (a random number once a day: no account, no projects)",
-                Boolean.TRUE.equals(com.sketchware.ai.guide.UsersCounter.consent(this)));
+        if (n[0] >= 0 && n[1] >= 0) {
+            TextView downloads = v.line(String.format(java.util.Locale.US, "%,d", n[1])
+                    + (n[1] == 1 ? " APK download" : " APK downloads") + " of the newest version · counted by GitHub", false);
+            downloads.setTextSize(13);
+            card.addView(downloads, v.full(-1, 4));
+        }
+        android.widget.CheckBox me = v.checkBox("Count this phone once (one download of a 1-byte file from GitHub: no "
+                + "account, no id, no projects)", com.sketchware.ai.guide.UsersCounter.enabled(this));
         me.setOnCheckedChangeListener((b, on) -> {
-            com.sketchware.ai.guide.UsersCounter.setConsent(this, on);
+            com.sketchware.ai.guide.UsersCounter.setEnabled(this, on);
             build();
         });
         card.addView(me, v.full(-1, 4));
@@ -377,15 +395,17 @@ public class SettingsActivity extends BaseAppCompatActivity {
         version.setTypeface(v.bold());
         GitHubViews.oneLine(version);
         top.addView(version, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView update = null;
         if (newer) {
             String name = config.latestVersionName != null ? config.latestVersionName : "the new version";
-            TextView update = v.smallPill("Update to " + name, true, true, x -> AppUpdater.start(this, config));
+            update = v.smallPill("Update to " + name, true, true, x -> AppUpdater.start(this, config));
             GitHubViews.oneLine(update);
-            top.addView(update, new LinearLayout.LayoutParams(-2, v.dp(34)));
         } else {
             top.addView(badge(config == null ? "Not checked yet" : "Latest", config != null), new LinearLayout.LayoutParams(-2, v.dp(26)));
         }
         card.addView(top);
+        // v2.1.8 (render at 360 dp, font 1.3: "Sketchware …" beside the pill): the Update pill on its own row
+        if (update != null) card.addView(update, v.full(40, 8));
         String build = "Build " + com.sketchware.remod.BuildConfig.VERSION_NAME + " (" + com.sketchware.remod.BuildConfig.VERSION_CODE + "). ";
         TextView note = v.line(build + (newer ? "Downloaded in the app and checked (SHA-256) before Android's installer opens."
                 : config == null ? "Checked at the next start with a network." : "You have the newest version."), false);
@@ -425,7 +445,8 @@ public class SettingsActivity extends BaseAppCompatActivity {
     private TextView title(String text) {
         TextView t = new TextView(this, null, 0, R.style.Ob_Text_Title);
         t.setText(text);
-        GitHubViews.oneLine(t);
+        // v2.1.8 (render at 360 dp, font 1.3: "Sketchware Pro community (le…"): a heading wraps, never cut
+        t.setMaxLines(2);
         return t;
     }
 

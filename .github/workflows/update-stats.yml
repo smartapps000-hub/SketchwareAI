@@ -1,0 +1,119 @@
+# v2.1.8 (owner's 29 Nov directive "100% GitHub-native counter": no Firebase, no Cloudflare, no server of ours):
+# "App Users" is GitHub's own download count of one public 1-byte file, install.bin on the `app-stats` release. Each
+# phone downloads it once (the app keeps a SHA-256 of ANDROID_ID + a salt on the phone only, and sends nothing else).
+# This workflow, hourly, after a release and by hand:
+#   1. makes sure the `app-stats` release (a pre-release, never "latest") and its install.bin exist;
+#   2. reads the download counts with GitHub's API: install.bin = total_users, the APK assets per version;
+#   3. publishes stats.json and the dashboard (tools/stats/index.html) on the `gh-pages` branch: the app reads
+#      raw.githubusercontent.com/<repo>/gh-pages/stats.json; with GitHub Pages switched on for gh-pages the dashboard
+#      is at https://smartapps000-hub.github.io/SketchwareAI/ (a commit only when a count changed);
+#   4. writes "Total App Users: N" into the newest version's release notes (between <!-- app-users --> marks).
+# The README shows the number through a badge that reads stats.json (no hourly commits on main).
+name: Update app stats
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Make sure the app-stats release and its 1-byte install.bin exist
+        run: |
+          printf '\001' > install.bin
+          if ! gh release view app-stats --repo "$REPO" >/dev/null 2>&1; then
+            gh release create app-stats install.bin --repo "$REPO" --title "App stats (do not delete)" \
+              --notes "Sketchware AI counts its users here: every phone downloads install.bin once (one public 1-byte file; nothing is sent to anyone). Deleting this release or its file resets the count." \
+              --prerelease --latest=false
+          elif ! gh release view app-stats --repo "$REPO" --json assets --jq '.assets[].name' | grep -qx install.bin; then
+            gh release upload app-stats install.bin --repo "$REPO"
+          fi
+
+      - name: Read the download counts
+        run: |
+          gh api "repos/$REPO/releases?per_page=100" --paginate \
+            --jq '.[] | {tag_name, draft, prerelease, assets: [.assets[] | {name, download_count}]}' | jq -s . > releases.json
+          # no release yet: gh prints GitHub's 404 body on stdout, so the answer counts only when it is a version tag
+          LATEST_TAG=$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>/dev/null) || LATEST_TAG=
+          echo "$LATEST_TAG" | grep -Eq '^v[0-9]+(\.[0-9]+){1,3}$' || LATEST_TAG=
+          echo "LATEST_TAG=$LATEST_TAG" >> "$GITHUB_ENV"
+          jq --arg latest "$LATEST_TAG" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
+            def apk: [.assets[] | select(.name | endswith(".apk")) | .download_count] | add // 0;
+            {
+              total_users: ([.[] | select(.tag_name == "app-stats") | .assets[] | select(.name == "install.bin")
+                             | .download_count] | add // 0),
+              latest_version: $latest,
+              latest_apk_downloads: ([.[] | select(.tag_name == $latest) | apk] | add // 0),
+              total_apk_downloads: ([.[] | select(.tag_name | test("^v[0-9]")) | apk] | add // 0),
+              versions: [.[] | select(.tag_name | test("^v[0-9]")) | select(.draft | not)
+                         | {version: .tag_name, apk_downloads: apk}],
+              updated_at: $at
+            }' releases.json > stats.json
+          cat stats.json
+
+      - name: Dashboard template from main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+          lfs: false
+          sparse-checkout: tools/stats
+
+      - name: Publish stats.json and the dashboard on gh-pages
+        run: |
+          git init -q pages
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git fetch -q --depth 1 origin gh-pages; then
+            git checkout -q -b gh-pages FETCH_HEAD
+          else
+            git checkout -q --orphan gh-pages
+          fi
+          cp ../main/tools/stats/index.html index.html
+          touch .nojekyll
+          OLD=none
+          if [ -f stats.json ]; then OLD=$(jq -c 'del(.updated_at)' stats.json 2>/dev/null || echo none); fi
+          NEW=$(jq -c 'del(.updated_at)' ../stats.json)
+          if [ "$OLD" != "$NEW" ]; then cp ../stats.json stats.json; fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No count changed: nothing to publish."
+          else
+            git commit -qm "App stats: $(jq -r .total_users stats.json) users"
+            git push -q origin gh-pages
+          fi
+
+      - name: '"Total App Users" in the newest release''s notes'
+        if: env.LATEST_TAG != ''
+        run: |
+          TOTAL=$(jq -r .total_users stats.json)
+          gh release view "$LATEST_TAG" --repo "$REPO" --json body --jq .body > body.md
+          python3 - "$TOTAL" <<'PY'
+          import re, sys
+          total = int(sys.argv[1])
+          body = open("body.md", encoding="utf-8").read().rstrip("\n")
+          line = "<!-- app-users -->**Total App Users: {:,}**<!-- /app-users -->".format(total)
+          pattern = re.compile(r"<!-- app-users -->.*?<!-- /app-users -->", re.S)
+          new = pattern.sub(line, body) if pattern.search(body) else body + "\n\n" + line
+          open("body.new.md", "w", encoding="utf-8").write(new + "\n")
+          open("changed", "w").write("yes" if new != body else "no")
+          PY
+          if [ "$(cat changed)" = yes ]; then
+            gh release edit "$LATEST_TAG" --repo "$REPO" --notes-file body.new.md
+          fi

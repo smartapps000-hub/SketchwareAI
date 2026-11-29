@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- v2.1.8: the public "App Users" dashboard. .github/workflows/update-stats.yml copies this file and stats.json to the
+     gh-pages branch every hour (a commit only when a count changes). Everything comes from GitHub's own download
+     counts: install.bin on the app-stats release (one download per phone) and the APK assets of each version. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketchware AI Users</title>
+<meta name="description" content="Live user and download counts of Sketchware AI, read from GitHub.">
+<style>
+  :root {
+    --bg: #0B0B0D; --glass: rgba(255,255,255,0.06); --glass-2: rgba(255,255,255,0.10); --line: rgba(255,255,255,0.14);
+    --text: #F5F5F7; --text-2: #A1A1AA; --orange: #F4511E; --amber: #FF7A29; --accent: #FFB877; --cta: #C64F14;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { min-height: 100vh;
+    background: radial-gradient(900px 500px at 85% -10%, rgba(244,81,30,0.22), transparent 60%),
+                radial-gradient(700px 420px at -10% 110%, rgba(255,122,41,0.12), transparent 60%), var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 48px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .logo { width: 48px; height: 48px; border-radius: 14px; flex: none;
+    background: linear-gradient(135deg, var(--orange), var(--amber)); display: grid; place-items: center;
+    font-weight: 800; color: #fff; box-shadow: 0 8px 28px rgba(244,81,30,0.35); }
+  h1 { font-size: 22px; margin: 0; letter-spacing: 0.2px; }
+  .sub { color: var(--text-2); font-size: 14px; margin-top: 2px; }
+  .card { background: var(--glass); border: 1px solid var(--line); border-radius: 22px; padding: 20px;
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+  .hero { text-align: center; padding: 30px 20px; }
+  .hero .label { color: var(--accent); font-size: 13px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+  .hero .big { font-size: clamp(48px, 14vw, 88px); font-weight: 800; line-height: 1.05; margin: 8px 0 4px;
+    background: linear-gradient(180deg, #fff, #FFD1B3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero .note { color: var(--text-2); font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+  .stat .label { color: var(--text-2); font-size: 13px; }
+  .stat .value { font-size: 30px; font-weight: 800; margin-top: 4px; }
+  .stat .value small { font-size: 14px; color: var(--text-2); font-weight: 600; }
+  h2 { font-size: 15px; margin: 26px 0 10px; color: var(--accent); letter-spacing: 0.6px; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 10px 6px; text-align: left; border-bottom: 1px solid var(--line); font-size: 15px; }
+  th { color: var(--text-2); font-weight: 600; font-size: 13px; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  .bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--orange), var(--amber)); margin-top: 6px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+    border-radius: 22px; text-decoration: none; font-weight: 700; font-size: 15px; color: #fff;
+    border: 1px solid var(--line); background: var(--glass-2); }
+  .pill.cta { background: linear-gradient(180deg, #D34115, var(--cta)); border-color: transparent; }
+  footer { color: var(--text-2); font-size: 12px; margin-top: 26px; text-align: center; }
+  .err { color: #FF8A65; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">AI</div>
+    <div>
+      <h1>Sketchware AI</h1>
+      <div class="sub">Live counts, read from GitHub every hour</div>
+    </div>
+  </header>
+
+  <section class="card hero">
+    <div class="label">Total App Users</div>
+    <div class="big" id="users">…</div>
+    <div class="note">Each phone is counted once: it downloads one public 1-byte file from GitHub. No account, no id, no data.</div>
+  </section>
+
+  <div class="grid">
+    <div class="card stat"><div class="label">Latest version</div><div class="value" id="latest">…</div></div>
+    <div class="card stat"><div class="label">APK downloads of the latest version</div><div class="value" id="latestApk">…</div></div>
+    <div class="card stat"><div class="label">APK downloads, all versions</div><div class="value" id="totalApk">…</div></div>
+  </div>
+
+  <h2>Downloads per version</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Version</th><th class="n">APK downloads</th></tr></thead>
+      <tbody id="versions"><tr><td colspan="2">Loading…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="actions">
+    <a class="pill cta" href="https://aitechapp.in">Get Sketchware AI</a>
+    <a class="pill" href="https://www.youtube.com/@aitechapp?sub_confirmation=1">YouTube tutorials</a>
+    <a class="pill" href="https://github.com/smartapps000-hub/SketchwareAI">Source on GitHub</a>
+  </div>
+
+  <footer id="updated">&nbsp;</footer>
+</main>
+<script>
+  (function () {
+    var fmt = function (n) { return typeof n === "number" ? n.toLocaleString("en-US") : "—"; };
+    var $ = function (id) { return document.getElementById(id); };
+    fetch("stats.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (s) {
+        $("users").textContent = fmt(s.total_users);
+        $("latest").textContent = s.latest_version || "—";
+        $("latestApk").textContent = fmt(s.latest_apk_downloads);
+        $("totalApk").textContent = fmt(s.total_apk_downloads);
+        var rows = (s.versions || []);
+        var max = rows.reduce(function (m, v) { return Math.max(m, v.apk_downloads || 0); }, 1);
+        var body = $("versions");
+        body.textContent = "";
+        if (!rows.length) {
+          var tr = document.createElement("tr"); var td = document.createElement("td");
+          td.colSpan = 2; td.textContent = "No version released on GitHub yet."; tr.appendChild(td); body.appendChild(tr);
+        }
+        rows.forEach(function (v) {
+          var tr = document.createElement("tr");
+          var a = document.createElement("td"); a.textContent = v.version;
+          var bar = document.createElement("div"); bar.className = "bar";
+          bar.style.width = Math.max(2, Math.round(100 * (v.apk_downloads || 0) / max)) + "%"; a.appendChild(bar);
+          var b = document.createElement("td"); b.className = "n"; b.textContent = fmt(v.apk_downloads);
+          tr.appendChild(a); tr.appendChild(b); body.appendChild(tr);
+        });
+        if (s.updated_at) $("updated").textContent = "Updated " + new Date(s.updated_at).toUTCString();
+      })
+      .catch(function (e) {
+        $("users").textContent = "—";
+        $("updated").innerHTML = '<span class="err">The counts could not be read (' + String(e.message).replace(/[<>&]/g, "") + ").</span>";
+      });
+  })();
+</script>
+</body>
+</html>

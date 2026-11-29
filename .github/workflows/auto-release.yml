@@ -2,12 +2,19 @@
 # (releases/download/<tag>/Sketchware_AI_<tag>.apk) and releases/latest/download/Sketchware_AI_latest.apk work and
 # downloads stop spending the Git LFS quota. The APK itself lives on the `binaries` branch (Git LFS, apk/); only that
 # one file is pulled (about 130 MB), never the whole LFS history of the branch.
+# v2.1.8 (owner's 29 Nov directive): also on a push to main that changes config/app-control.json: the version is its
+# "latest_version_name"; nothing happens when that version's release already exists (the APK must already be on
+# `binaries`: it is pushed before main). Then the stats workflow runs once (update-stats.yml).
 name: Auto release
 
 on:
   push:
     tags:
       - "v*"
+    branches:
+      - main
+    paths:
+      - config/app-control.json
   workflow_dispatch:
     inputs:
       tag:
@@ -16,6 +23,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: release-${{ github.event.inputs.tag || github.ref_name }}
@@ -25,14 +33,33 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+      # the tag of a tag push / Run workflow; a push to main reads it from app-control.json (first step)
+      INPUT_TAG: ${{ github.event.inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
+      - name: The version to release
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_TYPE" = branch ]; then
+            # a push to main that changed app-control.json: its latest_version_name, unless that release exists
+            curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/config/app-control.json" -o app-control.json
+            V=$(jq -r '.latest_version_name // empty' app-control.json)
+            echo "latest_version_name: $V"
+            if [ -n "$V" ] && gh release view "$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "Release $V already exists: nothing to do."
+              echo "SKIP=true" >> "$GITHUB_ENV"
+            fi
+          else
+            V="$INPUT_TAG"
+          fi
+          echo "TAG=$V" >> "$GITHUB_ENV"
+
       - name: Check the tag name
+        if: env.SKIP != 'true'
         run: |
           echo "$TAG" | grep -Eq '^v[0-9]+(\.[0-9]+){1,3}$' || { echo "not a version tag: $TAG"; exit 1; }
 
       - name: Fetch the APK from the binaries branch (one LFS file)
+        if: env.SKIP != 'true'
         uses: actions/checkout@v4
         with:
           ref: binaries
@@ -40,6 +67,7 @@ jobs:
           path: binaries
 
       - name: Pull apk/Sketchware_AI_${{ env.TAG }}.apk from Git LFS
+        if: env.SKIP != 'true'
         working-directory: binaries
         run: |
           git lfs install --local
@@ -63,6 +91,7 @@ jobs:
           (cd ../out && sha256sum "Sketchware_AI_${TAG}.apk" | tee SHA256SUMS)
 
       - name: Release notes from main
+        if: env.SKIP != 'true'
         uses: actions/checkout@v4
         with:
           ref: main
@@ -70,6 +99,7 @@ jobs:
           lfs: false
 
       - name: Create or update the release
+        if: env.SKIP != 'true'
         run: |
           NOTES="main/releases/${TAG}/RELEASE-NOTES.md"
           [ -f "$NOTES" ] || { printf 'Sketchware AI %s\n' "$TAG" > /tmp/notes.md; NOTES=/tmp/notes.md; }
@@ -88,3 +118,8 @@ jobs:
           [ "$LATEST" = true ] && FILES+=(out/Sketchware_AI_latest.apk)
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber "${FILES[@]}"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring))'
+
+      - name: Update the app stats (Total App Users in the notes, stats.json)
+        if: env.SKIP != 'true'
+        continue-on-error: true
+        run: gh workflow run update-stats.yml --repo "$GITHUB_REPOSITORY" --ref main

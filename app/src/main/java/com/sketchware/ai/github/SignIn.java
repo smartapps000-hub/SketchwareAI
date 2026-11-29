@@ -279,7 +279,8 @@ public final class SignIn {
                 save(code);
                 changed();
             }
-            String token = DeviceFlow.waitForToken(clientId, code, new DeviceFlow.Waiting() {
+            final DeviceFlow.Poll[] grant = new DeviceFlow.Poll[1];
+            grant[0] = DeviceFlow.waitForGrant(clientId, code, new DeviceFlow.Waiting() {
                 /** When the last check started (uptime clock): GitHub answers slow_down (+5 s for good) to closer checks. */
                 private long lastCheck = android.os.SystemClock.elapsedRealtime();
 
@@ -312,6 +313,7 @@ public final class SignIn {
                     LogUtil.d("SignIn", "GitHub check failed, waiting goes on: " + e);
                 }
             });
+            String token = grant[0].token;
             synchronized (this) {
                 if (gen != generation) {
                     // review: the window was closed (or opened again) while GitHub's "yes" was on its way: the user
@@ -350,7 +352,12 @@ public final class SignIn {
             TokenStore.get(app).prepareKey();
             synchronized (this) {
                 if (g[0] != generation) return;
-                TokenStore.get(app).save(token, account.login, account.id);
+                // v2.1.8: an expiring token keeps its refresh token and lifetimes (renewed before it runs out)
+                long now = System.currentTimeMillis();
+                TokenStore.get(app).saveSession(token, grant[0].refreshToken,
+                        grant[0].expiresIn > 0 ? now + grant[0].expiresIn * 1000L : 0,
+                        grant[0].refreshExpiresIn > 0 ? now + grant[0].refreshExpiresIn * 1000L : 0,
+                        account.login, account.id);
             }
             GitHubSession.noteSignedIn(app, token);
             // v2.1.2: kept in the sign-in's record on this phone

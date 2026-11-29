@@ -789,7 +789,10 @@ public final class CloudSync {
                 return e.getMessage() + " GitHub didn't refuse the sign-in itself: try again.";
             }
             String note = GitHubSession.refusedNote(app, null);
-            GitHubSession.markRefused(app, note, session[2]);
+            if (!GitHubSession.markRefused(app, note, session[2]) && !GitHubSession.isRefused(app)) {
+                // v2.1.8: the 8-hour token was renewed meanwhile
+                return "GitHub's sign-in was renewed just now (its tokens last 8 hours): tap Save again.";
+            }
             return note;
         } catch (Exception other) {
             return e.getMessage();
@@ -1145,9 +1148,16 @@ public final class CloudSync {
     static boolean autoRetryInTests;
 
     private String runWithRetries(Job job) throws Exception {
+        boolean renewedOnce = false;
         for (int attempt = 0; ; attempt++) {
             try {
                 return run(job);
+            } catch (GitHubException e) {
+                // v2.1.8: the 8-hour token was renewed after a 401: the job runs again once with the new one
+                if (!RENEWED.equals(e.code) || renewedOnce || job.cancelled || job.deferred || job.stalled) throw e;
+                renewedOnce = true;
+                attempt--;
+                step(job, Math.max(1, job.percent), "GitHub's sign-in was renewed; going on…");
             } catch (IOException e) {
                 if (attempt >= AUTO_RETRY_MS.length || !autoRetry(job, e)) throw e;
                 waitToRetry(job, e, attempt);
@@ -1254,8 +1264,22 @@ public final class CloudSync {
         return name + " backed up to its GitHub repository · the share link is on its card" + job.note;
     }
 
+    /** v2.1.8: a 401 answered by renewing the 8-hour token: the job runs again once. */
+    static final String RENEWED = "renewed";
+
+    /** v2.1.8: another usable sign-in is saved than the one a request used (renewed, or a new sign-in). */
+    private boolean renewedSince(String[] session) {
+        TokenStore store = TokenStore.get(app);
+        String now = store.sealedKey();
+        // the same account only (another account's sign-in never runs this account's job)
+        return session[0] != null && session[0].equalsIgnoreCase(store.login()) && now != null
+                && !now.equals(session[2]) && !GitHubSession.isRefused(app);
+    }
+
     /** v2.0.3: the signed-in login and its token; the session is never removed here. */
     String[] session() throws GitHubException {
+        // v2.1.8: an expiring token (8 hours) is renewed before a job uses it (worker threads only; no-op elsewhere)
+        TokenRefresher.renewIfDue(app);
         TokenStore store = TokenStore.get(app);
         String login = store.login();
         if (login == null) throw new GitHubException("unauthorized", "Sign in with GitHub first.");
@@ -1713,7 +1737,10 @@ public final class CloudSync {
                 }
                 String note = GitHubSession.refusedNote(app, null);
                 // review (L1): only the sign-in this backup used (a new sign-in meanwhile isn't marked)
-                GitHubSession.markRefused(app, note, session[2]);
+                if (!GitHubSession.markRefused(app, note, session[2]) && renewedSince(session)) {
+                    // v2.1.8: the 8-hour token was renewed: the backup runs again at once from its checkpoint
+                    throw new GitHubException(RENEWED, "GitHub's sign-in was renewed (its tokens last 8 hours).");
+                }
                 throw new GitHubException("refused", e.getMessage() + " " + note + " The backup waits.");
             }
             throw e;
@@ -2056,7 +2083,9 @@ public final class CloudSync {
                             + "itself: you're still signed in; try again.");
                 }
                 String refused = GitHubSession.refusedNote(app, null);
-                GitHubSession.markRefused(app, refused, session[2]);
+                if (!GitHubSession.markRefused(app, refused, session[2]) && renewedSince(session)) {
+                    throw new GitHubException(RENEWED, "GitHub's sign-in was renewed (its tokens last 8 hours).");
+                }
                 throw new GitHubException("refused", e.getMessage() + " " + refused + " The publish waits: after Sign "
                         + "in again it goes on by itself (the pictures stay on this phone).");
             }

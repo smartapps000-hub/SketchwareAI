@@ -4,31 +4,44 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import java.io.ByteArrayOutputStream;
-import java.io.File;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * v2.1.7 (owner's directive "USER ANALYTICS": an "App Users" count): an anonymous install number, sent once when the
- * user agrees and then at most once a day, to the counter the owner runs ({@code analytics_url} in app-control.json;
- * a PHP endpoint and a Cloudflare Worker for it are in {@code tools/analytics}). Nothing is sent before the user says yes (Home
- * asks once, Settings has the switch), and nothing at all while app-control has no {@code analytics_url}.
- * <p>
- * What is sent: {@code {"id": <random UUID made on this phone>, "kind": "install" | "day", "v": <versionCode>}}. No
- * account, no name, no ANDROID_ID, no project data. The UUID lives in the app's no-backup folder: it never travels to
- * another phone with a backup. A ping that fails (offline) is sent at a later start; the count shown in Settings is the
- * counter's last answer to a GET ({@code {"total_users": N, "active_today": M}}), kept for 6 hours.
+ * v2.1.8 (owner's 29 Nov directive "100% GitHub-native counter": no Firebase, no Cloudflare, no server of ours): the
+ * "App Users" number is GitHub's own download count of one public 1-byte file.
+ * <ul>
+ *   <li>Once per device, in the background, the app downloads {@code install.bin} from the repository's
+ *   {@code app-stats} release ({@code install_ping_url} in app-control.json; an empty value switches it off). GitHub
+ *   counts the download; the app sends nothing else: no id, no account, no project. It is marked done on this phone
+ *   ({@code install_ping_done_<key>}) only after GitHub answered 200, so an offline first start counts at a later
+ *   one.</li>
+ *   <li>The key is SHA-256(ANDROID_ID + a fixed app salt), computed and kept on the phone only. The preferences file
+ *   travels with Android's own backup, so a phone restored from its backup isn't counted twice. Android gives every
+ *   app signing key its own ANDROID_ID, so the key says nothing about other apps.</li>
+ *   <li>The hourly workflow {@code .github/workflows/update-stats.yml} reads the download counts with GitHub's API and
+ *   publishes {@code stats.json} ({@code {"total_users", "latest_apk_downloads", "latest_version", "updated_at"}}) on
+ *   the {@code gh-pages} branch; Settings reads it ({@code stats_url}) at most every 6 hours and shows the kept
+ *   answer.</li>
+ * </ul>
+ * Settings has a switch to leave this phone out (on by default; the Home question of v2.1.7 is gone).
  */
 public final class UsersCounter {
 
     static final String PREFS = "sketchware_ai_users";
-    static final long DAY_MS = 24L * 60 * 60 * 1000;
     static final long COUNT_EVERY_MS = 6L * 60 * 60 * 1000;
+    /** A failed ping (offline, GitHub busy) waits this long before the next try. */
+    static final long PING_RETRY_MS = 30L * 60 * 1000;
+    /** Fixed salt of the device key (not a secret: it only keeps the key from equalling a plain ANDROID_ID hash). */
+    static final String SALT = "SketchwareAI.users.v1";
+    public static final String DEFAULT_PING_URL =
+            "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin";
+    public static final String DEFAULT_STATS_URL =
+            "https://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json";
     private static volatile boolean sending;
-    /** review (MEDIUM): a generic User-Agent (Android's default names the phone's model and build). */
+    /** A generic User-Agent (Android's default names the phone's model and build). */
     static final String AGENT = "SketchwareAI/" + com.sketchware.remod.BuildConfig.VERSION_CODE;
 
     private UsersCounter() {
@@ -38,56 +51,71 @@ public final class UsersCounter {
         return context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** null: not asked yet; true / false: the user's answer. */
-    public static Boolean consent(Context context) {
-        SharedPreferences p = prefs(context);
-        return p.contains("consent") ? p.getBoolean("consent", false) : null;
+    /** This phone is counted (Settings switch; on unless switched off). */
+    public static boolean enabled(Context context) {
+        return prefs(context).getBoolean("count_me", true);
     }
 
-    public static void setConsent(Context context, boolean on) {
-        prefs(context).edit().putBoolean("consent", on).apply();
+    public static void setEnabled(Context context, boolean on) {
+        prefs(context).edit().putBoolean("count_me", on).apply();
         if (on) ping(context);
     }
 
-    /** The counter is set up by the owner (an https address in app-control). */
+    /** The counter is set up (app-control has a ping or a stats address; both by default). */
     public static boolean available(Context context) {
-        return Tutorials.creator(context).analyticsUrl != null;
+        Creator c = Tutorials.creator(context);
+        return c.statsUrl != null || c.installPingUrl != null;
     }
 
-    /** The question card on Home is due: counter available, never answered. */
-    public static boolean shouldAsk(Context context) {
-        return available(context) && consent(context) == null;
+    /** SHA-256(ANDROID_ID + salt) in hex (pure, for the tests); null without an ANDROID_ID. */
+    static String deviceKey(String androidId) {
+        if (androidId == null || androidId.trim().isEmpty()) return null;
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest((androidId.trim() + SALT).getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(64);
+            for (byte b : d) sb.append(Character.forDigit((b >> 4) & 15, 16)).append(Character.forDigit(b & 15, 16));
+            return sb.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            return null;
+        }
     }
 
-    /** The ping that is due now (pure rule): "install", "day" or null. */
-    static String due(boolean consent, boolean installSent, long lastDay, long now) {
-        if (!consent) return null;
-        if (!installSent) return "install";
-        long today = now / DAY_MS;
-        return lastDay != today ? "day" : null;
+    /** The preference that says this device was counted (the key's first 16 hex digits). */
+    static String doneKey(String deviceKey) {
+        return "install_ping_done_" + deviceKey.substring(0, Math.min(16, deviceKey.length()));
     }
 
-    /** App start / back to the front: sends the due ping on its own thread. */
+    /** The ping is due (pure rule): on, an address, not done yet, and no failed try in the last half hour. */
+    static boolean due(boolean on, String url, boolean done, long lastTry, long now) {
+        if (!on || url == null || done) return false;
+        return lastTry <= 0 || now < lastTry || now - lastTry >= PING_RETRY_MS;
+    }
+
+    /** App start / back to the front: the once-per-device download, on its own thread. */
     public static void ping(Context context) {
         Context app = context.getApplicationContext();
-        String url = Tutorials.creator(app).analyticsUrl;
+        String url = Tutorials.creator(app).installPingUrl;
         if (url == null || sending) return;
+        String key;
+        try {
+            key = deviceKey(android.provider.Settings.Secure.getString(app.getContentResolver(),
+                    android.provider.Settings.Secure.ANDROID_ID));
+        } catch (RuntimeException e) {
+            key = null;
+        }
+        if (key == null) return;
         SharedPreferences p = prefs(app);
+        String done = doneKey(key);
         long now = System.currentTimeMillis();
-        String kind = due(Boolean.TRUE.equals(consent(app)), p.getBoolean("install_sent", false),
-                p.getLong("last_day", -1), now);
-        if (kind == null) return;
+        if (!due(enabled(app), url, p.getBoolean(done, false), p.getLong("ping_tried_at", 0), now)) return;
         sending = true;
+        p.edit().putLong("ping_tried_at", now).apply();
         Thread t = new Thread(() -> {
             try {
-                String body = "{\"id\":\"" + installId(app) + "\",\"kind\":\"" + kind + "\",\"v\":"
-                        + com.sketchware.remod.BuildConfig.VERSION_CODE + "}";
-                int code = post(url, body);
-                if (code >= 200 && code < 300) {
-                    p.edit().putBoolean("install_sent", true).putLong("last_day", now / DAY_MS).apply();
-                }
+                if (download(url) == 200) p.edit().putBoolean(done, true).apply();
             } catch (Exception ignored) {
-                // offline: sent at a later start
+                // offline: tried again at a later start
             } finally {
                 sending = false;
             }
@@ -97,17 +125,14 @@ public final class UsersCounter {
     }
 
     /**
-     * The kept counts ({total_users, active_today}; -1: none yet), and a fresh read when due (on its own thread;
-     * {@code done} on any thread after a new answer).
+     * The kept counts ({total_users, latest_apk_downloads}; -1: none yet), and a fresh read when due (on its own
+     * thread; {@code done} on any thread after a new answer).
      */
     public static long[] count(Context context, Runnable done) {
         Context app = context.getApplicationContext();
         SharedPreferences p = prefs(app);
-        String url = Tutorials.creator(app).analyticsUrl;
-        long[] kept = {p.getLong("count", -1), p.getLong("today", -1)};
-        // review (MEDIUM): nothing at all goes to the counter (not even the read) unless the user said yes; the badge
-        // then says "Off" (second review: never a stale count or "Counting…" for ever)
-        if (!Boolean.TRUE.equals(consent(app))) return new long[]{kept[0], kept[1], 0};
+        String url = Tutorials.creator(app).statsUrl;
+        long[] kept = {p.getLong("count", -1), p.getLong("apk_downloads", -1)};
         long at = p.getLong("count_at", 0);
         long now = System.currentTimeMillis();
         if (url != null && (now - at > COUNT_EVERY_MS || now < at)) {
@@ -116,7 +141,7 @@ public final class UsersCounter {
                 try {
                     long[] n = parseCount(get(url));
                     if (n[0] >= 0) {
-                        p.edit().putLong("count", n[0]).putLong("today", n[1]).apply();
+                        p.edit().putLong("count", n[0]).putLong("apk_downloads", n[1]).apply();
                         if (done != null) done.run();
                     }
                 } catch (Exception ignored) {
@@ -129,15 +154,15 @@ public final class UsersCounter {
         return kept;
     }
 
-    /** {"total_users": N, "active_today": M} → {N, M} (pure, for the tests); -1 for what isn't there. */
+    /** stats.json → {total_users, latest_apk_downloads} (pure, for the tests); -1 for what isn't there. */
     static long[] parseCount(String json) {
         long[] out = {-1, -1};
         try {
             com.google.gson.JsonObject o = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
             out[0] = number(o, "total_users");
-            out[1] = out[0] < 0 ? -1 : number(o, "active_today");
+            out[1] = out[0] < 0 ? -1 : number(o, "latest_apk_downloads");
         } catch (RuntimeException e) {
-            // not the counter's answer
+            // not the stats file
         }
         return out;
     }
@@ -152,48 +177,33 @@ public final class UsersCounter {
         }
     }
 
-    /** "1,234 users · 56 today" (pure, for the tests). */
+    /** "1,234 users · 567 APK downloads" (pure, for the tests). */
     public static String label(long[] n) {
-        // third review (MEDIUM): "Off" first (a phone that never agreed has no kept count either)
-        if (n != null && n.length > 2 && n[2] == 0) return "Off";
         if (n == null || n[0] < 0) return "Counting…";
         String total = String.format(java.util.Locale.US, "%,d", n[0]) + (n[0] == 1 ? " user" : " users");
-        return n[1] >= 0 ? total + " · " + String.format(java.util.Locale.US, "%,d", n[1]) + " today" : total;
+        return n.length > 1 && n[1] >= 0 ? total + " · " + String.format(java.util.Locale.US, "%,d", n[1])
+                + (n[1] == 1 ? " APK download" : " APK downloads") : total;
     }
 
-    /** A random UUID kept in the no-backup folder (made once). */
-    static synchronized String installId(Context app) {
-        File f = new File(app.getNoBackupFilesDir(), "install_id");
-        try {
-            if (f.isFile() && f.length() > 0 && f.length() < 100) {
-                String id = new String(java.nio.file.Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8).trim();
-                if (id.matches("[0-9a-f-]{36}")) return id;
-            }
-            String id = java.util.UUID.randomUUID().toString();
-            File tmp = new File(f.getPath() + ".tmp");
-            java.nio.file.Files.write(tmp.toPath(), id.getBytes(StandardCharsets.UTF_8));
-            if (!tmp.renameTo(f)) throw new java.io.IOException("rename");
-            return id;
-        } catch (Exception e) {
-            return java.util.UUID.randomUUID().toString();
-        }
-    }
-
-    private static int post(String url, String body) throws java.io.IOException {
+    /** GET that follows GitHub's redirect to its download host and reads the (1-byte) file; the HTTP status. */
+    private static int download(String url) throws java.io.IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setConnectTimeout(10000);
         conn.setReadTimeout(15000);
-        conn.setRequestMethod("POST");
-        conn.setDoOutput(true);
-        conn.setRequestProperty("Content-Type", "application/json");
+        conn.setInstanceFollowRedirects(true);
         conn.setRequestProperty("User-Agent", AGENT);
-        byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        conn.setFixedLengthStreamingMode(bytes.length);
+        conn.setRequestProperty("Accept", "application/octet-stream");
         try {
-            OutputStream out = conn.getOutputStream();
-            out.write(bytes);
-            out.close();
-            return conn.getResponseCode();
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                InputStream in = conn.getInputStream();
+                byte[] buf = new byte[256];
+                int total = 0;
+                int n;
+                while ((n = in.read(buf)) > 0 && total < 65536) total += n;
+                in.close();
+            }
+            return code;
         } finally {
             conn.disconnect();
         }

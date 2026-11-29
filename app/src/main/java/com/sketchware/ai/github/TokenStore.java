@@ -29,6 +29,12 @@ import javax.crypto.spec.GCMParameterSpec;
  * be read is kept; the binding is also tried with a part of it unreadable ("?": a run that couldn't read ANDROID_ID or
  * the certificate) and re-sealed with the full binding when that opens it; {@link #problem()} says why it can't be read
  * (the account card then offers "Sign in again", which replaces it).
+ * <p>
+ * v2.1.8 (owner's report: "Sign in again" about 8 hours after every sign-in): an OAuth app with GitHub's "expire user
+ * authorization tokens" feature gives tokens that last 8 hours and a refresh token for about six months. The refresh
+ * token is sealed like the token (same key, same associated data), with both expiry times beside it
+ * ({@link #saveSession}); {@link TokenRefresher} renews the pair before it runs out and after a 401
+ * ({@link #renew}: compare-and-set on the sealed value, so a sign-out or a new sign-in meanwhile always wins).
  */
 public final class TokenStore {
 
@@ -36,6 +42,10 @@ public final class TokenStore {
     static final String KEY_TOKEN = "token";
     static final String KEY_LOGIN = "login";
     static final String KEY_USER_ID = "user_id";
+    /** v2.1.8: the sealed refresh token and the expiry times (ms since 1970; 0 = doesn't expire / not known). */
+    static final String KEY_REFRESH = "refresh";
+    static final String KEY_EXPIRES_AT = "expires_at";
+    static final String KEY_REFRESH_EXPIRES_AT = "refresh_expires_at";
     static final String KEY_ALIAS = "sketchware_ai_github_token";
 
     /** Where the AES key comes from: the Android Keystore in the app, a software key in tests. */
@@ -68,8 +78,18 @@ public final class TokenStore {
         this.binding = binding;
     }
 
+    /** v2.1.8: for the harness (no Android Keystore there): a software key and a fixed binding. */
+    static volatile KeySource keysForTests;
+    static volatile DeviceBinding bindingForTests;
+
     public static TokenStore get(Context context) {
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        KeySource testKeys = keysForTests;
+        if (testKeys != null) {
+            DeviceBinding b = bindingForTests;
+            return new TokenStore(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE), testKeys,
+                    b != null ? b : () -> "test|test");
+        }
         return new TokenStore(app.getSharedPreferences(PREFS, Context.MODE_PRIVATE), new AndroidKeystore(), () -> deviceOf(app));
     }
 
@@ -140,17 +160,119 @@ public final class TokenStore {
     }
 
     public void save(String token, String login, String userId) throws GeneralSecurityException {
+        saveSession(token, null, 0, 0, login, userId);
+    }
+
+    /**
+     * v2.1.8: a new sign-in with what GitHub said about its lifetime: {@code refresh} null and the times 0 for a token
+     * that doesn't expire (an OAuth app without expiring tokens).
+     */
+    public void saveSession(String token, String refresh, long expiresAt, long refreshExpiresAt, String login,
+                            String userId) throws GeneralSecurityException {
         synchronized (LOCK) {
             SecretKey key = keys.key(true);
-            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
-            cipher.init(Cipher.ENCRYPT_MODE, key);
-            cipher.updateAAD(associatedData(userId));
-            byte[] iv = cipher.getIV();
-            byte[] sealed = cipher.doFinal(token.getBytes(StandardCharsets.UTF_8));
-            String value = "v2:" + b64(iv) + ":" + b64(sealed);
-            if (!prefs.edit().putString(KEY_TOKEN, value).putString(KEY_LOGIN, login).putString(KEY_USER_ID, userId).commit()) {
-                throw new GeneralSecurityException("Couldn't save the sign-in");
+            String device = binding == null ? "" : binding.device();
+            SharedPreferences.Editor edit = prefs.edit()
+                    .putString(KEY_TOKEN, sealText(key, token, device, userId))
+                    .putString(KEY_LOGIN, login)
+                    .putString(KEY_USER_ID, userId);
+            putLifetime(edit, key, refresh, expiresAt, refreshExpiresAt, device, userId);
+            if (!edit.commit()) throw new GeneralSecurityException("Couldn't save the sign-in");
+        }
+    }
+
+    private void putLifetime(SharedPreferences.Editor edit, SecretKey key, String refresh, long expiresAt,
+                             long refreshExpiresAt, String device, String userId) throws GeneralSecurityException {
+        if (refresh != null && !refresh.isEmpty()) edit.putString(KEY_REFRESH, sealText(key, refresh, device, userId));
+        else edit.remove(KEY_REFRESH);
+        if (expiresAt > 0) edit.putLong(KEY_EXPIRES_AT, expiresAt);
+        else edit.remove(KEY_EXPIRES_AT);
+        if (refreshExpiresAt > 0) edit.putLong(KEY_REFRESH_EXPIRES_AT, refreshExpiresAt);
+        else edit.remove(KEY_REFRESH_EXPIRES_AT);
+    }
+
+    private String sealText(SecretKey key, String text, String device, String userId) throws GeneralSecurityException {
+        Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(Cipher.ENCRYPT_MODE, key);
+        cipher.updateAAD(associatedData(device, userId));
+        byte[] iv = cipher.getIV();
+        byte[] sealed = cipher.doFinal(text.getBytes(StandardCharsets.UTF_8));
+        return "v2:" + b64(iv) + ":" + b64(sealed);
+    }
+
+    /** v2.1.8: when the saved token runs out (ms since 1970), 0 when it doesn't (or isn't known to). */
+    public long expiresAt() {
+        return prefs.getString(KEY_TOKEN, null) == null ? 0 : prefs.getLong(KEY_EXPIRES_AT, 0);
+    }
+
+    /** v2.1.8: when the saved refresh token runs out, 0 when not known. */
+    public long refreshExpiresAt() {
+        return prefs.getString(KEY_TOKEN, null) == null ? 0 : prefs.getLong(KEY_REFRESH_EXPIRES_AT, 0);
+    }
+
+    /** v2.1.8: a refresh token is saved with the sign-in (nothing decrypted). */
+    public boolean hasRefreshToken() {
+        return prefs.getString(KEY_TOKEN, null) != null && prefs.getString(KEY_REFRESH, null) != null;
+    }
+
+    /** v2.1.8: the saved refresh token, or null (none, or it can't be read now). Never on the main thread. */
+    public String refreshToken() {
+        String value;
+        String userId;
+        synchronized (LOCK) {
+            if (prefs.getString(KEY_TOKEN, null) == null) return null;
+            value = prefs.getString(KEY_REFRESH, null);
+            userId = prefs.getString(KEY_USER_ID, null);
+        }
+        if (value == null) return null;
+        String[] parts = value.split(":");
+        if (parts.length != 3 || !parts[0].equals("v2")) return null;
+        try {
+            byte[] iv = unb64(parts[1]);
+            byte[] sealed = unb64(parts[2]);
+            SecretKey key = keys.key(false);
+            if (key == null) return null;
+            for (String candidate : bindings(binding == null ? "" : binding.device())) {
+                try {
+                    return open(key, iv, sealed, candidate, userId);
+                } catch (javax.crypto.AEADBadTagException e) {
+                    // not this binding
+                }
             }
+        } catch (GeneralSecurityException | RuntimeException e) {
+            // a passing Keystore problem: the next renewal tries again
+        }
+        return null;
+    }
+
+    /**
+     * v2.1.8: the renewed pair from GitHub, saved only while the stored sign-in is still the one that was renewed
+     * ({@code expectedSealedKey}, from {@link #sealedKey()} before the request): a sign-out or a new sign-in meanwhile
+     * wins. False when it was not saved.
+     */
+    public boolean renew(String expectedSealedKey, String token, String refresh, long expiresAt, long refreshExpiresAt)
+            throws GeneralSecurityException {
+        if (expectedSealedKey == null || token == null || token.isEmpty()) return false;
+        synchronized (LOCK) {
+            if (!expectedSealedKey.equals(sealedKey())) return false;
+            String userId = prefs.getString(KEY_USER_ID, null);
+            SecretKey key = keys.key(false);
+            if (key == null) return false;
+            String device = binding == null ? "" : binding.device();
+            SharedPreferences.Editor edit = prefs.edit().putString(KEY_TOKEN, sealText(key, token, device, userId));
+            putLifetime(edit, key, refresh, expiresAt, refreshExpiresAt, device, userId);
+            return edit.commit();
+        }
+    }
+
+    /**
+     * v2.1.8: GitHub refused the refresh token itself (expired, already used, or the app's access was revoked): it is
+     * forgotten so no request repeats it; the sign-in stays (the account card offers Sign in again after a 401).
+     */
+    public void dropRefresh(String expectedSealedKey) {
+        synchronized (LOCK) {
+            if (expectedSealedKey == null || !expectedSealedKey.equals(sealedKey())) return;
+            prefs.edit().remove(KEY_REFRESH).remove(KEY_REFRESH_EXPIRES_AT).commit();
         }
     }
 
@@ -283,7 +405,8 @@ public final class TokenStore {
     /** Signs out: the token, the login, the id and the key are deleted. */
     public void clear() {
         synchronized (LOCK) {
-            prefs.edit().remove(KEY_TOKEN).remove(KEY_LOGIN).remove(KEY_USER_ID).commit();
+            prefs.edit().remove(KEY_TOKEN).remove(KEY_LOGIN).remove(KEY_USER_ID).remove(KEY_REFRESH)
+                    .remove(KEY_EXPIRES_AT).remove(KEY_REFRESH_EXPIRES_AT).commit();
             keys.delete();
         }
     }

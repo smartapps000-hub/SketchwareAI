@@ -327,6 +327,8 @@ public final class AppControl {
         // v2.1.6: a sign-in GitHub refused (also found at the first start after an update): the window opens now;
         // review (LOW): not while the sign-in gate's own screen just opened
         if (!gateOpen) SignInPrompt.maybeAsk(a);
+        // v2.1.8: the first-launch welcome sheet (once per install; it waits while another window is over Home)
+        if (!gateOpen) WelcomeSignIn.maybeShowSoon(a);
     }
 
     /** {@link #passGate} on the main thread, or only the mark when the screen is gone. */

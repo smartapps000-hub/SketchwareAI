@@ -57,6 +57,14 @@ public final class DeviceFlow {
     /** One answer of the token endpoint. */
     public static final class Poll {
         public String token;
+        /**
+         * v2.1.8: an OAuth app with expiring user tokens (GitHub's optional feature) answers with an access token that
+         * lasts {@link #expiresIn} seconds (28800 = 8 hours) and a refresh token for {@link #refreshExpiresIn} seconds
+         * (about six months). 0 / null: a token that doesn't expire.
+         */
+        public String refreshToken;
+        public long expiresIn;
+        public long refreshExpiresIn;
         public String error;
         public String description;
         public int interval;
@@ -144,6 +152,7 @@ public final class DeviceFlow {
         p.retryAfter = r.retryAfter;
         p.token = string(json, "access_token");
         if (p.token != null && p.token.isEmpty()) p.token = null;
+        readExpiry(json, p);
         p.error = string(json, "error");
         p.description = string(json, "error_description");
         p.interval = integer(json, "interval", 0);
@@ -159,6 +168,11 @@ public final class DeviceFlow {
      * failure, after GitHub had already said "you're all set". It goes on until the code expires.
      */
     public static String waitForToken(String clientId, Code code, Waiting waiting) throws IOException, GitHubException {
+        return waitForGrant(clientId, code, waiting).token;
+    }
+
+    /** v2.1.8: as {@link #waitForToken}, with the refresh token and expiry of an expiring token. */
+    public static Poll waitForGrant(String clientId, Code code, Waiting waiting) throws IOException, GitHubException {
         long deadline = code.expiresAt > 0 ? code.expiresAt : System.currentTimeMillis() + code.expiresIn * 1000L;
         int interval = Math.max(1, code.interval);
         while (true) {
@@ -176,7 +190,7 @@ public final class DeviceFlow {
                 waiting.networkTrouble(e);
                 continue;
             }
-            if (p.token != null) return p.token;
+            if (p.token != null) return p;
             if ("authorization_pending".equals(p.error)) continue;
             if ("slow_down".equals(p.error)) {
                 interval = Math.max(interval + 5, p.interval);
@@ -190,6 +204,38 @@ public final class DeviceFlow {
             }
             throw failure(p.error == null ? "http_" + p.httpCode : p.error, p.description);
         }
+    }
+
+    /**
+     * v2.1.8 (owner's report: signed out with "Try again" about 8 hours after signing in): renews an expiring token with
+     * its refresh token. A token made by the device flow is renewed without a client secret (GitHub's documented rule
+     * for device-flow tokens); no secret is ever in the app. The answer has a new access token and a new refresh token
+     * (the old pair stops working), or {@code error} ("bad_refresh_token": expired or already used).
+     */
+    public static Poll refresh(String clientId, String refreshToken) throws IOException {
+        Map<String, String> form = new LinkedHashMap<>();
+        form.put("client_id", clientId.trim());
+        form.put("grant_type", "refresh_token");
+        form.put("refresh_token", refreshToken);
+        GitHubHttp.Response r = GitHubHttp.postForm("/login/oauth/access_token", form);
+        JsonObject json = parse(r.body);
+        Poll p = new Poll();
+        p.httpCode = r.code;
+        p.retryAfter = r.retryAfter;
+        p.token = string(json, "access_token");
+        if (p.token != null && p.token.isEmpty()) p.token = null;
+        readExpiry(json, p);
+        p.error = string(json, "error");
+        p.description = string(json, "error_description");
+        return p;
+    }
+
+    /** v2.1.8: the refresh token and lifetimes of an expiring token (pure, for the tests). */
+    static void readExpiry(JsonObject json, Poll p) {
+        String refresh = string(json, "refresh_token");
+        p.refreshToken = refresh == null || refresh.isEmpty() ? null : refresh;
+        p.expiresIn = Math.max(0, integer(json, "expires_in", 0));
+        p.refreshExpiresIn = Math.max(0, integer(json, "refresh_token_expires_in", 0));
     }
 
     /** The user's message for an error code of the Device Flow. */

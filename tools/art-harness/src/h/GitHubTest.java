@@ -301,7 +301,8 @@ public final class GitHubTest {
                 get(shipped, "updateSha256") + " " + shippedLinks);
         Object creator217 = get(shipped, "creator");
         check("v2.1.7: the repository's creator links: subscribe link, course PLf1QWi3vk_Qg (+ its feed), channel feed "
-                        + "fallback UCJ3CJgGZfWunvRcegqX0Xtg, the official WhatsApp channel, aitechapp.in, no counter yet",
+                        + "fallback UCJ3CJgGZfWunvRcegqX0Xtg, the official WhatsApp channel, aitechapp.in; v2.1.8: install.bin ping, "
+                        + "stats.json on gh-pages, share link aitechapp.in with the file's words",
                 "https://www.youtube.com/@aitechapp?sub_confirmation=1".equals(call(creator217, "subscribeUrl"))
                         && "https://www.youtube.com/@aitechapp".equals(call(creator217, "channelPage"))
                         && "PLf1QWi3vk_Qg".equals(get(creator217, "playlistId"))
@@ -310,7 +311,11 @@ public final class GitHubTest {
                         && "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ3CJgGZfWunvRcegqX0Xtg".equals(get(creator217, "channelRssUrl"))
                         && "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E".equals(get(creator217, "whatsappChannelUrl"))
                         && "https://aitechapp.in".equals(get(creator217, "websiteUrl"))
-                        && get(creator217, "analyticsUrl") == null,
+                        // v2.1.8: the GitHub-native counter and the share link from the same file
+                        && "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin".equals(get(creator217, "installPingUrl"))
+                        && "https://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json".equals(get(creator217, "statsUrl"))
+                        && "https://aitechapp.in".equals(get(creator217, "shareUrl"))
+                        && String.valueOf(get(creator217, "shareText")).endsWith("Download: {url}"),
                 get(creator217, "playlistId") + " " + get(creator217, "whatsappChannelUrl"));
         Object forced = call(control, "parse", "{\"min_version_code\":300,\"force_update\":true,\"update_sha256\":\""
                 + "ABCDEF0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789\",\"latest_version_code\":301,"
@@ -2165,15 +2170,19 @@ public final class GitHubTest {
         Class<?> creatorK = c("com.sketchware.ai.guide.Creator");
         Object bad217 = call(control, "parse", "{\"youtube_channel_url\":\"https://evil.example/@aitechapp\","
                 + "\"whatsapp_channel_url\":\"https://chat.whatsapp.com/AbCdEfGhIjKl\",\"website_url\":\"https://aitechapp.in.evil.example\","
-                + "\"analytics_url\":\"http://aitechapp.in/x\",\"youtube_playlist_id\":\"PL x\","
+                + "\"install_ping_url\":\"https://evil.example/install.bin\",\"stats_url\":\"http://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json\","
+                + "\"share_url\":\"https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/x.apk\",\"youtube_playlist_id\":\"PL x\","
                 + "\"youtube_channel_rss_url\":\"https://www.youtube.com/feeds/videos.xml?channel_id=nope\","
                 + "\"tutorials\":{\"json\":\"https://youtu.be/abcdefghijk\",\"aab\":\"https://evil.example/v\"}}");
         Object cr = get(bad217, "creator");
         check("v2.1.7: creator links refused by kind (a YouTube link only to YouTube, the WhatsApp row only to a "
-                        + "channel, the site only aitechapp.in, the counter only https); a refused link keeps the default "
+                        + "channel, the site only aitechapp.in; v2.1.8: the ping only this repository's release assets, the stats "
+                        + "only its raw files over https, the share link only aitechapp.in); a refused link keeps the default "
                         + "or hides its row; a topic's video is used, a refused one isn't",
                 "https://www.youtube.com/@aitechapp".equals(get(cr, "channelUrl")) && get(cr, "whatsappChannelUrl") == null
-                        && "https://aitechapp.in".equals(get(cr, "websiteUrl")) && get(cr, "analyticsUrl") == null
+                        && "https://aitechapp.in".equals(get(cr, "websiteUrl"))
+                        && get(cr, "installPingUrl") == null && get(cr, "statsUrl") == null
+                        && "https://aitechapp.in".equals(get(cr, "shareUrl"))
                         && get(cr, "playlistId") == null && get(cr, "channelRssUrl") == null
                         && "https://youtu.be/abcdefghijk".equals(call(cr, "ownTutorial", "json"))
                         && call(cr, "ownTutorial", "aab") == null
@@ -2214,21 +2223,31 @@ public final class GitHubTest {
                         && call(tut217, "onboardingCard", false, false, true, u1, u1) == null
                         && call(tut217, "onboardingCard", false, true, true, null, null) == null, null);
         Class<?> users217 = c("com.sketchware.ai.guide.UsersCounter");
-        long[] counts217 = (long[]) call(users217, "parseCount", "{\"total_users\":1234,\"active_today\":56}");
-        long day217 = 86400000L;
-        check("v2.1.7: users counter: nothing before a yes; the install ping first, then one a day; the answer "
-                        + "{total_users, active_today} read and shown as \"1,234 users · 56 today\"",
-                call(users217, "due", false, false, -1L, 5 * day217) == null
-                        && "install".equals(call(users217, "due", true, false, -1L, 5 * day217))
-                        && "day".equals(call(users217, "due", true, true, 4L, 5 * day217 + 10))
-                        && call(users217, "due", true, true, 5L, 5 * day217 + 10) == null
-                        && counts217[0] == 1234 && counts217[1] == 56
-                        && "1,234 users · 56 today".equals(call(users217, "label", counts217))
+        long[] counts217 = (long[]) call(users217, "parseCount", "{\"total_users\":1234,\"latest_apk_downloads\":567,"
+                + "\"latest_version\":\"v2.1.8\",\"updated_at\":\"2026-11-29T14:00:00Z\"}");
+        String key218 = (String) call(users217, "deviceKey", "9774d56d682e549c");
+        String ping218 = "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin";
+        long t218 = 10_000_000L;
+        check("v2.1.8: GitHub-native counter: the device key is SHA-256(ANDROID_ID + salt) (64 hex, the same every "
+                        + "time, never the plain id), the done mark carries 16 of its digits; the ping is due once (on, an "
+                        + "address, not done), a failed try waits 30 min; switched off or done: never; stats.json "
+                        + "{total_users, latest_apk_downloads} shown as \"1,234 users · 567 APK downloads\"",
+                key218 != null && key218.matches("[0-9a-f]{64}") && key218.equals(call(users217, "deviceKey", " 9774d56d682e549c "))
+                        && !key218.equals(call(users217, "deviceKey", "9774d56d682e549d"))
+                        && call(users217, "deviceKey", "") == null && call(users217, "deviceKey", (Object) null) == null
+                        && ("install_ping_done_" + key218.substring(0, 16)).equals(call(users217, "doneKey", key218))
+                        && Boolean.TRUE.equals(call(users217, "due", true, ping218, false, 0L, t218))
+                        && Boolean.FALSE.equals(call(users217, "due", false, ping218, false, 0L, t218))
+                        && Boolean.FALSE.equals(call(users217, "due", true, null, false, 0L, t218))
+                        && Boolean.FALSE.equals(call(users217, "due", true, ping218, true, 0L, t218))
+                        && Boolean.FALSE.equals(call(users217, "due", true, ping218, false, t218 - 60_000L, t218))
+                        && Boolean.TRUE.equals(call(users217, "due", true, ping218, false, t218 - 31 * 60_000L, t218))
+                        && counts217[0] == 1234 && counts217[1] == 567
+                        && "1,234 users · 567 APK downloads".equals(call(users217, "label", counts217))
+                        && "1 user".equals(call(users217, "label", (Object) new long[]{1, -1}))
                         && ((long[]) call(users217, "parseCount", "{\"users\":3}"))[0] == -1
                         && ((long[]) call(users217, "parseCount", "not json"))[0] == -1
-                        && "Counting…".equals(call(users217, "label", (Object) new long[]{-1, -1}))
-                        && "Off".equals(call(users217, "label", (Object) new long[]{1234, 56, 0}))
-                        && "Off".equals(call(users217, "label", (Object) new long[]{-1, -1, 0})),
+                        && "Counting…".equals(call(users217, "label", (Object) new long[]{-1, -1})),
                 call(users217, "label", counts217));
         check("v2.1.7: update links: GitHub, a Cloudflare R2 bucket or aitechapp.in (the SHA-256 still decides; "
                         + "without a SHA-256 GitHub links only); anything else refused",
@@ -2257,14 +2276,168 @@ public final class GitHubTest {
                         && call(link217, "siteLink", "/elsewhere", "https://github.com/o/r", null) == null
                         && call(link217, "siteLink", "/import", null, "../../etc") == null
                         && call(link217, "siteLink", "/import", null, null) == null, null);
-        String share217 = (String) call(c("com.sketchware.ai.ui.SettingsActivity"), "shareText",
-                "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk",
+        Class<?> settings218 = c("com.sketchware.ai.ui.SettingsActivity");
+        String share217 = (String) call(settings218, "shareText", null, "https://aitechapp.in",
                 "https://www.youtube.com/@aitechapp", "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E");
-        check("v2.1.7: Share Sketchware AI: the APK link, YouTube and the WhatsApp channel in one message",
-                share217.contains("Download the APK: https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/")
+        String share218 = (String) call(settings218, "shareText", "Build apps free! Get it: {url}", "https://aitechapp.in",
+                "https://www.youtube.com/@aitechapp", null);
+        check("v2.1.8: Share Sketchware AI: the site from app-control (never a raw GitHub file link), YouTube and the "
+                        + "WhatsApp channel in one message; the file's own words with {url} replaced",
+                share217.contains("\n\nDownload: https://aitechapp.in") && !share217.contains("githubusercontent")
+                        && !share217.contains("raw/binaries")
                         && share217.contains("\nTutorials on YouTube: https://www.youtube.com/@aitechapp")
-                        && share217.contains("\nWhatsApp channel: https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E"),
-                share217);
+                        && share217.contains("\nWhatsApp channel: https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E")
+                        && share218.startsWith("Build apps free! Get it: https://aitechapp.in\nTutorials on YouTube:")
+                        && !share218.contains("WhatsApp"),
+                share217 + " | " + share218);
+
+        // --- v2.1.8: GitHub's 8-hour tokens renewed with their refresh token (owner's report: "Sign in again" ~8 h)
+        Class<?> flow218 = c("com.sketchware.ai.github.DeviceFlow");
+        Object grant218 = neu("com.sketchware.ai.github.DeviceFlow$Poll");
+        call(flow218, "readExpiry", call(c("com.google.gson.JsonParser"), "parseString", "{\"access_token\":\"ghu_a\",\"expires_in\":28800,"
+                + "\"refresh_token\":\"ghr_b\",\"refresh_token_expires_in\":15811200,\"token_type\":\"bearer\"}"), grant218);
+        Object plain218 = neu("com.sketchware.ai.github.DeviceFlow$Poll");
+        call(flow218, "readExpiry", call(c("com.google.gson.JsonParser"), "parseString", "{\"access_token\":\"gho_c\",\"scope\":\"repo\"}"), plain218);
+        check("v2.1.8: device flow answer: an expiring token keeps its refresh token and lifetimes (8 h, ~6 months); a "
+                        + "token that doesn't expire has none",
+                "ghr_b".equals(get(grant218, "refreshToken")) && Long.valueOf(28800).equals(get(grant218, "expiresIn"))
+                        && Long.valueOf(15811200).equals(get(grant218, "refreshExpiresIn"))
+                        && get(plain218, "refreshToken") == null && Long.valueOf(0).equals(get(plain218, "expiresIn")), null);
+        Object prefs218 = call(CTX, "getSharedPreferences", "sketchware_ai_github_test218", 0);
+        Object store218 = neu("com.sketchware.ai.github.TokenStore", prefs218, keys, binding);
+        long now218 = System.currentTimeMillis();
+        call(store218, "saveSession", "ghu_one", "ghr_one", now218 + 8 * 3600_000L, now218 + 180 * 86400_000L, "octo", "583231");
+        String sealedRefresh = (String) call(prefs218, "getString", "refresh", null);
+        String key1 = (String) call(store218, "sealedKey");
+        String readRefresh1 = (String) call(store218, "refreshToken");
+        boolean wrongKey = Boolean.FALSE.equals(call(store218, "renew", "nope", "ghu_two", "ghr_two", now218 + 1L, now218 + 2L));
+        boolean renewed = Boolean.TRUE.equals(call(store218, "renew", key1, "ghu_two", "ghr_two", now218 + 9 * 3600_000L, now218 + 181 * 86400_000L));
+        check("v2.1.8: token store: the refresh token sealed like the token (never readable in the file); renew only "
+                        + "while the stored sign-in is the one renewed (compare-and-set), then the new pair reads back; "
+                        + "the login and user id stay",
+                sealedRefresh != null && sealedRefresh.startsWith("v2:") && !sealedRefresh.contains("ghr_one")
+                        && "ghr_one".equals(readRefresh1)
+                        && wrongKey && renewed && "ghu_two".equals(call(store218, "token"))
+                        && "ghr_two".equals(call(store218, "refreshToken"))
+                        && Long.valueOf(now218 + 9 * 3600_000L).equals(call(store218, "expiresAt"))
+                        && "octo".equals(call(store218, "login")) && "583231".equals(call(store218, "userId"))
+                        && !key1.equals(call(store218, "sealedKey")), call(store218, "refreshToken"));
+        String key2 = (String) call(store218, "sealedKey");
+        call(store218, "dropRefresh", key1);
+        boolean keptAfterStaleDrop = Boolean.TRUE.equals(call(store218, "hasRefreshToken"));
+        call(store218, "dropRefresh", key2);
+        boolean dropped = Boolean.FALSE.equals(call(store218, "hasRefreshToken")) && "ghu_two".equals(call(store218, "token"));
+        call(store218, "saveSession", "ghu_three", "ghr_three", now218 + 1000L, now218 + 2000L, "octo", "583231");
+        call(store218, "save", "gho_plain", "octo", "583231");
+        boolean plainSave = Boolean.FALSE.equals(call(store218, "hasRefreshToken")) && Long.valueOf(0).equals(call(store218, "expiresAt"));
+        call(store218, "saveSession", "ghu_four", "ghr_four", now218 + 1000L, now218 + 2000L, "octo", "583231");
+        call(store218, "clear");
+        boolean cleared = call(prefs218, "getString", "refresh", null) == null && Long.valueOf(0).equals(call(store218, "expiresAt"))
+                && call(store218, "refreshToken") == null;
+        check("v2.1.8: a refused refresh token is forgotten only for the sign-in it belonged to; a plain save (a "
+                        + "token that doesn't expire) leaves no refresh token; Sign out removes it with the token",
+                keptAfterStaleDrop && dropped && plainSave && cleared, null);
+        Class<?> refresher = c("com.sketchware.ai.github.TokenRefresher");
+        long hour = 3600_000L;
+        check("v2.1.8: renewal due an hour before the 8-hour token runs out (and after); never for a token that "
+                        + "doesn't expire; only GitHub's own refresh-token errors count as refused (5xx / no JSON: later)",
+                Boolean.FALSE.equals(call(refresher, "due", 0L, now218))
+                        && Boolean.FALSE.equals(call(refresher, "due", now218 + 2 * hour, now218))
+                        && Boolean.TRUE.equals(call(refresher, "due", now218 + hour - 1, now218))
+                        && Boolean.TRUE.equals(call(refresher, "due", now218 - 5 * hour, now218))
+                        && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("bad_refresh_token")))
+                        && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("incorrect_client_credentials")))
+                        && Boolean.FALSE.equals(call(refresher, "refreshRefused", errorPoll(null)))
+                        && Boolean.FALSE.equals(call(refresher, "refreshRefused", errorPoll("slow_down"))), null);
+        // the whole renewal on the app's own store (software key in place of the Keystore), GitHub's answers stubbed
+        Class<?> storeK = c("com.sketchware.ai.github.TokenStore");
+        set(storeK, "keysForTests", keys);
+        set(storeK, "bindingForTests", binding);
+        set(refresher, "anyThreadForTests", true);
+        Object appStore = call(storeK, "get", CTX);
+        int[] asked = {0};
+        String[] answer = {"renew"};
+        Object network = proxy("com.sketchware.ai.github.TokenRefresher$Network", (m, a) -> {
+            asked[0]++;
+            try {
+                Object p = neu("com.sketchware.ai.github.DeviceFlow$Poll");
+                if ("renew".equals(answer[0])) {
+                    if (!"ghr_app1".equals(a[1]) && !"ghr_app2".equals(a[1])) throw new IllegalStateException("old refresh " + a[1]);
+                    set(p, "token", "ghu_app" + asked[0]);
+                    set(p, "refreshToken", "ghr_app" + (asked[0] + 1));
+                    set(p, "expiresIn", 28800L);
+                    set(p, "refreshExpiresIn", 15811200L);
+                    set(p, "httpCode", 200);
+                } else if ("busy".equals(answer[0])) {
+                    set(p, "httpCode", 502);
+                } else {
+                    set(p, "httpCode", 200);
+                    set(p, "error", "bad_refresh_token");
+                }
+                return p;
+            } catch (Throwable t) {
+                throw sneaky(t);
+            }
+        });
+        set(refresher, "networkForTests", network);
+        set(refresher, "lastFailedAt", 0L);
+        long t0 = System.currentTimeMillis();
+        call(appStore, "saveSession", "ghu_app0", "ghr_app1", t0 + 4 * hour, t0 + 100 * 86400_000L, "octo", "583231");
+        Object notYet = call(refresher, "renewIfDue", CTX);
+        call(appStore, "saveSession", "ghu_app0", "ghr_app1", t0 + 20 * 60_000L, t0 + 100 * 86400_000L, "octo", "583231");
+        Object soon = call(refresher, "renewIfDue", CTX);
+        boolean newPair = "ghu_app1".equals(call(appStore, "token")) && "ghr_app2".equals(call(appStore, "refreshToken"))
+                && (Long) call(appStore, "expiresAt") > t0 + 7 * hour;
+        check("v2.1.8: renewIfDue: nothing while the token has hours left; 20 minutes before it runs out the refresh "
+                        + "token is sent once and the new pair (token, refresh token, 8 h) is saved",
+                "NOT_NEEDED".equals(String.valueOf(notYet)) && "RENEWED".equals(String.valueOf(soon)) && asked[0] == 1 && newPair,
+                notYet + " " + soon + " " + asked[0] + " " + call(appStore, "token"));
+        // a 401 on the renewed sign-in: one renewal, no refusal mark; a request that used the old sealed key: "already renewed"
+        Class<?> session218 = c("com.sketchware.ai.github.GitHubSession");
+        String sealedA = (String) call(appStore, "sealedKey");
+        Object marked = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", sealedA);
+        boolean afterRefusal = Boolean.FALSE.equals(marked) && asked[0] == 2 && "ghu_app2".equals(call(appStore, "token"))
+                && Boolean.FALSE.equals(call(session218, "isRefused", CTX));
+        boolean staleKey = Boolean.TRUE.equals(call(refresher, "renewAfterRefusal", CTX, sealedA)) && asked[0] == 2;
+        check("v2.1.8: a 401 renews the token instead of marking the sign-in refused (no \"Sign in again\"); a second "
+                        + "401 from a request that used the old token sees it already renewed (GitHub asked once)",
+                afterRefusal && staleKey, marked + " " + asked[0]);
+        answer[0] = "busy";
+        set(refresher, "lastFailedAt", 0L);
+        Object busy = call(refresher, "renewAfterRefusal", CTX, call(appStore, "sealedKey"));
+        boolean busyKept = Boolean.TRUE.equals(call(appStore, "hasRefreshToken"));
+        answer[0] = "dead";
+        String sealedB = (String) call(appStore, "sealedKey");
+        Object dead = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", sealedB);
+        check("v2.1.8: GitHub busy (502): no renewal, the refresh token kept for later; GitHub refusing the refresh "
+                        + "token: forgotten, and only then the sign-in is marked refused (Sign in again)",
+                Boolean.FALSE.equals(busy) && busyKept && Boolean.TRUE.equals(dead)
+                        && Boolean.FALSE.equals(call(appStore, "hasRefreshToken"))
+                        && Boolean.TRUE.equals(call(session218, "isRefused", CTX)), busy + " " + dead);
+        call(appStore, "clear");
+        set(refresher, "networkForTests", null);
+        set(refresher, "anyThreadForTests", false);
+        set(storeK, "keysForTests", null);
+        set(storeK, "bindingForTests", null);
+        Object cleanPrefs = call(call(CTX, "getSharedPreferences", "sketchware_ai_github", 0), "edit");
+        call(cleanPrefs, "remove", "refused");
+        call(cleanPrefs, "remove", "refused_note");
+        call(cleanPrefs, "commit");
+
+        // --- v2.1.8: welcome sheet rule: once, signed out, only while signing in can work, never over another window
+        Class<?> welcome = c("com.sketchware.ai.github.WelcomeSignIn");
+        check("v2.1.8: welcome sign-in sheet: shown once to a signed-out user while sign-in can work; never when "
+                        + "already shown, signed in, offline / untrusted, or with another window over Home",
+                Boolean.TRUE.equals(call(welcome, "shouldShow", false, false, true, false))
+                        && Boolean.FALSE.equals(call(welcome, "shouldShow", true, false, true, false))
+                        && Boolean.FALSE.equals(call(welcome, "shouldShow", false, true, true, false))
+                        && Boolean.FALSE.equals(call(welcome, "shouldShow", false, false, false, false))
+                        && Boolean.FALSE.equals(call(welcome, "shouldShow", false, false, true, true)), null);
+        Object gateWords = c("com.sketchware.ai.github.SignInGate$Feature").getEnumConstants()[3];
+        check("v2.1.8: gate words say \"100% free\" and \"advanced feature\" (never \"pro\")",
+                String.valueOf(get(gateWords, "why")).contains("advanced feature")
+                        && String.valueOf(get(gateWords, "why")).contains("100% free")
+                        && !String.valueOf(get(gateWords, "why")).contains("pro feature"), get(gateWords, "why"));
 
         // --- a .swb with an entry outside its folder is refused
         File evilZip = new File(swb.getParentFile(), "evil.swb");
@@ -2287,6 +2460,13 @@ public final class GitHubTest {
         evilZip.delete();
         swb.delete();
         OUT.println("GITHUBTEST " + ok + "/" + total + (ok == total ? " ok" : " FAILED"));
+    }
+
+    static Object errorPoll(String error) throws Throwable {
+        Object p = neu("com.sketchware.ai.github.DeviceFlow$Poll");
+        set(p, "error", error);
+        set(p, "httpCode", error == null ? 502 : 200);
+        return p;
     }
 
     static File BackupFactoryDir() throws Throwable {

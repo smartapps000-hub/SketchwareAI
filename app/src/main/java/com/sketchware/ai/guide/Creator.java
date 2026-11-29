@@ -22,7 +22,12 @@ import java.util.Map;
  * "youtube_channel_url": "https://www.youtube.com/@aitechapp?sub_confirmation=1",
  * "whatsapp_channel_url": "https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E",   (empty: row hidden)
  * "website_url": "https://aitechapp.in",
- * "analytics_url": "https://…/v1",                    the users counter (empty: off, no row)
+ * "install_ping_url": "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin",
+ *                                                     v2.1.8: the once-per-device download GitHub counts ("": off)
+ * "stats_url": "https://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json",
+ *                                                     v2.1.8: the counts the stats workflow publishes ("": no row)
+ * "share_url": "https://aitechapp.in",                v2.1.8: the link Settings → Share sends (aitechapp.in only)
+ * "share_text": "…",                                  v2.1.8: the message before it (plain text, 300 characters)
  * "tutorials": {"beginner": "https://youtu.be/…", "update": …, "demo": …, "first_build": …, "next_step": …,
  *               "json": …, "github": …, "github_backup": …, "publish": …, "aab": …, "libraries": …}
  * </pre>
@@ -46,8 +51,14 @@ public final class Creator {
     public String channelRssUrl = FEED + "channel_id=" + CHANNEL_ID;
     public String whatsappChannelUrl;
     public String websiteUrl = DEFAULT_WEBSITE;
-    /** The users counter's endpoint (https), or null: off. */
-    public String analyticsUrl;
+    /** v2.1.8: the counted download (an asset of this repository's releases), or null: off. */
+    public String installPingUrl = UsersCounter.DEFAULT_PING_URL;
+    /** v2.1.8: the stats file the workflow publishes (this repository's raw files or its Pages site), or null. */
+    public String statsUrl = UsersCounter.DEFAULT_STATS_URL;
+    /** v2.1.8: what Share sends: the site (never a raw GitHub file link). */
+    public String shareUrl = DEFAULT_WEBSITE;
+    /** v2.1.8: the share message's words before the link, or null for the app's own. */
+    public String shareText;
     public final Map<String, String> tutorials = new LinkedHashMap<>();
 
     private Creator() {
@@ -110,7 +121,12 @@ public final class Creator {
         c.whatsappChannelUrl = whatsappChannel(string(o, "whatsapp_channel_url"));
         String site = website(string(o, "website_url"));
         if (site != null) c.websiteUrl = site;
-        c.analyticsUrl = https(string(o, "analytics_url"));
+        // v2.1.8: GitHub-native counter and share link; a key that is there but refused (or "") switches it off
+        if (o.has("install_ping_url")) c.installPingUrl = repoAsset(string(o, "install_ping_url"));
+        if (o.has("stats_url")) c.statsUrl = statsAddress(string(o, "stats_url"));
+        String share = website(string(o, "share_url"));
+        if (share != null) c.shareUrl = share;
+        c.shareText = plain(string(o, "share_text"), 300);
         if (o.has("tutorials") && o.get("tutorials").isJsonObject()) {
             JsonObject t = o.getAsJsonObject("tutorials");
             for (String topic : TOPICS) {
@@ -149,6 +165,41 @@ public final class Creator {
         if (u == null) return null;
         String host = u.getHost().toLowerCase(Locale.ROOT);
         return host.equals("aitechapp.in") || host.equals("www.aitechapp.in") ? url.trim() : null;
+    }
+
+    static final String REPO_PATH = "/smartapps000-hub/sketchwareai/";
+
+    /** v2.1.8: a release asset of this repository on github.com only. */
+    static String repoAsset(String url) {
+        URI u = uri(url);
+        if (u == null || !"github.com".equals(u.getHost().toLowerCase(Locale.ROOT))) return null;
+        String path = u.getRawPath() == null ? "" : u.getRawPath();
+        return path.toLowerCase(Locale.ROOT).startsWith(REPO_PATH + "releases/download/") && u.getRawQuery() == null
+                ? url.trim() : null;
+    }
+
+    /** v2.1.8: this repository's raw files, or its GitHub Pages site. */
+    static String statsAddress(String url) {
+        URI u = uri(url);
+        if (u == null) return null;
+        String host = u.getHost().toLowerCase(Locale.ROOT);
+        String path = u.getRawPath() == null ? "" : u.getRawPath().toLowerCase(Locale.ROOT);
+        if (host.equals("raw.githubusercontent.com") && path.startsWith(REPO_PATH)) return url.trim();
+        if (host.equals("smartapps000-hub.github.io") && path.startsWith("/sketchwareai/")) return url.trim();
+        return null;
+    }
+
+    /** v2.1.8: plain text (no control characters), at most {@code max} characters; null when empty. */
+    static String plain(String text, int max) {
+        if (text == null) return null;
+        StringBuilder sb = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch == '\n' || !Character.isISOControl(ch)) sb.append(ch);
+        }
+        String t = sb.toString().trim();
+        if (t.isEmpty()) return null;
+        return t.length() > max ? t.substring(0, max).trim() : t;
     }
 
     /** Any https link without user info or an odd port. */

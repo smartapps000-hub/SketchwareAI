@@ -172,6 +172,12 @@ public final class GitHubSession {
                 .putString("token_print", print(token)).apply();
     }
 
+    /** v2.1.8: GitHub renewed the 8-hour token: the renewed token is "the one made at this sign-in" from now on. */
+    static void noteRenewed(Context context, String token) {
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString("token_print", print(token)).putLong("renewed_at", System.currentTimeMillis()).apply();
+    }
+
     static String print(String token) {
         if (token == null) return null;
         try {
@@ -228,6 +234,13 @@ public final class GitHubSession {
                         .append("): a fault on this phone; please send this line.");
             }
         }
+        // v2.1.8: an 8-hour token whose renewal GitHub refused (or that has no refresh token any more)
+        TokenStore store = TokenStore.get(context);
+        if (store.expiresAt() > 0) {
+            sb.append(store.hasRefreshToken()
+                    ? " This sign-in's token lasts 8 hours; its renewal didn't get through yet (it is tried again)."
+                    : " This sign-in's 8-hour token couldn't be renewed: GitHub refused its refresh token.");
+        }
         return sb.toString();
     }
 
@@ -269,10 +282,31 @@ public final class GitHubSession {
      * v2.0.3: GitHub answered 401 for the saved token: the session stays, marked "not accepted" with {@code note}
      * (shown on the account card and in messages) until a new sign-in or a call GitHub accepts.
      */
-    static void markRefused(Context context, String note, String sealedKey) {
+    static boolean markRefused(Context context, String note, String sealedKey) {
         TokenStore store = TokenStore.get(context);
         // review (L1): only the sign-in GitHub refused (a new sign-in meanwhile stays unmarked)
-        if (store.login() == null || sealedKey == null || !sealedKey.equals(store.sealedKey())) return;
+        if (store.login() == null || sealedKey == null || !sealedKey.equals(store.sealedKey())) return false;
+        // v2.1.8 (8-hour sign-out): an expiring token is renewed with its refresh token first; only a renewal GitHub
+        // refuses (or that can't be saved) leaves the sign-in marked refused
+        if (store.hasRefreshToken()) {
+            if (TokenRefresher.onMain()) {
+                Context app = context.getApplicationContext();
+                Thread t = new Thread(() -> {
+                    if (!TokenRefresher.renewAfterRefusal(app, sealedKey)) mark(app, note, sealedKey);
+                }, "TokenRefresher");
+                t.setDaemon(true);
+                t.start();
+                return false;
+            }
+            if (TokenRefresher.renewAfterRefusal(context, sealedKey)) return false;
+        }
+        return mark(context, note, sealedKey);
+    }
+
+    /** The refusal mark itself (true when it was written: still the same sign-in). */
+    private static boolean mark(Context context, String note, String sealedKey) {
+        TokenStore store = TokenStore.get(context);
+        if (store.login() == null || sealedKey == null || !sealedKey.equals(store.sealedKey())) return false;
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("refused", sealedKey)
                 .putString("refused_note", note)
@@ -280,6 +314,7 @@ public final class GitHubSession {
         changed();
         // v2.1.6: the sign-in window opens by itself on Home or a GitHub screen in front
         SignInPrompt.refused();
+        return true;
     }
 
     /** v2.0.3: GitHub accepted the saved token again (or a new sign-in): the mark goes. */
@@ -363,6 +398,8 @@ public final class GitHubSession {
         checking = true;
         Thread thread = new Thread(() -> {
             try {
+                // v2.1.8: an expiring token is renewed before it is checked
+                TokenRefresher.renewIfDue(app);
                 TokenStore store = TokenStore.get(app);
                 String token = store.token();
                 String sealed = store.sealedKey();

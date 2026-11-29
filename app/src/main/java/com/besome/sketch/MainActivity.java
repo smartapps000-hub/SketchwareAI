@@ -385,9 +385,13 @@ public class MainActivity extends BasePermissionAppCompatActivity implements Vie
         // v1.9.9: the sign-in screen first when app-control.json requires it (it can't be dismissed); v2.1.0: only once
         // the startup gate (update first) has cleared
         if (com.sketchware.ai.github.AppControl.gatePassed() && !com.sketchware.ai.github.AuthGuard.check(this)) return;
+        // v2.1.8: GitHub's 8-hour token renewed with its refresh token before anything uses it (background)
+        com.sketchware.ai.github.TokenRefresher.renewIfDueAsync(this);
         // v2.1.0: this phone was signed out because the account signed in on another phone: said once
         com.sketchware.ai.github.SingleDeviceGuard.showSignedOut(this);
         if (com.sketchware.ai.github.AppControl.gatePassed()) com.sketchware.ai.github.SingleDeviceGuard.check(this);
+        // v2.1.8: the welcome sheet, when the first start couldn't show it (offline, another window over Home)
+        if (com.sketchware.ai.github.AppControl.gatePassed()) com.sketchware.ai.github.WelcomeSignIn.maybeShowSoon(this);
         // v2.0.0: with a network, in the background: the GitHub session (a revoked token signs out), app-control.json,
         // and the projects that wait for their first backup
         com.sketchware.ai.github.GitHubSession.recheckOnline(this);

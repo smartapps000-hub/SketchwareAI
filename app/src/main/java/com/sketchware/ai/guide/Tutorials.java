@@ -355,50 +355,10 @@ public final class Tutorials {
             box.addView(card(activity, "New Tutorial Video", v.title, v.url(),
                     () -> p.edit().putString("video_dismissed", id).apply(), box));
         }
-        if (UsersCounter.shouldAsk(activity)) box.addView(consentCard(activity, box));
+        // v2.1.8: no counter question any more (GitHub's download count; Settings has the switch)
         box.setVisibility(box.getChildCount() > 0 ? View.VISIBLE : View.GONE);
     }
 
-    /** v2.1.7: asked once (when the owner's counter is set up): be counted in "App Users", anonymously. */
-    static LinearLayout consentCard(Activity activity, LinearLayout box) {
-        GitHubViews v = new GitHubViews(activity);
-        LinearLayout card = new LinearLayout(activity);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackgroundResource(R.drawable.ob_glass);
-        card.setPadding(v.dp(14), v.dp(12), v.dp(12), v.dp(12));
-        TextView t = new TextView(activity, null, 0, R.style.Ob_Text);
-        t.setText("Help count Sketchware AI users?");
-        t.setTypeface(v.bold());
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        card.addView(t);
-        TextView l = v.line("Sends a random install number once a day. No account, no name, no projects. Change it any "
-                + "time in Settings.", false);
-        l.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        card.addView(l, v.full(-1, 4));
-        LinearLayout row = new LinearLayout(activity);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.END);
-        Runnable gone = () -> {
-            box.removeView(card);
-            if (box.getChildCount() == 0) box.setVisibility(View.GONE);
-        };
-        row.addView(v.smallPill("No thanks", false, true, x -> {
-            UsersCounter.setConsent(activity, false);
-            gone.run();
-        }), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, v.dp(36)));
-        LinearLayout.LayoutParams yes = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, v.dp(36));
-        yes.leftMargin = v.dp(8);
-        row.addView(v.smallPill("Count me in", true, true, x -> {
-            UsersCounter.setConsent(activity, true);
-            gone.run();
-        }), yes);
-        card.addView(row, v.full(-1, 10));
-        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-        cp.topMargin = v.dp(10);
-        card.setLayoutParams(cp);
-        return card;
-    }
 
     /** A demo was made: its video card waits on Home (once). */
     public static void demoMade(Context context) {
