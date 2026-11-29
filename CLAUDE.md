@@ -554,6 +554,32 @@ by `git lfs pull --include` (never the whole LFS history), makes the Release wit
 `setup_v217.sh` + `V217Test` / `V217LargeFontTest`. GITHUBTEST 182/182, JAVAEDIT 101/101, CACHETEST 31/31, DOCTORTEST 21/21, JSONCALL 15/15, GITHUBCALL 23/23, GITHUBCLIENT
 112/112, V210CLIENT 27/27, V211CLIENT 17/17; three review passes. APK v2.1.7-f0f2aa6, versionCode 214 (next 215), sha256
 `92b04eca...13852a6`, 130,443,429 bytes; signer API 26-27 test key, 28+ private key.
+v2.1.8 (owner's 29 Nov "v2.1.8 / versionCode 215" directive, 4 variants, variant 1 "100% GitHub-native" governs: no
+Firebase / Cloudflare / server; record `engineering/v2.1.8-verification.md`): **8-hour sign-out fixed**: the owner's OAuth
+app issues expiring user tokens (8 h + a ~6-month refresh token); `DeviceFlow.Poll` keeps `refreshToken` / `expiresIn` /
+`refreshExpiresIn` (`waitForGrant`), `DeviceFlow.refresh(clientId, refresh)` (grant_type=refresh_token, **no client
+secret**: device-flow tokens), `TokenStore` seals the refresh token like the token (`saveSession`, `refreshToken()`,
+`expiresAt()`, compare-and-set `renew(expectedSealedKey, …)`, `dropRefresh`, `clear()` removes all), `TokenRefresher`
+(static LOCK; `renewIfDue` an hour ahead: Home resume (`renewIfDueAsync`), `CloudSync.session()`, the 6-h re-check;
+`renewAfterRefusal` after a 401; GitHub's own refresh-token errors = REFUSED + `dropRefresh`, 5xx / no answer =
+TRY_LATER 2 min; never on the main thread; harness seams `TokenStore.keysForTests`, `TokenRefresher.anyThreadForTests` /
+`networkForTests`); `GitHubSession.markRefused` returns boolean and renews first (only a failed renewal marks "refused");
+`CloudSync` code `renewed` = the job runs again once (same account only, `renewedSince`); `noteRenewed` keeps
+`token_print` true; a token without expiry behaves as before. `WelcomeSignIn` (once per install, `welcome_signin_shown`,
+after the start-up gate from `AppControl.passGate` / Home resume, only while `SignInGate.signInWorks`, never over another
+window); gate words "100% Free — Unlock Advanced Features" / "Sign In (100% Free)", "advanced feature" (never "pro").
+`UsersCounter` = GitHub's download count of `install.bin` on the `app-stats` pre-release (one GET per device, done-flag
+`install_ping_done_<16 hex of SHA-256(ANDROID_ID + salt)>` in `sketchware_ai_users` (Android backup keeps it), retry
+30 min, Settings switch on by default; Home question gone); `stats_url` → `{total_users, latest_apk_downloads}`;
+`Creator` keys `install_ping_url` (this repository's release assets only, "" = off), `stats_url` (its raw files /
+Pages), `share_url` (aitechapp.in only), `share_text` (`{url}`); Share never a raw GitHub link; `tools/analytics` removed.
+`.github/workflows/update-stats.yml` (hourly + release + manual: app-stats release, `stats.json` + `tools/stats/index.html`
+on `gh-pages` (commit only when a count changes), "Total App Users" between `<!-- app-users -->` marks in the newest
+release's notes; README shields badges read stats.json); `auto-release.yml` also on a push to main changing
+`config/app-control.json` (its `latest_version_name`, skipped when that release exists; then `gh workflow run
+update-stats.yml`). Settings headings wrap (2 lines), the Update pill on its own row, App Users badge = users only.
+Design skill in `.claude/skills/design-skill/` (the zip copy: it has `watch-hours-roadmap.md`). Monetization roadmap and
+the 3-minute teaser were delivered as files, not committed. @@NUMBERS218@@
 Local branch
 `main` = GitHub main; `fork-linear` is the pre-merge
 linear branch. Built files: branch `binaries` (up to v1.8.8 per release `v<version>/` with the APK and patches zip as two
@@ -1263,8 +1289,11 @@ missed items"). Each line is what exists in the code now; the release list above
   for them (never commit them, never put them in an environment variable).
 - **Sign-in gates (v2.1.7)**: `SignInGate`; switch `gate_after_first_project` in app-control.
 - **Tutorials & creator links (v2.1.7)**: `com.sketchware.ai.guide`; all links live in app-control (no APK for a change).
-- **Design skill**: when `.claude/skills/design-skill/` exists in the repository, load it for every YouTube video, teaser,
-  script or thumbnail task (the owner's skill; not in the repository yet on 29 Nov 2026: he re-uploads it).
+- **Design skill**: `.claude/skills/design-skill/` (in the repository since v2.1.8): load it for every YouTube video,
+  teaser, script or thumbnail task; every video plan ends with its "జై హింద్, జై భారత్" sting.
+- **Stays signed in (v2.1.8)**: `TokenRefresher` renews GitHub's 8-hour tokens; "Sign in again" only when GitHub refuses
+  the refresh token. **App Users (v2.1.8)**: GitHub's download count of `install.bin` (app-stats release) +
+  `update-stats.yml`; no server.
 - **Facts the owner's section below states differently**: the IDE targets API **35** (compileSdk 37, min 26); new
   *projects* target 37 with min 21. Build speed today comes from the Run build cache (`RClassCache`, `ResourceCache`,
   v1.9.0), not an incremental D8 / aapt2 daemon; the Library Resolver (v1.8.8-v1.8.13) already keeps the highest

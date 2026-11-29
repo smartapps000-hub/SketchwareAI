@@ -266,36 +266,36 @@ public final class GitHubTest {
         String repoFile = new String(java.nio.file.Files.readAllBytes(new File(System.getProperty("h.appcontrol",
                 "/home/user/SketchwareAI/config/app-control.json")).toPath()), "UTF-8");
         Object shipped = call(control, "parse", repoFile);
-        String lfs216 = "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk";
-        String releaseUrl216 = "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.7/Sketchware_AI_v2.1.7.apk";
-        check("repository's app-control.json reads: enabled, min 214, no login", shipped != null
-                && Boolean.TRUE.equals(get(shipped, "appEnabled")) && Integer.valueOf(214).equals(get(shipped, "minVersionCode"))
+        String lfs216 = "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.8.apk";
+        String releaseUrl216 = "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.8/Sketchware_AI_v2.1.8.apk";
+        check("repository's app-control.json reads: enabled, min 215, no login", shipped != null
+                && Boolean.TRUE.equals(get(shipped, "appEnabled")) && Integer.valueOf(215).equals(get(shipped, "minVersionCode"))
                 && Boolean.FALSE.equals(get(shipped, "requireLogin")), null);
-        check("v2.1.7 (214) with it: no notice (its status message is for 213 and older)",
-                call(control, "decide", shipped, 214, false, null) == null, null);
-        Object old212 = call(control, "decide", shipped, 213, false, null);
-        check("v2.1.6 (213): Update with the v2.1.7 binaries link (update_url, what v2.1.5 and older read), not forced "
-                        + "until the owner has seen the key-rotated APK install over v2.1.6 on his phone",
+        check("v2.1.8 (215) with it: no notice (its status message is for 214 and older)",
+                call(control, "decide", shipped, 215, false, null) == null, null);
+        Object old212 = call(control, "decide", shipped, 214, false, null);
+        check("v2.1.7 (214): Update with the v2.1.8 binaries link (update_url, what v2.1.5 and older read), not forced "
+                        + "until the owner has seen v2.1.8 install over v2.1.7 on his phone",
                 old212 != null && "update".equals(get(old212, "kind")) && Boolean.FALSE.equals(get(old212, "force"))
                         && String.valueOf(get(old212, "url")).equals(lfs216)
-                        && String.valueOf(get(old212, "text")).startsWith("Sketchware AI v2.1.7 is ready"),
+                        && String.valueOf(get(old212, "text")).startsWith("Sketchware AI v2.1.8 is ready"),
                 old212 == null ? null : get(old212, "url"));
         Object old198 = call(control, "decide", shipped, 208, false, null);
-        check("an older version (v2.1.1, 208): Update with the v2.1.7 link and the file's words in v2.1.1's own dialog",
+        check("an older version (v2.1.1, 208): Update with the v2.1.8 link and the file's words in v2.1.1's own dialog",
                 old198 != null && "update".equals(get(old198, "kind"))
                 && String.valueOf(get(old198, "url")).equals(lfs216)
-                && String.valueOf(get(old198, "text")).startsWith("Sketchware AI v2.1.7 is ready"),
+                && String.valueOf(get(old198, "text")).startsWith("Sketchware AI v2.1.8 is ready"),
                 old198 == null ? null : get(old198, "url"));
         java.util.List<?> shippedLinks = (java.util.List<?>) get(shipped, "updateUrls");
-        check("v2.1.7: the repository's file names the APK's SHA-256 (the in-app updater checks it), latest 214 "
-                        + "\"v2.1.7\", the card's reason, three key features and three fixes; links: the GitHub Release "
-                        + "asset first, the binaries copy second; the sign-in gates on",
+        check("v2.1.8: the repository's file names the APK's SHA-256 (the in-app updater checks it), latest 215 "
+                        + "\"v2.1.8\", the card's reason, three key features and three fixes; links: the GitHub Release "
+                        + "asset first, the binaries copy second; the sign-in gates on; not forced",
                 String.valueOf(get(shipped, "updateSha256")).matches("[0-9a-f]{64}")
-                        && Integer.valueOf(214).equals(get(shipped, "latestVersionCode"))
-                        && "v2.1.7".equals(get(shipped, "latestVersionName")) && Boolean.FALSE.equals(get(shipped, "forceUpdate"))
+                        && Integer.valueOf(215).equals(get(shipped, "latestVersionCode"))
+                        && "v2.1.8".equals(get(shipped, "latestVersionName")) && Boolean.FALSE.equals(get(shipped, "forceUpdate"))
                         && ((java.util.List<?>) get(shipped, "updateNotes")).size() == 3
                         && ((java.util.List<?>) get(shipped, "updateFixes")).size() == 3
-                        && String.valueOf(get(shipped, "updateReason")).startsWith("A safer Sketchware AI")
+                        && String.valueOf(get(shipped, "updateReason")).startsWith("Stay signed in")
                         && shippedLinks.size() == 2 && releaseUrl216.equals(shippedLinks.get(0)) && lfs216.equals(shippedLinks.get(1))
                         && Boolean.TRUE.equals(get(shipped, "signInGates")),
                 get(shipped, "updateSha256") + " " + shippedLinks);
@@ -2376,7 +2376,8 @@ public final class GitHubTest {
                 }
                 return p;
             } catch (Throwable t) {
-                throw sneaky(t);
+                sneaky(t);
+                return null;
             }
         });
         set(refresher, "networkForTests", network);
@@ -2395,25 +2396,25 @@ public final class GitHubTest {
         // a 401 on the renewed sign-in: one renewal, no refusal mark; a request that used the old sealed key: "already renewed"
         Class<?> session218 = c("com.sketchware.ai.github.GitHubSession");
         String sealedA = (String) call(appStore, "sealedKey");
-        Object marked = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", sealedA);
-        boolean afterRefusal = Boolean.FALSE.equals(marked) && asked[0] == 2 && "ghu_app2".equals(call(appStore, "token"))
+        Object marked218 = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", sealedA);
+        boolean afterRefusal = Boolean.FALSE.equals(marked218) && asked[0] == 2 && "ghu_app2".equals(call(appStore, "token"))
                 && Boolean.FALSE.equals(call(session218, "isRefused", CTX));
         boolean staleKey = Boolean.TRUE.equals(call(refresher, "renewAfterRefusal", CTX, sealedA)) && asked[0] == 2;
         check("v2.1.8: a 401 renews the token instead of marking the sign-in refused (no \"Sign in again\"); a second "
                         + "401 from a request that used the old token sees it already renewed (GitHub asked once)",
-                afterRefusal && staleKey, marked + " " + asked[0]);
+                afterRefusal && staleKey, marked218 + " " + asked[0]);
         answer[0] = "busy";
         set(refresher, "lastFailedAt", 0L);
-        Object busy = call(refresher, "renewAfterRefusal", CTX, call(appStore, "sealedKey"));
+        Object busy218 = call(refresher, "renewAfterRefusal", CTX, call(appStore, "sealedKey"));
         boolean busyKept = Boolean.TRUE.equals(call(appStore, "hasRefreshToken"));
         answer[0] = "dead";
         String sealedB = (String) call(appStore, "sealedKey");
         Object dead = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", sealedB);
         check("v2.1.8: GitHub busy (502): no renewal, the refresh token kept for later; GitHub refusing the refresh "
                         + "token: forgotten, and only then the sign-in is marked refused (Sign in again)",
-                Boolean.FALSE.equals(busy) && busyKept && Boolean.TRUE.equals(dead)
+                Boolean.FALSE.equals(busy218) && busyKept && Boolean.TRUE.equals(dead)
                         && Boolean.FALSE.equals(call(appStore, "hasRefreshToken"))
-                        && Boolean.TRUE.equals(call(session218, "isRefused", CTX)), busy + " " + dead);
+                        && Boolean.TRUE.equals(call(session218, "isRefused", CTX)), busy218 + " " + dead);
         call(appStore, "clear");
         set(refresher, "networkForTests", null);
         set(refresher, "anyThreadForTests", false);

@@ -1,7 +1,10 @@
 # Sketchware AI
 
+![App Users](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsmartapps000-hub%2FSketchwareAI%2Fgh-pages%2Fstats.json&query=%24.total_users&label=Total%20App%20Users&color=F4511E)
+![APK downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsmartapps000-hub%2FSketchwareAI%2Fgh-pages%2Fstats.json&query=%24.latest_apk_downloads&label=Latest%20APK%20downloads&color=C64F14)
+
 A fork of **Sketchware Pro v6.4.0-rc05** (package `com.sketchware.ai`) for building Android apps from blocks on a phone.
-Current release: **v1.9.7.1** (versionCode 198). Maintained by AiTechApps. Not affiliated with Sketchware
+Current release: **v2.1.8** (versionCode 215). Maintained by AiTechApps. Not affiliated with Sketchware
 (besome) or with the Sketchware Pro team.
 
 ## Licence status (read this first)
@@ -29,7 +32,7 @@ auto-fix and Build Doctor are rule-based and run offline on the phone. Network i
 api.github.com), and since v1.9.8 for one read of `config/app-control.json` at start (raw.githubusercontent.com; the app
 version goes in the User-Agent; offline, the last copy is used and nothing else happens).
 
-## Shipped (v1.0 – v2.1.7)
+## Shipped (v1.0 – v2.1.8)
 
 Everything in this section is in the released APK and was exercised as described under *How it is tested*.
 
@@ -113,6 +116,11 @@ Everything in this section is in the released APK and was exercised as described
 | Tutorials from @aitechapp | Home cards for a new course video (the channel's Sketchware videos while the course is empty), the beginner video on a new install and the update video after an update, each once; "▶ Watch Tutorial" at the JSON blocks' guide, Back up to GitHub, Publish and the AAB export; a "Next step" card with Subscribe after the first export; links in app-control | v2.1.7 |
 | Settings: creator & support | "Android 17 · API 37 Ready" banner, the GitHub account, YouTube @aitechapp, the official WhatsApp channel, aitechapp.in, the course, Share Sketchware AI, App Users (opt-in, when the owner's counter is on), the legacy community last; Play Store course banner | v2.1.7 |
 | Import links | `https://aitechapp.in/import?url=<GitHub link>` / `?repo=owner/name` and `.swb` files on GitHub open the import in the app (GitHub links only) | v2.1.7 |
+| Stays signed in | GitHub's 8-hour sign-in tokens are renewed with their refresh token before they run out and after a 401 (only the public Client ID is sent); "Sign in again" only when GitHub refuses the renewal itself | v2.1.8 |
+| Welcome sheet | Once, on the first start with a network: "100% Free GitHub Sign-In" with what it unlocks; Skip for now never asks again during the first project; the gate sheets say "100% Free — Unlock Advanced Features" | v2.1.8 |
+| App Users from GitHub | Each phone downloads one public 1-byte file from the repository's `app-stats` release once (nothing else is sent; switch in Settings); `update-stats.yml` publishes `stats.json` and a dashboard on `gh-pages` hourly and writes "Total App Users" into the newest release's notes; no server of our own | v2.1.8 |
+| Share link from the settings file | Share sends `share_url` / `share_text` from app-control (aitechapp.in by default), never a raw GitHub file link | v2.1.8 |
+| Release on push | A push to `main` that changes `config/app-control.json` makes the GitHub Release of its `latest_version_name` (APK from `binaries`), unless it exists | v2.1.8 |
 | One GitHub repository per project | Back up to GitHub (and the backup after saving) goes into the project's own private repository `SketchwareAI-<name>`; each app version is a release `v<versionName>-<versionCode>` with the .swb (16 MB parts above that) and the APK built since the last backup; at most 5 versions, the one pinned **★ Standard** never removed; Public / Private is one change on GitHub | v2.0.4 |
 | Publish to GitHub | The Private pill opens a screen filled from the project (title, description, topics, README, "What's New & Fixed" from an on-phone comparison with the previous version); Publish Public writes README.md and CHANGELOG.md and makes the repository public; later backups keep those up to date | v2.0.4 |
 | Restore projects screen | Full screen: a GitHub link, your project repositories with their versions (Latest, ★ Standard), Restore and Set as Standard, the older backups; the .swb files on the phone. Restored projects are linked to their repository again. Shared github.com project links and `sketchwareai://import` open it | v2.0.4 |
