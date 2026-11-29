@@ -2339,11 +2339,13 @@ public final class GitHubTest {
                 keptAfterStaleDrop && dropped && plainSave && cleared, null);
         Class<?> refresher = c("com.sketchware.ai.github.TokenRefresher");
         long hour = 3600_000L;
-        check("v2.1.8: renewal due an hour before the 8-hour token runs out (and after); never for a token that "
-                        + "doesn't expire; only GitHub's own refresh-token errors count as refused (5xx / no JSON: later)",
+        check("v2.1.8: renewal due only as the 8-hour token runs out (2 minutes ahead at most: a refresh ends the old "
+                        + "token, which a screen may still be using) and after; never for a token that doesn't expire; only "
+                        + "GitHub's own refresh-token errors count as refused (5xx / no JSON: later)",
                 Boolean.FALSE.equals(call(refresher, "due", 0L, now218))
                         && Boolean.FALSE.equals(call(refresher, "due", now218 + 2 * hour, now218))
-                        && Boolean.TRUE.equals(call(refresher, "due", now218 + hour - 1, now218))
+                        && Boolean.FALSE.equals(call(refresher, "due", now218 + 10 * 60_000L, now218))
+                        && Boolean.TRUE.equals(call(refresher, "due", now218 + 60_000L, now218))
                         && Boolean.TRUE.equals(call(refresher, "due", now218 - 5 * hour, now218))
                         && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("bad_refresh_token")))
                         && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("incorrect_client_credentials")))
@@ -2385,12 +2387,12 @@ public final class GitHubTest {
         long t0 = System.currentTimeMillis();
         call(appStore, "saveSession", "ghu_app0", "ghr_app1", t0 + 4 * hour, t0 + 100 * 86400_000L, "octo", "583231");
         Object notYet = call(refresher, "renewIfDue", CTX);
-        call(appStore, "saveSession", "ghu_app0", "ghr_app1", t0 + 20 * 60_000L, t0 + 100 * 86400_000L, "octo", "583231");
+        call(appStore, "saveSession", "ghu_app0", "ghr_app1", t0 + 60_000L, t0 + 100 * 86400_000L, "octo", "583231");
         Object soon = call(refresher, "renewIfDue", CTX);
         boolean newPair = "ghu_app1".equals(call(appStore, "token")) && "ghr_app2".equals(call(appStore, "refreshToken"))
                 && (Long) call(appStore, "expiresAt") > t0 + 7 * hour;
-        check("v2.1.8: renewIfDue: nothing while the token has hours left; 20 minutes before it runs out the refresh "
-                        + "token is sent once and the new pair (token, refresh token, 8 h) is saved",
+        check("v2.1.8: renewIfDue: nothing while the token has hours left; a minute before it runs out the refresh "
+                        + "token is sent once (on the renewal thread) and the new pair (token, refresh token, 8 h) is saved",
                 "NOT_NEEDED".equals(String.valueOf(notYet)) && "RENEWED".equals(String.valueOf(soon)) && asked[0] == 1 && newPair,
                 notYet + " " + soon + " " + asked[0] + " " + call(appStore, "token"));
         // a 401 on the renewed sign-in: one renewal, no refusal mark; a request that used the old sealed key: "already renewed"
@@ -2434,6 +2436,31 @@ public final class GitHubTest {
                         && Boolean.FALSE.equals(call(welcome, "shouldShow", false, true, true, false))
                         && Boolean.FALSE.equals(call(welcome, "shouldShow", false, false, false, false))
                         && Boolean.FALSE.equals(call(welcome, "shouldShow", false, false, true, true)), null);
+        // --- v2.1.8 (first review, M1 / L7): the kind of token GitHub gave is on the account card; v2.1.7's "No thanks"
+        Object kindPrefs = call(call(CTX, "getSharedPreferences", "sketchware_ai_github", 0), "edit");
+        call(kindPrefs, "putString", "token", "v2:AAAA:BBBB");
+        call(kindPrefs, "putString", "login", "octo");
+        call(kindPrefs, "putString", "user_id", "583231");
+        call(kindPrefs, "commit");
+        call(session218, "noteTokenKind", CTX, "octo", 28800L, true);
+        int expiringKind = (Integer) get(call(session218, "profile", CTX), "tokenKind");
+        call(session218, "noteTokenKind", CTX, "octo", 0L, false);
+        int plainKind = (Integer) get(call(session218, "profile", CTX), "tokenKind");
+        Object usersPrefs = call(CTX, "getSharedPreferences", "sketchware_ai_users", 0);
+        call(call(call(usersPrefs, "edit"), "clear"), "commit");
+        boolean countedByDefault = Boolean.TRUE.equals(call(users217, "enabled", CTX));
+        call(call(call(usersPrefs, "edit"), "putBoolean", "consent", false), "commit");
+        boolean oldNoKept = Boolean.FALSE.equals(call(users217, "enabled", CTX));
+        call(users217, "setEnabled", CTX, false);
+        boolean switchWins = Boolean.FALSE.equals(call(users217, "enabled", CTX));
+        call(call(call(usersPrefs, "edit"), "clear"), "commit");
+        Object kindClean = call(call(CTX, "getSharedPreferences", "sketchware_ai_github", 0), "edit");
+        call(kindClean, "clear");
+        call(kindClean, "commit");
+        check("v2.1.8: the account card knows the kind of sign-in GitHub gave (8-hour or never expiring); the counter is "
+                        + "on by default, a v2.1.7 \"No thanks\" is kept, the Settings switch wins",
+                expiringKind == 2 && plainKind == 1 && countedByDefault && oldNoKept && switchWins,
+                expiringKind + " " + plainKind + " " + countedByDefault + " " + oldNoKept + " " + switchWins);
         Object gateWords = c("com.sketchware.ai.github.SignInGate$Feature").getEnumConstants()[3];
         check("v2.1.8: gate words say \"100% free\" and \"advanced feature\" (never \"pro\")",
                 String.valueOf(get(gateWords, "why")).contains("advanced feature")

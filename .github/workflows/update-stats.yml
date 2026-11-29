@@ -28,6 +28,10 @@ concurrency:
 jobs:
   stats:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # first review (M4): a failing command inside a pipe fails the step (never "0 users" from an API error)
+        shell: bash -eo pipefail {0}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
@@ -39,17 +43,22 @@ jobs:
             gh release create app-stats install.bin --repo "$REPO" --title "App stats (do not delete)" \
               --notes "Sketchware AI counts its users here: every phone downloads install.bin once (one public 1-byte file; nothing is sent to anyone). Deleting this release or its file resets the count." \
               --prerelease --latest=false
-          elif ! gh release view app-stats --repo "$REPO" --json assets --jq '.assets[].name' | grep -qx install.bin; then
-            gh release upload app-stats install.bin --repo "$REPO"
+          else
+            # read whole first (with pipefail, grep -q stopping early could fail the pipe)
+            ASSETS=$(gh release view app-stats --repo "$REPO" --json assets --jq '.assets[].name')
+            if ! grep -qx install.bin <<< "$ASSETS"; then gh release upload app-stats install.bin --repo "$REPO"; fi
           fi
 
       - name: Read the download counts
         run: |
           gh api "repos/$REPO/releases?per_page=100" --paginate \
             --jq '.[] | {tag_name, draft, prerelease, assets: [.assets[] | {name, download_count}]}' | jq -s . > releases.json
+          # the app-stats release must be in the answer (made by the step above): else nothing is published
+          jq -e '[.[] | select(.tag_name == "app-stats") | .assets[] | select(.name == "install.bin")] | length == 1' \
+            releases.json > /dev/null || { echo "app-stats/install.bin not in GitHub's answer: nothing published"; exit 1; }
           # no release yet: gh prints GitHub's 404 body on stdout, so the answer counts only when it is a version tag
           LATEST_TAG=$(gh api "repos/$REPO/releases/latest" --jq .tag_name 2>/dev/null) || LATEST_TAG=
-          echo "$LATEST_TAG" | grep -Eq '^v[0-9]+(\.[0-9]+){1,3}$' || LATEST_TAG=
+          [[ "$LATEST_TAG" =~ ^v[0-9]+(\.[0-9]+){1,3}$ ]] || LATEST_TAG=
           echo "LATEST_TAG=$LATEST_TAG" >> "$GITHUB_ENV"
           jq --arg latest "$LATEST_TAG" --arg at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '
             def apk: [.assets[] | select(.name | endswith(".apk")) | .download_count] | add // 0;

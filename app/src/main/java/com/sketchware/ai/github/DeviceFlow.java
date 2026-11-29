@@ -217,7 +217,8 @@ public final class DeviceFlow {
         form.put("client_id", clientId.trim());
         form.put("grant_type", "refresh_token");
         form.put("refresh_token", refreshToken);
-        GitHubHttp.Response r = GitHubHttp.postForm("/login/oauth/access_token", form);
+        // first review (L1): short timeouts (a hung renewal must not hold the next one for minutes)
+        GitHubHttp.Response r = GitHubHttp.postForm("/login/oauth/access_token", form, 15_000, 20_000);
         JsonObject json = parse(r.body);
         Poll p = new Poll();
         p.httpCode = r.code;

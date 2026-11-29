@@ -53,7 +53,10 @@ public final class UsersCounter {
 
     /** This phone is counted (Settings switch; on unless switched off). */
     public static boolean enabled(Context context) {
-        return prefs(context).getBoolean("count_me", true);
+        SharedPreferences p = prefs(context);
+        if (p.contains("count_me")) return p.getBoolean("count_me", true);
+        // first review (L7): a "No thanks" given to v2.1.7's question still counts
+        return !p.contains("consent") || p.getBoolean("consent", true);
     }
 
     public static void setEnabled(Context context, boolean on) {

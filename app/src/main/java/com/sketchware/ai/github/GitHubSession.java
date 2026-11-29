@@ -41,6 +41,8 @@ public final class GitHubSession {
          * null. The session stays; "Sign in again" renews it.
          */
         public String problem;
+        /** v2.1.8: 1 = a token that doesn't expire, 2 = an 8-hour token renewed by itself, 0 = not known (older sign-in). */
+        public int tokenKind;
     }
 
     /** Called on the main thread when the profile or the session changed (sign-in, sign-out, re-check). */
@@ -94,6 +96,7 @@ public final class GitHubSession {
         p.avatar = avatar.isFile() ? avatar : null;
         p.repositories = prefs.getInt("repositories", -1);
         p.checkedAt = prefs.getLong("checked_at", 0);
+        p.tokenKind = prefs.getInt("token_kind", 0);
         TokenStore store = TokenStore.get(context);
         String refused = prefs.getString("refused", null);
         if (refused != null && refused.equals(store.sealedKey())) {
@@ -172,6 +175,18 @@ public final class GitHubSession {
                 .putString("token_print", print(token)).apply();
     }
 
+    /**
+     * v2.1.8 (first review, M1): records at sign-in whether GitHub gave a token that expires (the OAuth app's "expiring
+     * user tokens" option) or not; the account card shows it and the session log keeps it.
+     */
+    static void noteTokenKind(Context context, String login, long expiresIn, boolean refresh) {
+        context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putInt("token_kind", expiresIn > 0 ? 2 : 1).apply();
+        SessionLog.record(context, "token_kind", "@" + login + ": " + (expiresIn > 0
+                ? "GitHub gave an expiring token (" + (expiresIn / 3600) + " h" + (refresh ? ", refresh token kept" : ", no refresh token") + ")"
+                : "GitHub gave a token that doesn't expire"));
+    }
+
     /** v2.1.8: GitHub renewed the 8-hour token: the renewed token is "the one made at this sign-in" from now on. */
     static void noteRenewed(Context context, String token) {
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -233,13 +248,6 @@ public final class GitHubSession {
                 sb.append(" The saved token isn't the one made at this sign-in (").append(made).append(" / ").append(sent)
                         .append("): a fault on this phone; please send this line.");
             }
-        }
-        // v2.1.8: an 8-hour token whose renewal GitHub refused (or that has no refresh token any more)
-        TokenStore store = TokenStore.get(context);
-        if (store.expiresAt() > 0) {
-            sb.append(store.hasRefreshToken()
-                    ? " This sign-in's token lasts 8 hours; its renewal didn't get through yet (it is tried again)."
-                    : " This sign-in's 8-hour token couldn't be renewed: GitHub refused its refresh token.");
         }
         return sb.toString();
     }
@@ -307,9 +315,16 @@ public final class GitHubSession {
     private static boolean mark(Context context, String note, String sealedKey) {
         TokenStore store = TokenStore.get(context);
         if (store.login() == null || sealedKey == null || !sealedKey.equals(store.sealedKey())) return false;
+        // v2.1.8 (first review, L4): an 8-hour token's state as it is after the renewal attempt
+        String full = note;
+        if (store.expiresAt() > 0) {
+            full += store.hasRefreshToken()
+                    ? " This sign-in's token lasts 8 hours; its renewal didn't get through yet (it is tried again)."
+                    : " This sign-in's 8-hour token couldn't be renewed: GitHub refused its refresh token.";
+        }
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("refused", sealedKey)
-                .putString("refused_note", note)
+                .putString("refused_note", full)
                 .apply();
         changed();
         // v2.1.6: the sign-in window opens by itself on Home or a GitHub screen in front

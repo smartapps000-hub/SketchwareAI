@@ -140,6 +140,11 @@ public final class DrawerAccountCard {
                 if (line.length() > 0) line.append(" · ");
                 line.append("checked ").append(CloudBackup.formatTime(profile.checkedAt));
             }
+            // v2.1.8: which kind of sign-in GitHub gave (an 8-hour token is renewed by itself)
+            if (profile.tokenKind == 1 || profile.tokenKind == 2) {
+                if (line.length() > 0) line.append(" · ");
+                line.append(profile.tokenKind == 1 ? "sign-in doesn't expire" : "8-hour sign-in, renewed by itself");
+            }
             if (line.length() == 0) line.append("Backups go to your private repository ").append(CloudBackup.REPO);
             wrap(status, line.toString());
             status.setMovementMethod(null);

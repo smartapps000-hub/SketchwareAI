@@ -790,8 +790,9 @@ public final class CloudSync {
             }
             String note = GitHubSession.refusedNote(app, null);
             if (!GitHubSession.markRefused(app, note, session[2]) && !GitHubSession.isRefused(app)) {
-                // v2.1.8: the 8-hour token was renewed meanwhile
-                return "GitHub's sign-in was renewed just now (its tokens last 8 hours): tap Save again.";
+                // v2.1.8: the sign-in was renewed meanwhile (or signed out / in again: first review, L4)
+                return TokenStore.get(app).login() == null ? "You're signed out of GitHub: sign in, then tap Save again."
+                        : "The GitHub sign-in was renewed just now: tap Save again.";
             }
             return note;
         } catch (Exception other) {
@@ -904,8 +905,10 @@ public final class CloudSync {
                 if ("refused".equals(e.code) || "unreadable".equals(e.code) || "http_401".equals(e.code)) {
                     signInNeeded.add(job.key());
                 }
+                // v2.1.8 (first review, L5): a second renewal in one run keeps the backup waiting too
                 if (BACKUP.equals(job.kind) && ("keystore".equals(e.code) || "unauthorized".equals(e.code)
-                        || "refused".equals(e.code) || "unreadable".equals(e.code) || SignIn.isPassing(e.code))) {
+                        || "refused".equals(e.code) || "unreadable".equals(e.code) || RENEWED.equals(e.code)
+                        || SignIn.isPassing(e.code))) {
                     // worth another try: a Keystore hiccup, a server error / rate limit, or a sign-in to come
                     addPending(job.scId, job.options);
                 }
@@ -1739,7 +1742,7 @@ public final class CloudSync {
                 // review (L1): only the sign-in this backup used (a new sign-in meanwhile isn't marked)
                 if (!GitHubSession.markRefused(app, note, session[2]) && renewedSince(session)) {
                     // v2.1.8: the 8-hour token was renewed: the backup runs again at once from its checkpoint
-                    throw new GitHubException(RENEWED, "GitHub's sign-in was renewed (its tokens last 8 hours).");
+                    throw new GitHubException(RENEWED, "The GitHub sign-in was renewed.");
                 }
                 throw new GitHubException("refused", e.getMessage() + " " + note + " The backup waits.");
             }
@@ -2084,7 +2087,7 @@ public final class CloudSync {
                 }
                 String refused = GitHubSession.refusedNote(app, null);
                 if (!GitHubSession.markRefused(app, refused, session[2]) && renewedSince(session)) {
-                    throw new GitHubException(RENEWED, "GitHub's sign-in was renewed (its tokens last 8 hours).");
+                    throw new GitHubException(RENEWED, "The GitHub sign-in was renewed.");
                 }
                 throw new GitHubException("refused", e.getMessage() + " " + refused + " The publish waits: after Sign "
                         + "in again it goes on by itself (the pictures stay on this phone).");

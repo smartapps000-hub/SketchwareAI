@@ -17,9 +17,9 @@ object V218Shots {
     fun welcome(c: Context): View {
         V217Shots.config(c, false, false)
         val m = WelcomeSignIn::class.java.getDeclaredMethod("content", com.besome.sketch.lib.base.BaseAppCompatActivity::class.java,
-                View.OnClickListener::class.java, View.OnClickListener::class.java)
+                Boolean::class.javaPrimitiveType, View.OnClickListener::class.java, View.OnClickListener::class.java)
         m.isAccessible = true
-        return V217Shots.sheet(c, m.invoke(null, V217Shots.screen(c), null, null) as View)
+        return V217Shots.sheet(c, m.invoke(null, V217Shots.screen(c), true, null, null) as View)
     }
 
     fun settings(c: Context): View {

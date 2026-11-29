@@ -358,6 +358,9 @@ public final class SignIn {
                         grant[0].expiresIn > 0 ? now + grant[0].expiresIn * 1000L : 0,
                         grant[0].refreshExpiresIn > 0 ? now + grant[0].refreshExpiresIn * 1000L : 0,
                         account.login, account.id);
+                // v2.1.8 (first review, M1): which kind of token GitHub gave (the account card and the log say it, so a
+                // phone report shows whether the OAuth app issues 8-hour tokens)
+                GitHubSession.noteTokenKind(app, account.login, grant[0].expiresIn, grant[0].refreshToken != null);
             }
             GitHubSession.noteSignedIn(app, token);
             // v2.1.2: kept in the sign-in's record on this phone

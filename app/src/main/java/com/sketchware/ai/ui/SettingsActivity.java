@@ -280,7 +280,7 @@ public class SettingsActivity extends BaseAppCompatActivity {
             downloads.setTextSize(13);
             card.addView(downloads, v.full(-1, 4));
         }
-        android.widget.CheckBox me = v.checkBox("Count this phone once (one download of a 1-byte file from GitHub: no "
+        android.widget.CheckBox me = v.checkBox("Count this install (one download of a 1-byte file from GitHub: no "
                 + "account, no id, no projects)", com.sketchware.ai.guide.UsersCounter.enabled(this));
         me.setOnCheckedChangeListener((b, on) -> {
             com.sketchware.ai.guide.UsersCounter.setEnabled(this, on);

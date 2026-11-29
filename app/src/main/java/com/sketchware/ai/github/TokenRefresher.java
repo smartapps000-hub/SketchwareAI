@@ -4,33 +4,49 @@ import android.content.Context;
 import android.os.Looper;
 
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import mod.jbk.util.LogUtil;
 
 /**
- * v2.1.8 (owner's 29 Nov report: "Sign in again / Try again" about 8 hours after every sign-in): GitHub's OAuth apps can
- * issue user tokens that expire after 8 hours, with a refresh token that lasts about six months. Until v2.1.7 the app
- * kept only the access token, so the first request after 8 hours got 401 and the card said "Sign in again". Now:
+ * v2.1.8 (owner's 29 Nov report: "Sign in again / Try again" about 8 hours after signing in). The app's Client ID
+ * ({@code Ov23li…}) is a GitHub <b>OAuth App</b>: its tokens ({@code gho_}) don't expire, unless the app opted in to
+ * "expiring user tokens" under its Optional features on GitHub (or a sign-in asks for {@code offline_access}, which this
+ * app doesn't). With that option on, a token lasts 8 hours and comes with a refresh token that lasts six months; until
+ * v2.1.7 the app kept only the token, so the first request after 8 hours got 401 ("Sign in again"). Now:
  * <ul>
- *   <li>{@link #renewIfDue} before the token runs out (an hour ahead) and after it ran out: at start / back to the
- *   front, before a backup or import job, before the 6-hour re-check;</li>
- *   <li>{@link #renewAfterRefusal} when GitHub answers 401 anyway (the phone's clock, a renewal that couldn't run):
- *   one renewal, and only when it fails is the sign-in marked refused.</li>
+ *   <li>{@link #renewIfDue} when the token has run out (or is about to, {@link #EARLY_MS}): at start / back to the front,
+ *   before a backup or import job, before the 6-hour re-check. Never earlier: a refresh ends the old token, and a screen
+ *   or job still using it would get 401 (first review, M2);</li>
+ *   <li>{@link #renewAfterRefusal} when GitHub answers 401 anyway: one renewal, and only when it fails is the sign-in
+ *   marked refused.</li>
  * </ul>
- * The refresh request needs only the public Client ID (GitHub's rule for tokens made by the device flow); no secret is
- * in the app. GitHub answers a refresh with a new token AND a new refresh token (the old pair stops working), so one
- * renewal at a time ({@link #LOCK}) and the new pair is saved only while the stored sign-in is the one renewed
- * ({@link TokenStore#renew}). Never on the main thread. Tokens that don't expire (no refresh token saved) are left
- * as they are.
+ * The refresh request carries only the public Client ID (GitHub's rule: no client secret for tokens made by the device
+ * flow); no secret is in the app. GitHub answers with a new token AND a new refresh token (the old pair stops working),
+ * so renewals run one at a time on their own thread ({@link #RENEWER}): a job's Cancel or the watchdog, which disconnect
+ * the job thread's requests, can't cut a refresh after GitHub has already rotated the pair (first review, M3); a caller
+ * that stops waiting leaves the renewal to finish and save. The new pair is saved only while the stored sign-in is the
+ * one renewed ({@link TokenStore#renew}). A token that doesn't expire (no refresh token saved) is left as it is.
  */
 public final class TokenRefresher {
 
-    /** Renewed this long before the saved expiry. */
-    static final long AHEAD_MS = 60L * 60 * 1000;
+    /** Renewed at most this long before the saved expiry (clock skew, a request on its way). */
+    static final long EARLY_MS = 2L * 60 * 1000;
     /** After a failed renewal (no network, GitHub busy), the next try waits this long (a 401 path still tries). */
     static final long RETRY_MS = 2L * 60 * 1000;
+    /** How long a caller waits for the renewal thread; the renewal itself goes on. */
+    static final long WAIT_MS = 45_000L;
 
-    private static final Object LOCK = new Object();
+    /** One renewal at a time, on a thread no job owns (its requests can't be cancelled by a job's Cancel). */
+    private static final ExecutorService RENEWER = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "TokenRenewal");
+        t.setDaemon(true);
+        return t;
+    });
     private static volatile long lastFailedAt;
     /** For the tests: answers instead of GitHub. */
     static volatile Network networkForTests;
@@ -49,18 +65,18 @@ public final class TokenRefresher {
         return !anyThreadForTests && Looper.myLooper() == Looper.getMainLooper();
     }
 
-    /** The renewal is due: the token expires (or expired) within {@link #AHEAD_MS}. Pure, for the tests. */
+    /** The renewal is due: the token has run out or runs out within {@link #EARLY_MS}. Pure, for the tests. */
     static boolean due(long expiresAt, long now) {
-        return expiresAt > 0 && now >= expiresAt - AHEAD_MS;
+        return expiresAt > 0 && now >= expiresAt - EARLY_MS;
     }
 
     /** What happened. */
     enum Outcome {
         /** Nothing to do: no sign-in, a token that doesn't expire, not due yet, or waiting after a failed try. */
         NOT_NEEDED,
-        /** A new token is saved (or another thread saved one meanwhile). */
+        /** A new token is saved (or another thread / a new sign-in of the same account saved one meanwhile). */
         RENEWED,
-        /** No answer (network, GitHub busy): the saved pair stays, tried again later. */
+        /** No answer (network, GitHub busy, a save that failed): tried again later. */
         TRY_LATER,
         /** GitHub refused the refresh token (expired / used / access revoked): only a new sign-in helps. */
         REFUSED
@@ -72,10 +88,8 @@ public final class TokenRefresher {
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         TokenStore store = TokenStore.get(app);
         if (store.login() == null || !store.hasRefreshToken()) return Outcome.NOT_NEEDED;
-        long now = System.currentTimeMillis();
-        if (!due(store.expiresAt(), now)) return Outcome.NOT_NEEDED;
-        if (now - lastFailedAt < RETRY_MS && now >= lastFailedAt) return Outcome.NOT_NEEDED;
-        return renew(app, store.sealedKey(), "expires");
+        if (!due(store.expiresAt(), System.currentTimeMillis()) || waitingAfterFailure()) return Outcome.NOT_NEEDED;
+        return renew(app, store.sealedKey(), false);
     }
 
     /** {@link #renewIfDue} on its own thread (from the main thread: app start, back to the front). */
@@ -97,8 +111,9 @@ public final class TokenRefresher {
     }
 
     /**
-     * GitHub answered 401 for the sign-in sealed as {@code sealedKey}: true when a usable sign-in is saved now (renewed
-     * here, or by another thread / a new sign-in meanwhile), so the request can simply run again. Off the main thread.
+     * GitHub answered 401 for the sign-in sealed as {@code sealedKey}: true when a usable sign-in of the same account is
+     * saved now (renewed here, or by another thread / a new sign-in meanwhile), so the request can simply run again.
+     * Off the main thread.
      */
     public static boolean renewAfterRefusal(Context context, String sealedKey) {
         if (onMain()) return false;
@@ -107,72 +122,111 @@ public final class TokenRefresher {
         if (store.login() == null) return false;
         if (sealedKey != null && !sealedKey.equals(store.sealedKey())) return true;
         if (!store.hasRefreshToken()) return false;
-        return renew(app, sealedKey, "refused") == Outcome.RENEWED;
+        return renew(app, sealedKey, true) == Outcome.RENEWED;
     }
 
-    private static Outcome renew(Context app, String sealedKey, String why) {
-        synchronized (LOCK) {
-            TokenStore store = TokenStore.get(app);
-            // another thread renewed (or a new sign-in / sign-out happened) while this one waited
-            if (sealedKey == null || !sealedKey.equals(store.sealedKey())) {
-                return store.login() != null ? Outcome.RENEWED : Outcome.NOT_NEEDED;
-            }
-            String refresh = store.refreshToken();
-            if (refresh == null) {
-                lastFailedAt = System.currentTimeMillis();
-                return store.hasRefreshToken() ? Outcome.TRY_LATER : Outcome.NOT_NEEDED;
-            }
-            long refreshEnds = store.refreshExpiresAt();
-            if (refreshEnds > 0 && System.currentTimeMillis() > refreshEnds) {
+    private static boolean waitingAfterFailure() {
+        long now = System.currentTimeMillis();
+        long failed = lastFailedAt;
+        return failed > 0 && now >= failed && now - failed < RETRY_MS;
+    }
+
+    /** Hands the renewal to {@link #RENEWER} and waits for it (at most {@link #WAIT_MS}). */
+    private static Outcome renew(Context app, String sealedKey, boolean afterRefusal) {
+        Future<Outcome> f;
+        try {
+            f = RENEWER.submit(() -> renewNow(app, sealedKey, afterRefusal));
+        } catch (RuntimeException e) {
+            return Outcome.TRY_LATER;
+        }
+        try {
+            return f.get(WAIT_MS, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            // a cancelled job: the renewal goes on and saves the new pair by itself
+            Thread.currentThread().interrupt();
+            return Outcome.TRY_LATER;
+        } catch (TimeoutException e) {
+            return Outcome.TRY_LATER;
+        } catch (java.util.concurrent.ExecutionException e) {
+            LogUtil.e("TokenRefresher", "Renewal failed", e.getCause());
+            return Outcome.TRY_LATER;
+        }
+    }
+
+    /** The renewal itself, on {@link #RENEWER} only. */
+    private static Outcome renewNow(Context app, String sealedKey, boolean afterRefusal) {
+        TokenStore store = TokenStore.get(app);
+        String login = store.login();
+        // another renewal (or a new sign-in / sign-out) happened while this one waited
+        if (sealedKey == null || !sealedKey.equals(store.sealedKey())) {
+            return login != null ? Outcome.RENEWED : Outcome.NOT_NEEDED;
+        }
+        // first review (L1): a queued "before it runs out" renewal after one that just failed doesn't ask again
+        if (!afterRefusal && waitingAfterFailure()) return Outcome.TRY_LATER;
+        String refresh = store.refreshToken();
+        if (refresh == null) {
+            lastFailedAt = System.currentTimeMillis();
+            return store.hasRefreshToken() ? Outcome.TRY_LATER : Outcome.NOT_NEEDED;
+        }
+        long refreshEnds = store.refreshExpiresAt();
+        if (refreshEnds > 0 && System.currentTimeMillis() > refreshEnds) {
+            store.dropRefresh(sealedKey);
+            SessionLog.record(app, "token_refresh_refused", "@" + login + ": the six-month refresh token ran out");
+            return Outcome.REFUSED;
+        }
+        String clientId = clientId(app);
+        if (clientId == null && networkForTests == null) return Outcome.TRY_LATER;
+        DeviceFlow.Poll p;
+        try {
+            Network net = networkForTests;
+            p = net != null ? net.refresh(clientId, refresh) : DeviceFlow.refresh(clientId, refresh);
+        } catch (IOException | RuntimeException e) {
+            lastFailedAt = System.currentTimeMillis();
+            LogUtil.d("TokenRefresher", "Renewal waits (no answer): " + e);
+            return Outcome.TRY_LATER;
+        }
+        if (p.token == null) {
+            // a 5xx / 429 / an answer without JSON is not a refusal; GitHub's error codes for a dead refresh token are
+            if (refreshRefused(p)) {
                 store.dropRefresh(sealedKey);
-                SessionLog.record(app, "token_refresh_refused", "@" + store.login() + ": the six-month refresh token "
-                        + "ran out");
+                SessionLog.record(app, "token_refresh_refused", "@" + login + ": GitHub refused the refresh token ("
+                        + p.error + ")");
                 return Outcome.REFUSED;
             }
-            String clientId = clientId(app);
-            if (clientId == null && networkForTests == null) return Outcome.TRY_LATER;
-            DeviceFlow.Poll p;
-            try {
-                Network net = networkForTests;
-                p = net != null ? net.refresh(clientId, refresh) : DeviceFlow.refresh(clientId, refresh);
-            } catch (IOException e) {
-                lastFailedAt = System.currentTimeMillis();
-                LogUtil.d("TokenRefresher", "Renewal waits (no answer): " + e);
-                return Outcome.TRY_LATER;
-            }
-            if (p.token == null) {
-                // a 5xx / 429 / an answer without JSON is not a refusal; GitHub's error codes for a dead refresh token are
-                if (refreshRefused(p)) {
-                    store.dropRefresh(sealedKey);
-                    SessionLog.record(app, "token_refresh_refused", "@" + store.login() + ": GitHub refused the refresh "
-                            + "token (" + p.error + ")");
-                    return Outcome.REFUSED;
-                }
-                lastFailedAt = System.currentTimeMillis();
-                LogUtil.d("TokenRefresher", "Renewal waits: HTTP " + p.httpCode + " " + p.error);
-                return Outcome.TRY_LATER;
-            }
-            long now = System.currentTimeMillis();
-            try {
-                boolean saved = store.renew(sealedKey, p.token, p.refreshToken,
-                        p.expiresIn > 0 ? now + p.expiresIn * 1000L : 0,
-                        p.refreshExpiresIn > 0 ? now + p.refreshExpiresIn * 1000L : 0);
-                if (!saved) return store.login() != null ? Outcome.RENEWED : Outcome.NOT_NEEDED;
-            } catch (java.security.GeneralSecurityException e) {
-                // the new pair couldn't be sealed: GitHub has already ended the old one, so this sign-in ends at its
-                // next 401 (the card then offers Sign in again)
-                LogUtil.e("TokenRefresher", "Couldn't save the renewed token", e);
-                lastFailedAt = now;
-                return Outcome.TRY_LATER;
-            }
-            lastFailedAt = 0;
-            GitHubSession.noteRenewed(app, p.token);
-            SessionLog.record(app, "token_renewed", "@" + store.login() + ": " + ("refused".equals(why)
-                    ? "renewed after GitHub's 401" : "renewed before it ran out"));
-            AuthGuard.reset();
-            GitHubSession.clearRefused(app);
-            return Outcome.RENEWED;
+            lastFailedAt = System.currentTimeMillis();
+            LogUtil.d("TokenRefresher", "Renewal waits: HTTP " + p.httpCode + " " + p.error);
+            return Outcome.TRY_LATER;
         }
+        long now = System.currentTimeMillis();
+        boolean saved;
+        try {
+            saved = store.renew(sealedKey, p.token, p.refreshToken, p.expiresIn > 0 ? now + p.expiresIn * 1000L : 0,
+                    p.refreshExpiresIn > 0 ? now + p.refreshExpiresIn * 1000L : 0);
+        } catch (java.security.GeneralSecurityException | RuntimeException e) {
+            saved = false;
+            LogUtil.e("TokenRefresher", "Couldn't save the renewed token", e);
+        }
+        if (!saved) {
+            // first review (L2): lost to a sign-out / new sign-in (the stored sign-in changed), or the save itself failed
+            // (Keystore, disk): GitHub has already ended the old pair, so that sign-in ends at its next 401
+            if (!sealedKey.equals(store.sealedKey())) return store.login() != null ? Outcome.RENEWED : Outcome.NOT_NEEDED;
+            lastFailedAt = now;
+            SessionLog.record(app, "token_renew_unsaved", "@" + login + ": GitHub renewed the sign-in but this phone "
+                    + "couldn't save it");
+            return Outcome.TRY_LATER;
+        }
+        lastFailedAt = 0;
+        // first review (L3): the notes belong to the sign-in just saved (a new sign-in a moment later keeps its own)
+        String savedKey = store.sealedKey();
+        if (login != null && login.equals(store.login())) {
+            GitHubSession.noteRenewed(app, p.token);
+            SessionLog.record(app, "token_renewed", "@" + login + ": " + (afterRefusal ? "renewed after GitHub's 401"
+                    : "renewed as it ran out"));
+            if (savedKey != null && savedKey.equals(store.sealedKey())) GitHubSession.clearRefused(app);
+            // first review (L6): the account card's Keystore read done ahead, off the main thread
+            GitHubSession.warmUp(app);
+        }
+        return Outcome.RENEWED;
     }
 
     private static String clientId(Context app) {

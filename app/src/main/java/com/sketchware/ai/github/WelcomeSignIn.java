@@ -31,7 +31,8 @@ public final class WelcomeSignIn {
     static final String PREFS = "sketchware_ai_welcome";
     static final String KEY_SHOWN = "welcome_signin_shown";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static AlertDialog open;
+    /** The sheet on screen (weak: a screen destroyed under it is never kept: first review, L9). */
+    private static java.lang.ref.WeakReference<AlertDialog> open = new java.lang.ref.WeakReference<>(null);
 
     private WelcomeSignIn() {
     }
@@ -61,7 +62,8 @@ public final class WelcomeSignIn {
             return;
         }
         // another window over Home (update card, sign-in window, a gate sheet): the next start asks
-        boolean busy = !a.hasWindowFocus() || GitHubInAppAuthDialog.isOpen() || (open != null && open.isShowing());
+        AlertDialog showing = open.get();
+        boolean busy = !a.hasWindowFocus() || GitHubInAppAuthDialog.isOpen() || (showing != null && showing.isShowing());
         if (!shouldShow(false, false, SignInGate.signInWorks(app), busy)) return;
         show(a, prefs);
     }
@@ -69,17 +71,18 @@ public final class WelcomeSignIn {
     private static void show(Activity a, SharedPreferences prefs) {
         ScrollView scroll = new ScrollView(a);
         final AlertDialog[] made = new AlertDialog[1];
-        scroll.addView(content(a, x -> {
+        AppControl.Config config = AppControl.cached(a.getApplicationContext());
+        scroll.addView(content(a, config == null || config.signInGates, x -> {
             made[0].dismiss();
             signIn(a);
         }, x -> made[0].dismiss()));
         AlertDialog dialog = new ObAlertBuilder(a, R.style.SketchwareAI_GlassAlertDialog).setView(scroll).create();
         made[0] = dialog;
         dialog.setOnDismissListener(d -> {
-            if (open == dialog) open = null;
+            if (open.get() == dialog) open = new java.lang.ref.WeakReference<>(null);
         });
         dialog.show();
-        open = dialog;
+        open = new java.lang.ref.WeakReference<>(dialog);
         // once it is on screen it counts as shown (Back or a tap outside = skipped)
         prefs.edit().putBoolean(KEY_SHOWN, true).apply();
     }
@@ -103,7 +106,7 @@ public final class WelcomeSignIn {
     }
 
     /** The sheet's column (also drawn by the renders). */
-    static LinearLayout content(Activity activity, android.view.View.OnClickListener go,
+    static LinearLayout content(Activity activity, boolean gatesOn, android.view.View.OnClickListener go,
                                 android.view.View.OnClickListener skip) {
         GitHubViews v = new GitHubViews(activity);
         LinearLayout content = new LinearLayout(activity);
@@ -114,14 +117,20 @@ public final class WelcomeSignIn {
         TextView intro = v.line("Sign in with your GitHub account to unlock:", false);
         intro.setTextColor(v.color(R.color.ob_text));
         content.addView(intro, v.full(-1, 14));
-        String[][] rows = {
+        // first review (L9): with the owner's gates off nothing else needs a sign-in: only what GitHub itself gives
+        String[][] rows = gatesOn ? new String[][]{
                 {"Cloud Backup", "every project in your own private GitHub repository"},
                 {"JSON Power Pack", "19 blocks to read and build JSON"},
                 {"GitHub blocks", "your apps talk to GitHub"},
                 {"Advanced features", "more projects, Library Manager, custom components, imports"},
+        } : new String[][]{
+                {"Cloud Backup", "every project in your own private GitHub repository"},
+                {"Restore anywhere", "your projects on any phone you sign in on"},
+                {"Play Store tab", "publish your apps and follow other creators"},
         };
         for (String[] r : rows) content.addView(tick(v, activity, r[0], r[1]), v.full(-1, 8));
-        TextView free = v.line("Your first project works without an account. Signing in never costs anything.", false);
+        TextView free = v.line(gatesOn ? "Your first project works without an account. Signing in never costs anything."
+                : "Everything else works without an account. Signing in never costs anything.", false);
         free.setTextSize(13);
         content.addView(free, v.full(-1, 12));
         TextView signIn = v.pill("Sign In (100% Free)", true, true, go);
