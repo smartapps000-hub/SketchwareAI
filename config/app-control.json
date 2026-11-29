@@ -20,7 +20,7 @@
     "https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.7/Sketchware_AI_v2.1.7.apk",
     "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.7.apk"
   ],
-  "update_sha256": "176a3ecb09ccb21e44e83a247b0dc83302f17eda8b8ec978417f6d050e4eb81a",
+  "update_sha256": "92b04eca0116fd5962752cee9e9caa49334fe3caeeff650293a67865f13852a6",
   "force_update": false,
   "latest_version_code": 214,
   "latest_version_name": "v2.1.7",
