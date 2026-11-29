@@ -2,6 +2,19 @@
 
 This branch holds only built files, no source. The source is the `main` branch.
 
+## v2.1.8 (versionCode 215, `v2.1.8-e7117dd-minApi26`)
+
+`apk/Sketchware_AI_v2.1.8.apk`, sha256 `4888d5c46b37abf3e73720a4afad3e63293e8eef99d61d28188ab880e12fd856` (Git LFS),
+130,410,661 bytes. Signed like v2.1.7 (v3 private key `29377c7e…258f7c` with the rotation lineage; v2 the old test key for
+Android 8.0-8.1): installs over v2.1.7 and older. v2.1.7 offers it at start (Update or Later until the owner makes it
+required). Stays signed in when GitHub gives 8-hour sign-ins (renewed by itself; the Settings card says which kind of
+sign-in GitHub gave), a once-only "100% Free GitHub Sign-In" welcome, App Users counted by GitHub itself (no server),
+Share sends aitechapp.in. Release notes: `releases/v2.1.8/RELEASE-NOTES.md` on `main`; the GitHub Release is made by
+`.github/workflows/auto-release.yml` when `main` names v2.1.8 in `config/app-control.json`.
+
+- https://media.githubusercontent.com/media/smartapps000-hub/SketchwareAI/binaries/apk/Sketchware_AI_v2.1.8.apk
+- https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.8.apk
+
 ## v2.1.7 (versionCode 214, `v2.1.7-f0f2aa6-minApi26`)
 
 `apk/Sketchware_AI_v2.1.7.apk`, sha256 `92b04eca0116fd5962752cee9e9caa49334fe3caeeff650293a67865f13852a6` (Git LFS),
