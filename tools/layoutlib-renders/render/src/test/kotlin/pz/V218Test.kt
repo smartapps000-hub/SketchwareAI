@@ -30,6 +30,8 @@ object V218Shots {
         u.putLong("count", 1234); u.putLong("apk_downloads", 567); u.putLong("count_at", System.currentTimeMillis())
         u.putBoolean("count_me", true)
         u.commit()
+        // v2.1.8: the account card's line for a sign-in that doesn't expire (an OAuth app token)
+        com.sketchware.ai.github.GitHubSession.PROFILE?.tokenKind = 1
         return V211Shots.open(c, com.sketchware.ai.ui.SettingsActivity())
     }
 }
