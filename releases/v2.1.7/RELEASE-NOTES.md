@@ -1,6 +1,6 @@
 # Sketchware AI v2.1.7
 
-versionCode 214, `v2.1.7-HASH217-minApi26`, SIZE217 bytes, sha256 `SHA217`. Installs over v2.1.6 and older: projects,
+versionCode 214, `v2.1.7-f0f2aa6-minApi26`, 130,443,429 bytes, sha256 `92b04eca0116fd5962752cee9e9caa49334fe3caeeff650293a67865f13852a6`. Installs over v2.1.6 and older: projects,
 settings and the GitHub sign-in stay. v2.1.6 offers it at start (Update, or Later until the owner makes it required).
 
 ## Download

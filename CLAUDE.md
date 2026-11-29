@@ -551,8 +551,9 @@ app-control: min 214 **not forced** until the owner has seen v2.1.7 install over
 `force_update: true`). `.github/workflows/auto-release.yml` (tag `v*` or Run workflow): pulls the one APK from `binaries`
 by `git lfs pull --include` (never the whole LFS history), makes the Release with `Sketchware_AI_<tag>.apk` +
 `Sketchware_AI_latest.apk` + SHA256SUMS. In-repo skill `.claude/skills/sketchware-ai-engine/SKILL.md`. Renders
-`setup_v217.sh` + `V217Test` / `V217LargeFontTest`. GITHUBTEST GH217_RESULT; APK v2.1.7-HASH217, versionCode 214 (next
-215), sha256 `SHA217`, SIZE217 bytes.
+`setup_v217.sh` + `V217Test` / `V217LargeFontTest`. GITHUBTEST 182/182, JAVAEDIT 101/101, CACHETEST 31/31, DOCTORTEST 21/21, JSONCALL 15/15, GITHUBCALL 23/23, GITHUBCLIENT
+112/112, V210CLIENT 27/27, V211CLIENT 17/17; three review passes. APK v2.1.7-f0f2aa6, versionCode 214 (next 215), sha256
+`92b04eca...13852a6`, 130,443,429 bytes; signer API 26-27 test key, 28+ private key.
 Local branch
 `main` = GitHub main; `fork-linear` is the pre-merge
 linear branch. Built files: branch `binaries` (up to v1.8.8 per release `v<version>/` with the APK and patches zip as two

@@ -29,7 +29,7 @@ auto-fix and Build Doctor are rule-based and run offline on the phone. Network i
 api.github.com), and since v1.9.8 for one read of `config/app-control.json` at start (raw.githubusercontent.com; the app
 version goes in the User-Agent; offline, the last copy is used and nothing else happens).
 
-## Shipped (v1.0 – v2.1.6)
+## Shipped (v1.0 – v2.1.7)
 
 Everything in this section is in the released APK and was exercised as described under *How it is tested*.
 
@@ -108,6 +108,11 @@ Everything in this section is in the released APK and was exercised as described
 | Sign-in after GitHub ends it | When GitHub refuses the saved sign-in, the sign-in window opens by itself once (Home, Settings, GitHub screens; never over the editors) and waiting backups and publishes go on after signing in; "Why? GitHub's security log ›" names the signed-in @account first; the code bar reads how many digits GitHub's field takes and never types a 6-digit code into an 8-digit field | v2.1.6 |
 | Follow notifications switch | Settings → Notifications: new apps and versions from creators you follow, on or off per account | v2.1.6 |
 | Release checks in the app | The app checks its own signing certificate (another key: no GitHub sign-in, publishing or in-app updates); the token goes only to api.github.com / uploads.github.com over https; updates install only with a matching SHA-256 and come from the GitHub Release first; the APK is not debuggable | v2.1.6 |
+| Private release key | Releases are signed with a private key (APK Signature Scheme v3 rotation from the old test key, which still signs the v2 block for Android 8.x): installed versions update in place; on Android 9+ a copy signed by anyone else gets no GitHub sign-in, token use or in-app updates; saved sign-ins stay across the key change | v2.1.7 |
+| One free project, then a free sign-in | Signed out: the first own project is free (create, run, export); a second project, the Library Manager, custom components, the JSON / GitHub blocks and imports open a sign-in sheet and go on after signing in; demos never ask; nothing asks offline; the owner can switch it off from app-control (`gate_after_first_project`) | v2.1.7 |
+| Tutorials from @aitechapp | Home cards for a new course video (the channel's Sketchware videos while the course is empty), the beginner video on a new install and the update video after an update, each once; "▶ Watch Tutorial" at the JSON blocks' guide, Back up to GitHub, Publish and the AAB export; a "Next step" card with Subscribe after the first export; links in app-control | v2.1.7 |
+| Settings: creator & support | "Android 17 · API 37 Ready" banner, the GitHub account, YouTube @aitechapp, the official WhatsApp channel, aitechapp.in, the course, Share Sketchware AI, App Users (opt-in, when the owner's counter is on), the legacy community last; Play Store course banner | v2.1.7 |
+| Import links | `https://aitechapp.in/import?url=<GitHub link>` / `?repo=owner/name` and `.swb` files on GitHub open the import in the app (GitHub links only) | v2.1.7 |
 | One GitHub repository per project | Back up to GitHub (and the backup after saving) goes into the project's own private repository `SketchwareAI-<name>`; each app version is a release `v<versionName>-<versionCode>` with the .swb (16 MB parts above that) and the APK built since the last backup; at most 5 versions, the one pinned **★ Standard** never removed; Public / Private is one change on GitHub | v2.0.4 |
 | Publish to GitHub | The Private pill opens a screen filled from the project (title, description, topics, README, "What's New & Fixed" from an on-phone comparison with the previous version); Publish Public writes README.md and CHANGELOG.md and makes the repository public; later backups keep those up to date | v2.0.4 |
 | Restore projects screen | Full screen: a GitHub link, your project repositories with their versions (Latest, ★ Standard), Restore and Set as Standard, the older backups; the .swb files on the phone. Restored projects are linked to their repository again. Shared github.com project links and `sketchwareai://import` open it | v2.0.4 |
