@@ -70,6 +70,16 @@ public final class SignInGate {
     /** One sheet at a time, and what its caller does when it closes without a sign-in. */
     private static AlertDialog open;
     private static Runnable openCancelled;
+    /** The screen the open sheet belongs to (a replaced sheet's cancel runs only while that screen is alive). */
+    private static java.lang.ref.WeakReference<Activity> openOwner = new java.lang.ref.WeakReference<>(null);
+    /** elapsedRealtime until which the gates stand aside (a sign-in failed on the network, a 5xx or a 429). */
+    private static volatile long standAsideUntil;
+    static final long STAND_ASIDE_MS = 30 * 60 * 1000L;
+
+    /** A sign-in couldn't reach GitHub (network, 5xx, 429): no gate for half an hour. */
+    public static void standAside() {
+        standAsideUntil = android.os.SystemClock.elapsedRealtime() + STAND_ASIDE_MS;
+    }
 
     private SignInGate() {
     }
@@ -113,12 +123,20 @@ public final class SignInGate {
             return true; // a broken check never locks anyone out
         }
         if (!need) return true;
+        boolean shown;
         try {
             ask(activity, feature, resume, cancelled);
+            shown = open != null;
         } catch (RuntimeException e) {
-            // review (LOW): nothing could be shown: the caller's "closed without signing in" path (never left ungated)
-            if (cancelled != null) cancelled.run();
-            return false;
+            shown = false;
+        }
+        // review (LOW): nothing could be shown: the caller's "closed without signing in" path, once (never ungated)
+        if (!shown && cancelled != null) {
+            try {
+                cancelled.run();
+            } catch (RuntimeException ignored) {
+                // the screen is going away anyway
+            }
         }
         return false;
     }
@@ -154,6 +172,7 @@ public final class SignInGate {
         // review (MEDIUM): GitHub must have answered in this run (app-control read from it), not only Android's
         // "validated" network: a blocked github.com, an outage or a captive portal never locks anything
         if (!AppControl.fetchedOnline()) return false;
+        if (android.os.SystemClock.elapsedRealtime() < standAsideUntil) return false;
         AppControl.Config config = AppControl.cached(app);
         if (config != null && !config.signInGates) return false;
         return online(app);
@@ -218,21 +237,28 @@ public final class SignInGate {
 
     private static void ask(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {
         if (activity.isFinishing() || activity.isDestroyed()) {
-            if (cancelled != null) cancelled.run();
+            // allow()'s catch is the one place that runs it when ask fails: nothing here
             return;
         }
         AlertDialog previous = open;
         Runnable previousCancelled = openCancelled;
+        Activity previousOwner = openOwner.get();
         open = null;
         openCancelled = null;
+        openOwner = new java.lang.ref.WeakReference<>(null);
         if (previous != null && previous.isShowing()) {
             try {
                 previous.setOnDismissListener(null);
                 previous.dismiss();
             } catch (RuntimeException ignored) {
             }
-            // review (LOW): the replaced sheet's caller hears that it closed (an Export screen behind it closes)
-            if (previousCancelled != null) previousCancelled.run();
+            // review (LOW): the replaced sheet's caller hears that it closed (an Export screen behind it closes);
+            // second review (LOW): not when that screen is already gone (a re-created screen shares its token: its old
+            // finish() would close the new one)
+            if (previousCancelled != null && previousOwner != null && previousOwner != activity
+                    && !previousOwner.isFinishing() && !previousOwner.isDestroyed()) {
+                previousCancelled.run();
+            }
         }
         ScrollView scroll = new ScrollView(activity);
         final boolean[] toWindow = {false};
@@ -251,9 +277,11 @@ public final class SignInGate {
             }
             if (!toWindow[0] && cancelled != null) cancelled.run();
         });
+        // second review (LOW): remembered only once on screen (a show() that throws never leaves a "showing" sheet)
+        dialog.show();
         open = dialog;
         openCancelled = cancelled;
-        dialog.show();
+        openOwner = new java.lang.ref.WeakReference<>(activity);
     }
 
     private static void openWindow(Activity activity, Feature feature, Runnable resume, Runnable cancelled) {

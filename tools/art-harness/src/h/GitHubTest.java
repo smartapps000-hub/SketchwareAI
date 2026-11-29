@@ -2226,7 +2226,8 @@ public final class GitHubTest {
                         && "1,234 users · 56 today".equals(call(users217, "label", counts217))
                         && ((long[]) call(users217, "parseCount", "{\"users\":3}"))[0] == -1
                         && ((long[]) call(users217, "parseCount", "not json"))[0] == -1
-                        && "Counting…".equals(call(users217, "label", (Object) new long[]{-1, -1})),
+                        && "Counting…".equals(call(users217, "label", (Object) new long[]{-1, -1}))
+                        && "Off".equals(call(users217, "label", (Object) new long[]{1234, 56, 0})),
                 call(users217, "label", counts217));
         check("v2.1.7: update links: GitHub, a Cloudflare R2 bucket or aitechapp.in (the SHA-256 still decides; "
                         + "without a SHA-256 GitHub links only); anything else refused",

@@ -144,6 +144,8 @@ public final class Tutorials {
                         // the channel's feed stands in
                     }
                 }
+                // second review (LOW): an unreadable playlist and no channel feed is a failed read (the kept list stays)
+                if (!courseRead && c.channelRssUrl == null) throw new java.io.IOException("no feed could be read");
                 List<Video> videos = course;
                 if (course.isEmpty() && c.channelRssUrl != null) videos = sketchwareOnly(parseFeed(get(c.channelRssUrl)));
                 SharedPreferences.Editor e = p.edit().putString("feed_url", key).putLong("feed_at", System.currentTimeMillis())

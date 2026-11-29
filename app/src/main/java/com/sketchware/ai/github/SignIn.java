@@ -412,6 +412,9 @@ public final class SignIn {
 
     private void fail(int gen, String code, String detail) {
         if (cannotWork(code)) AuthGuard.markUnavailable();
+        // v2.1.7 second review (MEDIUM): GitHub can't be reached or answers 5xx / 429: the sign-in gates stand aside
+        // for half an hour (never a lock-out while GitHub's sign-in is down or blocked on this network)
+        if ("network".equals(code) || isPassing(code)) SignInGate.standAside();
         synchronized (this) {
             if (gen != generation) return;
             pending = null;

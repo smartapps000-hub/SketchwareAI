@@ -33,7 +33,7 @@ unset JAVA_TOOL_OPTIONS
 TEST=a40da80a59d170caa950cf15c18c454d47a39b26989d8b640ecd745ba71bf5dc
 PRIVATE=29377c7ef0105b25cc1ed51a281bb8279cb06fe8ed762485863c503081258f7c
 for sdk in 26 27 28 30 32 33 34 35 36; do
-  got=$("$BT/apksigner" verify --min-sdk-version $sdk --max-sdk-version $sdk --print-certs "$OUT" | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}')
+  got=$("$BT/apksigner" verify --min-sdk-version $sdk --max-sdk-version $sdk --print-certs "$OUT" 2>/dev/null | grep -m1 'certificate SHA-256 digest' | awk '{print $NF}' || true)
   want=$PRIVATE; [ $sdk -lt 28 ] && want=$TEST
   printf 'API %s: %s\n' "$sdk" "$got"
   [ "$got" = "$want" ] || { echo "WRONG SIGNER for API $sdk (want $want)" >&2; rm -f "$OUT"; exit 3; }

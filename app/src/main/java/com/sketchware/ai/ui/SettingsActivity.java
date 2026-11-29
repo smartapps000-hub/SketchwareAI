@@ -264,7 +264,10 @@ public class SettingsActivity extends BaseAppCompatActivity {
         card.addView(top);
         android.widget.CheckBox me = v.checkBox("Count this phone (a random number once a day: no account, no projects)",
                 Boolean.TRUE.equals(com.sketchware.ai.guide.UsersCounter.consent(this)));
-        me.setOnCheckedChangeListener((b, on) -> com.sketchware.ai.guide.UsersCounter.setConsent(this, on));
+        me.setOnCheckedChangeListener((b, on) -> {
+            com.sketchware.ai.guide.UsersCounter.setConsent(this, on);
+            build();
+        });
         card.addView(me, v.full(-1, 4));
         return card;
     }

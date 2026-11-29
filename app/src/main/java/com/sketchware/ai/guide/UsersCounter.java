@@ -105,8 +105,9 @@ public final class UsersCounter {
         SharedPreferences p = prefs(app);
         String url = Tutorials.creator(app).analyticsUrl;
         long[] kept = {p.getLong("count", -1), p.getLong("today", -1)};
-        // review (MEDIUM): nothing at all goes to the counter (not even the read) unless the user said yes
-        if (!Boolean.TRUE.equals(consent(app))) return kept;
+        // review (MEDIUM): nothing at all goes to the counter (not even the read) unless the user said yes; the badge
+        // then says "Off" (second review: never a stale count or "Counting…" for ever)
+        if (!Boolean.TRUE.equals(consent(app))) return new long[]{kept[0], kept[1], 0};
         long at = p.getLong("count_at", 0);
         long now = System.currentTimeMillis();
         if (url != null && (now - at > COUNT_EVERY_MS || now < at)) {
@@ -154,6 +155,7 @@ public final class UsersCounter {
     /** "1,234 users · 56 today" (pure, for the tests). */
     public static String label(long[] n) {
         if (n == null || n[0] < 0) return "Counting…";
+        if (n.length > 2 && n[2] == 0) return "Off";
         String total = String.format(java.util.Locale.US, "%,d", n[0]) + (n[0] == 1 ? " user" : " users");
         return n[1] >= 0 ? total + " · " + String.format(java.util.Locale.US, "%,d", n[1]) + " today" : total;
     }
