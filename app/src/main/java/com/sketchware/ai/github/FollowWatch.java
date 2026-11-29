@@ -96,7 +96,8 @@ public final class FollowWatch extends JobService {
     static void check(Context app, FollowWatch job) throws Exception {
         String me = TokenStore.get(app).login();
         if (me == null || !PlayStore.noticesOn(app, me)) return;
-        String token = GitHubSession.isRefused(app) ? null : TokenStore.get(app).token();
+        // v2.1.8 (second review, M2): a run-out 8-hour token renewed first (this job runs without a screen)
+        String token = GitHubSession.isRefused(app) ? null : TokenRefresher.freshToken(app);
         // the following list itself, when the sign-in can read it (a Follow from github.com counts too)
         if (token != null) {
             try {

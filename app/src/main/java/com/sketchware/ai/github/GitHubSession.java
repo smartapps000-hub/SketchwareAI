@@ -97,6 +97,8 @@ public final class GitHubSession {
         p.repositories = prefs.getInt("repositories", -1);
         p.checkedAt = prefs.getLong("checked_at", 0);
         p.tokenKind = prefs.getInt("token_kind", 0);
+        // second review (L5): "renewed by itself" only while a refresh token is kept
+        if (p.tokenKind == 2 && !TokenStore.get(context).hasRefreshToken()) p.tokenKind = 3;
         TokenStore store = TokenStore.get(context);
         String refused = prefs.getString("refused", null);
         if (refused != null && refused.equals(store.sealedKey())) {
@@ -126,6 +128,16 @@ public final class GitHubSession {
     }
 
     /** v2.1.2: at start, off the main thread: the Keystore read the account card needs, done ahead. */
+    /** v2.1.8 (second review, L3): the card's Keystore read now, on the calling (background) thread. */
+    static void readAhead(Context context) {
+        try {
+            TokenStore store = TokenStore.get(context.getApplicationContext());
+            if (store.login() != null) readProblem(store);
+        } catch (RuntimeException ignored) {
+            // the card reads it then
+        }
+    }
+
     public static void warmUp(Context context) {
         Context app = context.getApplicationContext();
         Thread t = new Thread(() -> {
@@ -300,13 +312,19 @@ public final class GitHubSession {
             if (TokenRefresher.onMain()) {
                 Context app = context.getApplicationContext();
                 Thread t = new Thread(() -> {
-                    if (!TokenRefresher.renewAfterRefusal(app, sealedKey)) mark(app, note, sealedKey);
+                    TokenRefresher.Outcome o = TokenRefresher.afterRefusal(app, sealedKey);
+                    if (o == TokenRefresher.Outcome.REFUSED || o == TokenRefresher.Outcome.NOT_NEEDED) {
+                        mark(app, note, sealedKey);
+                    }
                 }, "TokenRefresher");
                 t.setDaemon(true);
                 t.start();
                 return false;
             }
-            if (TokenRefresher.renewAfterRefusal(context, sealedKey)) return false;
+            // second review (M1): only a renewal GitHub refuses (or that can't exist) marks the sign-in; no answer
+            // (network, 5xx, a cancelled wait) leaves it as it is: tried again at the next request
+            TokenRefresher.Outcome o = TokenRefresher.afterRefusal(context, sealedKey);
+            if (o == TokenRefresher.Outcome.RENEWED || o == TokenRefresher.Outcome.TRY_LATER) return false;
         }
         return mark(context, note, sealedKey);
     }

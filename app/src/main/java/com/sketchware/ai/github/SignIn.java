@@ -314,6 +314,8 @@ public final class SignIn {
                 }
             });
             String token = grant[0].token;
+            // second review (L6): lifetimes count from GitHub's answer (the account read below can take minutes)
+            long grantAt = System.currentTimeMillis();
             synchronized (this) {
                 if (gen != generation) {
                     // review: the window was closed (or opened again) while GitHub's "yes" was on its way: the user
@@ -353,10 +355,9 @@ public final class SignIn {
             synchronized (this) {
                 if (g[0] != generation) return;
                 // v2.1.8: an expiring token keeps its refresh token and lifetimes (renewed before it runs out)
-                long now = System.currentTimeMillis();
                 TokenStore.get(app).saveSession(token, grant[0].refreshToken,
-                        grant[0].expiresIn > 0 ? now + grant[0].expiresIn * 1000L : 0,
-                        grant[0].refreshExpiresIn > 0 ? now + grant[0].refreshExpiresIn * 1000L : 0,
+                        grant[0].expiresIn > 0 ? grantAt + grant[0].expiresIn * 1000L : 0,
+                        grant[0].refreshExpiresIn > 0 ? grantAt + grant[0].refreshExpiresIn * 1000L : 0,
                         account.login, account.id);
                 // v2.1.8 (first review, M1): which kind of token GitHub gave (the account card and the log say it, so a
                 // phone report shows whether the OAuth app issues 8-hour tokens)

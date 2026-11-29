@@ -116,13 +116,38 @@ public final class TokenRefresher {
      * Off the main thread.
      */
     public static boolean renewAfterRefusal(Context context, String sealedKey) {
-        if (onMain()) return false;
+        return afterRefusal(context, sealedKey) == Outcome.RENEWED;
+    }
+
+    /**
+     * The same with the outcome (second review, M1): RENEWED = run the request again; TRY_LATER = GitHub didn't answer
+     * the renewal (network, 5xx, a caller that stopped waiting): not a refusal, nothing is marked; REFUSED / NOT_NEEDED
+     * = no usable renewal: the sign-in is refused.
+     */
+    static Outcome afterRefusal(Context context, String sealedKey) {
+        if (onMain()) return Outcome.NOT_NEEDED;
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         TokenStore store = TokenStore.get(app);
-        if (store.login() == null) return false;
-        if (sealedKey != null && !sealedKey.equals(store.sealedKey())) return true;
-        if (!store.hasRefreshToken()) return false;
-        return renew(app, sealedKey, true) == Outcome.RENEWED;
+        if (store.login() == null) return Outcome.NOT_NEEDED;
+        if (sealedKey != null && !sealedKey.equals(store.sealedKey())) return Outcome.RENEWED;
+        if (!store.hasRefreshToken()) return Outcome.NOT_NEEDED;
+        return renew(app, sealedKey, true);
+    }
+
+    /**
+     * Second review (M2): the token for a request made off the main thread, renewed first when it has run out (screens and
+     * background work besides Home and the backup jobs). On the main thread: the stored token as it is.
+     */
+    public static String freshToken(Context context) {
+        Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        if (!onMain()) {
+            try {
+                renewIfDue(app);
+            } catch (RuntimeException e) {
+                LogUtil.e("TokenRefresher", "Renewal failed", e);
+            }
+        }
+        return TokenStore.get(app).token();
     }
 
     private static boolean waitingAfterFailure() {
@@ -163,6 +188,9 @@ public final class TokenRefresher {
         }
         // first review (L1): a queued "before it runs out" renewal after one that just failed doesn't ask again
         if (!afterRefusal && waitingAfterFailure()) return Outcome.TRY_LATER;
+        // second review (L1): the pair this renewal starts from (the refresh token is never re-sealed)
+        String refreshKey = store.refreshKey();
+        boolean wasRefused = GitHubSession.isRefused(app);
         String refresh = store.refreshToken();
         if (refresh == null) {
             lastFailedAt = System.currentTimeMillis();
@@ -198,33 +226,46 @@ public final class TokenRefresher {
             return Outcome.TRY_LATER;
         }
         long now = System.currentTimeMillis();
-        boolean saved;
+        String savedKey;
         try {
-            saved = store.renew(sealedKey, p.token, p.refreshToken, p.expiresIn > 0 ? now + p.expiresIn * 1000L : 0,
+            savedKey = store.renew(refreshKey, p.token, p.refreshToken, p.expiresIn > 0 ? now + p.expiresIn * 1000L : 0,
                     p.refreshExpiresIn > 0 ? now + p.refreshExpiresIn * 1000L : 0);
         } catch (java.security.GeneralSecurityException | RuntimeException e) {
-            saved = false;
+            savedKey = null;
             LogUtil.e("TokenRefresher", "Couldn't save the renewed token", e);
         }
-        if (!saved) {
-            // first review (L2): lost to a sign-out / new sign-in (the stored sign-in changed), or the save itself failed
-            // (Keystore, disk): GitHub has already ended the old pair, so that sign-in ends at its next 401
-            if (!sealedKey.equals(store.sealedKey())) return store.login() != null ? Outcome.RENEWED : Outcome.NOT_NEEDED;
+        if (savedKey == null) {
+            // first review (L2): lost to a sign-out / new sign-in (the stored refresh token changed), or the save itself
+            // failed (Keystore, disk): GitHub has already ended the old pair, so that sign-in ends at its next 401
+            if (refreshKey == null || !refreshKey.equals(store.refreshKey())) {
+                return store.login() != null ? Outcome.RENEWED : Outcome.NOT_NEEDED;
+            }
             lastFailedAt = now;
             SessionLog.record(app, "token_renew_unsaved", "@" + login + ": GitHub renewed the sign-in but this phone "
                     + "couldn't save it");
             return Outcome.TRY_LATER;
         }
         lastFailedAt = 0;
-        // first review (L3): the notes belong to the sign-in just saved (a new sign-in a moment later keeps its own)
-        String savedKey = store.sealedKey();
-        if (login != null && login.equals(store.login())) {
+        // second review (L2): the notes only while the stored sign-in is still the one this renewal wrote
+        if (savedKey.equals(store.sealedKey())) {
             GitHubSession.noteRenewed(app, p.token);
             SessionLog.record(app, "token_renewed", "@" + login + ": " + (afterRefusal ? "renewed after GitHub's 401"
                     : "renewed as it ran out"));
-            if (savedKey != null && savedKey.equals(store.sealedKey())) GitHubSession.clearRefused(app);
-            // first review (L6): the account card's Keystore read done ahead, off the main thread
-            GitHubSession.warmUp(app);
+            // second review (L3): the account card's Keystore read done here, before the card is told to redraw
+            GitHubSession.readAhead(app);
+            if (savedKey.equals(store.sealedKey())) GitHubSession.clearRefused(app);
+            // second review (L4): jobs a refusal stopped (a Play Store publish, a backup) go on as after a sign-in
+            if (wasRefused) {
+                Thread t = new Thread(() -> {
+                    try {
+                        CloudSync.get(app).resumeAfterSignIn();
+                    } catch (RuntimeException e) {
+                        LogUtil.e("TokenRefresher", "Couldn't resume the waiting jobs", e);
+                    }
+                }, "TokenRenewalResume");
+                t.setDaemon(true);
+                t.start();
+            }
         }
         return Outcome.RENEWED;
     }

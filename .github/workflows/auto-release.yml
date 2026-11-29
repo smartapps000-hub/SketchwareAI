@@ -25,9 +25,10 @@ permissions:
   contents: write
   actions: write
 
-# first review (L8): one release run at a time (a tag push and a main push for the same version never both create it)
+# second review (L8): one group per version tag (a shared group would drop a queued run of another tag); a push to main
+# has its own group, and a run that finds the release already made only edits it
 concurrency:
-  group: auto-release
+  group: release-${{ github.event.inputs.tag || (github.ref_type == 'tag' && github.ref_name) || 'main-push' }}
   cancel-in-progress: false
 
 jobs:

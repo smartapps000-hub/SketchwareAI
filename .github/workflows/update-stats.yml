@@ -41,7 +41,7 @@ jobs:
           printf '\001' > install.bin
           if ! gh release view app-stats --repo "$REPO" >/dev/null 2>&1; then
             gh release create app-stats install.bin --repo "$REPO" --title "App stats (do not delete)" \
-              --notes "Sketchware AI counts its users here: every phone downloads install.bin once (one public 1-byte file; nothing is sent to anyone). Deleting this release or its file resets the count." \
+              --notes "Sketchware AI counts its users here: every phone downloads install.bin once (one public 1-byte file; the app sends nothing else, GitHub sees an ordinary download). Deleting this release or its file resets the count." \
               --prerelease --latest=false
           else
             # read whole first (with pipefail, grep -q stopping early could fail the pipe)

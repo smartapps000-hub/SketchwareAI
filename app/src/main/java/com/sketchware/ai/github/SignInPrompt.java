@@ -142,6 +142,12 @@ public final class SignInPrompt implements Application.ActivityLifecycleCallback
     @Override
     public void onActivityResumed(Activity activity) {
         resumed = new WeakReference<>(activity);
+        // v2.1.8 (second review, M2): any screen in front renews a run-out 8-hour token (a tab above Home after a restart)
+        try {
+            TokenRefresher.renewIfDueAsync(activity);
+        } catch (RuntimeException ignored) {
+            // nothing to renew now
+        }
         if (!allowedOn(activity)) return;
         WeakReference<Activity> ref = new WeakReference<>(activity);
         // after the screen has drawn (and after a gate dialog had its turn)

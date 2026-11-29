@@ -246,22 +246,32 @@ public final class TokenStore {
     }
 
     /**
-     * v2.1.8: the renewed pair from GitHub, saved only while the stored sign-in is still the one that was renewed
-     * ({@code expectedSealedKey}, from {@link #sealedKey()} before the request): a sign-out or a new sign-in meanwhile
-     * wins. False when it was not saved.
+     * v2.1.8: a short fingerprint of the stored (sealed) refresh token, or null. Unlike {@link #sealedKey()} it never
+     * changes while the sign-in stays (the token is re-sealed by {@link #token()} when a part of the binding becomes
+     * readable; the refresh token never is): it names the pair a renewal starts from (second review, L1).
      */
-    public boolean renew(String expectedSealedKey, String token, String refresh, long expiresAt, long refreshExpiresAt)
+    public String refreshKey() {
+        String value = prefs.getString(KEY_REFRESH, null);
+        return value == null || prefs.getString(KEY_TOKEN, null) == null ? null : Integer.toHexString(value.hashCode());
+    }
+
+    /**
+     * v2.1.8: the renewed pair from GitHub, saved only while the stored sign-in still holds the refresh token that was
+     * sent ({@code expectedRefreshKey}, from {@link #refreshKey()} before the request): a sign-out or a new sign-in
+     * meanwhile wins. Returns the new {@link #sealedKey()} (read inside the lock), or null when nothing was saved.
+     */
+    public String renew(String expectedRefreshKey, String token, String refresh, long expiresAt, long refreshExpiresAt)
             throws GeneralSecurityException {
-        if (expectedSealedKey == null || token == null || token.isEmpty()) return false;
+        if (expectedRefreshKey == null || token == null || token.isEmpty()) return null;
         synchronized (LOCK) {
-            if (!expectedSealedKey.equals(sealedKey())) return false;
+            if (!expectedRefreshKey.equals(refreshKey())) return null;
             String userId = prefs.getString(KEY_USER_ID, null);
             SecretKey key = keys.key(false);
-            if (key == null) return false;
+            if (key == null) return null;
             String device = binding == null ? "" : binding.device();
             SharedPreferences.Editor edit = prefs.edit().putString(KEY_TOKEN, sealText(key, token, device, userId));
             putLifetime(edit, key, refresh, expiresAt, refreshExpiresAt, device, userId);
-            return edit.commit();
+            return edit.commit() ? sealedKey() : null;
         }
     }
 

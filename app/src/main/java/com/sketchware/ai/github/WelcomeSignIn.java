@@ -94,8 +94,12 @@ public final class WelcomeSignIn {
             public void signedIn(String login) {
                 AuthGuard.reset();
                 GitHubSession.changed();
-                MAIN.post(() -> Toast.makeText(a.getApplicationContext(), "Signed in as @" + login
-                        + ". Cloud Backup and every advanced feature are unlocked.", Toast.LENGTH_LONG).show());
+                // second review (L10): what the sign-in really changed (with the gates off only the GitHub features)
+                AppControl.Config config = AppControl.cached(a.getApplicationContext());
+                boolean gates = config == null || config.signInGates;
+                MAIN.post(() -> Toast.makeText(a.getApplicationContext(), "Signed in as @" + login + ". " + (gates
+                        ? "Cloud Backup and the advanced features are unlocked." : "Cloud Backup is ready."),
+                        Toast.LENGTH_LONG).show());
             }
 
             @Override

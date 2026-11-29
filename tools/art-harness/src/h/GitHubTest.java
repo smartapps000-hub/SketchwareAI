@@ -2310,8 +2310,11 @@ public final class GitHubTest {
         String sealedRefresh = (String) call(prefs218, "getString", "refresh", null);
         String key1 = (String) call(store218, "sealedKey");
         String readRefresh1 = (String) call(store218, "refreshToken");
-        boolean wrongKey = Boolean.FALSE.equals(call(store218, "renew", "nope", "ghu_two", "ghr_two", now218 + 1L, now218 + 2L));
-        boolean renewed = Boolean.TRUE.equals(call(store218, "renew", key1, "ghu_two", "ghr_two", now218 + 9 * 3600_000L, now218 + 181 * 86400_000L));
+        String refreshKey1 = (String) call(store218, "refreshKey");
+        boolean wrongKey = call(store218, "renew", "nope", "ghu_two", "ghr_two", now218 + 1L, now218 + 2L) == null;
+        Object newKey = call(store218, "renew", refreshKey1, "ghu_two", "ghr_two", now218 + 9 * 3600_000L, now218 + 181 * 86400_000L);
+        boolean renewed = newKey != null && newKey.equals(call(store218, "sealedKey"))
+                && !refreshKey1.equals(call(store218, "refreshKey"));
         check("v2.1.8: token store: the refresh token sealed like the token (never readable in the file); renew only "
                         + "while the stored sign-in is the one renewed (compare-and-set), then the new pair reads back; "
                         + "the login and user id stay",
@@ -2409,10 +2412,13 @@ public final class GitHubTest {
         set(refresher, "lastFailedAt", 0L);
         Object busy218 = call(refresher, "renewAfterRefusal", CTX, call(appStore, "sealedKey"));
         boolean busyKept = Boolean.TRUE.equals(call(appStore, "hasRefreshToken"));
+        // second review (M1): a 401 whose renewal gets no answer marks nothing (no "Sign in again", no window)
+        Object busyMark = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", call(appStore, "sealedKey"));
+        busyKept &= Boolean.FALSE.equals(busyMark) && Boolean.FALSE.equals(call(session218, "isRefused", CTX));
         answer[0] = "dead";
         String sealedB = (String) call(appStore, "sealedKey");
         Object dead = call(session218, "markRefused", CTX, "GitHub didn't accept the saved sign-in.", sealedB);
-        check("v2.1.8: GitHub busy (502): no renewal, the refresh token kept for later; GitHub refusing the refresh "
+        check("v2.1.8: GitHub busy (502): no renewal, nothing marked (a 401 then waits), the refresh token kept for later; GitHub refusing the refresh "
                         + "token: forgotten, and only then the sign-in is marked refused (Sign in again)",
                 Boolean.FALSE.equals(busy218) && busyKept && Boolean.TRUE.equals(dead)
                         && Boolean.FALSE.equals(call(appStore, "hasRefreshToken"))
@@ -2441,9 +2447,13 @@ public final class GitHubTest {
         call(kindPrefs, "putString", "token", "v2:AAAA:BBBB");
         call(kindPrefs, "putString", "login", "octo");
         call(kindPrefs, "putString", "user_id", "583231");
+        call(kindPrefs, "putString", "refresh", "v2:CCCC:DDDD");
         call(kindPrefs, "commit");
         call(session218, "noteTokenKind", CTX, "octo", 28800L, true);
         int expiringKind = (Integer) get(call(session218, "profile", CTX), "tokenKind");
+        // second review (L5): without a kept refresh token the card never says "renewed by itself"
+        call(call(call(call(CTX, "getSharedPreferences", "sketchware_ai_github", 0), "edit"), "remove", "refresh"), "commit");
+        int unrenewableKind = (Integer) get(call(session218, "profile", CTX), "tokenKind");
         call(session218, "noteTokenKind", CTX, "octo", 0L, false);
         int plainKind = (Integer) get(call(session218, "profile", CTX), "tokenKind");
         Object usersPrefs = call(CTX, "getSharedPreferences", "sketchware_ai_users", 0);
@@ -2459,8 +2469,8 @@ public final class GitHubTest {
         call(kindClean, "commit");
         check("v2.1.8: the account card knows the kind of sign-in GitHub gave (8-hour or never expiring); the counter is "
                         + "on by default, a v2.1.7 \"No thanks\" is kept, the Settings switch wins",
-                expiringKind == 2 && plainKind == 1 && countedByDefault && oldNoKept && switchWins,
-                expiringKind + " " + plainKind + " " + countedByDefault + " " + oldNoKept + " " + switchWins);
+                expiringKind == 2 && unrenewableKind == 3 && plainKind == 1 && countedByDefault && oldNoKept && switchWins,
+                expiringKind + " " + unrenewableKind + " " + plainKind + " " + countedByDefault + " " + oldNoKept + " " + switchWins);
         Object gateWords = c("com.sketchware.ai.github.SignInGate$Feature").getEnumConstants()[3];
         check("v2.1.8: gate words say \"100% free\" and \"advanced feature\" (never \"pro\")",
                 String.valueOf(get(gateWords, "why")).contains("advanced feature")

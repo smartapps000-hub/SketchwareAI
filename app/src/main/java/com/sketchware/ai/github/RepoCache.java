@@ -73,7 +73,8 @@ public final class RepoCache {
             try {
                 TokenStore store = TokenStore.get(app);
                 String login = store.login();
-                String token = store.token();
+                // v2.1.8 (second review, M2): a run-out 8-hour token renewed first
+                String token = TokenRefresher.freshToken(app);
                 if (login == null || token == null) return;
                 saveRepos(app, login, ProjectRepo.listOwn(token));
             } catch (Exception ignored) {
