@@ -471,7 +471,8 @@ public final class GitHubImportDialog {
 
     private String token() throws GitHubException {
         TokenStore store = TokenStore.get(activity);
-        String token = store.token();
+        // v2.1.8 (third review, M2): a run-out 8-hour token renewed first (off the main thread; on it: as stored)
+        String token = TokenRefresher.freshToken(activity);
         if (token == null) {
             String problem = store.problem();
             throw new GitHubException("keystore", problem == null

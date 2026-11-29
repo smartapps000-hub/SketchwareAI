@@ -127,7 +127,6 @@ public final class GitHubSession {
         return problem;
     }
 
-    /** v2.1.2: at start, off the main thread: the Keystore read the account card needs, done ahead. */
     /** v2.1.8 (second review, L3): the card's Keystore read now, on the calling (background) thread. */
     static void readAhead(Context context) {
         try {
@@ -138,6 +137,7 @@ public final class GitHubSession {
         }
     }
 
+    /** v2.1.2: at start, off the main thread: the Keystore read the account card needs, done ahead. */
     public static void warmUp(Context context) {
         Context app = context.getApplicationContext();
         Thread t = new Thread(() -> {
@@ -335,11 +335,8 @@ public final class GitHubSession {
         if (store.login() == null || sealedKey == null || !sealedKey.equals(store.sealedKey())) return false;
         // v2.1.8 (first review, L4): an 8-hour token's state as it is after the renewal attempt
         String full = note;
-        if (store.expiresAt() > 0) {
-            full += store.hasRefreshToken()
-                    ? " This sign-in's token lasts 8 hours; its renewal didn't get through yet (it is tried again)."
-                    : " This sign-in's 8-hour token couldn't be renewed: GitHub refused its refresh token.";
-        }
+        // third review (L7): true whatever ended it (a renewal GitHub refused, none given, six months passed)
+        if (store.expiresAt() > 0) full += " This sign-in's token lasts 8 hours and couldn't be renewed.";
         context.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                 .putString("refused", sealedKey)
                 .putString("refused_note", full)

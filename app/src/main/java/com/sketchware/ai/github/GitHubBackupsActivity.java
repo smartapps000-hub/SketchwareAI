@@ -301,7 +301,8 @@ public class GitHubBackupsActivity extends BaseAppCompatActivity {
 
     private String token() throws GitHubException {
         TokenStore store = TokenStore.get(this);
-        String token = store.token();
+        // v2.1.8 (third review, M2): a run-out 8-hour token renewed first (off the main thread; on it: as stored)
+        String token = TokenRefresher.freshToken(this);
         if (token == null) {
             String problem = store.problem();
             throw new GitHubException("keystore", problem == null
@@ -457,7 +458,7 @@ public class GitHubBackupsActivity extends BaseAppCompatActivity {
         iconLoads.execute(() -> {
             java.util.Map<Long, String> linked = RepoIcons.linkedProjects(login);
             String token = TokenStore.get(getApplicationContext()).login() == null
-                    || GitHubSession.isRefused(getApplicationContext()) ? null : TokenStore.get(getApplicationContext()).token();
+                    || GitHubSession.isRefused(getApplicationContext()) ? null : TokenRefresher.freshToken(getApplicationContext());
             boolean[] offline = {false};
             for (ProjectRepo.Info info : list) {
                 if (Thread.currentThread().isInterrupted()) return;

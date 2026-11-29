@@ -106,7 +106,8 @@ public class RepoViewerActivity extends BaseAppCompatActivity {
     private String token() {
         TokenStore store = TokenStore.get(this);
         if (store.login() == null || GitHubSession.isRefused(this)) return null;
-        return store.token();
+        // v2.1.8 (third review, M2): a run-out 8-hour token renewed first (off the main thread; on it: as stored)
+        return TokenRefresher.freshToken(this);
     }
 
     private boolean own() {
@@ -468,7 +469,7 @@ public class RepoViewerActivity extends BaseAppCompatActivity {
             boolean ok = false;
             // review (LOW): the token is read here, not on the main thread (Keystore)
             String token = TokenStore.get(app).login() == null || GitHubSession.isRefused(app) ? null
-                    : TokenStore.get(app).token();
+                    : TokenRefresher.freshToken(app);
             try {
                 if (!dir.isDirectory() && !dir.mkdirs()) throw new java.io.IOException("Can't create " + dir);
                 File part = new File(target.getPath() + ".part");

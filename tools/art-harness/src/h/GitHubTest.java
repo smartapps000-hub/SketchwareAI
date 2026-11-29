@@ -2325,10 +2325,10 @@ public final class GitHubTest {
                         && Long.valueOf(now218 + 9 * 3600_000L).equals(call(store218, "expiresAt"))
                         && "octo".equals(call(store218, "login")) && "583231".equals(call(store218, "userId"))
                         && !key1.equals(call(store218, "sealedKey")), call(store218, "refreshToken"));
-        String key2 = (String) call(store218, "sealedKey");
-        call(store218, "dropRefresh", key1);
+        String refreshKey2 = (String) call(store218, "refreshKey");
+        call(store218, "dropRefresh", refreshKey1);
         boolean keptAfterStaleDrop = Boolean.TRUE.equals(call(store218, "hasRefreshToken"));
-        call(store218, "dropRefresh", key2);
+        call(store218, "dropRefresh", refreshKey2);
         boolean dropped = Boolean.FALSE.equals(call(store218, "hasRefreshToken")) && "ghu_two".equals(call(store218, "token"));
         call(store218, "saveSession", "ghu_three", "ghr_three", now218 + 1000L, now218 + 2000L, "octo", "583231");
         call(store218, "save", "gho_plain", "octo", "583231");
@@ -2353,7 +2353,9 @@ public final class GitHubTest {
                         && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("bad_refresh_token")))
                         && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("incorrect_client_credentials")))
                         && Boolean.FALSE.equals(call(refresher, "refreshRefused", errorPoll(null)))
-                        && Boolean.FALSE.equals(call(refresher, "refreshRefused", errorPoll("slow_down"))), null);
+                        && Boolean.FALSE.equals(call(refresher, "refreshRefused", errorPoll("slow_down")))
+                        // third review (M3): any other OAuth error GitHub sends is a refusal, never "wait for ever"
+                        && Boolean.TRUE.equals(call(refresher, "refreshRefused", errorPoll("unsupported_grant_type"))), null);
         // the whole renewal on the app's own store (software key in place of the Keystore), GitHub's answers stubbed
         Class<?> storeK = c("com.sketchware.ai.github.TokenStore");
         set(storeK, "keysForTests", keys);

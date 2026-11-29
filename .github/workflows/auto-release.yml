@@ -116,9 +116,11 @@ jobs:
           echo "newest tag: $NEWEST, latest: $LATEST"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" --latest=$LATEST
-          else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" \
-              --target main --latest=$LATEST
+          elif ! gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" \
+              --target main --latest=$LATEST; then
+            # third review (L6): a run for the same version (a tag push beside a main push) made it a moment ago
+            sleep 5
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Sketchware AI $TAG" --notes-file "$NOTES" --latest=$LATEST
           fi
           FILES=("out/Sketchware_AI_${TAG}.apk" out/SHA256SUMS)
           [ "$LATEST" = true ] && FILES+=(out/Sketchware_AI_latest.apk)

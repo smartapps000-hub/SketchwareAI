@@ -92,11 +92,15 @@ public final class TokenRefresher {
         return renew(app, store.sealedKey(), false);
     }
 
+    /** Third review (L4): one background start at a time (every screen's resume asks). */
+    private static final java.util.concurrent.atomic.AtomicBoolean ASYNC = new java.util.concurrent.atomic.AtomicBoolean();
+
     /** {@link #renewIfDue} on its own thread (from the main thread: app start, back to the front). */
     public static void renewIfDueAsync(Context context) {
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         TokenStore store = TokenStore.get(app);
-        if (store.login() == null || !store.hasRefreshToken() || !due(store.expiresAt(), System.currentTimeMillis())) {
+        if (store.login() == null || !store.hasRefreshToken() || !due(store.expiresAt(), System.currentTimeMillis())
+                || waitingAfterFailure() || !ASYNC.compareAndSet(false, true)) {
             return;
         }
         Thread t = new Thread(() -> {
@@ -104,6 +108,8 @@ public final class TokenRefresher {
                 renewIfDue(app);
             } catch (RuntimeException e) {
                 LogUtil.e("TokenRefresher", "Renewal failed", e);
+            } finally {
+                ASYNC.set(false);
             }
         }, "TokenRefresher");
         t.setDaemon(true);
@@ -198,7 +204,7 @@ public final class TokenRefresher {
         }
         long refreshEnds = store.refreshExpiresAt();
         if (refreshEnds > 0 && System.currentTimeMillis() > refreshEnds) {
-            store.dropRefresh(sealedKey);
+            store.dropRefresh(refreshKey);
             SessionLog.record(app, "token_refresh_refused", "@" + login + ": the six-month refresh token ran out");
             return Outcome.REFUSED;
         }
@@ -216,7 +222,7 @@ public final class TokenRefresher {
         if (p.token == null) {
             // a 5xx / 429 / an answer without JSON is not a refusal; GitHub's error codes for a dead refresh token are
             if (refreshRefused(p)) {
-                store.dropRefresh(sealedKey);
+                store.dropRefresh(refreshKey);
                 SessionLog.record(app, "token_refresh_refused", "@" + login + ": GitHub refused the refresh token ("
                         + p.error + ")");
                 return Outcome.REFUSED;
@@ -279,10 +285,15 @@ public final class TokenRefresher {
         }
     }
 
-    /** GitHub's answer says the refresh token itself is dead (pure, for the tests). */
+    /**
+     * GitHub's answer refuses the renewal (pure, for the tests). Third review (M3): any OAuth error GitHub sends counts
+     * (bad_refresh_token, unauthorized_client, unsupported_grant_type, a new code…), except an answer of a busy server
+     * (5xx, 429) and the "wait" codes; no error at all (no JSON) is no answer.
+     */
     static boolean refreshRefused(DeviceFlow.Poll p) {
-        if (p == null || p.error == null) return false;
-        return "bad_refresh_token".equals(p.error) || "unauthorized_client".equals(p.error)
-                || "incorrect_client_credentials".equals(p.error) || "invalid_grant".equals(p.error);
+        if (p == null || p.error == null || p.error.isEmpty()) return false;
+        if (p.httpCode >= 500 || p.httpCode == 429) return false;
+        return !"slow_down".equals(p.error) && !"temporarily_unavailable".equals(p.error)
+                && !"server_error".equals(p.error);
     }
 }

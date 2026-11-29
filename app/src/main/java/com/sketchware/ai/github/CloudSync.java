@@ -1158,12 +1158,21 @@ public final class CloudSync {
 
     private String runWithRetries(Job job) throws Exception {
         boolean renewedOnce = false;
+        boolean waitedOnce = false;
         for (int attempt = 0; ; attempt++) {
             try {
                 return run(job);
             } catch (GitHubException e) {
+                if (job.cancelled || job.deferred || job.stalled) throw e;
+                if (RENEWAL_WAITING.equals(e.code) && !waitedOnce) {
+                    // third review (M1): the renewal got no answer yet: wait for it once, then run again (any job kind)
+                    waitedOnce = true;
+                    attempt--;
+                    waitForRenewal(job);
+                    continue;
+                }
                 // v2.1.8: the 8-hour token was renewed after a 401: the job runs again once with the new one
-                if (!RENEWED.equals(e.code) || renewedOnce || job.cancelled || job.deferred || job.stalled) throw e;
+                if (!RENEWED.equals(e.code) || renewedOnce) throw e;
                 renewedOnce = true;
                 attempt--;
                 step(job, Math.max(1, job.percent), "GitHub's sign-in was renewed; going on…");
@@ -1173,6 +1182,25 @@ public final class CloudSync {
                 job.lastActivity = android.os.SystemClock.elapsedRealtime();
             }
         }
+    }
+
+    /** v2.1.8 (third review, M1): up to 60 s for a renewal in progress (it ends sooner when the sign-in changes). */
+    private void waitForRenewal(Job job) throws GitHubHttp.Cancelled {
+        String before = TokenStore.get(app).sealedKey();
+        long until = android.os.SystemClock.elapsedRealtime() + 60_000L;
+        while (android.os.SystemClock.elapsedRealtime() < until) {
+            if (job.cancelled || job.deferred || job.stalled || GitHubHttp.isCancelled()) throw new GitHubHttp.Cancelled();
+            String now = TokenStore.get(app).sealedKey();
+            if (now == null || !now.equals(before)) break;
+            step(job, Math.max(1, job.percent), "Waiting for GitHub to renew the sign-in…");
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                throw new GitHubHttp.Cancelled();
+            }
+        }
+        job.lastActivity = android.os.SystemClock.elapsedRealtime();
     }
 
     private boolean autoRetry(Job job, IOException e) {
@@ -1283,14 +1311,17 @@ public final class CloudSync {
      * v2.1.8: after a 401 that GET /user confirmed: the error a job ends with. Marked refused → "refused" (Sign in again);
      * renewed (same account) → {@link #RENEWED} (runs again); a renewal without answer → {@link #RENEWAL_WAITING}.
      */
-    private GitHubException refusal(String[] session, String note, String refusedMessage) {
+    private GitHubException refusal(String[] session, String note, String refusedMessage, boolean backup) {
         if (GitHubSession.markRefused(app, note, session[2])) return new GitHubException("refused", refusedMessage);
         if (renewedSince(session)) return new GitHubException(RENEWED, "The GitHub sign-in was renewed.");
         TokenStore store = TokenStore.get(app);
         if (session[0] != null && session[0].equalsIgnoreCase(store.login()) && session[2] != null
                 && session[2].equals(store.sealedKey()) && !GitHubSession.isRefused(app)) {
+            // third review (M1): the job waits for the renewal once by itself (runWithRetries); after that a backup
+            // waits for the next chance, anything else needs Retry
             return new GitHubException(RENEWAL_WAITING, "GitHub refused the request and the sign-in's renewal got no "
-                    + "answer yet. You're still signed in; it is tried again at the next chance.");
+                    + "answer yet. You're still signed in; " + (backup ? "the backup waits for the next chance."
+                    : "tap Retry in a minute."));
         }
         return new GitHubException("refused", refusedMessage);
     }
@@ -1766,7 +1797,7 @@ public final class CloudSync {
                 String note = GitHubSession.refusedNote(app, null);
                 // review (L1): only the sign-in this backup used (a new sign-in meanwhile isn't marked); v2.1.8: renewed
                 // = the backup runs again at once from its checkpoint, a renewal without answer = it waits
-                throw refusal(session, note, e.getMessage() + " " + note + " The backup waits.");
+                throw refusal(session, note, e.getMessage() + " " + note + " The backup waits.", true);
             }
             throw e;
         }
@@ -2109,7 +2140,7 @@ public final class CloudSync {
                 }
                 String refused = GitHubSession.refusedNote(app, null);
                 throw refusal(session, refused, e.getMessage() + " " + refused + " The publish waits: after Sign in again "
-                        + "it goes on by itself (the pictures stay on this phone).");
+                        + "it goes on by itself (the pictures stay on this phone).", false);
             }
             throw e;
         }
@@ -2135,8 +2166,9 @@ public final class CloudSync {
     private String runImport(Job job) throws Exception {
         Import src = job.source;
         String login = TokenStore.get(app).login();
-        // v2.0.5: a sign-in GitHub refused isn't sent (a public project still imports without it)
-        String token = login == null || GitHubSession.isRefused(app) ? null : TokenStore.get(app).token();
+        // v2.0.5: a sign-in GitHub refused isn't sent (a public project still imports without it); v2.1.8 (third review,
+        // M2): a run-out 8-hour token renewed first
+        String token = login == null || GitHubSession.isRefused(app) ? null : TokenRefresher.freshToken(app);
         File staging = new File(BackupFactory.getBackupDir(), "staging/" + Long.toHexString(System.nanoTime()));
         if (!staging.isDirectory() && !staging.mkdirs()) throw new IOException("Can't create " + staging);
         File swb = new File(staging, ProjectRepo.safeFileName(src.title == null ? src.repo : src.title) + ".swb");

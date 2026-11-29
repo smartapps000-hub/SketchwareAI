@@ -279,9 +279,10 @@ public final class TokenStore {
      * v2.1.8: GitHub refused the refresh token itself (expired, already used, or the app's access was revoked): it is
      * forgotten so no request repeats it; the sign-in stays (the account card offers Sign in again after a 401).
      */
-    public void dropRefresh(String expectedSealedKey) {
+    public void dropRefresh(String expectedRefreshKey) {
         synchronized (LOCK) {
-            if (expectedSealedKey == null || !expectedSealedKey.equals(sealedKey())) return;
+            // third review (L5): named by the refresh token (never re-sealed), like renew()
+            if (expectedRefreshKey == null || !expectedRefreshKey.equals(refreshKey())) return;
             prefs.edit().remove(KEY_REFRESH).remove(KEY_REFRESH_EXPIRES_AT).commit();
         }
     }

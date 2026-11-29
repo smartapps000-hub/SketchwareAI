@@ -110,7 +110,8 @@ public class CommunityActivity extends BaseAppCompatActivity {
     private String token() {
         TokenStore store = TokenStore.get(this);
         if (store.login() == null || GitHubSession.isRefused(this)) return null;
-        return store.token();
+        // v2.1.8 (third review, M2): a run-out 8-hour token renewed first (off the main thread; on it: as stored)
+        return TokenRefresher.freshToken(this);
     }
 
     private void ui(Runnable r) {
