@@ -58,3 +58,22 @@ vignette. A slow camera push of 3 to 4 % over the shot. Phones keep their real s
 - "just one" (script, gold) over "PHONE" (gold serif) + micro caps "ZERO SETUP · ZERO COST · 100% FREE".
 - "BIG DREAM" (gold serif) / "a small weapon" (white script) / "IS ENOUGH." (white serif) + mascot right.
 - Timing from the voice's word times (`assets/channel-brand/audio/cuts/word_times_source.json`).
+
+## 7. Beat-matched English cards, Example motion and SFX (owner, 1 Dec 2026, sample v2)
+
+- **One spoken phrase = one English card with the same meaning**, revealed word-group by word-group on the voice's
+  word times, never a fragment that the voice has not said yet. Hook mapping: "ల్యాప్‌టాప్" → LAPTOP, "లేదు" → NO
+  + marker strike; "పీసీ" → PC, "లేదు" → NO + strike; "చేతిలో ఉన్నది…" → "In your hand…"; "ఒక్క" → JUST ONE,
+  "ఫోన్" → PHONE. (the phone lands here); "కానీ గుర్తుపెట్టుకో…" → "But remember…"; "కల" → "If your dream is",
+  "పెద్ద…" → BIG,; "ఆయుధం చిన్నదైనా" → EVEN A SMALL WEAPON; "చాలు!" → IS ENOUGH!.
+- **Phone entry (Example 1):** rise from below the frame while scaling 0.62 → 1.0 with a back-ease overshoot, 9° → 4°
+  tilt, landing on its spoken word; contact shadow widens as it lands; floor reflection at 16 %.
+- **Staged layers (Examples 2–4):** one element at a time, 0.1–0.3 s apart; script accent first, serif hero second;
+  4-point sparkle stars twinkle in the corners; concentric rings (one dashed, slowly rotating) behind the subject.
+- **Backdrop:** design-skill dark studio `#1B1F2A` → `#0B0F1A` → `#06080E`, orange key light behind the subject, soft
+  light beam from the upper left, halftone dots fading from one corner, glossy floor line, grain 7 %, vignette.
+- **SFX:** slices from the Example clips aligned on their own transient (phone landing from Example 1 at 1.09 s, text
+  reveal 2.12 s, card flip from Example 3 at 1.42 s, pops from Example 2) + synthesized marker/pen strokes on every
+  strike, cinema title hits (low boom + 1.8 s reverb) on serif reveals, a brass-like "braam" on BIG and the payoff,
+  shimmer on script lines, reverse swell before "But remember". SFX peaks −5 dBFS, music −24 LUFS, master −14 LUFS.
+- Pipeline: `tools/teaser/clip2/` (`sfx.py` builds the SFX + mix, `clip.html` + `rec.js` render frame by frame).

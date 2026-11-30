@@ -592,3 +592,9 @@ are superseded.
 10.5 s: the S1 hook with its real voice, score and SFX from the test mix). Cards on the voice's word times: NO LAPTOP
 0.0 s, NO PC 1.04, "just one PHONE" + phone 2.1–3.2, BUT REMEMBER 4.7, BIG DREAM + mascot 6.5, "a small weapon" 8.0,
 IS ENOUGH. 9.6. Source: `tools/teaser/clip/` (Chromium frame by frame, then ffmpeg).
+
+**Sample v2 (same file name, replaces v1):** cards now match each spoken phrase in meaning and on its word time
+(LAPTOP → NO + strike, PC → NO + strike, In your hand… → JUST ONE PHONE., But remember…, If your dream is BIG,
+EVEN A SMALL WEAPON → IS ENOUGH!); phone entry, staging and SFX taken from the Example clips; design-skill dark studio
+backdrop (key light, beam, rings, halftone, floor reflection, sparkles); 10.5 s, −14.7 LUFS. Rules in
+`design-skill/references/editorial-type-texture.md` section 7; sources in `tools/teaser/clip2/`.
