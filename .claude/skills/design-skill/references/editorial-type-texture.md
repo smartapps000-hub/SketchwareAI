@@ -67,7 +67,9 @@ vignette. A slow camera push of 3 to 4 % over the shot. Phones keep their real s
   speck texture, navy extrusion `#04121C`), the rest in Great Vibes calligraphy (amber `#FFE7A8` → `#FFC46B` → `#FF9A3C`,
   ≥ 120 px, at most two script words per line), negations like `ledu` in marker red (`#FFB49A` → `#FF5A3C`). Each word
   enters on its own spoken word (rise 34 px, blur 8 → 0, display words back-ease 0.84 → 1), floats ±4 px while it stays,
-  and the card leaves together (up 50 px, blur, fade 0.32 s).
+  and the card leaves together (up 50 px, blur, fade 0.16 s) just before the next phrase. Check numerically that every
+  word is readable (opacity ≥ 0.9, blur < 1 px) for ≥ 0.35 s: lead the spoken beat by ≈ 0.06 s and shorten the entrance
+  for words that sit near a card exit; never let a card's exit cover its last word.
 - **Strike-through:** a vector hand (white cuff, navy sleeve) holding a marker draws a red 16 px stroke across the device
   icon and its word on the `ledu` beat; the marker tip is locked to the stroke head every frame (`getPointAtLength`);
   the hand arrives 0.2 s before and leaves after; marker squeak on the touch frame. (Reading: the device is struck, not

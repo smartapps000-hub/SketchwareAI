@@ -56,7 +56,7 @@
 <div class="L grade"></div><div class="L grain" id="gr"></div><div class="L vig"></div></div>
 <script>
 const B={"laptop":0.0,"ledu1":0.7,"pc":1.04,"ledu2":1.68,"chethilo":2.06,"unnadi":2.8,"okka":3.18,"phone":3.76,"mathrame":4.2,"kani":4.7,"gurthu":5.5,"kala":6.5,"pedda":7.2,"ayudham":8.0,"chinna":9.12,"chaalu":9.72,
- "outA":1.95,"outC":4.55,"outD":6.35,"outE":7.85,"end":10.5}, $=i=>document.getElementById(i), cl=x=>Math.max(0,Math.min(1,x)), eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, bk=x=>{const c=1.6;x-=1;return 1+(c+1)*x*x*x+c*x*x};
+ "outA":2.1,"outC":4.62,"outD":6.46,"outE":7.98,"end":10.5}, $=i=>document.getElementById(i), cl=x=>Math.max(0,Math.min(1,x)), eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, bk=x=>{const c=1.6;x-=1;return 1+(c+1)*x*x*x+c*x*x};
 const BL=[],BK=[]; const cols=['#F4511E','#2F6FEB','#2EA043','#8E44AD','#FFB300','#1EA7A0'];
 for(let i=0;i<11;i++){const d=document.createElement('div');d.className='blk';d.innerHTML='<svg viewBox="0 0 120 70" width="100%" height="100%"><path d="M8 8 h28 q4 0 4 6 q0 8 10 8 q10 0 10 -8 q0 -6 4 -6 h48 q6 0 6 6 v42 q0 6 -6 6 h-98 q-6 0 -6 -6 v-42 q0 -6 6 -6z" fill="currentColor"/></svg>';d.style.color=cols[i%6];const z=.4+((i*37)%60)/100;
  d.style.filter='blur('+((1-z)*7)+'px)';d.style.opacity=.18+.25*z;$('blocks').appendChild(d);BL.push({d,x:(i*173+60)%1880,y:(i*331)%1080,z,r:(i*47)%360});}
@@ -68,8 +68,8 @@ function place(){const a1=$('a1').getBoundingClientRect();$('a2').style.left=(a1
  $('p2').setAttribute('d','M100 '+(y2+8)+' C 220 '+(y2-14)+', '+(b1.right-80)+' '+(y2+22)+', '+(b1.right+6)+' '+(y2-4));
  ['p1','p2'].forEach(p=>{const L=$(p).getTotalLength();$(p).style.strokeDasharray=L;$(p).dataset.L=L;});}
 window.ready=()=>{place();return 1};
-function word(id,t,a,out,o){o=o||{};const e=$(id);const p=cl((t-a)/(o.d||.36));let v=eo(p),y=(1-eo(p))*34,s=o.hero?(.84+.16*bk(p)):1,bl=(1-p)*8;
- if(out!=null&&t>out){const q=cl((t-out)/.32);v*=1-q;y-=ei(q)*50;bl+=q*10;}
+function word(id,t,a,out,o){o=o||{};const e=$(id);const p=cl((t-a)/(o.d||.2));let v=eo(p),y=(1-eo(p))*34,s=o.hero?(.84+.16*bk(p)):1,bl=(1-p)*8;
+ if(out!=null&&t>out){const q=cl((t-out)/.16);v*=1-q;y-=ei(q)*50;bl+=q*10;}
  const st=Math.sin((t-a)*2.4+(o.ph||0))*4*cl(t-a);   // stay: gentle float
  e.style.opacity=v;e.style.transform='translateY('+(y+st)+'px) scale('+(s*(1+.012*Math.sin((t-a)*1.7)))+')';e.style.filter=e.className.includes(' d')||e.className.endsWith('d')?e.style.filter:e.style.filter;
  e.style.webkitFilter='';e.style.setProperty('--b',bl);if(bl>.3)e.style.filter=(e.classList.contains('d')?'drop-shadow(0 6px 0 #04121C) drop-shadow(0 18px 26px rgba(0,0,0,.6)) ':'drop-shadow(0 0 18px rgba(255,150,60,.35)) ')+'blur('+bl+'px)';else e.style.filter='';}
@@ -83,21 +83,21 @@ window.render=t=>{
  BL.forEach(b=>{const y=((b.y-t*30*b.z)%1180+1180)%1180-100;b.d.style.transform='translate('+(b.x+Math.sin(t*.7+b.r)*20)+'px,'+y+'px) rotate('+(b.r+t*8*b.z)+'deg) scale('+(.6+b.z*.8)+')'});
  BK.forEach(k=>{k.d.style.transform='translate('+((k.x+t*14*k.s)%1980-30)+'px,'+(k.y+Math.sin(t*k.s+k.x)*18)+'px)';k.d.style.opacity=.6+.4*Math.sin(t*1.3+k.y)});
  // card A / B
- [['i1',B.laptop],['i2',B.pc]].forEach(([i,a])=>{const e=$(i),p=cl((t-a)/.35),q=cl((t-B.outA)/.32);e.style.opacity=eo(p)*(1-q);e.style.transform='translateY('+((1-eo(p))*40-ei(q)*50+Math.sin((t-a)*2.2)*3)+'px) scale('+(.8+.2*bk(p))+') rotate('+((1-eo(p))*-8)+'deg)';});
- word('a1',t,B.laptop,B.outA,{hero:1}); word('a2',t,B.ledu1+.05,B.outA,{ph:1}); word('b1',t,B.pc,B.outA,{hero:1}); word('b2',t,B.ledu2+.05,B.outA,{ph:2});
- const s1=stroke('p1',t,B.ledu1-.02,.28), s2=stroke('p2',t,B.ledu2-.02,.24); $('strokes').style.opacity=1-cl((t-B.outA)/.3);
+ [['i1',B.laptop],['i2',B.pc]].forEach(([i,a])=>{const e=$(i),p=cl((t-a)/.3),q=cl((t-B.outA)/.16);e.style.opacity=eo(p)*(1-q);e.style.transform='translateY('+((1-eo(p))*40-ei(q)*50+Math.sin((t-a)*2.2)*3)+'px) scale('+(.8+.2*bk(p))+') rotate('+((1-eo(p))*-8)+'deg)';});
+ word('a1',t,B.laptop,B.outA,{hero:1}); word('a2',t,B.ledu1-.06,B.outA,{ph:1,d:.16}); word('b1',t,B.pc,B.outA,{hero:1}); word('b2',t,B.ledu2-.06,B.outA,{ph:2,d:.16});
+ const s1=stroke('p1',t,B.ledu1-.02,.28), s2=stroke('p2',t,B.ledu2-.02,.24); $('strokes').style.opacity=1-cl((t-B.outA)/.16);
  let hh=null; if(t>B.ledu1-.25&&t<B.ledu1+.62) hh=hand(t,'p1',B.ledu1-.02,.28); else if(t>B.ledu2-.25&&t<B.ledu2+.58) hh=hand(t,'p2',B.ledu2-.02,.24);
  const H=$('hand'); if(hh){H.style.opacity=hh.o;H.style.transform='translate('+hh.x+'px,'+hh.y+'px)';} else H.style.opacity=0;
  // card C
- word('c1',t,B.chethilo,B.outC); word('c1b',t,B.unnadi,B.outC,{ph:3}); word('c2',t,B.okka,B.outC,{ph:1}); word('c3',t,B.phone-.06,B.outC,{hero:1}); word('c4',t,B.mathrame,B.outC,{ph:2});
+ word('c1',t,B.chethilo+.16,B.outC); word('c1b',t,B.unnadi-.06,B.outC,{ph:3}); word('c2',t,B.okka-.06,B.outC,{ph:1}); word('c3',t,B.phone-.06,B.outC,{hero:1}); word('c4',t,B.mathrame-.08,B.outC,{ph:2,d:.16});
  // phone (Example 1 entry, lands on "phone"), exits before "aayudham"
  const pin=cl((t-(B.phone-.95))/.95),pout=eo(cl((t-(B.ayudham-.45))/.5)),y=(1-bk(pin))*820+pout*140,sc=.6+.4*eo(pin);
  $('ph').style.opacity=cl(pin*4)*(1-pout); $('ph').style.transform='translate('+(pout*760)+'px,'+(y+Math.sin(t*1.4)*6*eo(pin))+'px) scale('+sc+') rotate('+((1-eo(pin))*10+pout*8)+'deg)';
  $('cs').style.opacity=eo(pin)*(1-pout)*.9; $('cs').style.transform='scaleX('+(.4+.6*eo(pin))+')';
  // card D / E / F
- word('d1',t,B.kani,B.outD,{hero:1}); word('d2',t,B.gurthu,B.outD,{ph:1});
- word('e1',t,B.kala,B.outE,{hero:1}); word('e2',t,B.pedda,B.outE,{ph:1});
- word('f1',t,B.ayudham); word('f1b',t,B.chinna,null,{ph:2}); word('f2',t,B.chaalu-.04,null,{hero:1,d:.26});
+ word('d1',t,B.kani+.04,B.outD,{hero:1}); word('d2',t,B.gurthu-.06,B.outD,{ph:1});
+ word('e1',t,B.kala+.08,B.outE,{hero:1}); word('e2',t,B.pedda-.06,B.outE,{ph:1});
+ word('f1',t,B.ayudham+.1); word('f1b',t,B.chinna-.06,null,{ph:2}); word('f2',t,B.chaalu-.04,null,{hero:1,d:.26});
  const mi=eo(cl((t-B.ayudham)/.7)); $('me').style.opacity=mi; $('me').style.transform='translateY('+((1-mi)*140+Math.sin(t*1.2)*5)+'px) scale('+(.95+.05*mi)+')';
  // light-leak transitions on every card change
  const tr=[B.outA,B.outC,B.outD,B.outE].map(x=>t-x).filter(d=>d>-.25&&d<.45)[0]; const L=$('lk');

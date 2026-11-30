@@ -588,8 +588,8 @@ is.gd/SketchwareAI). Style, backdrop, B-roll and SFX rules: `design-skill/refere
 | Part | On-screen (exact) |
 |---|---|
 | S1 L01–L04 | `Laptop ledu` · `PC ledu` · `Chethilo unnadi... okka phone mathrame` · `Kani gurthupettuko...` · `kala peddadhaithe,` · `aayudham chinnadhaina chaalu!` |
-| Hook A | `Ee app gurinchi enthamandhiki thelusu?` · `Kinda comment cheyandi.` |
-| Hook B | `Ee app useful-o kaado kooda comment cheyandi.` |
+| Hook A | `Ee app gurinchi enthamandhiki theluso kinda comment cheyandi.` |
+| Hook B | `Ee app useful-o kaadho kooda comment cheyandi.` |
 | Hook C | `Ee app ni direct ga download chesukovadaniki,` · `comment lo LINK ani type cheyandi,` · `direct nene DM chestha.` |
 | Hook D | `Alaage like and share, subscribe assalu marchipovaddhu.` |
 | Outro | `Mee aadhara premaabhimaanaalatho... AI Tech Apps` |
@@ -600,4 +600,4 @@ is.gd/SketchwareAI). Style, backdrop, B-roll and SFX rules: `design-skill/refere
 −14.5 LUFS): the six S1 strings word by word on their spoken words; vector hand + marker strikes the laptop and PC icons
 and words on each "ledu" with marker squeaks; colour-graded look C backdrop with puzzle-block / bokeh / halftone B-roll
 and light-leak transitions; the owner's iPhone mockup with the real app screen warped in, landing on "phone"; mascot on
-"aayudham"; in / stay / out SFX per card, SFX 13 dB under the voice during speech. Sources: `tools/teaser/clip3/`.
+"aayudham"; in / stay / out SFX per card, SFX 13.5 dB under the voice during speech. Every word stays fully readable (opacity ≥ 0.9, no blur) for at least 0.35 s: words lead their spoken beat by 0.06 s, enter in 0.16–0.2 s, cards leave in 0.16 s just before the next phrase (exits 2.10 / 4.62 / 6.46 / 7.98 s); the shortest is the second `ledu` at 0.36 s. Sources: `tools/teaser/clip3/`.
