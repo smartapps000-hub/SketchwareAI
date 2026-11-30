@@ -1,0 +1,24 @@
+@font-face{font-family:Te;font-weight:800;src:url(../fonts/fontsource-anek-telugu/files/anek-telugu-telugu-800-normal.woff2)}
+@font-face{font-family:Te;font-weight:700;src:url(../fonts/fontsource-anek-telugu/files/anek-telugu-telugu-700-normal.woff2)}
+@font-face{font-family:Mo;font-weight:800;src:url(../fonts/fontsource-montserrat/files/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mo;font-weight:900;src:url(../fonts/fontsource-montserrat/files/montserrat-latin-900-normal.woff2)}
+*{box-sizing:border-box}
+body{margin:0;width:1920px;height:1080px;overflow:hidden;position:relative;color:#F5F5F7;font-family:Mo,Te;
+ background:radial-gradient(900px 700px at 72% 45%,rgba(244,81,30,.30),transparent 70%),linear-gradient(160deg,#1B1F2A 0%,#0B0F1A 55%,#07080C 100%)}
+body:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
+.te{font-family:Te;font-weight:800;line-height:1.3}
+.gold{position:relative;display:inline-block;font-family:Te;font-weight:800;line-height:1.3}
+.gold:before{content:attr(data-t);position:absolute;left:0;top:0;color:#5A2A00;
+ text-shadow:1px 1px 0 #5A2A00,2px 2px 0 #5A2A00,3px 3px 0 #5A2A00,4px 4px 0 #5A2A00,5px 5px 0 #5A2A00,6px 6px 0 #4A2200,7px 7px 0 #4A2200,8px 8px 0 #3A1A00,10px 14px 24px rgba(0,0,0,.55)}
+.gold span{position:relative;background:linear-gradient(180deg,#FFF2B0 0%,#FFE27A 30%,#E0A41A 62%,#C58A00 78%,#7A4A00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 18px rgba(255,176,0,.35))}
+.phone{position:absolute;width:430px;height:900px;border-radius:58px;background:#0B0B0D;border:11px solid #17171C;overflow:hidden;
+ box-shadow:0 0 0 2px #2A2A30,0 50px 90px rgba(0,0,0,.65),0 0 140px rgba(244,81,30,.40)}
+.phone img{width:100%;display:block}
+.phone:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.10),transparent 35%);pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:12px;padding:14px 26px;border-radius:999px;background:rgba(255,255,255,.07);
+ border:1.5px solid rgba(255,255,255,.18);font-family:Mo,Te;font-weight:800;font-size:28px;color:#F5F5F7;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.chip b{color:#FF9A4D}
+.pill{display:inline-block;padding:22px 44px;border-radius:999px;background:linear-gradient(180deg,#D34115,#C64F14);color:#fff;font-family:Mo;font-weight:900;
+ box-shadow:0 0 0 2px rgba(255,184,119,.35),0 18px 50px rgba(211,65,21,.45)}
+.micro{position:absolute;font-family:Mo;font-weight:800;font-size:20px;letter-spacing:.12em;color:#A1A1AA}

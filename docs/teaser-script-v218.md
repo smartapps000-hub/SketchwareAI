@@ -509,3 +509,71 @@ packaging, the first 30 seconds and returning viewers are what we control.
 3. Original score and sound effects are synthesized here, ducked under the voice; ffmpeg encodes the MP4.
 4. Before the full render you get **4 still frames** (hook, evolution node, power grid, link card) to approve the look;
    then the full MP4, the thumbnail concepts as PNG, and the Telugu `.srt`.
+
+## 10. Checkpoint 1 Dec 2026: assets saved, audio cut, preview frames (no MP4 yet)
+
+Everything the owner sent is in `assets/channel-brand/` (manifest: its `README.md`). The test mix is
+`assets/channel-brand/audio/test-mix/teaser_v218_test_mix.mp3`; the build is `tools/teaser/build_audio.py`
+(`python3 tools/teaser/build_audio.py assets/channel-brand <out>`); the frame sources are in `tools/teaser/frames/`.
+
+**Audio cuts (checked by Whisper small word times, not only by pauses)**
+
+| Cut | Source | Times (s) |
+|---|---|---|
+| Hook A "ఈ యాప్ గురించి ఎంతమందికి తెలుసో కింద కామెంట్ చేయండి" | own_voice_hooks.wav | 0.40 – ≈3.0 (energy minimum) |
+| Hook B "ఈ యాప్ యూస్ ఫుల్లో కాదో కూడా కామెంట్ చేయండి" | own_voice_hooks.wav | ≈3.0 – 5.78 |
+| Hook C "…కామెంట్ లో లింక్ అని టైప్ చేయండి, డైరెక్ట్ నేనే డీఎం చేస్తా" | own_voice_hooks.wav | 6.02 – 12.95 |
+| Hook D "అలాగే లైక్ అండ్ షేర్ సబ్స్క్రైబ్ అస్సలు మర్చిపోవద్దు" | own_voice_hooks.wav | 13.05 – 16.00 |
+| S6: L76 "డిస్క్రిప్షన్ లో ఉన్న లింక్ నొక్కండి" removed, Hook C in its place before "ఐ ఎస్ డాట్ జీ డీ…" | teaser_v218_s6.wav | 5.30 – 7.52 removed (L76 = 5.02 – 7.36) |
+| Outro "మీ ఆదర ప్రేమాభిమానాలతో… ఏ ఐ టెక్ యాప్స్" | teaser_v218_jaihind.wav | 0 – 3.20 |
+| Sting "జై హింద్! జై భారత్!" | teaser_v218_jaihind.wav | 3.18 – 4.95 (1.77 s; strike 2 at +0.82 s) |
+
+Own-voice hooks get high-pass 80 Hz, light noise reduction and 3:1 compression so they sit with the TTS voice.
+
+**Test-mix timeline (4:26.9; the cue sheet times of section 4 shift by these starts)**
+
+| Part | Start – end | Visual plan |
+|---|---|---|
+| S1 hook | 0:00.0 – 0:10.2 | frame 1 look (laptop / PC ✕, gold hero, phone) |
+| `intro_video.mp4` (its own audio) | 0:10.7 – 0:17.9 | the owner's 7 s intro, unchanged |
+| Hook C (early retention) | 0:17.9 – 0:24.8 | comment card "LINK" → DM bubble, examples-style pop-ins |
+| S2 promise | 0:25.4 – 0:39.4 | V08–V11 |
+| Hook A | 0:39.9 – 0:42.5 | comment bubble card (frame 2 card) |
+| S3 evolution | 0:43.2 – 1:49.1 | timeline nodes; "విప్లవం!" impact at its word time |
+| Hook D + `like_and_comment_subscribe_video2.mp4` | 1:49.5 – 1:52.3 (clip from 1:48.3) | keyed subscribe overlay + Telugu like/share card (frame 2) |
+| S4 power | 1:53.1 – 3:04.8 | mascot card (frame 3), spec chips, ESC/POS printer, Build Doctor |
+| Hook B | 3:05.3 – 3:08.0 | comment bubble "useful?" |
+| S5 free | 3:08.7 – 3:55.1 | 100% FREE stamp, sign-in, backups, restore, Play Store tab |
+| S6 CTA (with Hook C inside) | 3:55.7 – 4:20.8 | frame 4 (comment LINK → DM, is.gd/SketchwareAI, QR) |
+| Outro line | 4:21.2 – 4:24.4 | end screen: logo, @aitechapp, YouTube end-screen slots |
+| Sting | 4:24.7 – 4:26.5 | gold జై హింద్ / జై భారత్, tricolor, chakra, hard cut |
+
+`like_and_comment_subscribe_video1.mp4` (key `#00FE00`) is used once, small, at the end screen.
+
+**Levels:** voice −16 LUFS, brand clips −20, original score −24 LUFS (the owner's "very low"), SFX peaks −4 dBFS; test
+mix measured −15.2 LUFS integrated, peaks −4.1 dBFS (the final render uses two-pass loudnorm to −14 / −1 dBTP).
+
+**Score and SFX (all synthesized here, no samples, no copyright):** S1–S2 A-minor drone + sub thuds, riser into the
+intro, impact on "స్కెచ్‌వేర్ ఏ ఐ!"; S3 D-minor "old days" pad, then Am–F–C–G at 92 bpm with a soft pulse, riser at
+the colour return, impact on "విప్లవం!"; S4 same progression with kick + hats, chip clicks, printer buzz on ESC/POS,
+"fixed" ding; S5 C–G–Am–F with bright plucks, stamp on "హండ్రెడ్ పర్సెంట్ ఫ్రీ", pops; S6 riser + click on the
+link card; music stops 0.25 s before the sting; sting: whoosh, two impacts, cymbal, "tak" on the cut. Every cue time is
+in `timeline.json`.
+
+**Examples adapted:** the four reference clips (vertical, 8 s) build a scene by popping objects in one by one around a
+central phone or subject (stagger ≈ 0.15 s, slight overshoot), with a bold caption on top, comment bubbles and a curved
+arrow at the end. The teaser uses the same staged build in 16:9 with our tokens: central phone with a real render,
+glass chips / comment bubbles popping in with 0.1 s stagger and 3 % overshoot, dashed orange arrows, gold Telugu hero.
+
+**Preview frames** (`assets/channel-brand/preview/`, 1920×1080): `frame1_hook.png`, `frame2_evolution_subscribe.png`,
+`frame3_power_mascot.png`, `frame4_comment_link_cta.png`. The account name and e-mail in the Settings render are
+blurred.
+
+**Open points for the owner**
+1. Length is **4:27**, not 3:50: the four own-voice hooks (+15 s) and the 7 s intro were added. To get under 4:00,
+   drop Hook A or B, or speed the TTS scenes up by 5–8 % (no pitch change).
+2. **YouTube has no direct messages** (removed in 2019), so "డైరెక్ట్ నేనే డీఎం చేస్తా" can only be kept by replying to
+   each "LINK" comment (YouTube may hold link replies for review) or by sending people to the WhatsApp channel. The
+   card says what the voice says; keep it or re-record the line (for example "కామెంట్‌కి రిప్లైలో లింక్ ఇస్తా").
+3. Comment-for-link prompts are fine as a call to action; the link is also in the description and on screen, so
+   nobody has to comment to get it.
