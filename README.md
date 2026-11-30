@@ -4,7 +4,8 @@
 ![APK downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fsmartapps000-hub%2FSketchwareAI%2Fgh-pages%2Fstats.json&query=%24.latest_apk_downloads&label=Latest%20APK%20downloads&color=C64F14)
 
 A fork of **Sketchware Pro v6.4.0-rc05** (package `com.sketchware.ai`) for building Android apps from blocks on a phone.
-Current release: **v2.1.8** (versionCode 215). Maintained by AiTechApps. Not affiliated with Sketchware
+Current release: **v2.1.8** (versionCode 215), download: https://is.gd/SketchwareAI (always the newest release's APK;
+fallback https://tinyurl.com/sketchware-ai-download). Maintained by AiTechApps. Not affiliated with Sketchware
 (besome) or with the Sketchware Pro team.
 
 ## Licence status (read this first)
@@ -118,8 +119,8 @@ Everything in this section is in the released APK and was exercised as described
 | Import links | `https://aitechapp.in/import?url=<GitHub link>` / `?repo=owner/name` and `.swb` files on GitHub open the import in the app (GitHub links only) | v2.1.7 |
 | Stays signed in | GitHub's 8-hour sign-in tokens are renewed with their refresh token before they run out and after a 401 (only the public Client ID is sent); "Sign in again" only when GitHub refuses the renewal itself | v2.1.8 |
 | Welcome sheet | Once, on the first start with a network: "100% Free GitHub Sign-In" with what it unlocks; Skip for now never asks again during the first project; the gate sheets say "100% Free — Unlock Advanced Features" | v2.1.8 |
-| App Users from GitHub | Each phone downloads one public 1-byte file from the repository's `app-stats` release once (nothing else is sent; switch in Settings); `update-stats.yml` publishes `stats.json` and a dashboard on `gh-pages` hourly and writes "Total App Users" into the newest release's notes; no server of our own | v2.1.8 |
-| Share link from the settings file | Share sends `share_url` / `share_text` from app-control (aitechapp.in by default), never a raw GitHub file link | v2.1.8 |
+| App Users from GitHub | Each phone downloads one public 1-byte file from the repository's `app-stats` release once (nothing else is sent; switch in Settings); `update-stats.yml` publishes `stats.json` and a dashboard on `gh-pages` (scheduled twice an hour, best effort on GitHub's side; a commit only when a count changes) and writes "Total App Users" into the newest release's notes; no server of our own | v2.1.8 |
+| Share link from the settings file | Share sends `share_text` / `share_url` from app-control (since 30 Nov: the download short link https://is.gd/SketchwareAI, then the website), never a raw GitHub file link | v2.1.8 |
 | Release on push | A push to `main` that changes `config/app-control.json` makes the GitHub Release of its `latest_version_name` (APK from `binaries`), unless it exists | v2.1.8 |
 | One GitHub repository per project | Back up to GitHub (and the backup after saving) goes into the project's own private repository `SketchwareAI-<name>`; each app version is a release `v<versionName>-<versionCode>` with the .swb (16 MB parts above that) and the APK built since the last backup; at most 5 versions, the one pinned **★ Standard** never removed; Public / Private is one change on GitHub | v2.0.4 |
 | Publish to GitHub | The Private pill opens a screen filled from the project (title, description, topics, README, "What's New & Fixed" from an on-phone comparison with the previous version); Publish Public writes README.md and CHANGELOG.md and makes the repository public; later backups keep those up to date | v2.0.4 |

@@ -274,9 +274,9 @@ public final class GitHubTest {
         check("v2.1.8 (215) with it: no notice (its status message is for 214 and older)",
                 call(control, "decide", shipped, 215, false, null) == null, null);
         Object old212 = call(control, "decide", shipped, 214, false, null);
-        check("v2.1.7 (214): Update with the v2.1.8 binaries link (update_url, what v2.1.5 and older read), not forced "
-                        + "until the owner has seen v2.1.8 install over v2.1.7 on his phone",
-                old212 != null && "update".equals(get(old212, "kind")) && Boolean.FALSE.equals(get(old212, "force"))
+        check("v2.1.7 (214): Update with the v2.1.8 binaries link (update_url, what v2.1.5 and older read), required "
+                        + "(owner's word of 30 Nov: force_update true)",
+                old212 != null && "update".equals(get(old212, "kind")) && Boolean.TRUE.equals(get(old212, "force"))
                         && String.valueOf(get(old212, "url")).equals(lfs216)
                         && String.valueOf(get(old212, "text")).startsWith("Sketchware AI v2.1.8 is ready"),
                 old212 == null ? null : get(old212, "url"));
@@ -289,10 +289,10 @@ public final class GitHubTest {
         java.util.List<?> shippedLinks = (java.util.List<?>) get(shipped, "updateUrls");
         check("v2.1.8: the repository's file names the APK's SHA-256 (the in-app updater checks it), latest 215 "
                         + "\"v2.1.8\", the card's reason, three key features and three fixes; links: the GitHub Release "
-                        + "asset first, the binaries copy second; the sign-in gates on; not forced",
+                        + "asset first, the binaries copy second; the sign-in gates on; required since 30 Nov",
                 String.valueOf(get(shipped, "updateSha256")).matches("[0-9a-f]{64}")
                         && Integer.valueOf(215).equals(get(shipped, "latestVersionCode"))
-                        && "v2.1.8".equals(get(shipped, "latestVersionName")) && Boolean.FALSE.equals(get(shipped, "forceUpdate"))
+                        && "v2.1.8".equals(get(shipped, "latestVersionName")) && Boolean.TRUE.equals(get(shipped, "forceUpdate"))
                         && ((java.util.List<?>) get(shipped, "updateNotes")).size() == 3
                         && ((java.util.List<?>) get(shipped, "updateFixes")).size() == 3
                         && String.valueOf(get(shipped, "updateReason")).startsWith("Stay signed in")
@@ -315,8 +315,21 @@ public final class GitHubTest {
                         && "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin".equals(get(creator217, "installPingUrl"))
                         && "https://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json".equals(get(creator217, "statsUrl"))
                         && "https://aitechapp.in".equals(get(creator217, "shareUrl"))
-                        && String.valueOf(get(creator217, "shareText")).endsWith("Download: {url}"),
+                        && String.valueOf(get(creator217, "shareText")).endsWith("Website: {url}"),
                 get(creator217, "playlistId") + " " + get(creator217, "whatsappChannelUrl"));
+        // 30 Nov: the owner's short link first; v2.1.8 accepts only aitechapp.in as share_url, so the site stays once
+        String shippedShare = (String) call(c("com.sketchware.ai.ui.SettingsActivity"), "shareText",
+                get(creator217, "shareText"), get(creator217, "shareUrl"), call(creator217, "channelPage"),
+                get(creator217, "whatsappChannelUrl"));
+        check("30 Nov: Share with the repository's words: Sketchware AI v2.1.8, the release date, the short link "
+                        + "https://is.gd/SketchwareAI as the download line, the site once (Website:), no GitHub file link",
+                shippedShare.startsWith("Sketchware AI v2.1.8 (released 29 Nov 2026): ")
+                        && shippedShare.contains("\n\nDownload the APK: https://is.gd/SketchwareAI\nWebsite: https://aitechapp.in\n")
+                        && shippedShare.indexOf("aitechapp.in") == shippedShare.lastIndexOf("aitechapp.in")
+                        && !shippedShare.contains("{url}") && !shippedShare.contains("github.com")
+                        && shippedShare.contains("\nTutorials on YouTube: https://www.youtube.com/@aitechapp")
+                        && shippedShare.contains("\nWhatsApp channel: https://whatsapp.com/channel/0029Va9o1HZCsU9NCUeaWl0E"),
+                shippedShare);
         Object forced = call(control, "parse", "{\"min_version_code\":300,\"force_update\":true,\"update_sha256\":\""
                 + "ABCDEF0123456789abcdef0123456789ABCDEF0123456789abcdef0123456789\",\"latest_version_code\":301,"
                 + "\"latest_version_name\":\"v3.0.1\",\"coming_soon\":\"  Wear OS projects  \","

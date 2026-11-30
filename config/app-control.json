@@ -21,7 +21,7 @@
     "https://github.com/smartapps000-hub/SketchwareAI/raw/binaries/apk/Sketchware_AI_v2.1.8.apk"
   ],
   "update_sha256": "4888d5c46b37abf3e73720a4afad3e63293e8eef99d61d28188ab880e12fd856",
-  "force_update": false,
+  "force_update": true,
   "latest_version_code": 215,
   "latest_version_name": "v2.1.8",
   "coming_soon": "",
@@ -35,6 +35,6 @@
   "install_ping_url": "https://github.com/smartapps000-hub/SketchwareAI/releases/download/app-stats/install.bin",
   "stats_url": "https://raw.githubusercontent.com/smartapps000-hub/SketchwareAI/gh-pages/stats.json",
   "share_url": "https://aitechapp.in",
-  "share_text": "Sketchware AI: build real Android apps on your phone with blocks (Material 3, API 37, GitHub backups). 100% free. Download: {url}",
+  "share_text": "Sketchware AI v2.1.8 (released 29 Nov 2026): build real Android apps on your phone with blocks. Material 3, API 37, GitHub backups. 100% free.\n\nDownload the APK: https://is.gd/SketchwareAI\nWebsite: {url}",
   "tutorials": {}
 }

@@ -1,11 +1,12 @@
 # Sketchware AI v2.1.8
 
 versionCode 215, `v2.1.8-e7117dd-minApi26`, 130,410,661 bytes, sha256 `4888d5c46b37abf3e73720a4afad3e63293e8eef99d61d28188ab880e12fd856`. Installs over v2.1.7 and older:
-projects, settings and the GitHub sign-in stay. v2.1.7 offers it at start (Update, or Later until the owner makes it
-required).
+projects, settings and the GitHub sign-in stay. v2.1.7 and older get it at start as a required update (since 30 Nov).
 
 ## Download
 
+- Short link (always the newest release's APK): https://is.gd/SketchwareAI
+  (fallback https://tinyurl.com/sketchware-ai-download)
 - Website: https://aitechapp.in
 - GitHub Release (made by `.github/workflows/auto-release.yml` when `main` names v2.1.8 in `config/app-control.json`):
   https://github.com/smartapps000-hub/SketchwareAI/releases/download/v2.1.8/Sketchware_AI_v2.1.8.apk
@@ -47,7 +48,8 @@ The owner's 29 Nov directive "v2.1.8 (versionCode 215)". The full record is `eng
 
 ## Share
 
-- "Share Sketchware AI" sends the website (aitechapp.in) with YouTube and the WhatsApp channel: never a GitHub file link.
+- "Share Sketchware AI" sends Sketchware AI v2.1.8, its release date and the download short link, then the website
+  (aitechapp.in), YouTube and the WhatsApp channel: never a GitHub file link.
 - The owner can change the link and the words from the settings file without a new APK.
 
 ## Settings

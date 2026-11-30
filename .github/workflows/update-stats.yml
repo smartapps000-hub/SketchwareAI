@@ -13,7 +13,10 @@ name: Update app stats
 
 on:
   schedule:
+    # 30 Nov: two tries an hour: GitHub's schedule is best effort (it ran once in the first nine hours); a run that
+    # finds no new count commits nothing
     - cron: "17 * * * *"
+    - cron: "47 * * * *"
   release:
     types: [published]
   workflow_dispatch:

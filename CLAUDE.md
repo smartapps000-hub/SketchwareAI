@@ -586,7 +586,12 @@ token, a Cancel losing a rotated pair, zero users from an API error, any failed 
 three paths only, a waiting job never resumed, unknown refresh errors waiting for ever; all fixed). GITHUBTEST 192/192,
 GITHUBCLIENT 113/113, V210CLIENT 27/27, V211CLIENT 17/17, JAVAEDIT 101/101, JAVAEDIT-OPEN 17/17, CACHETEST 31/31, DOCTORTEST
 21/21, JSONCALL 15/15, GITHUBCALL 23/23, JSONDEMO 9/9; renders `setup_v218.sh` + `V218Test` / `V218LargeFontTest`
-(a render stand-in `TokenRefresher` and `Profile.tokenKind`). app-control: min 215 not forced. APK v2.1.8-e7117dd,
+(a render stand-in `TokenRefresher` and `Profile.tokenKind`). app-control: min 215, **forced since 30 Nov** (owner's word, no
+new APK); download short link `https://is.gd/SketchwareAI`, fallback `https://tinyurl.com/sketchware-ai-download`, both →
+`releases/latest/download/Sketchware_AI_latest.apk` (follows every release; `tinyurl.com/sketchware-ai-apk` is a broken
+alias, never use it); `share_text` puts the short link first and `{url}` as "Website:": v2.1.8's `share_url` accepts
+aitechapp.in only, so its Share always names the site once (v2.1.9: allow the short-link hosts); update-stats cron :17 and
+:47 (GitHub's schedule is best effort: one run in its first nine hours); GITHUBTEST 193/193 on the v2.1.8 APK. APK v2.1.8-e7117dd,
 versionCode 215 (next 216), sha256 `4888d5c4...e12fd856`, 130,410,661 bytes; signer API 26-27 test key, 28+ private key.
 Local branch
 `main` = GitHub main; `fork-linear` is the pre-merge
