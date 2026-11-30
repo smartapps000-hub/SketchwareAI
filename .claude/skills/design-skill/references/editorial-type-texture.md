@@ -4,13 +4,15 @@ From the owner's 20 font-combination screenshots (`assets/channel-brand/Source_f
 "wedding text style" sheets on black, and a "5 Rich Fonts" stamp poster) and the earlier distressed white + gold
 paint-stamp look. Use for video titles, hero words, thumbnails and promo cards that must look premium, not flat.
 
-## 1. English-only on-screen text (Sketchware AI and app-promo videos)
+## 1. On-screen words = exact Telugu phonetics in English letters (Sketchware AI and app-promo videos)
 
-Owner's rule (1 Dec 2026): in Sketchware AI videos and teasers **every on-screen title, hero word, chip, callout,
-card and graphic is English**, even when the voiceover is Telugu. Telugu appears on screen only where it is naturally
-inside a real phone recording. The mandatory ending keeps the Telugu *voice*; its text becomes "JAI HIND · JAI BHARAT"
-(see `jai-hind-ending.md`, variant E). Telugu font tutorials and festival posters keep the channel's Telugu hero words
-(`channel-style-ai-tech-apps.md`) unless the owner says otherwise.
+Owner's rule (1-2 Dec 2026, replaces the 1 Dec "English meaning" rule): every spoken Telugu line appears on screen as its
+**exact phonetic transliteration in English letters**, word by word on the voice's word times, keeping the owner's
+spelling, case and punctuation (`Laptop ledu`, `PC ledu`, `Chethilo unnadi... okka phone mathrame`, `Kani
+gurthupettuko...`, `kala peddadhaithe,`, `aayudham chinnadhaina chaalu!`). Never Telugu script, never an English
+translation, no `text-transform`, no re-spelling. Product labels (API 37, D8 8.13, is.gd/SketchwareAI) stay as they are;
+the sting reads "Jai Hind · Jai Bharat" (`jai-hind-ending.md`, variant E). Telugu font tutorials and festival posters
+keep the channel's Telugu hero words (`channel-style-ai-tech-apps.md`) unless the owner says otherwise.
 
 ## 2. What the references do
 
@@ -59,21 +61,28 @@ vignette. A slow camera push of 3 to 4 % over the shot. Phones keep their real s
 - "BIG DREAM" (gold serif) / "a small weapon" (white script) / "IS ENOUGH." (white serif) + mascot right.
 - Timing from the voice's word times (`assets/channel-brand/audio/cuts/word_times_source.json`).
 
-## 7. Beat-matched English cards, Example motion and SFX (owner, 1 Dec 2026, sample v2)
+## 7. Hook sample v3 (owner, 2 Dec 2026): what every scene must have
 
-- **One spoken phrase = one English card with the same meaning**, revealed word-group by word-group on the voice's
-  word times, never a fragment that the voice has not said yet. Hook mapping: "ల్యాప్‌టాప్" → LAPTOP, "లేదు" → NO
-  + marker strike; "పీసీ" → PC, "లేదు" → NO + strike; "చేతిలో ఉన్నది…" → "In your hand…"; "ఒక్క" → JUST ONE,
-  "ఫోన్" → PHONE. (the phone lands here); "కానీ గుర్తుపెట్టుకో…" → "But remember…"; "కల" → "If your dream is",
-  "పెద్ద…" → BIG,; "ఆయుధం చిన్నదైనా" → EVEN A SMALL WEAPON; "చాలు!" → IS ENOUGH!.
-- **Phone entry (Example 1):** rise from below the frame while scaling 0.62 → 1.0 with a back-ease overshoot, 9° → 4°
-  tilt, landing on its spoken word; contact shadow widens as it lands; floor reflection at 16 %.
-- **Staged layers (Examples 2–4):** one element at a time, 0.1–0.3 s apart; script accent first, serif hero second;
-  4-point sparkle stars twinkle in the corners; concentric rings (one dashed, slowly rotating) behind the subject.
-- **Backdrop:** design-skill dark studio `#1B1F2A` → `#0B0F1A` → `#06080E`, orange key light behind the subject, soft
-  light beam from the upper left, halftone dots fading from one corner, glossy floor line, grain 7 %, vignette.
-- **SFX:** slices from the Example clips aligned on their own transient (phone landing from Example 1 at 1.09 s, text
-  reveal 2.12 s, card flip from Example 3 at 1.42 s, pops from Example 2) + synthesized marker/pen strokes on every
-  strike, cinema title hits (low boom + 1.8 s reverb) on serif reveals, a brass-like "braam" on BIG and the payoff,
-  shimmer on script lines, reverse swell before "But remember". SFX peaks −5 dBFS, music −24 LUFS, master −14 LUFS.
-- Pipeline: `tools/teaser/clip2/` (`sfx.py` builds the SFX + mix, `clip.html` + `rec.js` render frame by frame).
+- **Words:** one display word per phrase for the key noun (Playfair Display Black, ivory `#FFFBF4` → `#F2DFC6` with the
+  speck texture, navy extrusion `#04121C`), the rest in Great Vibes calligraphy (amber `#FFE7A8` → `#FFC46B` → `#FF9A3C`,
+  ≥ 120 px, at most two script words per line), negations like `ledu` in marker red (`#FFB49A` → `#FF5A3C`). Each word
+  enters on its own spoken word (rise 34 px, blur 8 → 0, display words back-ease 0.84 → 1), floats ±4 px while it stays,
+  and the card leaves together (up 50 px, blur, fade 0.32 s).
+- **Strike-through:** a vector hand (white cuff, navy sleeve) holding a marker draws a red 16 px stroke across the device
+  icon and its word on the `ledu` beat; the marker tip is locked to the stroke head every frame (`getPointAtLength`);
+  the hand arrives 0.2 s before and leaves after; marker squeak on the touch frame. (Reading: the device is struck, not
+  the word `ledu`; flip if the owner asks.)
+- **Colour-graded backdrop (look C "Cool Studio + Orange", `color-grading.md`):** navy-teal shadows `#0E2A3A` →
+  `#081C28` → `#04101A`, teal glow upper left, orange key light behind the subject, soft-light grade layer (teal top,
+  orange bottom), grain 7 %, vignette.
+- **B-roll, never a dead frame:** Sketchware-style puzzle blocks (orange, blue, green, purple, gold, teal) drifting with
+  depth blur, warm and teal bokeh, the owner's halftone wave cutout re-tinted teal, slow camera push and drift.
+- **Transitions:** a warm-teal light leak sweeps across on every card change.
+- **Phone:** the owner's iPhone mockup PNGs (`assets/channel-brand/images/mockups/`) with the real app screen
+  perspective-warped onto the detected screen quad, mask grown 3 px, Dynamic Island restored; enters like Example 1 and
+  lands on its spoken word; contact shadow.
+- **SFX (in / stay / out):** soft tick per word (−18 dB), one in-hit per card (cinema hit, shimmer or Example slice), a
+  quiet stay bed per card (−26 dB), one out-swish + transition whoosh per card change, marker squeaks, Example 1 landing
+  on the phone, Example 3 flip on the mascot, hit + braam + cymbal on the payoff; everything ducked 6 dB under speech
+  and checked: SFX ≥ 12 dB below the voice during speech (v3: −13.0 dB); master −14 LUFS.
+- Sources: `tools/teaser/clip3/` (`clip.html`, `sfx3.py` + `lib.py`, `beats.json`, `rec.js`).
