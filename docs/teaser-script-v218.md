@@ -596,8 +596,11 @@ is.gd/SketchwareAI). Style, backdrop, B-roll and SFX rules: `design-skill/refere
 | Sting | `Jai Hind! · Jai Bharat!` |
 | S2–S6 | phonetic, to be written from Block A line by line before the full render (no English translation cards) |
 
-**Hook sample v3** (`assets/channel-brand/preview/sample_hook_10s.mp4`, replaces v1/v2; 10.5 s, 1920×1080, 30 fps,
-−14.5 LUFS): the six S1 strings word by word on their spoken words; vector hand + marker strikes the laptop and PC icons
-and words on each "ledu" with marker squeaks; colour-graded look C backdrop with puzzle-block / bokeh / halftone B-roll
-and light-leak transitions; the owner's iPhone mockup with the real app screen warped in, landing on "phone"; mascot on
-"aayudham"; in / stay / out SFX per card, SFX 13.5 dB under the voice during speech. Every word stays fully readable (opacity ≥ 0.9, no blur) for at least 0.35 s: words lead their spoken beat by 0.06 s, enter in 0.16–0.2 s, cards leave in 0.16 s just before the next phrase (exits 2.10 / 4.62 / 6.46 / 7.98 s); the shortest is the second `ledu` at 0.36 s. Sources: `tools/teaser/clip3/`.
+**Hook sample v4** (`assets/channel-brand/preview/sample_hook_10s.mp4`, replaces v1-v3; 10.5 s, 1920×1080, 30 fps,
+−14.6 LUFS): signature style per the owner's references (cream backdrop, light beam, peach rings, grid, origami flock
+with an orange leader, VISIBILITY-style phone shadow that becomes a rocket); the six S1 strings exactly, letters sliding
+out of masks / script wiping in on their spoken words; a photoreal hand (generated) drawing rough red marker strikes
+across a white 3D laptop and desktop PC on each "ledu"; real ElevenLabs sound effects (marker, whooshes, title slam)
++ Example 1 landing; only the music ducked. Rules: `design-skill/references/editorial-type-texture.md` §7; sources:
+`tools/teaser/clip4/`. ElevenLabs spend for this sample: 794 credits (free plan: the origami bird images and six more
+sound effects were refused by the plan's daily / per-minute limits; the flock is vector instead).

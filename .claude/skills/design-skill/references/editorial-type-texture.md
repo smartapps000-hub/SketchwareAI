@@ -61,30 +61,37 @@ vignette. A slow camera push of 3 to 4 % over the shot. Phones keep their real s
 - "BIG DREAM" (gold serif) / "a small weapon" (white script) / "IS ENOUGH." (white serif) + mascot right.
 - Timing from the voice's word times (`assets/channel-brand/audio/cuts/word_times_source.json`).
 
-## 7. Hook sample v3 (owner, 2 Dec 2026): what every scene must have
+## 7. Sketchware AI teaser look (owner, 2 Dec 2026, sample v4): signature style, not dark studio
 
-- **Words:** one display word per phrase for the key noun (Playfair Display Black, ivory `#FFFBF4` → `#F2DFC6` with the
-  speck texture, navy extrusion `#04121C`), the rest in Great Vibes calligraphy (amber `#FFE7A8` → `#FFC46B` → `#FF9A3C`,
-  ≥ 120 px, at most two script words per line), negations like `ledu` in marker red (`#FFB49A` → `#FF5A3C`). Each word
-  enters on its own spoken word (rise 34 px, blur 8 → 0, display words back-ease 0.84 → 1), floats ±4 px while it stays,
-  and the card leaves together (up 50 px, blur, fade 0.16 s) just before the next phrase. Check numerically that every
-  word is readable (opacity ≥ 0.9, blur < 1 px) for ≥ 0.35 s: lead the spoken beat by ≈ 0.06 s and shorten the entrance
-  for words that sit near a card exit; never let a card's exit cover its last word.
-- **Strike-through:** a vector hand (white cuff, navy sleeve) holding a marker draws a red 16 px stroke across the device
-  icon and its word on the `ledu` beat; the marker tip is locked to the stroke head every frame (`getPointAtLength`);
-  the hand arrives 0.2 s before and leaves after; marker squeak on the touch frame. (Reading: the device is struck, not
-  the word `ledu`; flip if the owner asks.)
-- **Colour-graded backdrop (look C "Cool Studio + Orange", `color-grading.md`):** navy-teal shadows `#0E2A3A` →
-  `#081C28` → `#04101A`, teal glow upper left, orange key light behind the subject, soft-light grade layer (teal top,
-  orange bottom), grain 7 %, vignette.
-- **B-roll, never a dead frame:** Sketchware-style puzzle blocks (orange, blue, green, purple, gold, teal) drifting with
-  depth blur, warm and teal bokeh, the owner's halftone wave cutout re-tinted teal, slow camera push and drift.
-- **Transitions:** a warm-teal light leak sweeps across on every card change.
-- **Phone:** the owner's iPhone mockup PNGs (`assets/channel-brand/images/mockups/`) with the real app screen
-  perspective-warped onto the detected screen quad, mask grown 3 px, Dynamic Island restored; enters like Example 1 and
-  lands on its spoken word; contact shadow.
-- **SFX (in / stay / out):** soft tick per word (−18 dB), one in-hit per card (cinema hit, shimmer or Example slice), a
-  quiet stay bed per card (−26 dB), one out-swish + transition whoosh per card change, marker squeaks, Example 1 landing
-  on the phone, Example 3 flip on the mascot, hit + braam + cymbal on the payoff; everything ducked 6 dB under speech
-  and checked: SFX ≥ 12 dB below the voice during speech (v3: −13.0 dB); master −14 LUFS.
-- Sources: `tools/teaser/clip3/` (`clip.html`, `sfx3.py` + `lib.py`, `beats.json`, `rec.js`).
+The owner sent the signature-style references again (VISIBILITY shadow reveal, SHOW DON'T TELL beam, DON'T FOLLOW.
+LEAD. origami birds, GROWTH arrow, Stand Out. paper boats) and asked to match them. This replaces the dark obsidian /
+look-C backdrop of the earlier hook samples. Source of truth: `signature-style.md` (palette, layout patterns, §5 image
+19 VISIBILITY) and `video-thumbnail-recipes.md` A/B; copy the look, never the other brands' logos or layouts.
+
+- **Backdrop:** high-key cream (`#FFFFFF` → `#FBF7F1` → `#F0EAE2`), peach quarter-circle `#FDE9D6` and a slowly turning
+  peach ring `#FFE3D0`, faint 48 px grid `#E6E8EA`, a white light-beam wedge drifting across, a floor band from 870 px
+  (`#EFE8DF` → `#E6DED3`), multiply grain 5 %, warm vignette. Every object has a contact shadow on the floor.
+- **Type (words stay the exact Telugu phonetics of §1):** key words in Anton (near-black `#1A1210`, or orange `#FF5A14`
+  for the hero noun), support words in Montserrat ExtraBold black, connecting words in Allura script (orange, or black
+  on an orange line), negations (`ledu`) in marker red `#C8102E`; the payoff word in Montserrat Black orange `#FF4A0F`,
+  huge, like VISIBILITY.
+- **Entrances that are seen:** Anton / Montserrat words split into letters that slide up out of a mask (hidden at 150 %,
+  stagger ≤ 0.025 s, 0.22 s each, slight back-ease on hero words); script words wipe in left to right (0.2-0.36 s).
+  Exits: letters slide up 190 % and fade (0.16 s, 0.004 s stagger) or the script wipes out to the right. A card starts
+  only after the previous card's exit has finished. Readability check: every word ≥ 0.35 s fully revealed.
+- **Real hand:** a photoreal hand holding a red marker (`assets/channel-brand/generated/hand.png`, ElevenLabs
+  seedream-5.5, transparent), anchored at the marker-tip pixel (1, 1275 of the cropped PNG), locked to the stroke head
+  every frame, tilting with the stroke, arriving 0.25 s before and leaving after, with a soft cast shadow (the same PNG
+  blackened, blurred 14 px, 26 %, offset 30/42 px). The stroke is red ink with rough edges (turbulence displacement) and a
+  lighter ink streak on top, crossing the white 3D object (laptop / desktop PC, generated) and its word.
+- **Moving background:** a flock of low-poly origami birds (white facets `#FFFFFF`/`#F2EEE9`/`#DED7CF`, one orange leader
+  `#FF5A14` family) flying across the top band with flapping wings, parallax sizes and soft wall shadows (DON'T FOLLOW.
+  LEAD.).
+- **Metaphor (VISIBILITY):** on "kala peddadhaithe," the phone's wall shadow grows and turns into a rocket; it stays
+  behind "aayudham chinnadhaina chaalu!".
+- **Sound:** real effects (ElevenLabs text-to-sound v3: marker on paper, whooshes, title slam) + the Example 1 landing +
+  synthesized ticks / shimmer / braam / cymbal / paper flutter. Only the music is ducked under speech; one-shots are not.
+  Marker window RMS ≈ voice − 4 dB, title slams within ±4 dB of the voice, ticks −7 to −16 dB; print the per-cue table
+  (`tools/teaser/clip4/sfx4.py`). Master −14 LUFS.
+- Sources: `tools/teaser/clip4/` (`clip.html`, `sfx4.py` + `lib.py`, `beats.json`, `rec.js`); generated assets in
+  `assets/channel-brand/generated/`.

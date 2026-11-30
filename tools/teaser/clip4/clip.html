@@ -1,0 +1,125 @@
+<html><head><style>
+@font-face{font-family:AN;src:url(../../../tmp-fonts/fontsource-anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:AL;src:url(../../../tmp-fonts/fontsource-allura/files/allura-latin-400-normal.woff2)}
+@font-face{font-family:Mo;font-weight:800;src:url(../../../tmp-fonts/fontsource-montserrat/files/montserrat-latin-800-normal.woff2)}
+@font-face{font-family:Mo;font-weight:900;src:url(../../../tmp-fonts/fontsource-montserrat/files/montserrat-latin-900-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;position:relative;background:#FBF7F1}
+#cam{position:absolute;inset:0;transform-origin:50% 55%}.L{position:absolute;inset:0;pointer-events:none}
+.base{background:linear-gradient(172deg,#FFFFFF 0%,#FBF7F1 48%,#F0EAE2 100%)}
+.ring{position:absolute;border-radius:50%}
+.grid{opacity:.45;background-image:linear-gradient(#E6E8EA 1px,transparent 1px),linear-gradient(90deg,#E6E8EA 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 30% 35%,#000 10%,transparent 70%)}
+.beam{background:linear-gradient(115deg,transparent 0%,rgba(255,255,255,0) 30%,rgba(255,255,255,.85) 44%,rgba(255,252,246,.55) 56%,transparent 70%);mix-blend-mode:screen}
+.floor{position:absolute;left:0;right:0;top:870px;bottom:0;background:linear-gradient(180deg,#EFE8DF,#E6DED3);box-shadow:0 -1px 0 rgba(120,90,60,.10)}
+.grain{position:absolute;inset:-50%;background:url(grain.png);opacity:.05;mix-blend-mode:multiply}
+.vig{background:radial-gradient(ellipse at 50% 45%,transparent 60%,rgba(120,90,60,.16) 100%)}
+.w{position:absolute;white-space:nowrap;line-height:1}
+.an{font-family:AN;color:#1A1210;letter-spacing:.005em}.o{color:#FF5A14}
+.mo{font-family:Mo;font-weight:800;color:#1A1210}
+.al{font-family:AL;color:#FF5A14;line-height:1.25;padding:0 .15em}
+.red{color:#C8102E}
+.mask{overflow:hidden;display:inline-block;padding:.04em .02em .24em;margin-bottom:-.12em}
+.ch{display:inline-block;will-change:transform}
+.obj{position:absolute;filter:drop-shadow(0 22px 22px rgba(70,50,30,.30)) contrast(1.08) brightness(.97)}
+.cs{position:absolute;border-radius:50%;background:rgba(60,40,25,.42);filter:blur(14px)}
+#hand,#handsh{position:absolute;left:0;top:0;width:640px;transform-origin:0 0;opacity:0}
+#handsh{filter:brightness(0) blur(14px);opacity:0}
+</style></head><body><div id="cam">
+<div class="L base"></div>
+<div class="ring" style="left:-260px;top:-300px;width:760px;height:760px;background:#FDE9D6;opacity:.55"></div>
+<div class="ring" id="rg" style="left:1250px;top:-140px;width:1000px;height:1000px;border:70px solid #FFE3D0;opacity:.6"></div>
+<div class="L grid"></div>
+<div class="floor"></div>
+<div class="L beam" id="beam"></div>
+<svg class="L" id="flock" width="1920" height="1080"></svg>
+<svg class="L" id="rocketsh" width="1920" height="1080" style="opacity:0"><g id="rk" style="filter:blur(5px)" fill="rgba(55,38,25,.30)">
+ <rect id="rkph" x="-55" y="-230" width="110" height="230" rx="18"/>
+ <path id="rkrk" opacity="0" d="M0,-520 C60,-430 70,-300 62,-120 L120,-40 L120,10 L52,-30 L40,0 L-40,0 L-52,-30 L-120,10 L-120,-40 L-62,-120 C-70,-300 -60,-430 0,-520 Z"/>
+ <path id="rkfl" opacity="0" d="M-30,4 C-20,70 0,120 0,150 C0,120 20,70 30,4 Z"/></g></svg>
+<div class="cs" id="cs1" style="left:120px;top:395px;width:300px;height:36px;opacity:0"></div><img class="obj" id="lap" src="laptop.png" style="left:110px;top:170px;height:250px;opacity:0">
+<div class="cs" id="cs2" style="left:110px;top:705px;width:360px;height:40px;opacity:0"></div><img class="obj" id="desk" src="desktop.png" style="left:80px;top:470px;height:255px;opacity:0">
+<div class="w an" id="a1" style="left:520px;top:150px;font-size:230px">Laptop</div><div class="w al red" id="a2" style="left:0;top:175px;font-size:190px">ledu</div>
+<div class="w an" id="b1" style="left:560px;top:455px;font-size:230px">PC</div><div class="w al red" id="b2" style="left:0;top:480px;font-size:190px">ledu</div>
+<svg class="L" width="1920" height="1080"><defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter></defs>
+ <g filter="url(#rough)"><path id="p1" stroke="#B3121D" stroke-width="20" fill="none" stroke-linecap="round"/><path id="p1b" stroke="#E0303C" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+ <path id="p2" stroke="#B3121D" stroke-width="20" fill="none" stroke-linecap="round"/><path id="p2b" stroke="#E0303C" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/></g></svg>
+<div class="cs" id="csph" style="left:1300px;top:900px;width:420px;height:50px;opacity:0"></div>
+<img id="ph" src="phone.png" style="position:absolute;left:1080px;top:60px;width:900px;opacity:0;filter:drop-shadow(0 30px 40px rgba(80,60,40,.30))">
+<div class="w al" id="c1" style="left:120px;top:120px;font-size:150px;color:#1A1210">Chethilo</div><div class="w al" id="c1b" style="left:0;top:120px;font-size:150px;color:#1A1210">unnadi...</div>
+<div class="w mo" id="c2" style="left:130px;top:430px;font-size:110px">okka</div><div class="w an o" id="c3" style="left:0;top:340px;font-size:280px">phone</div>
+<div class="w mo" id="c4" style="left:130px;top:660px;font-size:110px">mathrame</div>
+<div class="w al" id="d1" style="left:120px;top:150px;font-size:250px">Kani</div><div class="w an" id="d2" style="left:130px;top:470px;font-size:182px">gurthupettuko...</div>
+<div class="w an o" id="e1" style="left:120px;top:120px;font-size:300px">kala</div><div class="w an" id="e2" style="left:125px;top:480px;font-size:196px">peddadhaithe,</div>
+<div class="w mo" id="f1" style="left:120px;top:150px;font-size:96px">aayudham</div><div class="w mo" id="f1b" style="left:0;top:150px;font-size:96px">chinnadhaina</div>
+<div class="w" id="f2" style="left:100px;top:300px;font-size:330px;font-family:Mo;font-weight:900;letter-spacing:-.03em;color:#FF4A0F">chaalu!</div>
+<img id="handsh" src="hand.png"><img id="hand" src="hand.png">
+<div class="w" id="wm" style="left:120px;top:1010px;font-family:Mo;font-weight:800;font-size:20px;letter-spacing:.42em;color:#4A2410;opacity:.7">SKETCHWARE AI · v2.1.8</div>
+<div class="L grain" id="gr"></div><div class="L vig"></div></div>
+<script>
+const B={"laptop":0.0,"ledu1":0.7,"pc":1.04,"ledu2":1.68,"chethilo":2.06,"unnadi":2.8,"okka":3.18,"phone":3.76,"mathrame":4.2,"kani":4.7,"gurthu":5.5,"kala":6.5,"pedda":7.2,"ayudham":8.0,"chinna":9.12,"chaalu":9.72,"outA":2.14,"outC":4.66,"outD":6.46,"outE":7.98,"end":10.5}, $=i=>document.getElementById(i), cl=x=>Math.max(0,Math.min(1,x)), eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, bk=x=>{const c=1.5;x-=1;return 1+(c+1)*x*x*x+c*x*x};
+const HS=640/2075, TIP=[1*HS,1275*HS];
+// split mask words (Anton / Montserrat) into letters
+document.querySelectorAll('.an,.mo,#f2').forEach(e=>{const s=e.textContent;e.textContent='';const m=document.createElement('span');m.className='mask';
+ [...s].forEach(c=>{const k=document.createElement('span');k.className='ch';k.textContent=c===' '?' ':c;m.appendChild(k)});e.appendChild(m);});
+// origami flock (white birds, one orange leader)
+const FL=$('flock'),birds=[];
+const pal={w:['#FFFFFF','#F2EEE9','#DED7CF','#C9C1B7'],o:['#FF8A3D','#FF5A14','#E2480C','#BF3B08']};
+function bird(kind){const c=pal[kind];const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+ g.innerHTML='<g class="sh" transform="translate(60,150)" style="filter:blur(6px)" opacity=".16"><polygon points="20,70 110,60 190,40 120,80" fill="#3C2818"/><polygon class="wn" points="60,64 125,62 70,4" fill="#3C2818"/></g>'+
+ '<polygon points="20,70 0,54 44,66" fill="'+c[2]+'"/><polygon points="20,70 110,60 120,80" fill="'+c[2]+'"/><polygon points="110,60 190,40 120,80" fill="'+c[1]+'"/>'+
+ '<polygon points="190,40 204,35 186,47" fill="'+c[3]+'"/><g class="wf"><polygon points="95,62 130,60 150,10" fill="'+c[3]+'"/></g>'+
+ '<g class="wn"><polygon points="60,64 100,62 70,4" fill="'+c[0]+'"/><polygon points="100,62 125,62 70,4" fill="'+c[1]+'"/></g>';FL.appendChild(g);return g;}
+[[0,0,1,'o'],[-150,-60,.85,'w'],[-150,70,.8,'w'],[-300,-120,.7,'w'],[-300,130,.68,'w'],[-460,-170,.55,'w'],[-460,190,.55,'w'],[-620,-30,.45,'w']].forEach((b,i)=>birds.push({g:bird(b[3]),dx:b[0],dy:b[1],s:b[2],ph:i*.7}));
+function place(){const a=$('a1').getBoundingClientRect();$('a2').style.left=(a.right+18)+'px';const b=$('b1').getBoundingClientRect();$('b2').style.left=(b.right+18)+'px';
+ const c1=$('c1').getBoundingClientRect();$('c1b').style.left=(c1.right+6)+'px';const c2=$('c2').getBoundingClientRect();$('c3').style.left=(c2.right+26)+'px';
+ const f1=$('f1').getBoundingClientRect();$('f1b').style.left=(f1.right+28)+'px';
+ const y1=292,y2=598,P=(x0,y,x1)=>'M'+x0+' '+(y+10)+' C '+(x0+260)+' '+(y-16)+', '+(x1-260)+' '+(y+20)+', '+x1+' '+(y-6);
+ $('p1').setAttribute('d',P(95,y1,a.right+8));$('p1b').setAttribute('d',P(97,y1-4,a.right+6));$('p2').setAttribute('d',P(70,y2,b.right+8));$('p2b').setAttribute('d',P(72,y2-4,b.right+6));
+ ['p1','p1b','p2','p2b'].forEach(p=>{const L=$(p).getTotalLength();$(p).style.strokeDasharray=L;$(p).style.strokeDashoffset=L;$(p).dataset.L=L;});}
+window.ready=()=>{place();return 1};
+// letter-mask entrance / exit
+function maskw(id,t,a,out,o){o=o||{};const ks=$(id).querySelectorAll('.ch'),n=ks.length,st=Math.min(.025,.2/n),d=o.d||.22;
+ ks.forEach((k,i)=>{const p=eo(cl((t-a-i*st)/d));let y=(1-p)*150;
+  let op=1;if(out!=null&&t>out){const q=ei(cl((t-out-i*.004)/.16));y-=q*190;op=1-cl(q*1.3);} k.style.opacity=op;
+  k.style.transform='translateY('+y+'%)'+(o.pop?' scale('+(.92+.08*bk(cl((t-a-i*st)/d)))+')':'');});
+ $(id).style.transform='translateY('+(Math.sin((t-a)*2)*3*cl(t-a))+'px)';}
+// script wipe left -> right, exit wipe to the right
+function wipe(id,t,a,out,d){const e=$(id),p=eo(cl((t-a)/(d||.32)));let L=0,R=(1-p)*100;if(out!=null&&t>out){L=eo(cl((t-out)/.16))*100;}
+ e.style.clipPath='inset(-20% '+R+'% -20% '+L+'%)';e.style.transform='translateY('+(Math.sin((t-a)*2.2+1)*3*cl(t-a))+'px)';}
+function stroke(p,t,a,dur){const e=$(p),L=+e.dataset.L,q=eo(cl((t-a)/dur));e.style.strokeDashoffset=L*(1-q);}
+function obj(id,cs,t,a,out){const p=cl((t-a)/.4),q=cl((t-out)/.16),e=$(id);e.style.opacity=eo(p)*(1-q);
+ e.style.transform='translateY('+((1-bk(p))*60-ei(q)*40+Math.sin(t*1.6)*4)+'px) scale('+(.9+.1*eo(p))+')';$(cs).style.opacity=eo(p)*(1-q)*.9;}
+window.render=t=>{
+ $('cam').style.transform='scale('+(1+.025*t/10.5)+')'; $('gr').style.transform='translate('+((t*97)%40-20)+'px,'+((t*61)%40-20)+'px)';
+ $('beam').style.transform='translateX('+(-500+t*90)+'px)'; $('rg').style.transform='rotate('+(t*4)+'deg)';
+ birds.forEach((b,i)=>{const x=-500+t*230+b.dx, y=150+b.dy*.8+Math.sin(t*1.3+b.ph)*14, f=Math.cos(t*9+b.ph);
+  b.g.setAttribute('transform','translate('+x+','+y+') scale('+(b.s*.9)+')');
+  b.g.querySelectorAll('.wn').forEach(w=>w.setAttribute('transform','translate(0,62) scale(1,'+(.25+.75*f)+') translate(0,-62)'));
+  b.g.querySelector('.wf').setAttribute('transform','translate(0,60) scale(1,'+(.3+.7*Math.cos(t*9+b.ph+.4))+') translate(0,-60)');});
+ $('flock').style.opacity=cl((t-2.2)/.5);
+ // card A
+ obj('lap','cs1',t,B.laptop,B.outA); obj('desk','cs2',t,B.pc,B.outA);
+ maskw('a1',t,B.laptop+.05,B.outA,{pop:1}); wipe('a2',t,B.ledu1-.08,B.outA,.2); maskw('b1',t,B.pc,B.outA,{pop:1}); wipe('b2',t,B.ledu2-.1,B.outA,.2);
+ stroke('p1',t,B.ledu1-.02,.3); stroke('p1b',t,B.ledu1,.3); stroke('p2',t,B.ledu2-.02,.26); stroke('p2b',t,B.ledu2,.26);
+ document.querySelectorAll('#p1,#p1b,#p2,#p2b').forEach(e=>e.style.opacity=1-cl((t-B.outA)/.16));
+ // real hand: tip locked to the stroke head, tilted with the stroke, soft cast shadow
+ let hp=null; if(t>B.ledu1-.3&&t<B.ledu1+.7) hp=['p1',B.ledu1-.02,.3]; else if(t>B.ledu2-.3&&t<B.ledu2+.62) hp=['p2',B.ledu2-.02,.26];
+ const H=$('hand'),HSH=$('handsh');
+ if(hp){const e=$(hp[0]),L=+e.dataset.L,q=eo(cl((t-hp[1])/hp[2])),pt=e.getPointAtLength(L*q),pt2=e.getPointAtLength(Math.min(L,L*q+4));
+  const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*57.3*.35; const ins=eo(cl((t-(hp[1]-.25))/.25)), outp=ei(cl((t-(hp[1]+hp[2]+.05))/.3));
+  const x=pt.x+(1-ins)*380+outp*420, y=pt.y+(1-ins)*300+outp*340, tr='translate('+(x-TIP[0])+'px,'+(y-TIP[1])+'px) rotate('+ang+'deg)';
+  H.style.transformOrigin=TIP[0]+'px '+TIP[1]+'px';HSH.style.transformOrigin=H.style.transformOrigin;H.style.transform=tr;
+  HSH.style.transform='translate('+(x-TIP[0]+30)+'px,'+(y-TIP[1]+42)+'px) rotate('+ang+'deg)';H.style.opacity=ins*(1-outp);HSH.style.opacity=.26*ins*(1-outp);}
+ else{H.style.opacity=0;HSH.style.opacity=0;}
+ // card C + phone (Example-1 entry, lands on "phone")
+ wipe('c1',t,B.chethilo+.26,B.outC,.36); wipe('c1b',t,B.unnadi-.06,B.outC,.32); maskw('c2',t,B.okka-.06,B.outC); maskw('c3',t,B.phone-.08,B.outC,{pop:1}); maskw('c4',t,B.mathrame-.12,B.outC,{d:.18});
+ const pin=cl((t-(B.phone-.95))/.95), y=(1-bk(pin))*900, sc=.62+.38*eo(pin);
+ $('ph').style.opacity=cl(pin*4); $('ph').style.transform='translateY('+(y+Math.sin(t*1.3)*5*eo(pin))+'px) scale('+sc+') rotate('+((1-eo(pin))*9)+'deg)'; $('csph').style.opacity=eo(pin)*.85; $('csph').style.transform='scaleX('+(.4+.6*eo(pin))+')';
+ // card D, E, F
+ wipe('d1',t,B.kani+.16,B.outD,.36); maskw('d2',t,B.gurthu-.06,B.outD);
+ maskw('e1',t,B.kala+.16,B.outE,{pop:1}); maskw('e2',t,B.pedda-.06,B.outE);
+ maskw('f1',t,B.ayudham+.18); maskw('f1b',t,B.chinna-.06); maskw('f2',t,B.chaalu-.06,null,{pop:1,d:.26});
+ // shadow metaphor: from "kala" the phone's shadow on the wall grows and becomes a rocket
+ const g=eo(cl((t-B.kala)/1.3)), m=cl((t-(B.kala+.6))/.6), R=$('rocketsh');R.style.opacity=cl((t-B.kala+.2)/.4);
+ $('rk').setAttribute('transform','translate(1290,880) skewX(-12) scale('+(1+1.5*g)+')'); $('rkph').setAttribute('opacity',1-m); $('rkrk').setAttribute('opacity',m); $('rkfl').setAttribute('opacity',m*(.6+.4*Math.sin(t*40)));
+};
+</script></body></html>
