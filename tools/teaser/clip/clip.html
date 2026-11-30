@@ -1,0 +1,67 @@
+<html><head><style>
+@font-face{font-family:PF;font-weight:900;src:url(../../../tmp-fonts/fontsource-playfair-display/files/playfair-display-latin-900-normal.woff2)}
+@font-face{font-family:PFi;font-weight:900;src:url(../../../tmp-fonts/fontsource-playfair-display/files/playfair-display-latin-900-italic.woff2)}
+@font-face{font-family:GV;src:url(../../../tmp-fonts/fontsource-great-vibes/files/great-vibes-latin-400-normal.woff2)}
+@font-face{font-family:Mo;font-weight:800;src:url(../../../tmp-fonts/fontsource-montserrat/files/montserrat-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;position:relative;background:#120D0B}
+#cam{position:absolute;inset:0;transform-origin:60% 45%}
+.bg{position:absolute;inset:0;background:radial-gradient(1100px 760px at 28% 18%,#4A3122 0%,#2A1C15 38%,#161010 70%,#0C0909 100%)}
+.spot{position:absolute;inset:0;background:radial-gradient(700px 520px at 74% 42%,rgba(244,81,30,.22),transparent 70%)}
+.grid{position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#E8C9A0 1px,transparent 1px),linear-gradient(90deg,#E8C9A0 1px,transparent 1px);background-size:64px 64px;
+ -webkit-mask-image:radial-gradient(ellipse at 40% 40%,#000 20%,transparent 75%)}
+.floor{position:absolute;left:0;right:0;top:820px;bottom:0;background:linear-gradient(180deg,rgba(255,220,180,.06),rgba(0,0,0,.55))}
+.grain{position:absolute;inset:-50%;background:url(grain.png);opacity:.10;mix-blend-mode:overlay}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 50%,rgba(0,0,0,.72) 100%)}
+.t{position:absolute;white-space:nowrap;will-change:transform,opacity}
+.serif{font-family:PF;font-weight:900;letter-spacing:-.01em;line-height:.95}
+.white{background:url(speck.png) 0 0/900px 340px,linear-gradient(180deg,#FFFFFF,#F3EADB);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(70,35,10,.55)) drop-shadow(0 16px 24px rgba(0,0,0,.55))}
+.gold{background:url(speck.png) 0 0/900px 340px,linear-gradient(180deg,#FFF3C4 0%,#FFD966 28%,#E8A92A 55%,#B97A12 78%,#7A4A06 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 #4A2604) drop-shadow(0 14px 22px rgba(0,0,0,.5))}
+.script{font-family:GV;color:#FFD57A;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.micro{font-family:Mo;font-weight:800;font-size:24px;letter-spacing:.42em;color:#E8C9A0}
+.phone{position:absolute;width:420px;height:880px;border-radius:56px;background:#0B0B0D;border:11px solid #17171C;overflow:hidden;
+ box-shadow:0 0 0 2px #3A2A20,0 50px 90px rgba(0,0,0,.7),0 0 120px rgba(244,81,30,.35)}
+.phone img{width:100%}.phone:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 35%)}
+.shadow{position:absolute;width:420px;height:60px;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(22px)}
+.sweep{position:absolute;inset:0;background:linear-gradient(100deg,transparent 40%,rgba(255,246,210,.55) 50%,transparent 60%);mix-blend-mode:overlay}
+</style></head><body><div id="cam">
+<div class="bg"></div><div class="spot"></div><div class="grid"></div><div class="floor"></div>
+<div id="dust"></div>
+<div class="t serif white" id="a1" style="left:130px;top:200px;font-size:150px">NO LAPTOP</div>
+<svg class="t" id="s1" style="left:110px;top:250px" width="900" height="80"><path id="p1" d="M10 50 C 250 20, 600 70, 880 30" stroke="#E53935" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"/></svg>
+<div class="t serif white" id="a2" style="left:130px;top:380px;font-size:150px">NO PC</div>
+<svg class="t" id="s2" style="left:110px;top:430px" width="560" height="80"><path id="p2" d="M10 45 C 160 20, 360 70, 540 30" stroke="#E53935" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="700" stroke-dashoffset="700"/></svg>
+<div class="t script" id="a3" style="left:150px;top:560px;font-size:120px">just one</div>
+<div class="t serif gold" id="a4" style="left:130px;top:650px;font-size:190px">PHONE</div>
+<div class="t micro" id="m1" style="left:136px;top:900px">ZERO SETUP · ZERO COST · 100% FREE</div>
+<div class="shadow" id="sh" style="left:1330px;top:975px"></div>
+<div class="phone" id="ph" style="left:1330px;top:110px"><img src="settings.png"><div class="sweep" id="sw1"></div></div>
+<img class="t" id="me" src="me.png" style="left:1060px;top:330px;width:980px;filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))">
+<div class="t micro" id="m2" style="left:140px;top:230px">BUT REMEMBER</div>
+<div class="t serif gold" id="b1" style="left:120px;top:300px;font-size:200px">BIG DREAM</div>
+<div class="t script" id="b2" style="left:180px;top:520px;font-size:150px;color:#F7F1E8">a small weapon</div>
+<div class="t serif white" id="b3" style="left:130px;top:700px;font-size:170px">IS ENOUGH.</div>
+<div class="t micro" id="m3" style="left:136px;top:930px;color:#FF9A4D">SKETCHWARE AI · v2.1.8</div>
+<div class="grain" id="gr"></div><div class="vig"></div></div>
+<script>
+const $=id=>document.getElementById(id), cl=x=>Math.max(0,Math.min(1,x));
+const eo=x=>1-Math.pow(1-x,3), back=x=>{const c=1.7;x=x-1;return 1+(c+1)*x*x*x+c*x*x};
+const D=document.getElementById('dust'); const P=[...Array(28)].map((_,i)=>{const d=document.createElement('div');
+ d.style.cssText='position:absolute;width:'+(2+i%4)+'px;height:'+(2+i%4)+'px;border-radius:50%;background:#FFD57A;opacity:.35;filter:blur(.5px)';D.appendChild(d);
+ return {d,x:(i*137)%1920,y:(i*263)%1080,s:8+(i%7)*3}});
+function show(id,t,a,dur,dy,sc,out){const e=$(id);let p=cl((t-a)/dur);let o=eo(p);if(out!==undefined){const q=cl((t-out)/0.35);o*=1-q;}
+ e.style.opacity=o;e.style.transform='translateY('+((1-eo(p))*(dy||30)-(out!==undefined?cl((t-out)/0.35)*40:0))+'px) scale('+(sc?(0.85+0.15*back(p)):1)+')';}
+window.render=t=>{
+ $('cam').style.transform='scale('+(1+0.035*t/10.5)+')'; $('gr').style.transform='translate('+((t*97)%40-20)+'px,'+((t*61)%40-20)+'px)';
+ P.forEach(p=>{p.d.style.transform='translate('+p.x+'px,'+((p.y-t*p.s*4)%1080+1080)%1080+'px)'});
+ show('a1',t,0.0,0.35,30,1,4.7); show('a2',t,1.04,0.35,30,1,4.7);
+ $('p1').style.strokeDashoffset=1000*(1-eo(cl((t-0.55)/0.25))); $('p2').style.strokeDashoffset=700*(1-eo(cl((t-1.55)/0.25)));
+ ['s1','s2'].forEach(s=>{$(s).style.opacity=1-cl((t-4.7)/0.35)});
+ show('a3',t,2.1,0.4,24,0,4.7); show('a4',t,3.15,0.45,30,1,4.7); show('m1',t,3.5,0.4,16,0,4.7);
+ const pr=eo(cl((t-2.1)/1.0)), pout=eo(cl((t-6.3)/0.6));
+ $('ph').style.transform='translate('+(pout*700)+'px,'+((1-pr)*900)+'px) rotate('+(8-pr*2)+'deg)'; $('sh').style.opacity=pr*(1-pout);
+ $('sw1').style.transform='translateX('+(-1200+cl((t-3.3)/0.9)*2400)+'px)';
+ const mi=eo(cl((t-6.45)/0.8)); $('me').style.opacity=mi; $('me').style.transform='translateY('+((1-mi)*120)+'px) scale('+(0.94+0.06*mi+0.01*cl((t-7)/3))+')';
+ show('m2',t,4.75,0.4,16,0); $('m2').style.opacity=eo(cl((t-4.75)/0.4))*(1-cl((t-6.4)/0.3));
+ show('b1',t,6.5,0.45,30,1); show('b2',t,8.0,0.5,20,0); show('b3',t,9.6,0.25,0,1); show('m3',t,9.9,0.3,12,0);
+};
+</script></body></html>

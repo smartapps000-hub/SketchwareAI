@@ -288,10 +288,10 @@ audio.
 
 | Shot | Time | Lines | Visual | Motion and text | Sound |
 |---|---|---|---|---|---|
-| V01 | 0:00–0:02 | L01 | [MG] glass laptop line icon on the dark studio (`#0B0F1A` → `#1B1F2A`, orange glow `#F4511E` at 25 %) | red X draws on in 0.2 s; text "ల్యాప్‌టాప్ లేదు" rises 16 px + fade | low thud on the X |
+| V01 | 0:00–0:02 | L01 | [MG] glass laptop line icon on the dark studio (`#0B0F1A` → `#1B1F2A`, orange glow `#F4511E` at 25 %) | red X draws on in 0.2 s; text "NO LAPTOP" (white textured serif) rises 16 px + fade, red strike draws on | low thud on the X |
 | V02 | 0:02–0:03.5 | L02 | [MG] desktop-PC line icon | same X, 0.1 s faster | thud |
 | V03 | 0:03.5–0:05.5 | L03 | Phone rises from below with [R] `v217_home_cards` glowing | ease-out 0.45 s, slow push-in 100 → 108 % | soft riser |
-| V04 | 0:05.5–0:08 | L04 | Gold 3D Telugu hero "కల పెద్దదైతే… ఆయుధం చిన్నదైనా చాలు!" over the phone silhouette | hero scales 85 → 100 % with 3 % overshoot; one gold light sweep; hard cut on "చాలు" | thud + riser cut |
+| V04 | 0:05.5–0:08 | L04 | Gold serif "BIG DREAM" / white script "a small weapon" / white serif "IS ENOUGH." over the phone silhouette | hero scales 85 → 100 % with 3 % overshoot; one gold light sweep; hard cut on "చాలు" | thud + riser cut |
 
 ### Teaser-intro (0:08–0:14, music only, no voice)
 
@@ -299,15 +299,15 @@ audio.
 |---|---|---|---|---|
 | V05 | 0:08–0:09.2 | 3 flash cuts, 0.4 s each, in rounded frames: [P] P1 block drag · [R] `v215_store` · [R] `v213_update` | hard cuts, 2-frame white flash | 3 ticks + riser |
 | V06 | 0:09.2–0:11.5 | The app icon (the APK's own `ic_launcher`) tumbles through orange particles; orange burst | camera push-through, motion blur | whoosh → thud |
-| V07 | 0:11.5–0:14 | Wordmark **SKETCHWARE AI** (Montserrat Black, tracking +8 %), chip `v2.1.8`, Telugu tagline "మీ ఫోనే మీ ఫ్యాక్టరీ"; channel logo O1 small above it (if sent) | 0.35 s ease-out, stagger 0.1 s; settle 3 % | swish, tail |
+| V07 | 0:11.5–0:14 | Wordmark **SKETCHWARE AI** (Montserrat Black, tracking +8 %), chip `v2.1.8`, tagline "YOUR PHONE. YOUR FACTORY."; channel logo O1 small above it (if sent) | 0.35 s ease-out, stagger 0.1 s; settle 3 % | swish, tail |
 
 ### S2 Promise (0:14–0:28)
 
 | Shot | Time | Lines | Visual | Motion and text | Sound |
 |---|---|---|---|---|---|
 | V08 | 0:14–0:18 | L05 | Phone with [P] P3 (Run → the built app opens) | slow orbit 10°; caption chip "Real Android app" | — |
-| V09 | 0:18–0:23 | L06–L08 | Phone switches to [P] P2 design editor; three glass chips pop in beside it: **MODERN** · **FAST** · **YOUR NAME** (with the Telugu word under each) | chips scale from 90 %, stagger 0.1 s, a leader line draws to the phone | click per chip |
-| V10 | 0:23–0:25.5 | L09–L10 | Black frame: "ఇది కల కాదు." (white) → "ఇది నిజం." (orange wipe, two-tone reveal) | 0.25 s wipe | thud on "నిజం" |
+| V09 | 0:18–0:23 | L06–L08 | Phone switches to [P] P2 design editor; three glass chips pop in beside it: **MODERN** · **FAST** · **YOUR NAME** | chips scale from 90 %, stagger 0.1 s, a leader line draws to the phone | click per chip |
+| V10 | 0:23–0:25.5 | L09–L10 | Black frame: "NOT A DREAM." (white) → "IT'S REAL." (gold wipe, two-tone reveal) | 0.25 s wipe | thud on "REAL" |
 | V11 | 0:25.5–0:28 | L11 | Logo hit: SKETCHWARE AI wordmark + orange glow, `v2.1.8` chip | scale 80 → 100 %, overshoot 3 %, hard cut | impact |
 
 ### S3 Evolution (0:28–1:33) — a glowing orange timeline track runs left to right; the camera slides along it
@@ -326,14 +326,14 @@ audio.
 | V21 | 1:10–1:15 | L25 | Node **v1.9 Android 17**; chips "API 37" · "Permission blocks" · "Web blocks"; phone [P] P1 drawer on the Permission category | chips stagger 0.1 s | clicks |
 | V22 | 1:15–1:18 | L26 | Node **v2.0 GitHub Cloud**; phone [R] `v216_signin`, then [R] `v213_notifications` (backup progress) | slide 0.4 s | soft chime |
 | V23 | 1:18–1:24 | L27 | Node **v2.1 Home · Play Store · JSON**; [R] `v211_bar_zoom` (Honey-Drop bar), [R] `v217_store`, [R] `v215_json_guide` in three quick phones | 3 cuts, 2 s each | drop sound on the bar |
-| V24 | 1:24–1:28 | L28–L29 | All nodes collapse into the gold 3D hero "విప్లవం!" with English "REVOLUTION" under it | zoom-through transition into the hero | big impact |
+| V24 | 1:24–1:28 | L28–L29 | All nodes collapse into the gold serif hero "REVOLUTION" with script "it's a" above it | zoom-through transition into the hero | big impact |
 | V25 | 1:28–1:33 | L30–L31 | Subscribe bar lower-right (Like · Subscribe · Bell, 45–55 % width), cursor clicks | pop 0.25 s, squash 4 %, bell rings 3 swings, collapse 0.3 s | click, chime (−6 dB) |
 
 ### S4 Power (1:33–2:49) — "power grid": one phone card + one spec chip per feature, a change every 3–5 s
 
 | Shot | Time | Lines | Visual | Motion and text | Sound |
 |---|---|---|---|---|---|
-| V26 | 1:33–1:36 | L32 | Title card: gold 3D "అసలు పవర్" + "THE REAL POWER" | hero scale-in, sweep | whoosh + thud |
+| V26 | 1:33–1:36 | L32 | Title card: gold serif "THE REAL POWER" + script "now see" | hero scale-in, sweep | whoosh + thud |
 | V27 | 1:36–1:41 | L33 | Huge orange numerals **API 37** + chip "Android 17 · new projects"; phone [P] P4 New Project | numerals rise 24 px | thud |
 | V28 | 1:41–1:47 | L34–L35 | [P] P4 colour presets + live preview; [MG] one colour swatch fans out into a Material 3 tonal palette | fan 0.6 s, stagger | swish |
 | V29 | 1:47–1:52 | L36–L37 | Spec chips **D8 8.13** · **aapt2 2.20** · "on your phone" around the phone | chips pop, leader lines | clicks |
@@ -345,7 +345,7 @@ audio.
 | V35 | 2:21–2:26 | L47–L48 | [P] P5 Library Resolver search; chips "Maven Central · Google Maven · JitPack" | type-on of the search word | keyboard ticks |
 | V36 | 2:26–2:33 | L49–L50 | [P] P5 the ESC/POS library card + [MG] a thermal receipt rolling out of a small printer with "Sketchware AI ✓" lines; chip "ESC/POS library" | paper scroll 1.2 s | printer buzz |
 | V37 | 2:33–2:38 | L51–L53 | Three quick glass cards: Custom components · Permission blocks · Web blocks + ad blocker | stagger 0.1 s | clicks |
-| V38 | 2:38–2:49 | L54–L58 | Red "Error" card with X → green "Fixed" card with check (channel problem/solution cards); phone [P] P8; gold 3D hero "బిల్డ్ డాక్టర్" | swipe 0.8 s each, hero scale-in | X buzz → ding, thud |
+| V38 | 2:38–2:49 | L54–L58 | Red "Error" card with X → green "Fixed" card with check (channel problem/solution cards); phone [P] P8; gold serif "BUILD DOCTOR" | swipe 0.8 s each, hero scale-in | X buzz → ding, thud |
 
 ### S5 Free and creator workflow (2:49–3:36)
 
@@ -353,7 +353,7 @@ audio.
 |---|---|---|---|---|---|
 | V39 | 2:49–2:52 | L59 | [MG] a price tag "₹ ???" swinging | pendulum ease-in-out | creak |
 | V40 | 2:52–2:56 | L60–L61 | The tag flips into the channel's **100% FREE** torn-coupon sticker | stamp, 2-frame flash | stamp thud |
-| V41 | 2:56–2:59 | L62 | Split type: "₹0" (white) vs "100%" (gold 3D) | two-tone wipe | thud |
+| V41 | 2:56–2:59 | L62 | Split type: "₹0 COST" (white serif) vs "100% PASSION" (gold serif) | two-tone wipe | thud |
 | V42 | 2:59–3:02 | L63 | Phone [R] `v217_home_cards`; chip "1st project: no account" | push | — |
 | V43 | 3:02–3:09 | L64–L65 | Phone [R] `v218_sheets` (the "100% Free GitHub Sign-In" welcome sheet) → [R] `v216_signin`; chip "stays signed in" | slide 0.4 s | soft chime |
 | V44 | 3:09–3:15 | L66 | [R] `v213_notifications` (glass backup progress) + [R] `v204_cards` (project cards with the Private pill) | cards stagger | upload whoosh |
@@ -369,12 +369,12 @@ audio.
 | V49 | 3:36–3:40 | L74–L75 | Phone pulls back to a front view; feature chips orbit it | slow orbit | riser |
 | V50 | 3:40–3:47 | L76–L77 | Link card: **is.gd/SketchwareAI** in white on the orange pill (`#D34115` → `#C64F14`), "Link in description ↓", a QR code of the link on the right | pill scales in, the link types on syllable by syllable | click |
 | V51 | 3:47–3:53 | L78 | End-screen layout: left and right slots kept free for YouTube's video card and subscribe element; centre: channel logo + "@aitechapp" | footer strip slides up 0.4 s | chime |
-| V52 | 3:53–3:56 | L79 | Gold 3D hero "మీ ఫోనే… మీ సాఫ్ట్‌వేర్ ఫ్యాక్టరీ!" | slow 3 % scale | impact, music ducks 8 dB at 3:55.8 |
+| V52 | 3:53–3:56 | L79 | Gold serif "YOUR PHONE." / white serif "YOUR SOFTWARE FACTORY." | slow 3 % scale | impact, music ducks 8 dB at 3:55.8 |
 
 ### S7 Mandatory sting (3:56–3:58)
 
-Exactly as `jai-hind-ending.md`, variant A (gold hero): at 0.00 s "జై హింద్" slams from 130 % to 100 % in 4 frames
-with a 2-frame flash and a 6 px shake (low thud); at 0.45 s "జై భారత్" slams from 150 % to 100 % (15 % larger),
+Exactly as `jai-hind-ending.md`, variant E (English text, Telugu voice): at 0.00 s "JAI HIND" slams from 130 % to 100 % in 4 frames
+with a 2-frame flash and a 6 px shake (low thud); at 0.45 s "JAI BHARAT" slams from 150 % to 100 % (15 % larger),
 tricolor bands (`#FF9933`, `#FFFFFF`, `#138808`) wipe in 6 frames, the 24-spoke navy (`#000080`) chakra spins in
 behind at 30 % opacity, 10 px shake, cymbal; hold with light rays to 1.5 s; **hard cut to black** with a tiny "tak".
 End-screen elements stay at the sides and bottom so the centre text is clear. Voice = `teaser_v218_jaihind.wav`.
@@ -430,11 +430,11 @@ Sketchware Pro team.
 development telugu, block coding app, స్కెచ్‌వేర్ ఏ ఐ
 
 **Thumbnails (Channel Impact v2, 1280 × 720, max 6 elements)**
-- A. Gold 3D "ఫోన్‌తోనే యాప్!" left 55 %, tilted phone with the block editor (a still from P1) right, "100% FREE"
+- A. Gold serif "APPS ON YOUR PHONE" left 55 %, tilted phone with the block editor (a still from P1) right, "100% FREE"
   coupon, "API 37" badge, dark obsidian with an orange glow.
-- B. Before/after: left a laptop with a red X "PC అవసరం లేదు", right a glowing phone with a built app; hero
-  "PC లేదు? పర్లేదు!"
-- C. Version rocket: "v1 → v2.1.8" path with three feature chips; hero "అప్‌డేట్ కాదు, విప్లవం!"
+- B. Before/after: left a laptop with a red strike "NO PC NEEDED", right a glowing phone with a built app; hero
+  "NO PC? NO PROBLEM."
+- C. Version rocket: "v1 → v2.1.8" path with three feature chips; hero "NOT AN UPDATE. A REVOLUTION."
 
 **First 8 seconds:** S1 (L01–L04): the keyword "ఫోన్" in the voice and on screen within 5 s.
 
@@ -577,3 +577,18 @@ blurred.
    card says what the voice says; keep it or re-record the line (for example "కామెంట్‌కి రిప్లైలో లింక్ ఇస్తా").
 3. Comment-for-link prompts are fine as a call to action; the link is also in the description and on screen, so
    nobody has to comment to get it.
+
+## 11. Owner's rule of 1 Dec 2026: English-only on-screen text, editorial type, studio backdrop
+
+Every on-screen string is English (section 4 and the thumbnails above are updated; the voice stays Telugu). Cards of
+section 10: comment card A "HOW MANY OF YOU KNOW THIS APP? COMMENT BELOW", card B "IS IT USEFUL? TELL ME IN THE
+COMMENTS", hook C "COMMENT 'LINK' FOR A DIRECT DM", hook D "LIKE · SHARE · SUBSCRIBE · DON'T FORGET", outro "WITH
+YOUR LOVE · AI TECH APPS", sting "JAI HIND · JAI BHARAT". Type: Playfair Display Black (white / gold paint texture) +
+Great Vibes script + Montserrat micro caps; backdrop: the editorial studio of `design-skill/references/
+editorial-type-texture.md` (replaces plain obsidian). The checkpoint still frames of section 10 predate this rule and
+are superseded.
+
+**Sample clip** `assets/channel-brand/preview/sample_hook_10s.mp4` (1920×1080, 30 fps, H.264 CRF 18, AAC 192 kbps,
+10.5 s: the S1 hook with its real voice, score and SFX from the test mix). Cards on the voice's word times: NO LAPTOP
+0.0 s, NO PC 1.04, "just one PHONE" + phone 2.1–3.2, BUT REMEMBER 4.7, BIG DREAM + mascot 6.5, "a small weapon" 8.0,
+IS ENOUGH. 9.6. Source: `tools/teaser/clip/` (Chromium frame by frame, then ffmpeg).

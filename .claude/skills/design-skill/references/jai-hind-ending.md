@@ -67,6 +67,7 @@ Shorts version (1.2 s): strike 1 at 0.00 s, strike 2 at 0.30 s, hold 0.4 s, hard
 | A. Gold hero (default) | Tutorials, font and app videos |
 | B. Tricolor flag-color | National days (Republic Day, Independence Day), patriotic content |
 | C. Over footage | Dark vignette on the last shot, text with tricolor edge glow, no background card |
+| E. English text (Sketchware AI and app-promo videos, owner 1 Dec 2026) | Voice stays "జై హింద్! జై భారత్!"; on screen "JAI HIND" then "JAI BHARAT" in Playfair Display Black, gold paint texture (`editorial-type-texture.md`), same timing, tricolor and chakra |
 | D. Silent-safe | Same visuals with captions only, for when the voice is not available (still prefer the voice) |
 
 ## 8. Checklist before delivery
