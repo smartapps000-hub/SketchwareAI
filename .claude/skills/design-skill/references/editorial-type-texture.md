@@ -1,6 +1,6 @@
 # Editorial Type, Texture and Studio Backdrops (owner's references, 1 Dec 2026)
 
-From the owner's 20 font-combination screenshots (`assets/channel-brand/Source_fonts_Combinations_images.zip`: editorial
+From the owner's 20 font-combination screenshots (third-party Instagram posts, kept only in the private sources repo: `video/references/owner-uploads/earlier-packs/Source_fonts_Combinations_images.zip` after `fetch-sources.sh`; editorial
 "wedding text style" sheets on black, and a "5 Rich Fonts" stamp poster) and the earlier distressed white + gold
 paint-stamp look. Use for video titles, hero words, thumbnails and promo cards that must look premium, not flat.
 
