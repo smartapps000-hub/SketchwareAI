@@ -270,6 +270,15 @@ const EditionsS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   return (
     <>
       <Bg t={t} focus={[{ x: 960, y: 430, r: 640, strength: 1 }]} />
+      {t >= p.mostAt && t < p.imgAt + 0.1 ? (
+        <div style={{ position: "absolute", inset: 0, opacity: 1 - clamp01((t - (p.imgAt - 0.3)) / 0.3) }}>
+          <Pop t={t} at={p.mostAt} style={{ position: "absolute", left: 0, right: 0, top: 360, display: "flex", justifyContent: "center", alignItems: "center", gap: 30 }}>
+            <Sparkle size={92} />
+            <span style={{ fontFamily: F.body, fontWeight: 700, fontSize: 132, letterSpacing: -3, color: C.ink, whiteSpace: "nowrap" }}>Most important</span>
+          </Pop>
+          <div style={{ position: "absolute", left: 960 - 330, top: 540, width: 660 * clamp01((t - p.mostAt - 0.25) / 0.5), height: 8, borderRadius: 4, background: C.accentGold }} />
+        </div>
+      ) : null}
       {lead > 0 ? (
         <div style={{ position: "absolute", inset: 0, opacity: lead }}>
           <Pop t={t} at={p.imgAt} style={{ position: "absolute", left: 960 - 165, top: 170, width: 330, height: 440, borderRadius: 16, overflow: "hidden", boxShadow: SHADOW, background: "#fff" }}>

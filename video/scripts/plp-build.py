@@ -171,7 +171,8 @@ for i, (gid, kind, ks) in enumerate(GROUPS):
         cue(st + 0.02, "whoosh_c", -15)
     elif kind == "editions":
         a = aw(10, "Pixel")
-        props = {"imgAt": round(L(aw(10, "images")) - 0.05, 3), "kaduAt": round(L(aw(10, "kadu")) - 0.05, 3), "greenAt": round(L(a) - 0.05, 3), "origAt": round(L(a) + 0.20, 3), "plpAt": round(L(aw(10, "PLP")) - 0.05, 3), "edAt": round(L(aw(10, "editable")) - 0.05, 3), "exitAt": round(en - st - 0.55, 3)}
+        props = {"mostAt": round(L(aw(10, "mukhyamaina")) - 0.05, 3), "imgAt": round(L(aw(10, "images")) - 0.05, 3), "kaduAt": round(L(aw(10, "kadu")) - 0.05, 3), "greenAt": round(L(a) - 0.05, 3), "origAt": round(L(a) + 0.20, 3), "plpAt": round(L(aw(10, "PLP")) - 0.05, 3), "edAt": round(L(aw(10, "editable")) - 0.05, 3), "exitAt": round(en - st - 0.55, 3)}
+        cue(EA(aw(10, "mukhyamaina")) - 0.03, "text_pop", -16)
         cue(EA(aw(10, "images")) - 0.03, "pop_a", -17); cue(EA(aw(10, "kadu")) - 0.02, "thud_a", -17)
         cue(EA(a) - 0.03, "whoosh_a", -15); cue(EA(a) + 0.50, "tick_soft", -19)
         cue(EA(a) + 0.20, "whoosh_b", -15); cue(EA(a) + 0.70, "tick_soft", -19)

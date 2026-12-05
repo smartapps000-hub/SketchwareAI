@@ -20,3 +20,4 @@ public/assets/calendars/
 # Third-party logos and the owner's recording frames (private sources repo; never committed here)
 public/assets/brands/
 public/assets/tutorial/
+__pycache__/

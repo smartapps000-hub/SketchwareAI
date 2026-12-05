@@ -1,25 +1,25 @@
 # Handoff (overwrite at the end of every session; 25 lines at most; rules in docs/lean-workflow.md)
-Updated: 5 Dec 2026 (fifth session part), branch `ccr-02355d3d-3bedst`.
+Updated: 5 Dec 2026 (sixth session part), branch `ccr-02355d3d-3bedst`.
 
 ## State
 - Teaser v2.1.8 (35 s) + Jai Hind sting built earlier; film clips OFF (`MEMES[].file` null); lean workflow live; Sonnet default.
-- PixelLab calendar tutorial Part 1 (Jan-Jun): **picture lock + 10 s sample sent, waiting for the owner**. Plan: `docs/pixellab-tutorial-5050-plan.md` (Option A ~9:48, structure, voice chain v2,
-  alignment, face grade, open items). Extra AI script (368 words, 12 blocks): `docs/pixellab-ai-extra-script-te.md`.
-- Code: boards `src/scenes/PlpBoards.tsx` (`npx remotion still PlpBoards out.png --props='{"board":"editions|phone|layers|layersArrow|password|fourk"}'`), hook `PlpHook`, sample `PlpSample`
-  (`npx remotion render PlpSample out/sample/PlpSample_10s_half.mp4 --scale=0.5`; needs `public/assets/tutorial/sample_hook_voice.wav` + `public/assets/calendars/01-06_*.jpg`, both git-ignored).
-- Voice: `scripts/voice-chain.py` (denoise + de-reverb + midpoint LTAS fit + shared room bed, -14 LUFS); venv deps noisereduce, nara-wpe, pyloudnorm, soundfile, scipy, ffmpeg rubberband.
-  Alignment: torchaudio MMS_FA + uroman (rebuild from the supplied Telugu text). Face grade: `scripts/face-grade.py`.
+- **PixelLab calendar tutorial Part 1 (Jan-Jun): FULL MASTER built on the owner's "I'm ready"** (6:21.5, 1920x1080, 60 fps, crf 15, yuv420p, +faststart, -14 LUFS / -1 dBTP).
+  Output (git-ignored): `out/master/PlpTutorial_Part1_master.mp4`; chunks `out/master/chunk_NN.mp4`; audio `public/assets/tutorial/master_audio.wav`.
+- Single source of truth: `python3 scripts/plp-build.py` (edit decision list: voice pieces, scenes, captions, SFX cues) -> `src/data/plpTimeline.json` (tracked) + `scratchpad/mst/plp_plan.json`
+  (plan for the audio). Scenes: `src/scenes/PlpMaster.tsx` (+ `PlpApp.tsx` coded PixelLab / ZArchiver UI, `src/engine/Glide.tsx` logo glide, dashed arrows, cursor, ThinPhone).
+- Render: `bash scripts/plp-render.sh 2300 3` (resumable chunks, ~3.5-5 min each on 4 CPUs). Audio: `wv/bin/python scripts/plp-audio.py --plan PLAN --rec rec48.wav --gen gen48.wav`
+  (his voice: highpass 60 + light afftdn only; both voices -16 LUFS then his x1.04, AI x0.975; synthesized BGM <= 5 % (2.5 % under speech); SFX from the private library by name).
+- Mux: ffmpeg concat copy of the chunks + master wav -> AAC 320k (`-t 381.5333`).
 - Zips (in `out/`, git-ignored): `AiTechApp_2027_Calendars_Jan-Jun_PLP.zip`, `AiTechApp_2027_Calendars_Jul-Dec_PLP.zip`; passwords only in the private `links.md` and the chat.
-- Private repo `Telugu-voice-apk` (branch `video-project-sources`): logos, links.md, PicsArt logo (5 Dec).
+- Plan / rules: `docs/pixellab-tutorial-5050-plan.md`, `docs/styleguide.md` and `.claude/skills/design-skill/SKILL.md` (permanent quality checklist, locked 5 Dec).
 
-## Decisions (owner)
-- 50/50 voice blend, Option A; "50 likes" line never near the hook (plan section 3); sparkle bullets (rule 0c exception); face grade ~10 %; master only after "I'm ready".
+## Known gaps (told to the owner)
+- Voice share 59.8 % his / 40.2 % AI (AI E1-E12 audio does not exist); "50 likes" segment at 61-69 % (starts a little under 65 %); no per-word captions for his voice (step titles / callouts only).
+- PixelLab / ZArchiver screens are coded (face-cam is burned into every recording; inpainting failed); SFX picked by spectrum, not auditioned; library SFX licence unknown (never in the repo); BGM synthesized.
+- Password halves: only 1A / 1B are shown (2A / 2B appear locked); E5 / E7 "verify vs real PixelLab" lines not applicable (E-clips absent).
 
 ## Waiting for the owner
-1. Listen to the A/B voice files + the 10 s sample; password scheme (four spoken parts vs whole passwords); timestamp of the "50 likes" line; face visible or not; ZArchiver look.
-
-## Not built
-- Full edit, intro, icon spheres, dashed cursor path, hook sound design, Chitti rig, ZArchiver / edit walkthroughs, 9:16 cut, per-frame face tracking.
+1. Watch the master: voices, SFX levels, BGM level, the likes segment position, the coded UI look. Corrections name a `MARKERS` / scene id (`plpTimeline.json` ids w3..w26, h1..h6c, l1, l2) and touch only that scene.
 
 ## Commands
 - `export REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell`, `cd video && npm ci`, `add_repo smartapps000-hub/Telugu-voice-apk`, `bash scripts/fetch-sources.sh`.

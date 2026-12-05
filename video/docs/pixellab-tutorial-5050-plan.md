@@ -84,3 +84,16 @@ The 10 s sample has the voice and the room bed only.
 2. The timestamp of his "50 likes" line; the ZArchiver look (stylised, no recording); the face (see 6).
 3. Higher-resolution logos: Green PixelLab (only 72 px received), PicsArt (about 187 px).
 4. Approve the boards, the 10 s sample and the voice match by ear; then sound; the master only after "I'm ready".
+
+## 9. Master built (5 Dec 2026, after the owner's "I'm ready")
+Files (all git-ignored): `out/master/PlpTutorial_Part1_master.mp4` (1920x1080, 60 fps, 22,892 frames = 381.533 s, libx264 crf 15, yuv420p, +faststart, AAC 320k 48 kHz stereo),
+`out/master/PlpTutorial_Part1_review_720p.mp4` (25 MB, for the chat), chunks `out/master/chunk_NN.mp4`. Measured on the muxed file: **-14.0 LUFS integrated, true peak -1.4 dBFS**, LRA 5.4 LU.
+Pipeline: `python3 scripts/plp-build.py` (EDL) -> `bash scripts/plp-render.sh 2300 3` (10 chunks, about 4 min each) -> `scripts/plp-audio.py` -> ffmpeg concat copy + mux (`-t 381.5333`).
+- **Timeline**: hook 0-10.4 (AI S0-S2), channel intro 10.4-17.55, AI part A 17.85-124.16 (welcome, audience, twelve, parts, art, panchangam, editions, layers, password 1A, crowns, pin space, 4K,
+  password 1B, slots, download), his practical walkthrough 124.16-345.17 (ZArchiver, Open the .plp, Open only / Open and add, projects, Save 4K PNG, layers, zoom, festivals; the "50 likes + A4 printer at
+  home" segment 232.96-262.87 = 61.1-68.9 %), AI part B 345.17-374.22 (Part 2 teaser, like / share / subscribe), lockup 374.22-376.24, Jai Hind (owner's own audio) 376.24-381.54.
+- **Voices**: his recording high-pass 60 Hz + afftdn (nr 9, nf -55, tn 1) only; both voices matched to -16 LUFS (mono) on the pieces used, then his x1.04 (+0.34 dB) and the AI x0.975 (-0.22 dB);
+  group-level riding at most +-2.5 dB; 14 ms equal-power crossfades; shared room tone -62 dBFS. His share of speech 59.8 %, AI 40.2 % (the 12 extra AI blocks were never recorded).
+- **BGM**: synthesised ambient pad (Dmaj9-Bm11-Gmaj9-A6/9) + soft bell plucks, peak 0.033 linear (never above 5 %), 2.5 % under speech, 4.5 % in gaps over 0.8 s, silent under the intro and the
+  sting, low-pass (450 Hz) outro over the last 10 s. **SFX**: 245 cues from the private library (whooshes, card-land thuds, pops, clicks, taps, chimes, arrow whooshes) placed at or after each visual onset.
+- Not auditioned in the session (no speakers): SFX / BGM choices are by spectrum, attack and decay; the owner's ear decides. Library SFX licence unknown: never committed.
