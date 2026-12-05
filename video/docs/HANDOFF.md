@@ -1,25 +1,26 @@
 # Handoff (overwrite at the end of every session; 25 lines at most; rules in docs/lean-workflow.md)
-Updated: 5 Dec 2026 (third session part), branch `ccr-02355d3d-3bedst`.
+Updated: 5 Dec 2026 (fourth session part), branch `ccr-02355d3d-3bedst`.
 
 ## State
-- Teaser v2.1.8 (35 s) + 1.8 s Jai Hind sting: picture built, checked. Thumbnails A / B / C. Advert copy: `docs/advert-pack.md`. Film clips OFF (`MEMES[].file` null).
-- Lean workflow live (`docs/lean-workflow.md`, `marker.mjs`, `preview.sh`); Sonnet default; agents `quick-check` (Haiku), `hard-debug` (Opus).
-- PixelLab calendar tutorial: raw recording analysed (`docs/pixellab-tutorial-analysis.md`); NOT edited. 12 owner calendars (PLP) rendered at 2880 x 3840 with
-  `scripts/plp-render.py`, stored in the private repo (`sources/pixellab-calendars/`). Jan-Jun password zip delivered (password in private `links.md`).
-- Reference study of the owner's "real human editing" clip (InsiderForce / AgentVolt style): `docs/reference-insiderforce-agentvolt.md` + design-skill
-  `references/insiderforce-layer-breakdown.md`. First 16:9 scene from it: composition `PlpHook` (8 s, picture only, placeholder words, no sound).
+- Teaser v2.1.8 (35 s) + Jai Hind sting built earlier; film clips OFF (`MEMES[].file` null); lean workflow live; Sonnet default.
+- PixelLab calendar tutorial Part 1 (Jan-Jun): **picture-lock gate only**. Plan: `docs/pixellab-tutorial-5050-plan.md` (50/50 voice math, 14 scenes,
+  acoustic match chain, face-cam method + limits, caption rule). Boards in `src/scenes/PlpBoards.tsx` (`npx remotion still PlpBoards out.png --props='{"board":"editions|phone|layers|password|fourk"}'`),
+  hook `PlpHook`. Contact sheet `out/boards/boards_sheet.png` (git-ignored). A/B voice files `out/voice/voice_match_{BEFORE,AFTER}.wav`.
+- Zips (in `out/`, git-ignored): Part 1 `AiTechApp_2027_Calendars_Jan-Jun_PLP.zip` password `AiTechApp2027`; Part 2 `AiTechApp_2027_Calendars_Jul-Dec_PLP.zip`
+  password `AiTechApp2027Jul`. Always state filename + password in the chat when a zip is set up.
+- `scripts/plp-render.py --group {base,art,header,grid,panel,shop,footer}` renders one editable layer group transparent (feeds the `layers` board).
+- Private repo `Telugu-voice-apk` (branch `video-project-sources`, 97a6cd3): logos stored (Green 72 px, Original, border alternative, Anu Fonts Quick).
 
 ## Decisions (owner)
-- No third-party film clips; own motion graphics, UI, Chitti only. CLAUDE.md release history stays. Sonnet default. Master NOT approved (picture lock first, then "I'm ready").
+- 50/50 voice blend (his screen voice: ZArchiver, open PixelLab, Open vs Open and add, layers; AI Studio voice: hook, features, 4K + PicsArt, passwords, aitechapp.in guide, CTA);
+  do not shorten; both voices matched (-14 LUFS / -1 dBTP). No face-cam. Caption = measured reference style + no-duplicate rule. Master only after "I'm ready".
 
 ## Waiting for the owner
-1. Caption style: measured reference (word appears on speech, grey, low, settles in 0.5 s: `RefCaption`) vs the teaser's 18 % upcoming words. Approve the `PlpHook` picture.
-2. PixelLab and PicsArt logo PNGs (PicsArt is in no file received); `Generated_Audio_...wav` purpose; face-cam keep or not; transcript source; approve the edit plan.
-3. Whether a July-December zip (own password) is wanted.
+1. 50/50 target (A 9:48 / B 6:40 / C keep 69/31); AI Studio script text; ZArchiver clip; PicsArt logo; larger Green PixelLab logo; approve the five boards + hook.
 
 ## Not built
-- Tutorial edit, 9:16 cut, Chitti rig, voice / music / sound for the hook, blur transition, icon spheres, node diagram, dashed cursor path objects.
+- The tutorial edit, blur transition, icon spheres, dashed cursor path, hook sound, Chitti rig, 9:16 cut, face-cam removal on dynamic UI frames.
 
 ## Commands
 - `export REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell`, `cd video && npm ci`, `add_repo smartapps000-hub/Telugu-voice-apk`, `bash scripts/fetch-sources.sh`.
-- Hook still: `npx remotion still PlpHook --frame=150 out/hook/f150.png`. Calendar: `python3 scripts/plp-render.py <file.plp> out.png --scale 2`.
+- Calendar: `python3 scripts/plp-render.py <file.plp> out.png --scale 2`; hook: `npx remotion still PlpHook --frame=150 out/hook/f150.png`.

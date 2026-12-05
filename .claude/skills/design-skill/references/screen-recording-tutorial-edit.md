@@ -59,3 +59,11 @@ The owner's 12 AiTechApp 2027 calendar PLPs are in the private sources repo (`so
 `.plp` with `video/scripts/plp-render.py <file.plp> <out.png> --scale 2`. Use a preview as the cold-open hook (first 6 s, before the intro) and as mid-video cutaways
 (the finished page after a step, the six-month grid over a pause). Show them as cards with the measured entrance (`insiderforce-layer-breakdown.md`); the first scene
 built that way is `video/src/scenes/PlpHook.tsx`. The Jan-Jun zip password the video should say aloud is in the private `links.md`.
+
+## 10. Two voices in one tutorial (owner's 50/50 rule, 5 Dec 2026)
+His screen-recording voice carries the practical steps, the Google AI Studio voice carries hooks, feature highlights, passwords, the download guide and the CTA.
+Never let the switch be heard: compare 1/3-octave long-term spectra of speech frames only, fit a matching EQ on the weaker voice (the phone recording was
+3-7 dB boxy at 126-800 Hz and 10-14 dB short at 5-6.4 kHz; mean gap 4.27 -> 1.90 dB), add the same pink-noise room tone under both (digital-silence pauses sound like a
+gate), then -14 LUFS / -1 dBTP. Chains and numbers: `video/docs/pixellab-tutorial-5050-plan.md`. Local Whisper cannot transcribe Telugu: ask for the AI script text.
+Baked-in face-cam bubbles: composite the owner's own page render (OpenCV `matchTemplate` on blurred grayscale) under a feathered disc; only where a known page shows.
+Passwords: show each on a callout card that rises on the spoken name; whenever a zip password is set, state the zip file name and the full password in the chat.

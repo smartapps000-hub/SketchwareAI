@@ -17,3 +17,6 @@ sources-sfx
 
 # The owner's calendar previews (copied from the private sources repo by scripts/fetch-sources.sh)
 public/assets/calendars/
+# Third-party logos and the owner's recording frames (private sources repo; never committed here)
+public/assets/brands/
+public/assets/tutorial/
