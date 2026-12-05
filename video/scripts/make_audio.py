@@ -2,7 +2,7 @@
 """Builds the engine's audio files into public/: role-named SFX, the synth stand-in BGM, the voice
 cut, and the film-grain tile. Everything here is either synthesized (owned) or uses the short CC0
 recordings Remotion's official sfx skill lists (public/sfx/rm-*.wav from remotion.media: whoosh, whip,
-mouse-click, switch, page-turn, shutter-modern; "Creative Commons 0", no attribution needed).
+mouse-click, switch; each marked "Creative Commons 0" there, no attribution needed).
 Run: python3 -I scripts/make_audio.py   (numpy + Pillow; deterministic: same files every run)"""
 import os, sys, wave, numpy as np
 

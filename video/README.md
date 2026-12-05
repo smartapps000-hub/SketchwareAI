@@ -10,8 +10,8 @@ version (`package.json`).
 |---|---|
 | Live preview in the browser | `npm ci` then `npm run studio` |
 | Approval pieces (10 s half-res sample with sound, storyboard, 0.4 s audit sheet) | `bash scripts/sample.sh` |
-| **Full master on a Windows PC** | double-click `render_pc.bat` (needs Node.js 18+; Remotion fetches its own Chrome and ships ffmpeg) |
-| Full master on Linux / macOS / a cloud session | `./render.sh` (`REMOTION_BROWSER=<chrome>` optional, `SHORTS=1` adds 9:16) |
+| **Full master on a Windows PC** | double-click `render_pc.bat` (needs Node.js 18+; Remotion fetches its own Chrome and ships ffmpeg; `set STING=1` / `set SHORTS=1` first for the options) |
+| Full master on Linux / macOS / a cloud session | `./render.sh` (`REMOTION_BROWSER=<chrome>` optional, `SHORTS=1` adds 9:16, `STING=1` adds the 1.8 s "Jai Hind, Jai Bharat" sting: 2,208 frames instead of 2,100) |
 
 The full render writes `out/Sketchware_AI_v2.1.8_teaser_master.mp4` (libx264 crf 15, yuv420p BT.709,
 AAC 320 kb/s, +faststart, −14 LUFS / −1 dBTP) and `out/sfx-only.wav` (SFX stem). The owner's rule:
@@ -30,11 +30,13 @@ the full master is rendered only after he approves the sample and says "I'm read
 - `src/scenes/Act01-04.tsx`, `Sting.tsx`: each a pure function of absolute time `t`.
 - `src/Teaser.tsx`: picks the act and lays out the audio (dB → gain, strategic silences 5.0-5.4 s and
   27.0-27.4 s gate music and SFX, stems). `src/Storyboard.tsx`: contact sheets from the same scenes.
-- `scripts/finish.mjs`: loudness finish (gain + look-ahead limiter in Node, measured with ffmpeg's
-  EBU R128 scanner until within 0.3 LU, true peak of the final AAC checked).
+- `scripts/finish.mjs`: loudness finish (gain + look-ahead true-peak limiter in Node, 4x interpolated
+  peaks, measured with ffmpeg's EBU R128 scanner until within 0.3 LU, true peak of the final file
+  checked; up to 12 passes).
 - `scripts/make_audio.py`: rebuilds the synthesized SFX, the stand-in BGM, the voice cut and the grain tile.
-- `props/*.json`: `sfx-stem`, `with-sting` (adds the 1.8 s "Jai Hind, Jai Bharat" sting), `review`
-  (mascot outline + safe areas), `audit-10s`. Use with `--props=props/<name>.json`.
+- `props/*.json`: `sfx-stem`, `with-sting` (adds the 1.8 s "Jai Hind, Jai Bharat" sting),
+  `sfx-stem-sting` (the stem at the sting length), `review` (mascot outline + safe areas), `audit-10s`.
+  Use with `--props=props/<name>.json`.
 
 ## Slots (empty until the files arrive: nothing fake is drawn or played in their place)
 
@@ -50,10 +52,10 @@ the full master is rendered only after he approves the sample and says "I'm read
 ## Stand-ins and licences
 
 - Voice "Laptop ledu ... PC ledu": cut from the owner's own TTS file `teaser_v218_s1.wav`.
-- BGM: synthesized stand-in (120 BPM, A minor, owned). SFX: synthesized, some layered with six short
-  `rm-*.wav` recordings from remotion.media (whoosh, whip, mouse-click, switch, page-turn,
-  shutter-modern), each marked "Creative Commons 0" there, no attribution needed. remotion.media's
-  `ding` has no free licence, so it is not used: the chime is synthesized.
+- BGM: synthesized stand-in (120 BPM, A minor, owned). SFX: synthesized, some layered with four short
+  `rm-*.wav` recordings from remotion.media (whoosh, whip, mouse-click, switch), each marked
+  "Creative Commons 0" there, no attribution needed. remotion.media's `ding` has no free licence, so it
+  is not used: the chime is synthesized.
 - Fonts: Open Sauce One, Anton, JetBrains Mono, all OFL-1.1 (`public/fonts/OFL-*.txt`).
 - Channel logo: the owner's (`assets/channel-brand/images`). Knife, laptop, PC, phone and icons: vector
   art drawn in code.
@@ -63,5 +65,10 @@ the full master is rendered only after he approves the sample and says "I'm read
 
 `tsc --noEmit` clean; `check:text` clean; 10 s sample rendered at half resolution: −14.2 LUFS,
 −1.18 dBTP, silence measured 5.00-5.49 s, video yuv420p BT.709 60 fps; storyboard and audit sheets
-in `previews/`. The full 35 s master and the 9:16 version have **not** been rendered yet. The 9:16
+in `previews/`. Audio-only pre-flight of all 35 s (no picture): every cue loads, silences measured
+5.00-5.48 s and 26.97-27.40 s, finished −14.23 LUFS / −1.40 dBTP (WAV), −14.25 LUFS / −1.30 dBTP
+after AAC 320k. The raw mix is −19 LUFS, so the finish adds about 8.5 dB and the limiter takes up to
+about 10 dB off the loudest hits (knife, bass, sub impact); if they sound flat, lower those cues' dB
+in `videoData.ts`. Compositions measured 2,100 frames, and 2,208 with the sting. The full 35 s master
+and the 9:16 version have **not** been rendered yet. The 9:16
 `Shorts` composition frames the 16:9 picture on a vertical canvas; it is not a reframed edit.

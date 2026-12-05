@@ -1,9 +1,10 @@
 // Loudness finish for a rendered master: -14 LUFS integrated / -1 dBTP true peak, video stream copied
 // untouched (libx264 crf 15 yuv420p from the render), AAC 320 kb/s 48 kHz, +faststart.
-// How: the mix is decoded to PCM, gain + a stereo-linked look-ahead peak limiter run here in Node
-// (5 ms look-ahead, 80 ms release, no overshoot by construction), the result is measured with
-// ffmpeg's EBU R128 loudnorm scanner and the gain corrected until it lands within 0.3 LU; the true
-// peak of the final AAC file is measured too (ceiling lowered and redone if it passes -1 dBTP).
+// How: the mix is decoded to PCM, gain + a stereo-linked look-ahead true-peak limiter run here in
+// Node (peaks between samples found by 4x windowed-sinc interpolation, 5 ms look-ahead, 80 ms
+// release), the result is measured with ffmpeg's EBU R128 loudnorm scanner and the gain corrected
+// until it lands within 0.3 LU; the true peak of the final file is measured too (ceiling lowered and
+// redone while it passes -1 dBTP, e.g. after AAC encoding).
 // Uses Remotion's bundled ffmpeg (`npx remotion ffmpeg`), so a PC needs only Node.js.
 // Usage: node scripts/finish.mjs <raw .mkv/.mp4/.wav> <final .mp4|.wav>
 import { spawnSync } from "node:child_process";
@@ -76,18 +77,52 @@ const writeWav = (file, sr, chans) => {
   writeFileSync(file, b);
 };
 
-/** Gain, then stereo-linked look-ahead limiter: sliding minimum of the needed gain over the look-ahead,
- *  instant attack / exponential release, then a trailing box filter of the look-ahead length (the gain
- *  is already down by the time a peak arrives, so nothing passes the ceiling and there are no steps). */
-const limit = (chans, sr, gainDb, ceilDb) => {
+// 4x true-peak estimate: the values at n + 1/4, 2/4, 3/4 from a Hann-windowed sinc over 16 samples.
+const TAPS = 8;
+const PHASES = [1, 2, 3].map((p) => {
+  const c = [];
+  for (let k = -TAPS + 1; k <= TAPS; k++) {
+    const x = k - p / 4;
+    const sinc = Math.sin(Math.PI * x) / (Math.PI * x);
+    c.push(sinc * (0.5 + 0.5 * Math.cos((Math.PI * x) / TAPS)));
+  }
+  const sum = c.reduce((a, b) => a + b, 0);
+  return c.map((v) => v / sum);
+});
+/** Peak magnitude of each channel at and just after every sample (sample value and 3 in-between points). */
+const truePeaks = (chans) => {
+  const n = chans[0].length;
+  const pk = new Float32Array(n);
+  for (const ch of chans) {
+    for (let i = 0; i < n; i++) {
+      let m = Math.abs(ch[i]);
+      if (i >= TAPS - 1 && i + TAPS < n) {
+        for (const c of PHASES) {
+          let v = 0;
+          for (let k = 0; k < c.length; k++) v += c[k] * ch[i - TAPS + 1 + k];
+          if (Math.abs(v) > m) m = Math.abs(v);
+        }
+      }
+      if (m > pk[i]) pk[i] = m;
+    }
+  }
+  return pk;
+};
+
+/** Gain, then stereo-linked look-ahead limiter on the true peaks: sliding minimum of the needed gain over
+ *  the look-ahead, instant attack / exponential release, then a trailing box filter of the look-ahead
+ *  length (the gain is already down by the time a peak arrives, and there are no steps). */
+const limit = (chans, peaks, sr, gainDb, ceilDb) => {
   const n = chans[0].length;
   const G = Math.pow(10, gainDb / 20);
   const C = Math.pow(10, ceilDb / 20);
   const L = Math.max(1, Math.round(0.005 * sr));
   const req = new Float32Array(n);
   for (let i = 0; i < n; i++) {
+    // the 16-tap interpolation reaches 8 samples either side: hold the need over that span too
     let pk = 0;
-    for (const ch of chans) pk = Math.max(pk, Math.abs(ch[i] * G));
+    for (let j = Math.max(0, i - TAPS); j <= Math.min(n - 1, i + TAPS); j++) if (peaks[j] > pk) pk = peaks[j];
+    pk *= G;
     req[i] = pk > C ? C / pk : 1;
   }
   // forward-looking sliding min over [i, i+L] (monotonic deque)
@@ -107,9 +142,9 @@ const limit = (chans, sr, gainDb, ceilDb) => {
     }
   }
   const rel = 1 - Math.exp(-1 / (0.08 * sr));
-  let r = 1;
-  const ring = new Float32Array(L).fill(1);
-  let acc = L;
+  let r = m[0]; // start already at the gain the opening samples need (a hit at t = 0)
+  const ring = new Float32Array(L).fill(r);
+  let acc = L * r;
   const out = chans.map(() => new Float32Array(n));
   for (let i = 0; i < n; i++) {
     r = Math.min(m[i], r + (1 - r) * rel);
@@ -127,15 +162,17 @@ run("ffmpeg", ["-hide_banner", "-nostats", "-y", "-i", input, "-vn", "-ac", "2",
 const before = measure(pcm);
 console.log(`input   : ${before.I} LUFS integrated, ${before.TP} dBTP true peak, LRA ${before.LRA}`);
 const { sr, chans } = readWav(pcm);
+const peaks = truePeaks(chans);
 
-let ceil = -1.6;
+let ceil = -1.5;
 let gainDb = TARGET_I - before.I;
 let final = null;
-for (let pass = 1; pass <= 6 && !final; pass++) {
+for (let pass = 1; pass <= 12 && !final; pass++) {
   const limited = tmp("lim");
-  writeWav(limited, sr, limit(chans, sr, gainDb, ceil));
+  writeWav(limited, sr, limit(chans, peaks, sr, gainDb, ceil));
   const got = measure(limited);
   if (Math.abs(got.I - TARGET_I) > 0.3) {
+    console.log(`pass ${pass}  : gain ${gainDb.toFixed(2)} dB, ceiling ${ceil} dBTP -> ${got.I} LUFS (adjusting gain)`);
     gainDb += TARGET_I - got.I;
     continue;
   }
@@ -146,16 +183,17 @@ for (let pass = 1; pass <= 6 && !final; pass++) {
       "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-movflags", "+faststart", output]);
   }
   const f = measure(output);
-  console.log(`pass ${pass}  : gain ${gainDb.toFixed(2)} dB, ceiling ${ceil} dBFS -> ${f.I} LUFS, ${f.TP} dBTP`);
-  if (f.TP > TARGET_TP) {
-    ceil -= 0.5;
+  console.log(`pass ${pass}  : gain ${gainDb.toFixed(2)} dB, ceiling ${ceil} dBTP -> ${f.I} LUFS, ${f.TP} dBTP`);
+  if (f.TP > TARGET_TP || Math.abs(f.I - TARGET_I) > 0.3) {
+    if (f.TP > TARGET_TP) ceil -= Math.max(0.2, f.TP - TARGET_TP + 0.1);
+    else gainDb += TARGET_I - f.I;
     continue;
   }
   final = f;
 }
 for (const s of ["pcm", "lim"]) rmSync(tmp(s), { force: true });
 if (!final) {
-  console.error("loudness: could not reach -14 LUFS / -1 dBTP in 6 passes");
+  console.error("loudness: could not reach -14 LUFS / -1 dBTP in 12 passes");
   process.exit(1);
 }
 const probe = run("ffprobe", ["-v", "error", "-show_entries",
