@@ -10,11 +10,31 @@ import { StudioCanvas } from "../engine/Canvas";
 import { RefCaption, type RefLine } from "../engine/RefCaption";
 import { C, F } from "../engine/tokens";
 
-export type BoardId = "editions" | "phone" | "layers" | "password" | "fourk";
+export type BoardId = "editions" | "phone" | "layers" | "layersArrow" | "password" | "fourk";
 const W = (words: Array<string | [string, boolean]>, at0 = 0.2, step = 0.28): RefLine => ({
   words: words.map((w, i) => ({ w: Array.isArray(w) ? w[0] : w, em: Array.isArray(w) ? w[1] : false, at: at0 + i * step })),
 });
 const SHADOW = "0 2px 4px rgba(17,17,20,0.18), 0 22px 40px -10px rgba(17,17,20,0.28), 36px 60px 90px -22px rgba(17,17,20,0.18)";
+
+// List bullets (owner, 5 Dec 2026: black 4-point sparkle for features / layers / benefits, numbers only for strict steps).
+// Flat black, small, never a gradient or a hero mark. "arrow" = the reference clip's own bullet, kept as the alternative.
+export const Sparkle: React.FC<{ size: number; halo?: boolean }> = ({ size, halo }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: "block", overflow: "visible" }}>
+    <path
+      d="M12 0.6C12.8 7.4 16.6 11.2 23.4 12C16.6 12.8 12.8 16.6 12 23.4C11.2 16.6 7.4 12.8 0.6 12C7.4 11.2 11.2 7.4 12 0.6Z"
+      fill="#111114"
+      stroke={halo ? "#FFFFFF" : "none"}
+      strokeWidth={halo ? 2.4 : 0}
+      paintOrder="stroke"
+    />
+  </svg>
+);
+const Arrow: React.FC<{ size: number; halo?: boolean }> = ({ size, halo }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" style={{ display: "block", overflow: "visible" }}>
+    <path d="M3 12H20 M13 5L20 12L13 19" fill="none" stroke={halo ? "#FFFFFF" : "none"} strokeWidth={halo ? 6.4 : 0} strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M3 12H20 M13 5L20 12L13 19" fill="none" stroke="#111114" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
 
 const Tile: React.FC<{ x: number; y: number; size: number; src: string; box: number; label: string }> = ({ x, y, size, src, box, label }) => (
   <div style={{ position: "absolute", left: x - size / 2, top: y - size / 2, width: size, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
@@ -25,7 +45,7 @@ const Tile: React.FC<{ x: number; y: number; size: number; src: string; box: num
   </div>
 );
 
-const Phone: React.FC<{ x: number; y: number; h: number; src: string }> = ({ x, y, h, src }) => {
+export const Phone: React.FC<{ x: number; y: number; h: number; src: string }> = ({ x, y, h, src }) => {
   const w = Math.round((h * 720) / 1600) + 28;
   return (
     <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2 - 14, width: w, height: h + 28, borderRadius: 58, background: "#111114", boxShadow: SHADOW, padding: 14, boxSizing: "border-box" }}>
@@ -44,7 +64,7 @@ const Pill: React.FC<{ text: string; solid?: boolean }> = ({ text, solid }) => (
 
 const Editions: React.FC = () => (
   <>
-    <Tile x={690} y={430} size={290} src="assets/brands/Green_Pixellab_logo.png" box={144} label="Green PixelLab" />
+    <Tile x={690} y={430} size={290} src="assets/brands/Green_Pixellab_logo_hires.png" box={184} label="Green PixelLab" />
     <Tile x={1230} y={430} size={290} src="assets/brands/pixellab_original_logo.png" box={190} label="Original PixelLab" />
     <div style={{ position: "absolute", left: 960 - 70, top: 400, width: 140, textAlign: "center", fontFamily: F.mono, fontWeight: 700, fontSize: 46, color: C.ink }}>.plp</div>
     <div style={{ position: "absolute", left: 0, right: 0, top: 740, display: "flex", justifyContent: "center" }}>
@@ -56,7 +76,7 @@ const Editions: React.FC = () => (
 const PhoneBoard: React.FC = () => (
   <>
     <Phone x={600} y={540} h={900} src="assets/tutorial/frame_april_clean.png" />
-    <Img src={staticFile("assets/brands/Green_Pixellab_logo.png")} style={{ position: "absolute", left: 770, top: 120, width: 96, height: 96, filter: "drop-shadow(0 10px 14px rgba(17,17,20,0.35))" }} />
+    <Img src={staticFile("assets/brands/Green_Pixellab_logo_hires.png")} style={{ position: "absolute", left: 770, top: 120, width: 96, height: 96, filter: "drop-shadow(0 10px 14px rgba(17,17,20,0.35))" }} />
     <Img src={staticFile("assets/brands/pixellab_original_logo.png")} style={{ position: "absolute", left: 884, top: 120, width: 96, height: 101, objectFit: "contain", filter: "drop-shadow(0 10px 14px rgba(17,17,20,0.35))" }} />
     <div style={{ position: "absolute", left: 1020, top: 250 }}>
       <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 34, letterSpacing: 5, color: C.accent, marginBottom: 22 }}>STEP 3</div>
@@ -79,7 +99,8 @@ const LAYERS: Array<{ id: string; name: string; fact: string }> = [
   { id: "shop", name: "Shop name", fact: "text, 40 pt, edit it" },
   { id: "footer", name: "Customer logo", fact: "badge slot 369 x 51 px" },
 ];
-const Layers: React.FC = () => {
+const Layers: React.FC<{ arrow?: boolean }> = ({ arrow }) => {
+  const Bullet = arrow ? Arrow : Sparkle;
   const pw = 500, ph = Math.round((pw * 4) / 3), gap = 72;
   const chipY = [0, 0.14, 0.33, 0.58, 0.58, 0.92, 0.985]; // where each layer's content sits on the page
   return (
@@ -92,7 +113,9 @@ const Layers: React.FC = () => {
               filter: i === 0 ? "drop-shadow(34px 34px 28px rgba(17,17,20,0.30))" : "drop-shadow(8px 10px 9px rgba(17,17,20,0.22))" }}>
               <Img src={staticFile(`assets/tutorial/Jan_${l.id}.png`)} style={{ position: "absolute", inset: 0, width: pw, height: ph }} />
               {i > 0 ? (
-                <div style={{ position: "absolute", right: -26, top: Math.round(chipY[i] * ph) - 22, width: 44, height: 44, borderRadius: 22, background: C.ink, color: "#fff", display: "grid", placeItems: "center", fontFamily: F.uiTech, fontWeight: 700, fontSize: 24 }}>{i}</div>
+                <div style={{ position: "absolute", right: -30, top: Math.round(chipY[i] * ph) - 24, filter: "drop-shadow(0 4px 6px rgba(17,17,20,0.30))" }}>
+                  <Bullet size={48} halo />
+                </div>
               ) : null}
             </div>
           ))}
@@ -101,8 +124,10 @@ const Layers: React.FC = () => {
       <div style={{ position: "absolute", left: 1010, top: 150, width: 800 }}>
         <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: C.accent, marginBottom: 26 }}>LAYER BY LAYER · JANUARY 2027</div>
         {LAYERS.slice(1).map((l, i) => (
-          <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 24, height: 104 }}>
-            <div style={{ width: 56, height: 56, borderRadius: 28, background: C.ink, color: "#fff", display: "grid", placeItems: "center", fontFamily: F.uiTech, fontWeight: 700, fontSize: 28 }}>{i + 1}</div>
+          <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 26, height: 104 }}>
+            <div style={{ width: 52, display: "grid", placeItems: "center" }}>
+              <Bullet size={arrow ? 46 : 42} />
+            </div>
             <div>
               <div style={{ fontFamily: F.body, fontWeight: 700, fontSize: 44, color: C.ink, letterSpacing: -1 }}>{l.name}</div>
               <div style={{ fontFamily: F.body, fontWeight: 400, fontSize: 28, color: "#6B6B70" }}>{l.fact}</div>
@@ -145,24 +170,30 @@ const FourK: React.FC = () => (
       <div style={{ fontFamily: F.body, fontWeight: 500, fontSize: 36, color: C.ink, letterSpacing: -0.5 }}>4K PNG</div>
     </div>
     <Tile x={960} y={380} size={290} src="assets/brands/pixellab_original_logo.png" box={190} label="PixelLab" />
-    <div style={{ position: "absolute", left: 1400 - 145, top: 235, width: 290, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
-      <div style={{ width: 290, height: 290, borderRadius: 64, background: "#fff", boxShadow: SHADOW, border: "2px dashed rgba(17,17,20,0.25)", display: "grid", placeItems: "center" }}>
-        <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 52, color: C.ink, letterSpacing: -1 }}>PicsArt</div>
-      </div>
-      <div style={{ fontFamily: F.body, fontWeight: 500, fontSize: 36, color: C.ink, letterSpacing: -0.5 }}>PicsArt</div>
-    </div>
+    <Tile x={1400} y={380} size={290} src="assets/brands/PicsArt_logo.png" box={196} label="PicsArt" />
     <div style={{ position: "absolute", left: 0, right: 0, top: 740, display: "flex", justifyContent: "center" }}>
       <RefCaption lines={[W([["4K", true], "PNG", "ni", "PicsArt", "lo", "kuda"], 0.2, 0.26), W(["edit", "cheyochu"], 1.8)]} t={3.2} size={80} align="center" />
     </div>
   </>
 );
 
+// grid shows behind the hero media (devices, cards, tiles) and fades out before the caption text: 0 % behind text
+const FOCUS: Record<BoardId, Array<{ x: number; y: number; r: number; strength: number }>> = {
+  editions: [{ x: 960, y: 400, r: 600, strength: 1 }],
+  phone: [{ x: 600, y: 520, r: 600, strength: 1 }],
+  layers: [{ x: 500, y: 600, r: 560, strength: 1 }],
+  layersArrow: [{ x: 500, y: 600, r: 560, strength: 1 }],
+  password: [{ x: 960, y: 380, r: 640, strength: 1 }],
+  fourk: [{ x: 960, y: 390, r: 620, strength: 1 }],
+};
+
 export const PlpBoard: React.FC<{ board: BoardId }> = ({ board }) => (
   <AbsoluteFill>
-    <StudioCanvas t={2} focus={[{ x: 760, y: 500, r: 760, strength: 0.9 }]} marks={{ sketch: 0, aitech: 0 }} />
+    <StudioCanvas t={2} focus={FOCUS[board]} gridBoost={1.9} marks={{ sketch: 0, aitech: 0 }} />
     {board === "editions" ? <Editions /> : null}
     {board === "phone" ? <PhoneBoard /> : null}
     {board === "layers" ? <Layers /> : null}
+    {board === "layersArrow" ? <Layers arrow /> : null}
     {board === "password" ? <Password /> : null}
     {board === "fourk" ? <FourK /> : null}
   </AbsoluteFill>

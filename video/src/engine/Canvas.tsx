@@ -128,7 +128,8 @@ export const StudioCanvas: React.FC<{
   marks?: Marks; // brand corner marks (default: both shown)
   watermark?: boolean;
   dim?: number; // 0..1 darkening (strategic silence, pushes)
-}> = ({ t, focus, grain = true, marks = {}, watermark = true, dim = 0 }) => {
+  gridBoost?: number; // 1 = the teaser's grid; > 1 makes dots and crosshairs stronger (tutorial boards)
+}> = ({ t, focus, grain = true, marks = {}, watermark = true, dim = 0, gridBoost = 1 }) => {
   const gx = drift(t, "grid-x", 3);
   const gy = drift(t, "grid-y", 3);
   const maskStops = focus
@@ -155,10 +156,10 @@ export const StudioCanvas: React.FC<{
           <svg width={1920 + 112} height={1080 + 112} style={{ position: "absolute", left: -56 + gx, top: -56 + gy }}>
             <defs>
               <pattern id="dots" width="56" height="56" patternUnits="userSpaceOnUse">
-                <circle cx="28" cy="28" r="2.1" fill={C.ink} opacity="0.2" />
+                <circle cx="28" cy="28" r={2.1 * Math.min(1.4, gridBoost)} fill={C.ink} opacity={Math.min(0.5, 0.2 * gridBoost)} />
               </pattern>
               <pattern id="cross" width="224" height="224" patternUnits="userSpaceOnUse">
-                <path d="M28 18 V38 M18 28 H38" stroke={C.ink} strokeWidth="2" opacity="0.32" />
+                <path d="M28 18 V38 M18 28 H38" stroke={C.ink} strokeWidth={2 * Math.min(1.3, gridBoost)} opacity={Math.min(0.7, 0.32 * gridBoost)} />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill="url(#dots)" />

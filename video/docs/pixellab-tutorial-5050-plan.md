@@ -1,87 +1,86 @@
-# PixelLab calendar tutorial, Part 1 (Jan-Jun): 50/50 dual-voice audio + visual edit plan (5 Dec 2026)
+# PixelLab calendar tutorial, Part 1 (Jan-Jun): 50/50 dual-voice plan, Option A (updated 5 Dec 2026, evening)
 
-Plan and picture-lock only. **No master, no sound render.** Pieces already built: contact sheet `out/boards/boards_sheet.png`
-(git-ignored; boards from `src/scenes/PlpBoards.tsx`, hook from `src/scenes/PlpHook.tsx`), A/B voice samples
-`out/voice/voice_match_BEFORE.wav` / `voice_match_AFTER.wav`. Source analysis: `pixellab-tutorial-analysis.md`; pattern:
-`.claude/skills/design-skill/references/screen-recording-tutorial-edit.md`; caption + entrance numbers:
-`reference-insiderforce-agentvolt.md`. Zip passwords are given in the chat and kept in the private `links.md`; the
-password cards on screen show them on purpose (the video says them aloud).
+Plan, picture lock and the 10 s sample only. **No master.** The master starts after the owner says "I'm ready".
+Pieces: boards `src/scenes/PlpBoards.tsx`, hook `PlpHook`, 10 s sample `PlpSample` (`npx remotion render PlpSample out/sample/PlpSample_10s_half.mp4 --scale=0.5`),
+voice chain `scripts/voice-chain.py`, face grade `scripts/face-grade.py`, extra AI script `docs/pixellab-ai-extra-script-te.md`.
+Source analysis `pixellab-tutorial-analysis.md`; edit pattern `.claude/skills/design-skill/references/screen-recording-tutorial-edit.md`; caption + entrance numbers
+`reference-insiderforce-agentvolt.md`. Zip filenames and passwords are given in the chat and kept only in the private `links.md` (the password cards on screen show them on purpose).
 
-## 1. Voice blend (measured on the two files)
+## 0. Owner decisions (5 Dec 2026)
+1. **Option A**, about 9:48: keep every useful explanation of his own take (cut only dead silence and stumbles); the AI voice gets about **2:42 more script** so the cut is
+   about 50 / 50 (his 4:54, AI 2:13 + 2:42). Script: `pixellab-ai-extra-script-te.md` (12 blocks, 368 words at the measured 2.27 words per second).
+2. **Hook**: the AI Studio opening ("Calendar designing kosam ika gantala tarabadi ... mee mobile lone") is the hook. **His "50 likes + home A4 printer" line never goes near the opening**:
+   it sits past the halfway mark at a natural transition, after the payoff (see section 3).
+3. Verbatim Telugu text of `Generated Audio December 05, 2026 - 2_56AM.wav` supplied; forced alignment done (section 2).
+4. ZArchiver extract and the Shop name / Customer logo / Festival edits: no recording exists, so they are coded 3D mobile-UI walkthroughs on the 2880 x 3840 renders
+   (Chitti guiding, animated cursor and touch ripples). The ZArchiver screens are stylised, not recorded.
+5. Face-cam bubble: the April static patch is good; menus, pickers and dialogs use a clean crop / zoom or the cleaner `_03` / `_04` clips so the bubble never shows.
+6. Visuals: 56 px dot / crosshair grid clearly visible behind devices, cards and calendars, 0 % behind pure text beats; sparkle bullets on the `layers` board (numbers only for strict
+   steps); real PicsArt logo on `fourk`; Green PixelLab logo as sharp as the 72 px source allows. Rule 0c has the owner exception for the flat black sparkle.
 
-| Voice | File | Raw | Without dead silence | Phrases |
+## 1. Voice match, version 2 (measured; `scripts/voice-chain.py`)
+Complaint: his voice noisy, roomy, thinner and a little higher; the AI voice deep, boomy and dry. Fix: clean his voice first, then meet in the middle.
+| Step | Owner (phone recording) | AI Studio voice |
+|---|---|---|
+| Clean | stationary spectral denoise from the recording's own quiet frames (-62..-48 dB, 20 s of noise, prop 1.0), high-pass 70 Hz, light WPE de-reverb per cut (60 % blend) | high-pass 95 Hz |
+| Pitch | untouched (F0 median 149.5 Hz) | rubberband +0.8 semitone, formant shifted, same duration (140.4 -> about 147 Hz; word times stay valid) |
+| Spectrum | 1/3-octave EQ (Q 2.6, 3 passes) to the geometric midpoint of both long-term spectra; no boost above +3 dB over 6 kHz (the phone's hiss lives there) | same fit, so the AI comes down at 5-10 kHz and up at 126-800 Hz |
+| Dynamics | compressor -24 dB 2.2:1 makeup 1.4 (linear factor, about +3 dB), then a downward expander (-66 -> -90, -56 -> -82, -46 -> -64, -38 -> -44), de-esser | compressor -24 dB 2:1, de-esser |
+| Shared | early reflections `aecho 23|41 ms` and one pink room-tone bed under both (about -58 dBFS), leveled with pyloudnorm, limiter, **-14 LUFS, sample peak -1.5 dBFS** | same |
+Measured: long-term-spectrum gap between the two voices **6.78 dB mean (max 21.7) before, 2.60 dB (max 6.3) after**. On his recording, same 20 ms windows for every file: noise
+floor in the pauses **-58.6 dB raw, -64.3 dB after the denoise, -70.8 dB after the final chain**; speech-to-noise ratio 35.5 dB raw, 40.1 dB after the denoise, 38.8 dB after the chain
+(the compressor gives back about 1.3 dB: that is the price of the evenness). A first chain (makeup 3, gentler expander) measured only +0.7 dB and was replaced. Not measured here:
+how it sounds. The A/B WAVs are for listening: `out/voice/voice_match_v2_RAW.wav` (A, only leveled) and `voice_match_v2.wav` (B, the chain).
+The pauses between his phrases were digital silence (-88 dB): the shared bed stops the switch between the voices from sounding like a gate.
+Lessons: `acompressor makeup` is a linear factor; compress, then gate (the other order leaves the hiss up); whole-file WPE needs gigabytes (per cut); a whole-file SNR must use the same windows for every file.
+
+## 2. Forced alignment of the AI clip
+`torchaudio` MMS_FA with `uroman` (each Telugu word romanised a-z): 31 sentences, 338 words, word starts / ends in `ai_words.json` (scratchpad, regenerate with the supplied text). The three hook
+sentences end at 9.72 s, so the 10 s sample is exactly the opening. Captions use these times (word shown 3 frames before its start, M15). Sentence map (aligned seconds in the AI clip):
+S0-S2 hook 0-9.7, S3-S11 welcome / what you get 10.2-67.4, S12-S13 first password part 68.1-72.1, S14-S17 details 72.7-95.5, S18 second part 96.4-99.5, S19-S20 four password parts
+100.1-108, S21-S22 download 108.7-116, S23-S25 Part 2 teaser 116.9-135.4, S26-S28 like / share / subscribe 136.2-145.7, S29 "jai hind jai bharat" 146.4-147.6, S30 "mee AI tech app" 148-148.9.
+
+## 3. Structure (targets; set exactly once the voice script is fixed; his 4:54 is spread over 5-8 and the static 2:11 stretch)
+| # | Part | Voice | Starts about | Share |
 |---|---|---|---|---|
-| Owner, screen recording | `XRecorder_20261205_01.mp4` | 7:15 (435.1 s) | about 4:54 (pauses over 0.25 s cut to 0.15 s, the 9 s / 8 s / 6 s gaps gone) | 195 |
-| Google AI Studio | `Generated Audio December 05, 2026 - 2_56AM.wav` | 2:29 (149.3 s) | about 2:13 | 44 |
+| 1 | Hook, `PlpHook` / the sample's picture | AI S0-S2 | 0:00 | 0 % |
+| 2 | Channel intro (7.15 s, limit its +1.9 dBFS peak) | none | 0:10 | 2 % |
+| 3 | Welcome + what you get (`layers` board, panchangam close-up, 12-month wall) | AI S3-S11, S14-S17 | 0:17 | 3 % |
+| 4 | Both PixelLab editions (`editions`), download guide (aitechapp.in in code), both password cards | AI E1-E2, S21-S22, S12-S13, S18-S20 | 1:37 | 16 % |
+| 5 | ZArchiver extract (coded), open PixelLab, import `.plp`, Open only / Open and add (callout) | AI E3-E5 + **his voice** | 2:23 | 24 % |
+| 6 | Layer by layer: artwork, shop name, customer logo, dates, festival names, other months | **his voice** + AI E6-E8, E11 | 4:20 | 44 % |
+| 7 | Export 4K PNG + PicsArt (`fourk`) | his raw 2:16-2:30 + AI E9 | 6:10 | 63 % |
+| 8 | **AI E12 bridge, then his "50 likes + A4 printer at home" line** | AI + **his voice** | 6:50 | 70 % |
+| 9 | Recap E10, Part 2 teaser, like / share / subscribe, Jai Hind sting | AI E10, S23-S30 | 7:10 | 73 % |
+Why 70 %: the viewer has the payoff (print-ready 4K file) and the next question is printing, so his line answers it; the AI's own like / subscribe lines (S26-S28) come after it
+(two like asks close together would be redundant, so his line is kept as the promise of the next video and S26 stays the general call). Alternative: right after the layer edits
+(about 60 %), before the export. **Open item: the timestamp of that line in `XRecorder_20261205_01.mp4`** (no Telugu transcript of his voice exists: Whisper-small returns garbage).
 
-Today's ratio is **69 / 31** (294 s : 133 s). Reaching 50 / 50 without shortening anything he asked to keep needs
-**about 2:41 more AI-voice script** (about 4:54 each, a video of about 9:48 before music-only beats), or, if the owner
-accepts dropping repeated explanations from his own take, a smaller pair such as 3:20 each (about 6:40). Both need
-the text of the AI Studio clip: local speech-to-text cannot read Telugu (Whisper-small returned garbage), so
-**what the AI voice already says is unknown to me** and the 133 s may already cover some of the sections below.
+## 4. Visual rules in use
+- Grid: radial 56 px dots + crosshairs (`StudioCanvas gridBoost 1.9`: dots r 2.9 at 38 % opacity, crosshairs 2.6 px at 61 %), focus mask per board, 0 % under a pure-text beat.
+- Bullets: flat black four-point sparkle (`Sparkle`) on feature / layer / benefit lists; arrow bullets kept as the alternative (`layersArrow`); numbers only for strict steps.
+- Phone: notch-free bezel, left or right third; 16:9 frame holds media left (about 40 %), captions right. Cards enter from left, top and bottom only (never from the caption side).
+- Logos: Green PixelLab (an upscale of the 72 px file: analytic disc + 8x bicubic + smoothstep, sigma 2.6) and Original at the same size and weight; PicsArt = the owner's PNG (about 187 px native, drawn at most 196 px).
+- Corner marks: only the Sketchware AI tile and the AiTechApp emblem. Chitti stays out of the screen scenes except the guided walkthroughs and the CTA; the rig is not built.
 
-The AI voice takes (in this order of priority): hook + intro, what you get (3D calendar, panchangam, layers, 4K PNG
-and PicsArt), both password announcements, the aitechapp.in download guide, the closing CTA. His voice takes: ZArchiver
-extract, open PixelLab, import `.plp` (**Open only** vs **Open and add**), layer-by-layer editing, export.
+## 5. Captions (owner's ruling)
+Measured reference style (`RefCaption`): each word appears when it is spoken, grey about 55 % to ink `#111114` over 0.5 s, no 18 % upcoming words, 0.2 em low, 88 % size, Telugu phonetic in
+English letters only. No-duplicate rule: a caption is hidden while full-screen text already shows the same words (password cards, board titles).
 
-**Acoustic match (measured, one chain per voice, same room-tone bed under both).** Long-term average spectra (1/3
-octave, speech frames only) were compared: against the AI voice the phone recording has 3-7 dB more at 126-800 Hz (boxy) and
-10-14 dB less at 5-6.4 kHz (no air). Mean absolute gap between the two voices **4.27 dB before, 1.90 dB after** (largest
-14.2 dB at 6.4 kHz before, 5.1 dB at 125 Hz after).
-- Owner: `highpass 60 Hz`, `afftdn nr=12 nf=-55`, matching EQ of 17 bands (Q 2.6; cuts of 2-3 dB across 126-800 Hz, +4.2 dB at
-  5 kHz and +6.3 dB at 6.4 kHz where the phone mic lost the air), `acompressor -26 dB / 2.6:1`, `deesser`.
-- AI: `highpass 70 Hz`, `highshelf 5 kHz -3 dB`, `deesser`, `acompressor -24 dB / 2:1`.
-- Shared pink-noise room tone at about -60 dB under both (his pauses are digital silence at -88 dB: without a bed the
-  switch between the voices is heard as a gate opening).
-- Master -14 LUFS / -1 dBTP (his raw is -27 LUFS). Listen to the two A/B files first.
+## 6. Face grade (owner: "a little colour grade, face mask, not over, a black shadow on the face, removing it is not enough, improve about 10 %")
+`scripts/face-grade.py`: Hough circle finds the bubble (r about 100), YCrCb skin mask + convex hull + feather (the face only, never the wall, ring or screen), Lab fill light solved so the
+mean face L rises by 10 %, stronger on the shadow side, highlights protected, warm shift (a* +1.5, b* +2.5), 12 % clarity. Stills in `out/face/face_grade_before_after.png`.
+**Conflict:** the same message says "no face-cam" for the edit. The bubble is baked into the recording, so the plan stays: patch it away (static April stretch) or cut around it; the
+grade applies only where the face has to stay visible, and it is not tracked per frame yet (needs the owner's call: show the face at all, or not).
 
-## 2. Scene list (picture first; times are targets, set after the voice script is fixed)
+## 7. Sound plan (after picture lock)
+Every effect starts on or after its visual onset (M10). Hook: whoosh then tonal hit on the first card, card settle ticks, silence 0.3-0.5 s before the title. Typing sounds locked to first and last
+character. Music -20 dB ducked under both voices, low-pass on the final card. Synthesised or owner-made sounds only: no film clips, no third-party packs in the public repository.
+The 10 s sample has the voice and the room bed only.
 
-| # | Scene | Voice | Picture | Status |
-|---|---|---|---|---|
-| 1 | Hook, 0-8 s | AI | `PlpHook`: cards enter at 1.73 Hz critically damped, caption on the right (reference style) | built, picture only |
-| 2 | Channel intro | none | `intro_video.mp4` (7.15 s, limit its +1.9 dBFS peak) | asset received |
-| 3 | What you get | AI | `layers` board (exploded January, 6 numbered layers), panchangam close-up, 12-month wall | board built |
-| 4 | Works in either PixelLab | AI | `editions` board: Green and Original icon side by side with `.plp` | built, Green logo is 72 px |
-| 5 | 4K PNG too | AI | `fourk` board: 4K badge, PixelLab, PicsArt | built, PicsArt is a text tile (no logo) |
-| 6 | Passwords | AI | `password` board: Part 1 and Part 2 cards, each rises on the spoken name and stays 3 s; repeated before the end | built |
-| 7 | Download guide | AI | aitechapp.in address bar + steps drawn in code | to build |
-| 8 | ZArchiver extract | owner | his screen recording of the extract step | **not in the recording: needs a clip** |
-| 9 | Open PixelLab | owner | `phone` board style: raw 0:22-0:55 inside a notch-free phone, both icons float beside it | frame built |
-| 10 | Import `.plp` | owner | raw 1:00-1:44 in the phone; callout on **Open only** / **Open and add** (raw 1:20-1:28) | to build |
-| 11 | Layer by layer | owner + AI | raw 2:48-3:36 (artwork) and 4:32-4:56 (dates zoom) in the phone; the `layers` chips pop next to it for Shop name, Customer logo, Dates, Festival names | the raw shows artwork and dates only: shop name / logo / festival edits need a clip or a recording |
-| 12 | Export 4K PNG | owner | raw 2:16-2:30 (ultra), then the `fourk` line | to build |
-| 13 | The static 2:11 | owner | raw 5:04-7:15 never moves: the second month (`_03`, `_04` clips) and calendar cards cut over it | to build |
-| 14 | CTA + end | AI + owner | subscribe overlays (chroma key), second password pass, Jai Hind, Jai Bharat sting | assets received |
-
-Face-cam: the bubble is baked into the recording. Method proven on the April stretch (template-matching the owner's own calendar
-render, 0.851 score, page at (36, 266) in the 720 x 1600 frame) with a feathered disc at the bubble position. It works only where a
-known page is displayed; in menus, pickers and dialogs the plan is a cropped / blurred cutaway or the cleaner `_03` / `_04` clips.
-Not solved for the dynamic UI: to be decided after the owner has seen how many frames carry the bubble.
-
-Chitti stays out of the screen scenes except the CTA; the rig is not built (never paste the flat picture).
-
-## 3. Visual rules in use
-- Phone: notch-free bezel, left or right third; 16:9 frame holds media left (about 40 %), captions right.
-- Cards enter from left, top and bottom only (never from the caption side); blur transition, icon spheres and the dashed cursor
-  path are still to be built.
-- Both PixelLab logos: Green and Original, same size and weight, never one bigger. The 72 px Green file is drawn at most 144 px.
-- The PicsArt tile stays text-only until the owner sends the logo (not in the private repo, not in the 5 Dec zip).
-- Corner marks: only the Sketchware AI tile and the AiTechApp emblem (no look-alike of another company).
-
-## 4. Captions (owner's ruling, 5 Dec 2026)
-Measured reference style (`RefCaption`): each word appears when it is spoken, grey about 55 % to ink `#111114` over 0.5 s, no 18 % upcoming
-words, 0.2 em low, 88 % size, Telugu phonetic in English letters only. **No-duplicate rule:** a caption is hidden while full-screen text already
-shows the same words (the password cards, board titles). The phonetic words in the boards are placeholders until the final voice script exists.
-
-## 5. Sound plan (after picture lock)
-Every effect starts on or after its visual onset (M10). Hook: whoosh then tonal hit on the first card, card settle ticks, silence 0.3-0.5 s
-before the title. Typing sounds locked to first and last character. Music -20 dB ducked under both voices, low-pass on the final card.
-Synthesised or owner-made sounds only: no film clips, no third-party packs in the public repository.
-
-## 6. Needed from the owner
-1. 50/50 target: **A** about 9:48 (add 2:41 of AI script), **B** about 6:40 (trim his repeated explanations to 3:20, AI 3:20), **C** keep 69 / 31.
-2. The AI Studio script text (to see what it covers and to align captions); I can draft the extra AI lines in Telugu for AI Studio.
-3. A ZArchiver extract clip (and a short clip editing Shop name, Customer logo and a festival name, if wanted).
-4. PicsArt logo PNG; a larger Green PixelLab logo.
-5. Approve the five boards and the hook picture; then sound; then the 10 s sample; the master only after "I'm ready".
+## 8. Open items for the owner
+1. Password scheme: the AI voice (S19-S20) says "four password parts, two in each video"; the zips use one whole password each. Decide: split each password into two spoken parts, or change the
+   AI lines (the `password` board still shows both whole passwords).
+2. The timestamp of his "50 likes" line; the ZArchiver look (stylised, no recording); the face (see 6).
+3. Higher-resolution logos: Green PixelLab (only 72 px received), PicsArt (about 187 px).
+4. Approve the boards, the 10 s sample and the voice match by ear; then sound; the master only after "I'm ready".

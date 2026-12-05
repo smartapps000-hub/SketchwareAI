@@ -15,12 +15,16 @@ export const HOOK_SECONDS = 8;
 // Measured on the reference's first tile: critically damped, 1.73 Hz, enters 1.36x and settles to 1.0x in ~0.9 s.
 const ENTER = { f: 1.73, zeta: 1.0, scaleFrom: 1.36 } as const;
 // A tile arrives every 0.63 s in the reference; the calendars arrive every 0.7 s so each gets a clear beat.
-const MONTHS = [
+export type MonthCard = { file: string; at: number; from: { x: number; y: number } };
+const MONTHS: readonly MonthCard[] = [
   { file: "01_January_2880x3840.jpg", at: 0.0, from: { x: -120, y: -820 } },
   { file: "02_February_2880x3840.jpg", at: 0.7, from: { x: -460, y: 420 } },
   { file: "03_March_2880x3840.jpg", at: 1.4, from: { x: -80, y: -820 } },
   { file: "04_April_2880x3840.jpg", at: 2.1, from: { x: -520, y: 300 } },
-] as const;
+];
+/** how far every later card pushes the earlier ones back (px, px, scale share, degrees per card) */
+export type PushStep = { dx: number; dy: number; sc: number; rot: number };
+export const PUSH: PushStep = { dx: 66, dy: 18, sc: 0.045, rot: 1.6 };
 
 const CARD_H = 800;
 const CARD_W = Math.round((CARD_H * 3) / 4);
@@ -31,8 +35,8 @@ const LINES: RefLine[] = [
   { words: [{ w: "PixelLab", at: 2.7, em: true }, { w: "tho!", at: 3.2 }] },
 ];
 
-const Card: React.FC<{ t: number; i: number }> = ({ t, i }) => {
-  const m = MONTHS[i];
+export const Card: React.FC<{ t: number; i: number; months?: readonly MonthCard[]; push?: PushStep; cx?: number }> = ({ t, i, months = MONTHS, push = PUSH, cx = 640 }) => {
+  const m = months[i];
   const dt = t - m.at;
   const s = springHz(dt, ENTER.f, ENTER.zeta);
   const enterScale = lerp(ENTER.scaleFrom, 1, s);
@@ -40,12 +44,12 @@ const Card: React.FC<{ t: number; i: number }> = ({ t, i }) => {
   const ey = (1 - s) * m.from.y;
   // every card that arrives later pushes this one back: offset k = how many cards came after it
   let back = 0;
-  for (let j = i + 1; j < MONTHS.length; j++) back += springHz(t - MONTHS[j].at, ENTER.f, ENTER.zeta);
+  for (let j = i + 1; j < months.length; j++) back += springHz(t - months[j].at, ENTER.f, ENTER.zeta);
   const k = back;
-  const dx = -k * 66;
-  const dy = -k * 18;
-  const sc = enterScale * (1 - 0.045 * k);
-  const rot = -k * 1.6 + (i === MONTHS.length - 1 ? 0 : 0);
+  const dx = -k * push.dx;
+  const dy = -k * push.dy;
+  const sc = enterScale * (1 - push.sc * k);
+  const rot = -k * push.rot;
   const dim = Math.min(0.28, 0.1 * k);
   const lift = enterScale - 1; // closer to the lens = softer, longer shadow
   const sh = 1 + lift * 2.2;
@@ -56,7 +60,7 @@ const Card: React.FC<{ t: number; i: number }> = ({ t, i }) => {
     <div
       style={{
         position: "absolute",
-        left: 640 + dx + ex + jx - CARD_W / 2,
+        left: cx + dx + ex + jx - CARD_W / 2,
         top: 540 + dy + ey + jy - CARD_H / 2,
         width: CARD_W,
         height: CARD_H,

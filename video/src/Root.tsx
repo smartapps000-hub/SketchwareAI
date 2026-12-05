@@ -5,6 +5,7 @@ import { Storyboard, STORYBOARD_DEFAULT, storyboardSize } from "./Storyboard";
 import { Thumbnail, THUMB_DEFAULT, THUMB_H, THUMB_W } from "./Thumbnails";
 import { PlpBoard } from "./scenes/PlpBoards";
 import { HOOK_FPS, HOOK_SECONDS, PlpHookScene } from "./scenes/PlpHook";
+import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
 import { useCurrentFrame } from "remotion";
 import { DEFAULT_PROPS, DURATION_S, FPS, H, STING, W, type TeaserProps } from "./data/videoData";
 
@@ -48,6 +49,7 @@ export const RemotionRoot: React.FC = () => (
       calculateMetadata={storyboardSize}
     />
     <Composition id="PlpBoards" component={PlpBoard} durationInFrames={1} fps={60} width={1920} height={1080} defaultProps={{ board: "phone" as const }} />
+    <Composition id="PlpSample" component={PlpSample} durationInFrames={Math.round(SAMPLE_SECONDS * SAMPLE_FPS)} fps={SAMPLE_FPS} width={1920} height={1080} />
     <Composition id="PlpHook" component={PlpHook} durationInFrames={HOOK_SECONDS * HOOK_FPS} fps={HOOK_FPS} width={1920} height={1080} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
