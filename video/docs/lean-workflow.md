@@ -30,6 +30,8 @@ owner already gave (M12 fresh sessions, M14 visual first, M15 model routing, M16
 | Hard debugging, architecture | **Opus** (or **Fable** for the hardest) | a bug two Sonnet attempts did not fix, frame-exact sync puzzles, build-engine work |
 
 - Escalate only after a real failed attempt, never "just in case"; step back down when the hard part is solved.
+- **Installing or checking a skill: Sonnet.** Prefer the zero-token installs (upload `SKILL.md`, or add a GitHub repository as a marketplace and Sync) over asking Claude to install by prompt;
+  external reference repos are vetted against our locked skills first (`docs/skill-install-notes.md`).
 - A cache belongs to one model: pick the model when the session starts instead of switching in the middle. Cheap
   checks inside a long Sonnet session go to a Haiku **subagent** (`model: haiku`), which leaves the main history alone.
 - **Token meter:** `/tokens` and `/tokens reset` exist only where the owner's status-bar / token-tracker mod is
