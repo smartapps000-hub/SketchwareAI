@@ -173,3 +173,16 @@ review stills), `out/` (renders, ignored). Private sources repository: `sources/
 - No screen recordings: every app screen, block and code line in the teaser is drawn in code
   (`src/engine/App.tsx`) from the app's own tokens and strings; the scene-by-scene plan is
   `docs/teaser-blueprint.md`.
+
+## 11. Permanent quality and anti-repeat rules (owner, 5 Dec 2026; summary in the design-skill SKILL.md)
+
+- **SFX:** every key visual beat scored at or after its onset (whoosh + thud, click / pop with a button-press dip, password chime, arrow-glide tick); text-pop chime only on main points; files from `sources/sfx/`
+  (never "Epidemic Sound" ones); the sample has the same sound as the master.
+- **BGM:** amplitude ceiling 0.05 (-26 dB), speech floor 0.02-0.03 (-34 to -30 dB), smooth attack 60 ms / release 400 ms keyed on the voice envelope, low-pass on the outro; synthesised (`scripts/plp-audio.py`).
+- **Voices:** light `afftdn` (nr 8 dB, nf -52 dB) + 60 Hz high-pass on his recording only; his voice x1.05, AI voice x0.975 after per-voice loudness matching to -16 LUFS; master -14 LUFS / -1 dBTP.
+- **Merge:** AI script = backbone; his segments only for practical detail the AI lacks; no sentence of his that repeats an AI sentence; Jai Hind, Jai Bharat (owner's recording) last.
+- **Logos:** bezel-less; at most a 1 px hairline `rgba(17,17,20,0.06)`; entrance from a margin, curved Bezier glide with 6-14 px parallax drift, spring settle (1.4 Hz / 0.8), clean exit; phone bezel 14 px.
+- **Grid:** 56 px, `gridBoost` 1.9 behind devices and cards, 0 behind pure text.
+- **Arrows:** dashed curved path (stroke-dasharray 3 / 16, round caps, 4 px ink), reveal over 0.7 s with an ease-in-out, arrowhead on the path tangent, SFX tick at onset and settle.
+- **Colour:** mood = canvas; focal = one `#FF7900` -> `#FFC247` per beat; grouping = one colour per group; `#16A34A` = confirmation only.
+- **Passwords:** split halves synced to the spoken cues, then the joined password.
