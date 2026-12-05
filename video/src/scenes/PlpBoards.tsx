@@ -9,6 +9,7 @@ import "../engine/fonts";
 import { StudioCanvas } from "../engine/Canvas";
 import { RefCaption, type RefLine } from "../engine/RefCaption";
 import { C, F } from "../engine/tokens";
+import { ThinPhone } from "../engine/Glide";
 
 export type BoardId = "editions" | "phone" | "layers" | "layersArrow" | "password" | "fourk";
 const W = (words: Array<string | [string, boolean]>, at0 = 0.2, step = 0.28): RefLine => ({
@@ -45,17 +46,8 @@ const Tile: React.FC<{ x: number; y: number; size: number; src: string; box: num
   </div>
 );
 
-export const Phone: React.FC<{ x: number; y: number; h: number; src: string }> = ({ x, y, h, src }) => {
-  const w = Math.round((h * 720) / 1600) + 28;
-  return (
-    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2 - 14, width: w, height: h + 28, borderRadius: 58, background: "#111114", boxShadow: SHADOW, padding: 14, boxSizing: "border-box" }}>
-      <div style={{ width: "100%", height: "100%", borderRadius: 44, overflow: "hidden", position: "relative", background: "#000" }}>
-        <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 32%)" }} />
-      </div>
-    </div>
-  );
-};
+// Ultra-thin-bezel phone (owner, 5 Dec 2026: replaces the thick-bezel mock-up everywhere); h = screen height.
+export const Phone: React.FC<{ x: number; y: number; h: number; src: string }> = ({ x, y, h, src }) => <ThinPhone x={x} y={y} h={h} src={src} />;
 
 const Pill: React.FC<{ text: string; solid?: boolean }> = ({ text, solid }) => (
   <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 30, letterSpacing: 1.5, padding: "16px 34px", borderRadius: 999,
