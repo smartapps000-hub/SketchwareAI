@@ -1350,6 +1350,11 @@ missed items"). Each line is what exists in the code now; the release list above
   `video/public/brand/sketchware_ai_icon.png`.
 - Full 35 s master only after the owner says "I'm ready"; approval pieces first (10 s half-res + 6-frame storyboard).
   One video per session; never resume a session idle for over an hour (M12).
+- **Lean workflow (owner, 5 Dec 2026): `video/docs/lean-workflow.md`, read it at the start of a video session.** First
+  reads are `video/docs/HANDOFF.md` + `git log -5` only (overwrite HANDOFF.md before ending a session); Sonnet daily,
+  Haiku for checks / JSON, Opus or Fable only after a failed attempt, model chosen at session start; revisions name a
+  `MARKERS` beat and touch only that scene's file (`node scripts/marker.mjs list | <MARKER> --around 0.2`); picture lock
+  (`bash scripts/preview.sh`, picture-only contact sheet) before sound, sample before master.
 
 ## Project Identity & Target Runtime
 - Project: Sketchware AI (Visual Mobile IDE)

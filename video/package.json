@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "stills": "node scripts/stills.mjs",
     "sample": "bash scripts/sample.sh",
+    "marker": "node scripts/marker.mjs",
+    "preview": "bash scripts/preview.sh",
     "finish": "bash scripts/finish.sh"
   },
   "dependencies": {

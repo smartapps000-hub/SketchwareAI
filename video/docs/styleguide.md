@@ -141,6 +141,9 @@ together with the code it switches, never as a prop that does nothing (`stem: "n
 3. Audit: the 100 % mute test (the story reads without sound), the contact sheet against this guide,
    loudness numbers, then the mistake memory.
 - Full master only after the owner says "I'm ready"; approval pieces first (10 s half-res).
+- Between Storyboard and Audit there is a picture lock: `bash scripts/preview.sh` (contact sheet, no audio), then
+  sound, then the sample. A revision names its `MARKERS` beat and is checked with
+  `node scripts/marker.mjs <MARKER> --around 0.2`. Sessions, models and token habits: `docs/lean-workflow.md`.
 - Encode: libx264 crf 15, yuv420p BT.709, AAC 320 kb/s, +faststart.
 
 ## 8. Reference frames (M12)

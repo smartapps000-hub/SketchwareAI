@@ -23,7 +23,8 @@ what is already written here.
 2. **Storyboard**: 6-frame contact sheet at 1/4 resolution (M3), plus a packed 16:9 read sheet (M16).
 3. **Audit**: the 100 % mute test (M11: the story reads with the sound off), the contact sheet against
    this file, loudness numbers. Mistakes found go into the mistake memory (M12) below.
-- Start a fresh session about every hour of work (M12); hand off through the repository, not chat.
+- Start a fresh session about every hour of work (M12); hand off through the repository, not chat
+  (`video/docs/HANDOFF.md`; the whole token-saving routine is in `video/docs/lean-workflow.md`).
 - Full-length master only after the owner says "I'm ready"; approval pieces first (10 s half-res).
 
 ---
