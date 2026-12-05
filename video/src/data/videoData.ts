@@ -336,7 +336,7 @@ export const MEMES: Meme[] = [
   {
     id: "firstShot",
     at: 15.2,
-    file: "assets/sfx/telugu-memes/First shot.mp3", // 4.02 s = 242 frames (meme-catalog.json)
+    file: null, // OFF (owner, 5 Dec 2026: no third-party film clips). Was "assets/sfx/telugu-memes/First shot.mp3", 4.02 s = 242 frames; the ring falls back to MUSIC
     db: -9, // clip is -7.1 LUFS / +0.8 dBTP: -9 dB puts it at the -16 LUFS voice level (M17)
     archetype: "Venu Madhav",
     action: "low-angle heroic elevation, 1.6x -> 1.0x zoom-back, chest out",
@@ -344,7 +344,7 @@ export const MEMES: Meme[] = [
   {
     id: "thanksDarling",
     at: 27.5,
-    file: "assets/sfx/telugu-memes/Thanks darling.mp3", // 1.20 s = 73 frames
+    file: null, // OFF (owner, 5 Dec 2026). Was "assets/sfx/telugu-memes/Thanks darling.mp3", 1.20 s = 73 frames; the line comes from the owner's own voice or a Chitti gag
     db: -8, // clip is -8.1 LUFS: -8 dB = -16 LUFS voice level (M17)
     archetype: "Prabhas", // M5 (5 Dec): Thanks darling = Prabhas; Brahmanandam = the double-take
     action: "medium close-up, flying kiss with heart sparkles, then welcoming hug",

@@ -166,8 +166,8 @@ review stills), `out/` (renders, ignored). Private sources repository: `sources/
 - Ink and green: M15's `#111114` / `#16A34A`. Measured on `#F5F5F7`: ink 17.3:1; `#16A34A` 3.0:1 and
   `#FF7900` 2.4:1, so both are for shapes, glows, icons and large display accents. Small text stays ink;
   small green text would need `#15803D` (4.6:1).
-- Memes: `First shot.mp3` (Venu Madhav, 15.2 s) and `Thanks darling.mp3` (Prabhas, 27.5 s) are locked
-  for the 35 s teaser. Rajinikanth, Brahmanandam and `rivalry_banter` are TBD, picked from
+- Memes: **off** (owner, 5 Dec 2026: no third-party film clips in released videos; `MEMES[].file` is `null`). The beats
+  at 15.2 s (Venu Madhav pose) and 27.5 s (Prabhas pose) were locked for the 35 s teaser and stay as Chitti gags. Rajinikanth, Brahmanandam and `rivalry_banter` are TBD, picked from
   `meme-catalog.json` later for the daily tutorials (`ARCHETYPE_CLIPS` in `videoData.ts`).
 - Links: Drive, Docs and paid-course links are only in the private `sources/links.md`.
 - No screen recordings: every app screen, block and code line in the teaser is drawn in code

@@ -68,7 +68,7 @@ last session's state: `docs/HANDOFF.md`; tools `scripts/marker.mjs` (stills of o
 | Slot | State | Then set |
 |---|---|---|
 | Mascot Chitti | `public/assets/chitti-mascot.png` (tracked, the owner's artwork) | `SLOTS.mascot = CHITTI.image` once the rig draws him |
-| Meme clips | `public/assets/sfx/telugu-memes/` (ignored; `fetch-sources.sh`) | `MEMES[i].file` (First shot, Thanks darling set) |
+| Meme clips | `public/assets/sfx/telugu-memes/` (ignored; `fetch-sources.sh`) | `MEMES[i].file` (First shot, Thanks darling: **null since 5 Dec, clips off**) |
 | Real BGM track | not received | `MUSIC.src` (the synth stand-in plays now) |
 | Voice for "Mari ela?" and the Act 02 lines | not received | new `voice` cues in `CUES` |
 

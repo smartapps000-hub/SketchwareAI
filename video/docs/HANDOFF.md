@@ -1,32 +1,33 @@
 # Handoff (overwrite at the end of every session; 25 lines at most; rules in docs/lean-workflow.md)
 
-Updated: 5 Dec 2026, branch `ccr-02355d3d-3bedst`, last picture/advert commit 4a1f80f.
+Updated: 5 Dec 2026 (second session part), branch `ccr-02355d3d-3bedst`.
 
 ## State
-- Teaser v2.1.8 (35 s) + 1.8 s "Jai Hind, Jai Bharat" sting: picture built, type-checked, text-checked.
-- Approval pieces rendered (10 s sample with sound, 6-frame storyboard, 0.4 s audit sheet): `bash scripts/sample.sh`.
-- Sting rebuilt to the skill's spec, locked to the owner's `jaihind_sting.wav`: strike 1 at 0.30 s, strike 2 at 1.05 s,
-  hard cut at 1.55 s (checked frame-exact). Thumbnails A / B / C rendered (`Thumbnail` composition).
-- Advert copy, titles, tags, test plan, risks: `docs/advert-pack.md`.
-- Token-saving workflow set up: `docs/lean-workflow.md`, `scripts/marker.mjs`, `scripts/preview.sh`.
+- Teaser v2.1.8 (35 s) + 1.8 s Jai Hind sting: picture built, checked. Thumbnails A / B / C rendered. Advert copy: `docs/advert-pack.md`.
+- Lean workflow live: `docs/lean-workflow.md`, `scripts/marker.mjs`, `scripts/preview.sh`; Sonnet default in `.claude/settings.json`;
+  agents `.claude/agents/quick-check.md` (Haiku) and `hard-debug.md` (Opus).
+- Film clips are OFF (`MEMES[].file` = null): First shot 15.2 s and Thanks darling 27.5 s keep their beats; Act 03 ring uses the music.
+  Stills at both beats render (checked, `out/marker_nomemes/`).
+- NEW video task: owner's PixelLab calendar tutorial (raw 7:15 screen recording, Drive link in private `sources/links.md`).
+  Analysed (not edited): `docs/pixellab-tutorial-analysis.md`; pattern in the design skill `references/screen-recording-tutorial-edit.md`.
 
-## Decisions
-- The advert IS the v2.1.8 teaser; no second video. Thumbnail look: Channel Impact v2, phonetic English letters only.
-- Full master only after the owner approves the sample and says "I'm ready" (`STING=1 ./render.sh`).
+## Decisions (owner)
+- No third-party film clips; own motion graphics, UI, Chitti only. CLAUDE.md release history stays as is. Sonnet default.
+- Master render NOT approved: picture lock first, then "I'm ready".
 
-## Next step (one)
-- Wait for the owner: (1) film-clip copyright choice ("First shot" / "Thanks darling"), (2) which thumbnail goes first,
-  (3) "I'm ready" for the master.
+## Waiting for the owner (nothing below is started)
+1. Clean **PixelLab** and **PicsArt** logo PNGs: PicsArt is in none of the files received; PixelLab only as a ~100 px icon in the recording.
+2. What `Generated_Audio_December_05_2026_-_2_56AM.wav` (149 s) is; whether to keep the burned-in face-cam; transcript source for captions
+   (his script, or OK to use a transcription service).
+3. Approve the edit plan (analysis section 5) before any build; where the PixelLab edit lives (new composition in `video/`).
 
 ## Not built
-- 9:16 cut, Chitti rig (finale 27.5 s), real voice / music (stand-ins play), in-app promotion (needs a public video URL
-  in `config/app-control.json` and the owner's word).
+- Tutorial edit, 9:16 cut, Chitti rig, real voice / music, in-app promotion (needs a public video URL + the owner's word).
 
 ## Commands
-- Cloud session: `export REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell`, `cd video && npm ci`,
-  `add_repo smartapps000-hub/Telugu-voice-apk` then `bash scripts/fetch-sources.sh` (memes are git-ignored).
-- Look at one beat: `node scripts/marker.mjs list`, `node scripts/marker.mjs MARKER_LOCKUP --around 0.2`.
-- Picture checkpoint: `bash scripts/preview.sh`.
+- Cloud: `export REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell`, `cd video && npm ci`, `add_repo smartapps000-hub/Telugu-voice-apk`,
+  `bash scripts/fetch-sources.sh`. Beats: `node scripts/marker.mjs list`. Picture sheet: `bash scripts/preview.sh`.
+- Raw recording (private): download the Drive file named in `sources/links.md`, `ffprobe` it, conform to 60 fps CFR before any edit.
 
 ## Tokens
-- Meter total at hand-off: not tracked this session (no /tokens here).
+- Not tracked (no /tokens in this environment).

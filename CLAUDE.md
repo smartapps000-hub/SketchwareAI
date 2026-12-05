@@ -1337,8 +1337,10 @@ missed items"). Each line is what exists in the code now; the release list above
   (`videoData.ts`). Watch policy "Conditions apply": follow the written blueprints; re-watch only a specific gap.
 - **Fonts (M13)**: OFL only: Open Sauce One body, Anton / Archivo Black hero, Fraunces story + italic accents, Plus
   Jakarta Sans / Space Grotesk UI, JetBrains Mono code (`F` in `src/engine/tokens.ts`). Blacklist is retired.
-- **Memes** (locked 5 Dec 2026, `ARCHETYPE_CLIPS`): First shot = Venu Madhav (15.2 s), Thanks darling = Prabhas
-  (27.5 s), both at the -16 LUFS voice level; Rajinikanth, Brahmanandam, rivalry_banter TBD (daily tutorials, later).
+- **Memes: OFF in released videos** (owner, 5 Dec 2026, later the same day: "avoid third-party copyrighted film clips
+  completely; own motion graphics, UI and Chitti only"): `MEMES[].file` is `null` (First shot 15.2 s, Thanks darling 27.5 s
+  keep their beats and Chitti archetype notes; the Act 03 ring falls back to the music). The clips stay private in the
+  sources repo; a Chitti gag or the owner's own recorded line replaces them. `ARCHETYPE_CLIPS` is reference only.
 - **Colours** (owner, 5 Dec 2026): video accents / glows / highlights `#FF7900` -> `#FFC247`; `#F4511E` only inside the
   app icon and app UI; ink `#111114`, green `#16A34A` (3.0:1 on `#F5F5F7`, not 4.5: shapes and large type only;
   `#15803D` for small green text).

@@ -106,9 +106,9 @@ compare CTR and average view duration against the channel's own recent videos, s
 
 ## 8. Risks (owner's decisions marked)
 
-- **Film clips** (owner's locked choice): "First shot" and "Thanks darling" are Telugu film dialogue (1.2-4 s, unaltered).
-  YouTube Content ID can claim or mute them; the claim would hit the advert, not the app. Decision: keep, or replace by
-  a recorded line.
+- **Film clips: removed** (owner, 5 Dec 2026): "First shot" and "Thanks darling" were Telugu film dialogue; Content ID could
+  have claimed the advert. `MEMES[].file` is now `null`, so the master has no third-party clip. The beats (15.2 s, 27.5 s)
+  and their captions stay; a Chitti gag or the owner's own recorded line fills them later.
 - Stand-ins: TTS voice for "Laptop ledu / PC ledu", synthesized music. The owner's recording is used for the sting.
 - Claims: only what v2.1.8 ships. "Free" is the owner's wording (sign-in gate says "100% Free"). Do not say the app is on
   Google Play. Android asks for the usual install-from-unknown-sources permission for an APK from outside Google Play; say so in the description.
