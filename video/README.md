@@ -53,7 +53,7 @@ clones the branch next to this checkout (single branch, depth 1), copies the mem
 `sources-sfx/` and the reference clips as `references/` (all ignored). Copy only the SFX a cue uses into
 `public/assets/sfx/pack/`.
 
-Rules: `docs/styleguide.md` (canvas, type, motion, sound, markers, checkpoints) and
+Scene-by-scene spec of the v2.1.8 teaser: `docs/teaser-blueprint.md`. Rules: `docs/styleguide.md` (canvas, type, motion, sound, markers, checkpoints) and
 `.claude/skills/design-skill/references/real-human-editing.md` (the 18 modules). Motion helpers:
 `src/utils/springs.ts`. Chitti: `.claude/skills/character-animator/SKILL.md`.
 

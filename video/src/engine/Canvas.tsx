@@ -111,7 +111,7 @@ const CornerMarks: React.FC<{ t: number; marks: Marks }> = ({ t, marks }) => {
             borderRadius: "50%",
             padding: 5,
             background: "#FFFFFF",
-            boxShadow: `0 0 0 2.5px ${mono ? C.orange : "rgba(244,81,30,0.85)"}, 0 16px 28px rgba(20,20,30,0.18)`,
+            boxShadow: `0 0 0 2.5px ${mono ? C.accent : "rgba(255,121,0,0.85)"}, 0 16px 28px rgba(20,20,30,0.18)`,
           }}
         >
           <Emblem size={150} mono={mono} />

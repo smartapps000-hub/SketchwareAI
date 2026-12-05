@@ -35,7 +35,7 @@ const KWord: React.FC<{ w: Word; i: number; t: number; line: Line; base: number 
   const snap = spoken ? sp(t - w.at, UI) : 0;
   const size = base * wordScale(w);
   const isDisplay = w.role === "display";
-  const color = spoken ? (w.accent ? C.orange : C.ink) : C.inkUpcoming;
+  const color = spoken ? (w.accent ? C.accent : C.ink) : C.inkUpcoming;
   // the reveal bar wipes in over 0.16 s ending on the syllable, the word turns light on it
   const bar = w.bar ? ramp(t, w.at - 0.16, 0.16, easeOutExpo) : 0;
   const pop = spoken ? 1 + 0.08 * (1 - snap) : 1;

@@ -11,11 +11,12 @@ Values here are what the code uses; when a module and the code differ, the diffe
 |---|---|---|
 | Studio canvas | `#F5F5F7` | `C.canvas` |
 | Vignette | `#E5E5EA`, 15-20 % | `C.vignette`, `Canvas.tsx` |
-| Ink | `#1D1D1F` (M15 names `#111114` for brand ink) | `C.ink` |
+| Ink | `#111114` (M15; 17.3:1 on the canvas) | `C.ink` |
 | Upcoming word | `#D1D1D6` at 18 % | `C.inkUpcoming`, `TYPE.upcomingOpacity` |
-| Orange (app) | `#F4511E`; CTA `#D34115`; amber `#FF7A29` | `C.orange`, `C.cta`, `C.amber` |
-| PixelReveal / M15 brand orange | `#FF7900` -> `#FFC247` | to add with `<PixelReveal/>` |
-| Success | `#22C55E` (M15 names `#16A34A`) | `C.green` |
+| Video accent (glows, highlights, accent words, hearts, vortex, sparks) | `#FF7900` -> `#FFC247` (brand, M9 / M15) | `C.accent`, `C.accentGold` |
+| App colours, only inside the app icon and the phone's app UI | `#F4511E`; CTA `#D34115`; amber `#FF7A29`; green `#22C55E` | `C.orange`, `C.cta`, `C.amber`, `C.appGreen` |
+| Success on the canvas (checks, badges) | `#16A34A` (M15; 3.0:1, for shapes and icons) | `C.green` |
+| Crown / badge gold | `#FFC247` -> `#C98A00` | `C.gold`, `C.goldDeep` |
 | Watermark | `aitechapp.in`, 22-28 % | `Canvas.tsx` |
 
 - Grid: 56 px dots, radial mask around the active device. 0 % behind pure text; lines 18-22 % and
@@ -155,10 +156,17 @@ Engine: `public/` (served assets), `src/` (code), `docs/` (this guide), `preview
 review stills), `out/` (renders, ignored). Private sources repository: `sources/references/`, `raw/`
 (owner recordings), `sources/sfx/`, `exported/` (finished masters, kept off GitHub when over 95 MB).
 
-## 10. Open decisions (the owner's to make)
+## 10. Decisions (owner, 5 Dec 2026)
 
-- Orange: the engine uses the app's `#F4511E`; M15 lists `#FF7900` / `#FFC247` as brand tokens (M9's
-  PixelReveal colours). The overhaul shows both in one still before switching.
-- Ink and green: `#1D1D1F` / `#22C55E` in the engine vs M15's `#111114` / `#16A34A`.
-- Clips for the Rajinikanth swagger flip, the Brahmanandam double-take and `rivalry_banter`
-  (`meme-catalog.json` lists all 79).
+- Orange: video accents, glows and highlights use the brand `#FF7900` / `#FFC247`; `#F4511E` stays
+  untouched inside the official Sketchware AI app icon and app UI (`C.accent` vs `C.orange`).
+- Ink and green: M15's `#111114` / `#16A34A`. Measured on `#F5F5F7`: ink 17.3:1; `#16A34A` 3.0:1 and
+  `#FF7900` 2.4:1, so both are for shapes, glows, icons and large display accents. Small text stays ink;
+  small green text would need `#15803D` (4.6:1).
+- Memes: `First shot.mp3` (Venu Madhav, 15.2 s) and `Thanks darling.mp3` (Prabhas, 27.5 s) are locked
+  for the 35 s teaser. Rajinikanth, Brahmanandam and `rivalry_banter` are TBD, picked from
+  `meme-catalog.json` later for the daily tutorials (`ARCHETYPE_CLIPS` in `videoData.ts`).
+- Links: Drive, Docs and paid-course links are only in the private `sources/links.md`.
+- No screen recordings: every app screen, block and code line in the teaser is drawn in code
+  (`src/engine/App.tsx`) from the app's own tokens and strings; the scene-by-scene plan is
+  `docs/teaser-blueprint.md`.

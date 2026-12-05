@@ -230,8 +230,8 @@ export const CoreDisc: React.FC<{ u: number }> = ({ u }) => {
         width: r * 2,
         height: r * 2,
         borderRadius: "50%",
-        background: `radial-gradient(circle at 45% 40%, #FFD166, ${C.amber} 45%, ${C.orange} 100%)`,
-        boxShadow: `0 0 ${60 + 80 * u}px rgba(244,81,30,${0.35 + 0.4 * u})`,
+        background: `radial-gradient(circle at 45% 40%, #FFE3A0, ${C.accentGold} 45%, ${C.accent} 100%)`,
+        boxShadow: `0 0 ${60 + 80 * u}px rgba(255,121,0,${0.35 + 0.4 * u})`,
         opacity: clamp01(u * 4),
       }}
     />

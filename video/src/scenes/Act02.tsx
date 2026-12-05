@@ -42,12 +42,12 @@ const Vortex: React.FC<{ t: number; power: number }> = ({ t, power }) => {
       <defs>
         <radialGradient id="vx-g" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#FFD166" stopOpacity="0.95" />
-          <stop offset="0.5" stopColor={C.amber} stopOpacity="0.5" />
-          <stop offset="1" stopColor={C.orange} stopOpacity="0" />
+          <stop offset="0.5" stopColor={C.accentGold} stopOpacity="0.5" />
+          <stop offset="1" stopColor={C.accent} stopOpacity="0" />
         </radialGradient>
         <linearGradient id="vx-arm" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#F5B301" />
-          <stop offset="1" stopColor={C.orange} />
+          <stop offset="1" stopColor={C.accent} />
         </linearGradient>
       </defs>
       <g transform={`translate(960 540)`}>
@@ -72,7 +72,7 @@ const Vortex: React.FC<{ t: number; power: number }> = ({ t, power }) => {
               cx={Math.cos(a) * r}
               cy={Math.sin(a) * r}
               r={2 + 3 * random("pr" + i)}
-              fill={i % 4 === 0 ? "#FFD166" : C.amber}
+              fill={i % 4 === 0 ? C.accentGold : C.accent}
               opacity={(0.25 + 0.6 * power) * Math.sin(life * Math.PI)}
             />
           );

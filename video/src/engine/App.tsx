@@ -401,13 +401,13 @@ export const BuildCard: React.FC<{ t: number; tapAt: number; width?: number }> =
           style={{
             width: `${fill * 100}%`,
             height: "100%",
-            background: done ? C.green : "linear-gradient(90deg,#D34115,#FF7A29)",
+            background: done ? C.appGreen : "linear-gradient(90deg,#D34115,#FF7A29)",
             backgroundImage: done ? undefined : "linear-gradient(90deg,#D34115,#FF7A29)",
           }}
         />
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 18 }}>
-        <span style={{ fontSize: 15, color: done ? C.green : C.appText2, fontWeight: 700 }}>
+        <span style={{ fontSize: 15, color: done ? C.appGreen : C.appText2, fontWeight: 700 }}>
           {done ? "✓ app-release.apk ready" : `${Math.round(fill * 100)}%`}
         </span>
         <span

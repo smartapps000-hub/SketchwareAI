@@ -27,7 +27,7 @@ export const SILENCES: Array<[number, number]> = [
 // ---------------------------------------------------------------------------------------------
 // Kinetic captions. role: setup = 1.0x Regular, focal = 1.35-1.75x Bold, display = Anton hero line (M13).
 // at = the spoken syllable (or the beat, for lines without a voice yet): upcoming words sit at 18%
-// (#D1D1D6) and snap to 100% (#1D1D1F, or orange when accent) at `at`.
+// (#D1D1D6) and snap to 100% (ink #111114, or the brand accent #FF7900) at `at`.
 // italic ONLY on action/urgency verbs, direct appeals and momentum bridges.
 // Layouts change on every consecutive beat.
 // ---------------------------------------------------------------------------------------------
@@ -51,7 +51,7 @@ export type Word = {
   role?: Role;
   italic?: boolean;
   accent?: boolean; // orange instead of ink when spoken
-  bar?: boolean; // dark #1D1D1F reveal wipe bar behind the word
+  bar?: boolean; // dark ink (#111114) reveal wipe bar behind the word
   scale?: number; // overrides the role's scale (focal 1.35-1.75)
 };
 export type Line = { id: string; in: number; out: number; layout: Layout; size?: number; words: Word[] };
@@ -301,6 +301,19 @@ export type Meme = {
   archetype: "Venu Madhav" | "Rajinikanth" | "Brahmanandam" | "Prabhas";
   action: string;
 };
+
+/**
+ * Owner's decision, 5 Dec 2026: the 35 s v2.1.8 teaser uses exactly these two clips, locked.
+ * Rajinikanth, Brahmanandam and rivalry_banter are TBD: picked from meme-catalog.json in a later
+ * session for the daily tutorials, never added to this teaser.
+ */
+export const ARCHETYPE_CLIPS = {
+  "Venu Madhav": "First shot.mp3",
+  Prabhas: "Thanks darling.mp3",
+  Rajinikanth: "TBD",
+  Brahmanandam: "TBD",
+  rivalry_banter: "TBD",
+} as const;
 
 export const MEMES: Meme[] = [
   {

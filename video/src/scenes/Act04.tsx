@@ -22,7 +22,7 @@ const MASCOT = { x: 1560, y: 600 };
 const ICON0 = { x: 960, y: 520, s: 300 };
 const EMBLEM = { x: 600, y: 540, s: 400 };
 
-const Heart: React.FC<{ size: number; color?: string; stroke?: boolean; draw?: number }> = ({ size, color = C.orange, stroke, draw = 1 }) => (
+const Heart: React.FC<{ size: number; color?: string; stroke?: boolean; draw?: number }> = ({ size, color = C.accent, stroke, draw = 1 }) => (
   <svg width={size} height={size} viewBox="0 0 100 92" style={{ overflow: "visible" }}>
     <path
       d="M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88 Z"
@@ -56,7 +56,7 @@ const Kiss: React.FC<{ t: number }> = ({ t }) => (
         <div key={i} style={{ position: "absolute", left: x - size / 2, top: y - size / 2 }}>
           {burst === 0 ? (
             <div style={{ rotate: `${(random("kr" + i) - 0.5) * 50 + k * 30}deg`, scale: `${0.4 + 0.6 * Math.sin(Math.min(u, 0.5) * Math.PI)}` }}>
-              <Heart size={size} color={i % 3 === 0 ? "#FF7A93" : C.orange} />
+              <Heart size={size} color={i % 3 === 0 ? "#FF7A93" : C.accent} />
             </div>
           ) : (
             <svg width={size} height={size} style={{ overflow: "visible", opacity: 1 - burst }}>
@@ -124,8 +124,8 @@ const CastShadow: React.FC<{ r: number; length: number; opacity: number }> = ({ 
     <svg width={pad * 2} height={pad * 2} style={{ position: "absolute", left: -pad, top: -pad, overflow: "visible", opacity }}>
       <defs>
         <linearGradient id="cast" gradientUnits="userSpaceOnUse" x1={cx} y1={cy} x2={cx + dx} y2={cy + dy}>
-          <stop offset="0" stopColor="#1D1D1F" stopOpacity="0.18" />
-          <stop offset="1" stopColor="#1D1D1F" stopOpacity="0" />
+          <stop offset="0" stopColor="#111114" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#111114" stopOpacity="0" />
         </linearGradient>
       </defs>
       <path d={d} fill="url(#cast)" />
@@ -165,7 +165,7 @@ export const Act04: React.FC<{ t: number; grain: boolean; mascotOutline: boolean
             scale: `${1 + 0.06 * squeeze * Math.exp(-(t - HUG) * 2)}`,
           }}
         >
-          <Heart size={660} color={C.orange} stroke draw={hugDraw} />
+          <Heart size={660} color={C.accent} stroke draw={hugDraw} />
         </div>
       ) : null}
       {/* the icon, coin-flipping into the AiTechApp emblem */}

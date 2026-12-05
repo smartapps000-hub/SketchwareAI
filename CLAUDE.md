@@ -1337,7 +1337,17 @@ missed items"). Each line is what exists in the code now; the release list above
   (`videoData.ts`). Watch policy "Conditions apply": follow the written blueprints; re-watch only a specific gap.
 - **Fonts (M13)**: OFL only: Open Sauce One body, Anton / Archivo Black hero, Fraunces story + italic accents, Plus
   Jakarta Sans / Space Grotesk UI, JetBrains Mono code (`F` in `src/engine/tokens.ts`). Blacklist is retired.
-- **Memes**: First shot = Venu Madhav (15.2 s), Thanks darling = Prabhas (27.5 s), both at the -16 LUFS voice level.
+- **Memes** (locked 5 Dec 2026, `ARCHETYPE_CLIPS`): First shot = Venu Madhav (15.2 s), Thanks darling = Prabhas
+  (27.5 s), both at the -16 LUFS voice level; Rajinikanth, Brahmanandam, rivalry_banter TBD (daily tutorials, later).
+- **Colours** (owner, 5 Dec 2026): video accents / glows / highlights `#FF7900` -> `#FFC247`; `#F4511E` only inside the
+  app icon and app UI; ink `#111114`, green `#16A34A` (3.0:1 on `#F5F5F7`, not 4.5: shapes and large type only;
+  `#15803D` for small green text).
+- **Links**: Drive, Docs and paid-course links only in the private `sources/links.md`; public files cite YouTube,
+  OFL and GitHub links.
+- **No screen recordings**: the app is drawn in code (`src/engine/App.tsx`). Scene-by-scene spec
+  `video/docs/teaser-blueprint.md`; real-app screen renders (layoutlib, v2.1.0-v2.1.8) in the private repo
+  `sources/references/app-ui-renders/` (= `video/references/app-ui-renders` after fetch-sources); app icon bitmap
+  `video/public/brand/sketchware_ai_icon.png`.
 - Full 35 s master only after the owner says "I'm ready"; approval pieces first (10 s half-res + 6-frame storyboard).
   One video per session; never resume a session idle for over an hour (M12).
 

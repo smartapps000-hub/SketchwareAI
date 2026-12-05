@@ -224,7 +224,7 @@ const Sparks: React.FC<{ u: number; cx: number; cy: number; seed: string }> = ({
             y1={y}
             x2={x - Math.cos(ang) * len}
             y2={y - Math.sin(ang) * len}
-            stroke={i % 3 === 0 ? C.orange : "#FFB877"}
+            stroke={i % 3 === 0 ? C.accent : C.accentGold}
             strokeWidth={3}
             strokeLinecap="round"
             opacity={1 - u / 0.7}

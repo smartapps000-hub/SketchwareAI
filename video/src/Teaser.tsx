@@ -108,10 +108,10 @@ export const ShortsFrame: React.FC<TeaserProps> = (props) => (
     <div style={{ width: 1920, height: 1080, scale: `${1000 / 1920}`, borderRadius: 48, overflow: "hidden", boxShadow: "0 40px 80px rgba(20,20,30,0.18)" }}>
       <Teaser {...props} />
     </div>
-    <div style={{ position: "absolute", top: 380, fontFamily: "OpenSauceOne", fontWeight: 800, fontSize: 72, color: "#1D1D1F", letterSpacing: -1.5 }}>
-      Sketchware <span style={{ color: "#F4511E" }}>AI</span> v2.1.8
+    <div style={{ position: "absolute", top: 380, fontFamily: "OpenSauceOne", fontWeight: 800, fontSize: 72, color: "#111114", letterSpacing: -1.5 }}>
+      Sketchware <span style={{ color: "#FF7900" }}>AI</span> v2.1.8
     </div>
-    <div style={{ position: "absolute", bottom: 420, fontFamily: "OpenSauceOne", fontWeight: 700, fontSize: 44, color: "#1D1D1F", opacity: 0.8 }}>
+    <div style={{ position: "absolute", bottom: 420, fontFamily: "OpenSauceOne", fontWeight: 700, fontSize: 44, color: "#111114", opacity: 0.8 }}>
       aitechapp.in
     </div>
   </AbsoluteFill>

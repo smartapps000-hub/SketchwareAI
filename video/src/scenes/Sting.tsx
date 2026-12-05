@@ -24,7 +24,7 @@ export const Sting: React.FC<{ t: number; grain: boolean }> = ({ t, grain }) => 
                   fontFamily: F.display,
                   fontSize: 150,
                   textTransform: "uppercase",
-                  color: i ? C.orange : C.ink,
+                  color: i ? C.accent : C.ink,
                   opacity: clamp01(k * 1.4),
                   translate: `0 ${(1 - k) * 60}px`,
                   filter: `blur(${(1 - clamp01(k)) * 16}px)`,

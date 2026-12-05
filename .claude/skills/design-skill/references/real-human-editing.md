@@ -49,8 +49,8 @@ reference clip `1004494529.mp4`.
   job) and the videos' promo CTAs ("Comment HUMAN").
 
 ## M2 The Tech Girl: engine setup
-Sources: [QZQqxNepbzs](https://youtu.be/QZQqxNepbzs); Drive [1npAlYTwcC8uelxVx6YCLEgyNeVHfj9u9](https://drive.google.com/file/d/1npAlYTwcC8uelxVx6YCLEgyNeVHfj9u9/view) (Claude Remotion Setup Prompt.pdf);
-iPhone Timeline Doc [1-IHiABvAaXE0HpZZN0oMVd3QMBIGNkmj8wCgP-MJVdw](https://docs.google.com/document/d/1-IHiABvAaXE0HpZZN0oMVd3QMBIGNkmj8wCgP-MJVdw/edit).
+Sources: [QZQqxNepbzs](https://youtu.be/QZQqxNepbzs); Claude Remotion Setup Prompt.pdf and the iPhone Timeline
+Doc (Drive / Docs links and copies: private `sources/links.md`, M2).
 - Remotion (React + TypeScript + FFmpeg, 60 fps) stays the engine, not HyperFrames: React state,
   `spring()` and `@remotion/media-utils` drive the Chitti rig and the meme syllable sync.
   `npx remotion skills add` once, then open a fresh session so the skills load cleanly.
@@ -61,8 +61,8 @@ iPhone Timeline Doc [1-IHiABvAaXE0HpZZN0oMVd3QMBIGNkmj8wCgP-MJVdw](https://docs.
   audits only; OpenMontage as a character-animation reference; design-skill is ours.
 
 ## M3 Zane Hoyer: premium motion
-Sources: [qgZsNSs5qX0](https://youtu.be/qgZsNSs5qX0); Doc [1HmqYlYnAoW2mLAmz779YwM4K91ZQjF0Vh2UhfOi7KpM](https://docs.google.com/document/d/1HmqYlYnAoW2mLAmz779YwM4K91ZQjF0Vh2UhfOi7KpM/edit) (6-prompt motion doc);
-`Premium_Animations_Zane_Hoyer.pdf` (owner upload).
+Sources: [qgZsNSs5qX0](https://youtu.be/qgZsNSs5qX0); the 6-prompt motion doc and
+`Premium_Animations_Zane_Hoyer.pdf` (owner upload) (private `sources/links.md`, M3).
 - Springs by frequency and damping: heavy 0.9-1.2 Hz, damping 0.55-0.8 (`HEAVY`); UI 2.0-2.6 Hz,
   damping 0.38-0.5 (`UI`).
 - Pop-ins: blur 10 px to 0 over 0.2 s from scale 0.3-0.6 (`popIn`). Text rises 0.4-0.6 em out of an
@@ -143,8 +143,8 @@ Source: [lK1m_-jzUDw](https://youtu.be/lK1m_-jzUDw).
     a sound on every tiny move; silence before a big hit doubles it.
 
 ## M8 Balu talking head: expressions and seven patterns
-Sources: [7db8X744_5g](https://youtu.be/7db8X744_5g), [MIy6P9LKuKM](https://youtu.be/MIy6P9LKuKM); Drive [1xrlGTXWVNFH4QY9IaHNZ4OWvDIhWGeYy](https://drive.google.com/drive/folders/1xrlGTXWVNFH4QY9IaHNZ4OWvDIhWGeYy) (Part 1),
-[1od1PgEoLKsUypwpNik6SFmmJwU2-43R2](https://drive.google.com/drive/folders/1od1PgEoLKsUypwpNik6SFmmJwU2-43R2) (Part 2); `Expressions.pdf`.
+Sources: [7db8X744_5g](https://youtu.be/7db8X744_5g), [MIy6P9LKuKM](https://youtu.be/MIy6P9LKuKM); course packs
+Part 1 and Part 2 with `Expressions.pdf` (private `sources/links.md`, M8).
 - Expression 1 (inertial bounce after a key): `value + v*amp*Math.sin(freq*t*2*Math.PI)/Math.exp(decay*t)`,
   amp 0.06, freq 1.8, decay 5 (`inertialBounce`).
 - Expression 2 (per character): `t = time - inPoint - textIndex*delay`,
@@ -163,7 +163,7 @@ Sources: [7db8X744_5g](https://youtu.be/7db8X744_5g), [MIy6P9LKuKM](https://yout
   7. Glass shatter on eliminated obstacles (Laptop ledu, PC ledu) and smooth circular iris / ink wipes.
 
 ## M9 PixelReveal (logo surge)
-Sources: [qbPsOt9_lLY](https://youtu.be/qbPsOt9_lLY); Drive [1wOM_uJ0ynzgnO6XMTPpoGhwxAM8eVIOx](https://drive.google.com/drive/folders/1wOM_uJ0ynzgnO6XMTPpoGhwxAM8eVIOx) (`Effect.aep`, `AE Icon.png`).
+Sources: [qbPsOt9_lLY](https://youtu.be/qbPsOt9_lLY); `Effect.aep`, `AE Icon.png` (private `sources/links.md`, M9).
 - Used for the v2.1.8 logo surge (Act 03) and the AiTechApp end-frame lockup (Act 04).
 - Base matte (radial circle scale or left-to-right wipe) plus an inverted-matte duplicate 2-4 frames
   ahead, so only the moving frontier makes pixels; Minimax (minimum) radius 2 removes hairlines.
@@ -173,8 +173,8 @@ Sources: [qbPsOt9_lLY](https://youtu.be/qbPsOt9_lLY); Drive [1wOM_uJ0ynzgnO6XMTP
   blend, soft glow radius 50-100. Component name `<PixelReveal/>`.
 
 ## M10 Balu sound design
-Sources: [7FjivYOHq-E](https://youtu.be/7FjivYOHq-E); master SFX Drive [11sYfpMhGZokqgvdW3qNUml_hJAjXNdzb](https://drive.google.com/drive/folders/11sYfpMhGZokqgvdW3qNUml_hJAjXNdzb); practice files
-[1ov_1xHzYLDrjp2UUXEN8hV-hch7zwYs6](https://drive.google.com/drive/folders/1ov_1xHzYLDrjp2UUXEN8hV-hch7zwYs6).
+Sources: [7FjivYOHq-E](https://youtu.be/7FjivYOHq-E); the master SFX library and the practice
+files (private `sources/links.md`, M10; the files themselves in `sources/sfx/`).
 - A sound never comes before its visual: a micro fade-in on start frames; pull an SFX's peak earlier so
   it hits the exact settle frame.
 - Every whoosh resolves into a tonal UI / pop end-hit on its settle frame: stretch 60-70 % for long
@@ -185,7 +185,7 @@ Sources: [7FjivYOHq-E](https://youtu.be/7FjivYOHq-E); master SFX Drive [11sYfpMh
 - BGM at -20 dB with ducking under voice; low-pass on the final card.
 
 ## M11 Balu SaaS motion
-Sources: [Zafja1ai4M8](https://youtu.be/Zafja1ai4M8), ideation [i6d7YVeD-IU](https://youtu.be/i6d7YVeD-IU); `Expressions.pdf` ([1pKerjzRrWd_oUWgOyKy9JjS1QdYuNbmV](https://drive.google.com/file/d/1pKerjzRrWd_oUWgOyKy9JjS1QdYuNbmV/view)).
+Sources: [Zafja1ai4M8](https://youtu.be/Zafja1ai4M8), ideation [i6d7YVeD-IU](https://youtu.be/i6d7YVeD-IU); `Expressions.pdf` (private `sources/links.md`, M11).
 - Selective multi-shade wave gradients for deep product beats (the `#F5F5F7` canvas stays primary):
   Motion Tile 300 x 300 with mirror edges; Turbulent Displace twist amount 100, size 400, evolution
   time*120; three monochrome waves at time*100; Fast Box Blur; 3 % noise against banding.
@@ -234,7 +234,7 @@ Sources: [g9xoKm5DEeU](https://youtu.be/g9xoKm5DEeU), [xzN4t2LSkcc](https://yout
   AiTechApp / Sketchware AI standard, no rushed AI slop.
 
 ## M15 Token tracking, routing, alignment, brand
-Sources: [ZCPq7e8TklY](https://youtu.be/ZCPq7e8TklY); Drive [1fa7o5irM2Y-KMOTvOwN2lkU-rxAJlEn4](https://drive.google.com/file/d/1fa7o5irM2Y-KMOTvOwN2lkU-rxAJlEn4/view) (Claude Prompts Guide).
+Sources: [ZCPq7e8TklY](https://youtu.be/ZCPq7e8TklY); Claude Prompts Guide (private `sources/links.md`, M15).
 - INR (₹) token tracker status-bar mod (use case 14 of the guide): session, today and 7-day usage in
   rupees, tokens in / out, context meter; `/tokens`, `/tokens reset`. Model routing: Sonnet for daily
   Remotion editing, Haiku for quick JSON / file checks, Opus only for hard debugging; model training off.
@@ -255,8 +255,8 @@ Source: [9ned78Lb_j8](https://youtu.be/9ned78Lb_j8).
 - Skip paid inVideo / Seedance cloud rendering: render locally (`render_pc.bat`, `render.sh`).
 
 ## M17 Koussay: three layers and the voiceover
-Sources: [GKk_LBuHvHs](https://youtu.be/GKk_LBuHvHs); Drive [14P3siSpHxrrGzcJRsVTg5rNLAvjQRx7I](https://drive.google.com/file/d/14P3siSpHxrrGzcJRsVTg5rNLAvjQRx7I/view) (`Reel 3 Talking Head.mp4`,
-113.5 MB, link only).
+Sources: [GKk_LBuHvHs](https://youtu.be/GKk_LBuHvHs); the course file `Reel 3 Talking Head.mp4` (link only,
+private `sources/links.md`, M17).
 - Layer 1, smart captions: 2 words at a time sliding up with a light Gaussian blur + opacity reveal, no
   punctuation, hidden automatically whenever a full-screen animation already shows those words.
 - Layer 2, 4-layer full-screen scenes: spotlight `#F5F5F7` canvas with cast shadows, grain and halftone
@@ -285,9 +285,8 @@ Source: [aD9X6Lc3dVk](https://youtu.be/aD9X6Lc3dVk).
 ---
 
 ## Earlier sources (before the 18 modules)
-- Drive folder [1wLJmj8s00ovDLia_rWgVgwHEBl3hnqdH](https://drive.google.com/drive/folders/1wLJmj8s00ovDLia_rWgVgwHEBl3hnqdH) (UI sounds + whooshes).
-- Drive files [1wRjYelSB2HUJbFAbJ2dFewZHtEC7_zq6](https://drive.google.com/file/d/1wRjYelSB2HUJbFAbJ2dFewZHtEC7_zq6/view) ("Zomato video editing style"; a second
-  Drive file, `Download.zip`, is listed only in the private `sources/links.md`: it also holds website code).
+- UI sounds + whooshes pack, "Zomato video editing style" clips and `Download.zip` (it also holds website code):
+  links and copies only in the private `sources/links.md`.
 - YouTube [7FjivYOHq-E](https://youtu.be/7FjivYOHq-E), [i6d7YVeD-IU](https://youtu.be/i6d7YVeD-IU), [qgZsNSs5qX0](https://youtu.be/qgZsNSs5qX0), [QZQqxNepbzs](https://youtu.be/QZQqxNepbzs).
 
 ## Mistake memory (add one line per correction from the owner)

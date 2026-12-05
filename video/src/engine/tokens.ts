@@ -1,16 +1,22 @@
 // InsiderForce-style studio tokens (see .claude/skills/design-skill/typography-patterns.json).
+// Owner's decisions, 5 Dec 2026: video accents, glows and highlights use the brand #FF7900 / #FFC247;
+// #F4511E (and the app's other ob_* colours) stay only inside the Sketchware AI app icon and app UI.
+// Ink and green are M15's #111114 / #16A34A.
 export const C = {
   canvas: "#F5F5F7",
   vignette: "#E5E5EA",
-  ink: "#1D1D1F",
+  ink: "#111114",
   inkUpcoming: "#D1D1D6",
   warm: "#D96B43", // slot outlines (review only)
-  orange: "#F4511E",
-  cta: "#D34115",
-  amber: "#FF7A29",
-  gold: "#F5B301",
+  accent: "#FF7900", // video accents, glows, highlights (brand orange)
+  accentGold: "#FFC247", // video highlights, accent gradients (brand gold)
+  orange: "#F4511E", // app icon and app UI only (ob_orange)
+  cta: "#D34115", // app UI only (ob_cta)
+  amber: "#FF7A29", // app UI only (ob_amber)
+  gold: "#FFC247", // crown / badge metal = brand gold
   goldDeep: "#C98A00",
-  green: "#22C55E",
+  green: "#16A34A", // canvas checks and badges (M15)
+  appGreen: "#22C55E", // inside the phone's app UI only
   alert: "#E5484D",
   appBg: "#0B0B0D",
   appText: "#F5F5F7",

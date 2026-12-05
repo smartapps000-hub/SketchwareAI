@@ -54,8 +54,8 @@ shadow, a rim light on the head edge and a soft depth-of-field on the background
 | Archetype | Clip | Shot | Action |
 |---|---|---|---|
 | Venu Madhav | `First shot.mp3` (4.02 s, 242 f) | low-angle heroic | 1.6x -> 1.0x zoom-back on a `HEAVY` spring, chest out, antennas whip back then settle; at `MARKER_FIRST_SHOT` (15.2 s) |
-| Rajinikanth | (owner picks a clip) | medium, slight low angle | swagger flip: the crowned icon spins once in the hand (0.5 s, elevator-door ease), a 2-frame hit-stop on the catch, sunglasses-style screen eyes |
-| Brahmanandam | (owner picks a clip) | medium close-up | comedic double-take: look away, freeze 6 frames, snap back with wide screen eyes, antennas overshoot twice |
+| Rajinikanth | TBD (not in the v2.1.8 teaser; picked from `meme-catalog.json` later, for daily tutorials) | medium, slight low angle | swagger flip: the crowned icon spins once in the hand (0.5 s, elevator-door ease), a 2-frame hit-stop on the catch, sunglasses-style screen eyes |
+| Brahmanandam | TBD (not in the v2.1.8 teaser; picked later) | medium close-up | comedic double-take: look away, freeze 6 frames, snap back with wide screen eyes, antennas overshoot twice |
 | Prabhas | `Thanks darling.mp3` (1.20 s, 73 f) | medium close-up | flying kiss with heart sparkles, then a welcoming hug toward the camera; at `MARKER_THANKS_DARLING` (27.5 s) |
 
 `rivalry_banter`: two clips answer each other (call and response); Chitti turns his head toward the side

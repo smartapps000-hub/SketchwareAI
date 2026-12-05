@@ -68,7 +68,7 @@ const WaveRing: React.FC<{ t: number; src: string; offset: number; r: number; am
               y1={Math.sin(a) * r}
               x2={Math.cos(a) * (r + len)}
               y2={Math.sin(a) * (r + len)}
-              stroke={i % 2 ? C.orange : "#FFB877"}
+              stroke={i % 2 ? C.accent : C.accentGold}
               strokeWidth={5}
               strokeLinecap="round"
               opacity={0.85 * amount}
@@ -170,7 +170,7 @@ export const Act03: React.FC<{ t: number; grain: boolean }> = ({ t: real, grain 
             {t >= SURGE + 0.3 && toCorner < 0.25 && outro > 0 ? (
               <div style={{ position: "absolute", left: -120, top: iconSize * 0.5 + 70, opacity: ramp(t, SURGE + 0.3, 0.2) * (1 - toCorner * 4) * outro }}>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-                  <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 64, color: C.orange }}>v</span>
+                  <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 64, color: C.accent }}>v</span>
                   <Odometer text="2.1.8" t={t} at={SURGE + 0.3} size={64} />
                 </div>
               </div>

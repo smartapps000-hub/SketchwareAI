@@ -100,8 +100,8 @@
       "opacity": 0.18
     },
     "spoken": {
-      "color": "#1D1D1F",
-      "accent": "#F4511E",
+      "color": "#111114",
+      "accent": "#FF7900",
       "snap": "on the spoken syllable, UI spring pop 1.08 -> 1.0"
     },
     "rise": {
@@ -120,7 +120,7 @@
       "duration_s": 0.28
     },
     "wipe_bar": {
-      "color": "#1D1D1F",
+      "color": "#111114",
       "duration_s": 0.16,
       "ends_on": "the syllable; the word turns canvas-coloured on the bar"
     }
@@ -216,5 +216,19 @@
     "max_words_per_line": 5,
     "two_font_gap_fill": "a hero word in Anton or Archivo Black, the words around it in Open Sauce One or Fraunces italic",
     "language": "Telugu phonetic in English letters only (no Telugu script on screen)"
+  },
+  "video_colors": {
+    "decided": "owner, 5 Dec 2026",
+    "ink": "#111114",
+    "green": "#16A34A",
+    "accent": "#FF7900",
+    "accent_gold": "#FFC247",
+    "app_only": "#F4511E and the app's other ob_* colours stay inside the Sketchware AI app icon and app UI only",
+    "contrast_on_canvas_F5F5F7": {
+      "#111114": "17.3:1",
+      "#16A34A": "3.0:1 (icons, checks, large shapes)",
+      "#FF7900": "2.4:1 (glows, fills, display accents)",
+      "#F4511E": "3.2:1"
+    }
   }
 }
