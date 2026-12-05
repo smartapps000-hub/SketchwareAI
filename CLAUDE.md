@@ -1328,7 +1328,7 @@ missed items"). Each line is what exists in the code now; the release list above
   derived from them, downloaded reference videos, songs. `video/.gitignore` lists them; check
   `git status --short --ignored` before every commit.
 - **Private sources** (since 5 Dec 2026): `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources` (plain git,
-  `main` untouched): Drive SFX (master library subset + an index of all 1,764 files with Drive ids), AE files,
+  `main` untouched): Drive SFX (1,670 of the master library's 1,764 files, Ambience link only; index with Drive ids), AE files,
   Expressions.pdf, docs, memes, Chitti, fonts, reference clips; `sources/links.md` = every original URL with its status.
   A fresh session: `add_repo smartapps000-hub/Telugu-voice-apk`, then `bash video/scripts/fetch-sources.sh`.
 - **The 18 editing modules** (owner, 5 Dec 2026): `.claude/skills/design-skill/references/real-human-editing.md`
