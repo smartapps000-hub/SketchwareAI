@@ -212,13 +212,30 @@ export const LINES: Line[] = [
   },
 ];
 
-/** Optional design-skill sting after the lockup (prop jaiHindSting): phonetic text, owner's own recording. */
+/**
+ * Optional design-skill sting after the lockup (prop jaiHindSting): phonetic text, owner's own recording.
+ * Times are seconds into the sting and follow the recording (measured: word 1 starts 0.30 s, word 2 starts
+ * 1.05 s, the voice ends 1.50 s): two slam strikes, a hold, a hard cut to black (references/jai-hind-ending.md).
+ */
 export const STING = {
   at: DURATION_S,
   seconds: 1.8,
   audio: "audio/voice/jaihind_sting.wav",
-  words: ["Jai Hind,", "Jai Bharat"],
+  words: ["Jai Hind", "Jai Bharat"],
+  strike1: 0.3,
+  strike2: 1.05,
+  cut: 1.55,
 } as const;
+
+/** Sting sound design (sfx stem, never gated): whoosh before strike 1, a thud on each strike, the "tak" click on the cut. */
+export const STING_CUES: Cue[] = [
+  { id: "sting.whoosh", src: "sfx/whoosh_short.wav", at: STING.at + 0.08, db: -9, stem: "sfx" },
+  // every tail stops on the cut frame (`to` = seconds of file left until STING.cut), 80 ms fade so it does not click
+  { id: "sting.hit1", src: "sfx/bass_hit.wav", at: STING.at + STING.strike1, db: -4, stem: "sfx", to: STING.cut - STING.strike1, fadeOut: 0.08 },
+  { id: "sting.hit2", src: "sfx/sub_impact.wav", at: STING.at + STING.strike2, db: -3, stem: "sfx", to: STING.cut - STING.strike2, fadeOut: 0.08 },
+  { id: "sting.shimmer", src: "sfx/sparkle.wav", at: STING.at + STING.strike2, db: -13, stem: "sfx", to: STING.cut - STING.strike2, fadeOut: 0.08 },
+  { id: "sting.tak", src: "sfx/tick.wav", at: STING.at + STING.cut, db: -6, stem: "sfx" },
+];
 
 // ---------------------------------------------------------------------------------------------
 // Sound. dB = level of the file as generated (peaks at -3 dBFS); the master is normalised to

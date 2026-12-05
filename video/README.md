@@ -11,6 +11,7 @@ version (`package.json`).
 | Live preview in the browser | `npm ci` then `npm run studio` |
 | Approval pieces (10 s half-res sample with sound, storyboard, 0.4 s audit sheet) | `bash scripts/sample.sh` |
 | **Full master on a Windows PC** | double-click `render_pc.bat` (needs Node.js 18+; Remotion fetches its own Chrome and ships ffmpeg; `set STING=1` / `set SHORTS=1` first for the options) |
+| Thumbnails (1280 x 720 JPEG, concepts A / B / C) | `npx remotion still Thumbnail out/thumb_A.jpg --image-format=jpeg --jpeg-quality=92 --props='{"variant":"A"}'` (`src/Thumbnails.tsx`) |
 | Full master on Linux / macOS / a cloud session | `./render.sh` (`REMOTION_BROWSER=<chrome>` optional, `SHORTS=1` adds 9:16, `STING=1` adds the 1.8 s "Jai Hind, Jai Bharat" sting: 2,208 frames instead of 2,100) |
 
 The full render writes `out/Sketchware_AI_v2.1.8_teaser_master.mp4` (libx264 crf 15, yuv420p BT.709,
@@ -28,6 +29,9 @@ the full master is rendered only after he approves the sample and says "I'm read
   brand corner marks: Sketchware AI tile and AiTechApp emblem, watermark, grain), `App.tsx` (the app icon, phone, Home screen, code / blocks / build
   cards), `Objects.tsx` (laptop, PC, knife), `Badges.tsx` (crown, check), `Mascot.tsx` (slot).
 - `src/scenes/Act01-04.tsx`, `Sting.tsx`: each a pure function of absolute time `t`.
+  The sting (`STING` + `STING_CUES` in `videoData.ts`) is locked to the owner's recording: the last lockup frame holds
+  0-0.30 s, strike 1 at 0.30 s, strike 2 at 1.05 s, hold, hard cut to black at 1.55 s with the tak click; sound tails
+  are trimmed to the cut (`Cue.fadeOut`, `to`). `docs/advert-pack.md` holds the advert's plan, copy and thumbnails.
 - `src/Teaser.tsx`: picks the act and lays out the audio (dB → gain, strategic silences 5.0-5.4 s and
   27.0-27.4 s gate music and SFX, stems). `src/Storyboard.tsx`: contact sheets from the same scenes.
 - `scripts/finish.mjs`: loudness finish (gain + look-ahead true-peak limiter in Node, 4x interpolated
@@ -78,6 +82,16 @@ Scene-by-scene spec of the v2.1.8 teaser: `docs/teaser-blueprint.md`. Rules: `do
 - Channel logo: the owner's (`assets/channel-brand/images`). Knife, laptop, PC, phone and icons: vector
   art drawn in code.
 - Remotion licence: free for individuals and companies of up to 3 people (remotion.dev/license).
+
+## Checked in the advert session (5 Dec 2026)
+
+Cloud session, `REMOTION_BROWSER=/opt/pw-browsers/chromium_headless_shell`, sources fetched (79/79 memes match the
+catalog). `check:text` and `tsc --noEmit` clean. `scripts/sample.sh` end to end in 70 s: 10 s sample 960 x 540,
+60 fps, h264 yuv420p BT.709 limited, finish scan -14.19 LUFS / -1.43 dBTP (ffmpeg `ebur128` reads this clip 0.8 LU
+higher), silence 5.00-5.49 s; storyboard and audit sheet rendered on the 5 Dec colours. Sting rebuilt and rendered
+(frames 2040-2207 with sound): strike 1 on the voice onset frame, hard cut black from exactly 36.550 s, audio silent
+after the tak click. Thumbnails A / B / C rendered (126 / 102 / 131 KB). The full 35 s master, the 9:16 cut and the
+Chitti rig are still not built.
 
 ## Checked in this session
 

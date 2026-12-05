@@ -163,10 +163,20 @@ Times in seconds. Captions: `LINES` (layout name in brackets). Sounds: `CUES` (f
 | 30.85 | `MARKER_LOCKUP`: the icon coin-flips (0.55 s) into the AiTechApp emblem at (600, 540), 4 x 4 hairline grid enters in a diagonal wave, 35 deg cast shadow at 18 %, crown drops back on | | soft_whoosh 30.85 |
 | 31.05-35 | end lockup to the last frame | "Make sure you" (lockupA, 31.3), *"Subscribe"* (lockupB, 32.2, italic accent 1.75x), "AiTechApp" (lockupC, 32.6, bold) | pop 32.2 |
 
-### Sting (optional, prop `jaiHindSting`, 35-36.8)
+### Sting (optional, prop `jaiHindSting`, 35-36.8; always on for the advert)
 
-"Jai Hind," / "Jai Bharat" on the canvas with a saffron-white-green rule; the owner's recording
-`jaihind_sting.wav`. Off by default (the 35 s map ends on the lockup).
+Locked to the owner's recording `jaihind_sting.wav` (word 1 starts 0.30 s, word 2 starts 1.05 s, voice ends 1.50 s).
+`scenes/Sting.tsx`, times from `STING`, sounds from `STING_CUES`:
+
+| u (s into the sting) | Picture | Sound |
+|---|---|---|
+| 0.00-0.30 | last lockup frame holds, push-in 100 -> 104 % | whoosh 0.08 |
+| 0.30 | strike 1 "JAI HIND": slam from 130 % in 4 frames (30 fps counting), gold flash 2 frames, 6 px shake, saffron burst | bass_hit |
+| 1.05 | strike 2 "JAI BHARAT" (230 px vs 200 px): from 150 %, tricolour bands wipe 6 frames, 24-spoke navy chakra turns in 8 frames, 10 px shake, particles | sub_impact + sparkle |
+| 1.05-1.55 | hold, slow 3 % scale-up | tails fade out at the cut |
+| 1.55-1.80 | hard cut to black | tick (the "tak"), then silence |
+
+Flag colours are graphic elements only (no flag image, no national emblem).
 
 ## 5. Memes and archetypes (locked 5 Dec 2026)
 

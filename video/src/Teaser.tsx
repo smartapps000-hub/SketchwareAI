@@ -10,7 +10,7 @@ import { Act03 } from "./scenes/Act03";
 import { Act04 } from "./scenes/Act04";
 import { Sting } from "./scenes/Sting";
 import { CornerStyleContext } from "./engine/Canvas";
-import { CUES, DURATION_S, FPS, MEMES, MUSIC, SILENCES, STING, type Cue, type TeaserProps } from "./data/videoData";
+import { CUES, DURATION_S, FPS, MEMES, MUSIC, SILENCES, STING, STING_CUES, type Cue, type TeaserProps } from "./data/videoData";
 
 const gain = (db: number) => Math.pow(10, db / 20);
 const silent = (t: number) => SILENCES.some(([a, b]) => t >= a && t < b);
@@ -20,12 +20,15 @@ const CueAudio: React.FC<{ cue: Cue; gated: boolean }> = ({ cue, gated }) => {
   const trim = Math.round((cue.from ?? 0) * FPS);
   const dur = cue.to !== undefined ? Math.max(1, Math.round((cue.to - (cue.from ?? 0)) * FPS)) : undefined;
   const g = gain(cue.db);
+  // fadeOut (seconds) ramps the last frames of a trimmed cue (`to`) to silence, so a cut tail does not click
+  const fade = dur !== undefined && cue.fadeOut ? Math.max(1, Math.round(cue.fadeOut * FPS)) : 0;
+  const level = (f: number) => (fade ? g * Math.min(1, ((dur as number) - f) / fade) : g);
   return (
     <Sequence from={from} durationInFrames={dur} name={cue.id} layout="none">
       <Audio
         src={staticFile(cue.src)}
         trimBefore={trim || undefined}
-        volume={gated ? (f) => (silent((from + f) / FPS) ? 0 : g) : g}
+        volume={gated ? (f) => (silent((from + f) / FPS) ? 0 : level(f)) : fade ? level : g}
       />
     </Sequence>
   );
@@ -92,6 +95,9 @@ export const Teaser: React.FC<TeaserProps> = ({ stem, showMascotSlotOutline, jai
       {jaiHindSting && want("voice") ? (
         <CueAudio cue={{ id: "sting", src: STING.audio, at: STING.at, db: 0, stem: "voice" }} gated={false} />
       ) : null}
+      {jaiHindSting
+        ? STING_CUES.filter((c) => want(c.stem)).map((c) => <CueAudio key={c.id} cue={c} gated={false} />)
+        : null}
       {safeArea ? (
         <AbsoluteFill style={{ pointerEvents: "none" }}>
           <div style={{ position: "absolute", inset: "5% 5%", border: "2px dashed rgba(229,72,77,0.6)" }} />
