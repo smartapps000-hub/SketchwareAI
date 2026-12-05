@@ -5,7 +5,7 @@ import { AbsoluteFill, type CalculateMetadataFunction } from "remotion";
 import { TeaserScene } from "./Teaser";
 import { ACTS, DEFAULT_PROPS, FPS, H, LINES, W } from "./data/videoData";
 
-export type StoryboardProps = { frames: number[]; cols: number; scale: number; title: string };
+export type StoryboardProps = { frames: number[]; cols: number; scale: number; title: string; corners?: "logos" | "mono" };
 
 export const STORYBOARD_DEFAULT: StoryboardProps = {
   // one key frame per beat across the four acts (1/4 resolution)
@@ -37,7 +37,7 @@ const describe = (f: number) => {
   };
 };
 
-export const Storyboard: React.FC<StoryboardProps> = ({ frames, cols, scale, title }) => (
+export const Storyboard: React.FC<StoryboardProps> = ({ frames, cols, scale, title, corners }) => (
   <AbsoluteFill style={{ background: "#1D1D1F", fontFamily: "OpenSauceOne", color: "#F5F5F7" }}>
     <div style={{ position: "absolute", left: GAP, top: 16, fontSize: 28, fontWeight: 800 }}>{title}</div>
     {frames.map((f, i) => {
@@ -49,7 +49,7 @@ export const Storyboard: React.FC<StoryboardProps> = ({ frames, cols, scale, tit
           <div style={{ width: W * scale, height: H * scale, overflow: "hidden", borderRadius: 8 }}>
             <div style={{ width: W, height: H, scale: `${scale}`, transformOrigin: "0 0" }}>
               <AbsoluteFill style={{ background: "#F5F5F7" }}>
-                <TeaserScene t={f / FPS} {...DEFAULT_PROPS} />
+                <TeaserScene t={f / FPS} {...DEFAULT_PROPS} corners={corners ?? DEFAULT_PROPS.corners} />
               </AbsoluteFill>
             </div>
           </div>

@@ -1,32 +1,123 @@
 // Studio canvas: #F5F5F7 + #E5E5EA vignette, radial-masked 56 px dotted grid that shows only behind
-// active devices/cards (0% on pure text), + crosshairs, #D96B43 10-petal corner starbursts,
-// aitechapp.in watermark, animated film grain. Everything drifts a little: nothing is ever dead.
-import React from "react";
+// active devices/cards (0% on pure text), + crosshairs, our two brand marks in opposite corners
+// (Sketchware AI launcher tile top-right, AiTechApp emblem bottom-left), aitechapp.in watermark,
+// animated film grain. Everything drifts a little: nothing is ever dead.
+// Owner's rule (5 Dec 2026): never the 10-petal starburst (it reads as Claude's logo); the corners
+// promote only Sketchware AI and AiTechApp.
+import React, { createContext, useContext } from "react";
 import { AbsoluteFill, Img, random, staticFile } from "remotion";
 import { C, F } from "./tokens";
-import { drift } from "./motion";
+import { drift, ramp } from "./motion";
+import { AppIcon } from "./App";
+import { BRAND, LINES } from "../data/videoData";
 
 export type Focus = { x: number; y: number; r: number; strength?: number };
 
-const Starburst: React.FC<{ size: number; rot: number; color?: string; opacity?: number }> = ({
-  size,
-  rot,
-  color = C.starburst,
-  opacity = 1,
-}) => {
-  const petals = 10;
-  const r1 = size / 2;
-  const r0 = size * 0.17;
-  const pts: string[] = [];
-  for (let i = 0; i < petals * 2; i++) {
-    const a = (Math.PI * i) / petals - Math.PI / 2;
-    const r = i % 2 === 0 ? r1 : r0;
-    pts.push(`${(r1 + r * Math.cos(a)).toFixed(2)},${(r1 + r * Math.sin(a)).toFixed(2)}`);
-  }
+/** "logos": the real launcher tile and the full-colour emblem; "mono": both in the theme's orange. */
+export type CornerStyle = "logos" | "mono";
+export const CornerStyleContext = createContext<CornerStyle>("logos");
+/** Opacity of each corner mark (0 hides it, e.g. while the same logo is the hero on screen). */
+export type Marks = { sketch?: number; aitech?: number };
+
+/** The AiTechApp emblem cropped to its circle (the PNG's circle: r 240.6 px at 323.8, 321.9 of 640). */
+export const Emblem: React.FC<{ size: number; mono?: boolean }> = ({ size, mono }) => {
+  const k = size / 481.3;
   return (
-    <svg width={size} height={size} style={{ rotate: `${rot}deg`, opacity }}>
-      <polygon points={pts.join(" ")} fill={color} strokeLinejoin="round" stroke={color} strokeWidth={size * 0.03} />
-    </svg>
+    <div style={{ position: "relative", width: size, height: size, borderRadius: "50%", overflow: "hidden", background: "#FFFFFF" }}>
+      <Img
+        src={staticFile(BRAND.logo)}
+        style={{
+          position: "absolute",
+          width: 640 * k,
+          height: 640 * k,
+          left: size / 2 - 323.8 * k,
+          top: size / 2 - 321.9 * k,
+          filter: mono ? "url(#sw-orange-duotone)" : undefined,
+        }}
+      />
+    </div>
+  );
+};
+
+/** The launcher tile in the theme's orange: the same rounded square, brackets and spark, white on orange. */
+const OrangeTile: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="18 18 72 72">
+    <defs>
+      <linearGradient id="ot-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stopColor="#FF7A29" />
+        <stop offset="1" stopColor="#D34115" />
+      </linearGradient>
+    </defs>
+    <rect x="18" y="18" width="72" height="72" rx="17" fill="url(#ot-g)" />
+    <path d="M31,33.5a8,8 0,0 1,7 -6.5h32a8,8 0,0 1,7 6.5" fill="none" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1" />
+    <path d="M45,43.5L36.5,54L45,64.5" fill="none" stroke="#FFF" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M63,43.5L71.5,54L63,64.5" fill="none" stroke="#FFF" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M54,44.5C54.9,50.6 57.4,53.1 63.5,54C57.4,54.9 54.9,57.4 54,63.5C53.1,57.4 50.6,54.9 44.5,54C50.6,53.1 53.1,50.6 54,44.5Z" fill="#FFFFFF" />
+  </svg>
+);
+
+/** Luminance -> deep orange #B8360F .. pale #FFE8DA (the emblem in the theme's colour). */
+const DUOTONE = (() => {
+  const d = [0xb8, 0x36, 0x0f].map((v) => v / 255);
+  const l = [0xff, 0xe8, 0xda].map((v) => v / 255);
+  const rows = d.map((dv, i) => {
+    const k = l[i] - dv;
+    return `${(k * 0.2126).toFixed(4)} ${(k * 0.7152).toFixed(4)} ${(k * 0.0722).toFixed(4)} 0 ${dv.toFixed(4)}`;
+  });
+  return `${rows.join(" ")} 0 0 0 1 0`;
+})();
+
+/** 0..1: how much a caption is using that corner at t (the mark steps aside so no word is covered). */
+const cornerBusy = (t: number, layout: "topRight" | "bottomLeft") =>
+  LINES.filter((l) => l.layout === layout).reduce(
+    (m, l) => Math.max(m, ramp(t, l.in - 0.3, 0.3) * (1 - ramp(t, l.out, 0.3))),
+    0,
+  );
+
+const CornerMarks: React.FC<{ t: number; marks: Marks }> = ({ t, marks }) => {
+  const style = useContext(CornerStyleContext);
+  const mono = style === "mono";
+  const sketch = (marks.sketch ?? 1) * (1 - cornerBusy(t, "topRight"));
+  const aitech = (marks.aitech ?? 1) * (1 - cornerBusy(t, "bottomLeft"));
+  return (
+    <>
+      <svg width="0" height="0" style={{ position: "absolute" }}>
+        <filter id="sw-orange-duotone" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values={DUOTONE} />
+        </filter>
+      </svg>
+      {sketch > 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            right: -14 + drift(t, "sb1x", 2),
+            top: -16 + drift(t, "sb1y", 2),
+            rotate: `${12 + 3 * Math.sin(t * 0.55)}deg`,
+            opacity: sketch,
+            filter: "drop-shadow(0 16px 26px rgba(20,20,30,0.18))",
+          }}
+        >
+          {mono ? <OrangeTile size={168} /> : <AppIcon size={168} />}
+        </div>
+      ) : null}
+      {aitech > 0 ? (
+        <div
+          style={{
+            position: "absolute",
+            left: -14 + drift(t, "sb2x", 2),
+            bottom: -18 + drift(t, "sb2y", 2),
+            rotate: `${-10 + 3 * Math.sin(t * 0.47 + 1.3)}deg`,
+            opacity: aitech,
+            borderRadius: "50%",
+            padding: 5,
+            background: "#FFFFFF",
+            boxShadow: `0 0 0 2.5px ${mono ? C.orange : "rgba(244,81,30,0.85)"}, 0 16px 28px rgba(20,20,30,0.18)`,
+          }}
+        >
+          <Emblem size={150} mono={mono} />
+        </div>
+      ) : null}
+    </>
   );
 };
 
@@ -34,10 +125,10 @@ export const StudioCanvas: React.FC<{
   t: number;
   focus: Focus[];
   grain?: boolean;
-  starbursts?: boolean;
+  marks?: Marks; // brand corner marks (default: both shown)
   watermark?: boolean;
   dim?: number; // 0..1 darkening (strategic silence, pushes)
-}> = ({ t, focus, grain = true, starbursts = true, watermark = true, dim = 0 }) => {
+}> = ({ t, focus, grain = true, marks = {}, watermark = true, dim = 0 }) => {
   const gx = drift(t, "grid-x", 3);
   const gy = drift(t, "grid-y", 3);
   const maskStops = focus
@@ -82,16 +173,7 @@ export const StudioCanvas: React.FC<{
           opacity: 0.85,
         }}
       />
-      {starbursts ? (
-        <>
-          <div style={{ position: "absolute", right: -46 + drift(t, "sb1x", 2), top: -40 + drift(t, "sb1y", 2) }}>
-            <Starburst size={190} rot={8 + t * 1.6} />
-          </div>
-          <div style={{ position: "absolute", left: -58 + drift(t, "sb2x", 2), bottom: -64 + drift(t, "sb2y", 2) }}>
-            <Starburst size={160} rot={-12 - t * 1.3} />
-          </div>
-        </>
-      ) : null}
+      <CornerMarks t={t} marks={marks} />
       {watermark ? (
         <div
           style={{

@@ -152,7 +152,7 @@ export const Act04: React.FC<{ t: number; grain: boolean; mascotOutline: boolean
   const focus = t < FLIP ? [{ x: ICON0.x, y: ICON0.y, r: 460 }] : [{ x: EMBLEM.x, y: EMBLEM.y, r: 520, strength: 0.9 }];
   return (
     <AbsoluteFill>
-      <StudioCanvas t={t} focus={focus} grain={grain} />
+      <StudioCanvas t={t} focus={focus} grain={grain} marks={{ sketch: ramp(t, FLIP + 0.1, 0.5), aitech: 1 - ramp(t, FLIP, 0.4) }} />
       {t >= FLIP - 0.05 ? <Grid t={t} at={FLIP} /> : null}
       {/* hearts glow behind the icon during the kiss and the hug */}
       {t < FLIP + 0.2 ? (

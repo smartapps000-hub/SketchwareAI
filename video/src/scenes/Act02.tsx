@@ -183,7 +183,7 @@ export const Act02: React.FC<{ t: number; grain: boolean }> = ({ t, grain }) => 
   const shake = impact >= 0 && impact < 0.4 ? Math.sin(impact * 70) * 10 * (1 - impact / 0.4) : 0;
   return (
     <AbsoluteFill>
-      <StudioCanvas t={t} focus={push < 0.6 ? [{ x: 960, y: 540, r: 620 }] : []} grain={grain} starbursts={push < 0.3} />
+      <StudioCanvas t={t} focus={push < 0.6 ? [{ x: 960, y: 540, r: 620 }] : []} grain={grain} marks={{ sketch: 1 - clamp01((push - 0.12) / 0.18), aitech: 1 - clamp01((push - 0.12) / 0.18) }} />
       <AbsoluteFill style={{ translate: `${shake}px ${shake * 0.4}px`, opacity: 1 - push * 0.3 }}>
         <div style={{ opacity: 1 - vortexOut }}>
           <Vortex t={t} power={power} />

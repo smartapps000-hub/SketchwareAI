@@ -4,7 +4,7 @@ export const C = {
   vignette: "#E5E5EA",
   ink: "#1D1D1F",
   inkUpcoming: "#D1D1D6",
-  starburst: "#D96B43",
+  warm: "#D96B43", // slot outlines (review only)
   orange: "#F4511E",
   cta: "#D34115",
   amber: "#FF7A29",

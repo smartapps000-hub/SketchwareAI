@@ -135,7 +135,7 @@ export const Act03: React.FC<{ t: number; grain: boolean }> = ({ t: real, grain 
   const focus = [{ x: iconX, y: iconY, r: 420 }, ...(cascadeOn ? [{ x: 1250, y: 560, r: 700, strength: 0.8 }] : [])];
   return (
     <AbsoluteFill>
-      <StudioCanvas t={real} focus={focus} grain={grain} />
+      <StudioCanvas t={real} focus={focus} grain={grain} marks={{ sketch: 0, aitech: ramp(t, 15, 0.5) }} />
       <AbsoluteFill style={{ perspective: 1400 }}>
         <AbsoluteFill style={{ scale: `${zoom}`, rotate: `x ${tiltX}deg`, transformOrigin: "50% 80%" }}>
           {/* icon with waveform ring, crown and check */}

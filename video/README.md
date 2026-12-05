@@ -25,7 +25,7 @@ the full master is rendered only after he approves the sample and says "I'm read
 - `src/engine/`: `motion.ts` (closed-form springs in Hz / damping ratio: heavy f 1.05 ζ 0.62, UI f 2.3
   ζ 0.44), `tokens.ts` (colours, fonts, scale contrast), `Kinetic.tsx` (captions: rise from blur, 18%
   upcoming words snap on the syllable, reveal bars), `Canvas.tsx` (#F5F5F7 studio, masked 56 px grid,
-  starbursts, watermark, grain), `App.tsx` (the app icon, phone, Home screen, code / blocks / build
+  brand corner marks: Sketchware AI tile and AiTechApp emblem, watermark, grain), `App.tsx` (the app icon, phone, Home screen, code / blocks / build
   cards), `Objects.tsx` (laptop, PC, knife), `Badges.tsx` (crown, check), `Mascot.tsx` (slot).
 - `src/scenes/Act01-04.tsx`, `Sting.tsx`: each a pure function of absolute time `t`.
 - `src/Teaser.tsx`: picks the act and lays out the audio (dB → gain, strategic silences 5.0-5.4 s and
@@ -34,6 +34,10 @@ the full master is rendered only after he approves the sample and says "I'm read
   peaks, measured with ffmpeg's EBU R128 scanner until within 0.3 LU, true peak of the final file
   checked; up to 12 passes).
 - `scripts/make_audio.py`: rebuilds the synthesized SFX, the stand-in BGM, the voice cut and the grain tile.
+- Corner marks: the Sketchware AI launcher tile (top-right) and the AiTechApp emblem (bottom-left),
+  never the reference's starburst (it reads as Claude's logo). Prop `corners`: `"logos"` (default,
+  real colours) or `"mono"` (both in the theme orange). A mark fades while a caption uses its corner
+  and is hidden while the same logo is the hero (Act 03 icon, Act 04 emblem).
 - `props/*.json`: `sfx-stem`, `with-sting` (adds the 1.8 s "Jai Hind, Jai Bharat" sting),
   `sfx-stem-sting` (the stem at the sting length), `review` (mascot outline + safe areas), `audit-10s`.
   Use with `--props=props/<name>.json`.

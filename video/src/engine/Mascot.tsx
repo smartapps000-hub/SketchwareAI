@@ -48,7 +48,7 @@ export const MascotSlot: React.FC<{
         top: y - height / 2,
         width: 300,
         height,
-        border: `4px dashed ${C.starburst}`,
+        border: `4px dashed ${C.warm}`,
         borderRadius: 24,
         display: "flex",
         alignItems: "center",
@@ -57,7 +57,7 @@ export const MascotSlot: React.FC<{
         fontFamily: F.body,
         fontWeight: 700,
         fontSize: 22,
-        color: C.starburst,
+        color: C.warm,
         opacity: 0.8,
       }}
     >

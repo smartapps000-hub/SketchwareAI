@@ -24,7 +24,7 @@
     "background": "#F5F5F7",
     "vignette": { "color": "#E5E5EA", "strength": "15-20%" },
     "grid": { "dot_spacing_px": 56, "dots_opacity": "18-22% behind active devices only, 0% behind pure text", "crosshairs_opacity": "28-35%", "mask": "radial, around the active device", "drift_px": [2, 4] },
-    "starbursts": { "color": "#D96B43", "petals": 10, "rotation_deg": [8, 15], "placement": "opposite corners" },
+    "corner_marks": { "top_right": "Sketchware AI launcher tile (168 px, 12 deg, ~85% in frame)", "bottom_left": "AiTechApp emblem (150 px + white rim, -10 deg)", "styles": ["logos (real colours, default)", "mono (both in the theme orange)"], "rules": ["fade out while a caption uses that corner", "hidden while the same logo is the hero on screen"], "replaces": "the reference's #D96B43 10-petal starburst, banned 5 Dec 2026: it reads as Claude's logo; we promote only Sketchware AI and AiTechApp" },
     "watermark": { "text": "aitechapp.in", "opacity": "22-28%" },
     "grain": "animated, subtle"
   },

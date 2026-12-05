@@ -383,6 +383,7 @@ export type TeaserProps = {
   jaiHindSting: boolean; // design-skill sting after the lockup (off for the 35 s map)
   grain: boolean;
   safeArea: boolean;
+  corners: "logos" | "mono"; // corner brand marks: real logos, or both in the theme's orange
 };
 
 export const DEFAULT_PROPS: TeaserProps = {
@@ -391,4 +392,5 @@ export const DEFAULT_PROPS: TeaserProps = {
   jaiHindSting: false,
   grain: true,
   safeArea: false,
+  corners: "logos",
 };

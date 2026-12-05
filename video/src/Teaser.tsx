@@ -9,6 +9,7 @@ import { Act02 } from "./scenes/Act02";
 import { Act03 } from "./scenes/Act03";
 import { Act04 } from "./scenes/Act04";
 import { Sting } from "./scenes/Sting";
+import { CornerStyleContext } from "./engine/Canvas";
 import { CUES, DURATION_S, FPS, MEMES, MUSIC, SILENCES, STING, type Cue, type TeaserProps } from "./data/videoData";
 
 const gain = (db: number) => Math.pow(10, db / 20);
@@ -31,27 +32,36 @@ const CueAudio: React.FC<{ cue: Cue; gated: boolean }> = ({ cue, gated }) => {
 };
 
 /** The picture at absolute time t (seconds): a pure function of t, used by the Teaser and the Storyboard. */
-export const TeaserScene: React.FC<{ t: number } & Pick<TeaserProps, "showMascotSlotOutline" | "jaiHindSting" | "grain">> = ({
+export const TeaserScene: React.FC<{ t: number } & Pick<TeaserProps, "showMascotSlotOutline" | "jaiHindSting" | "grain" | "corners">> = ({
   t,
   showMascotSlotOutline,
   jaiHindSting,
   grain,
+  corners,
 }) => {
-  if (t < 6) return <Act01 t={t} grain={grain} mascotOutline={showMascotSlotOutline} />;
-  if (t < 15) return <Act02 t={t} grain={grain} />;
-  if (t < 27.4) return <Act03 t={t} grain={grain} />;
-  if (t < DURATION_S || !jaiHindSting) return <Act04 t={t} grain={grain} mascotOutline={showMascotSlotOutline} />;
-  return <Sting t={t} grain={grain} />;
+  const act =
+    t < 6 ? (
+      <Act01 t={t} grain={grain} mascotOutline={showMascotSlotOutline} />
+    ) : t < 15 ? (
+      <Act02 t={t} grain={grain} />
+    ) : t < 27.4 ? (
+      <Act03 t={t} grain={grain} />
+    ) : t < DURATION_S || !jaiHindSting ? (
+      <Act04 t={t} grain={grain} mascotOutline={showMascotSlotOutline} />
+    ) : (
+      <Sting t={t} grain={grain} />
+    );
+  return <CornerStyleContext.Provider value={corners ?? "logos"}>{act}</CornerStyleContext.Provider>;
 };
 
-export const Teaser: React.FC<TeaserProps> = ({ stem, showMascotSlotOutline, jaiHindSting, grain, safeArea }) => {
+export const Teaser: React.FC<TeaserProps> = ({ stem, showMascotSlotOutline, jaiHindSting, grain, safeArea, corners }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const want = (s: Cue["stem"]) =>
     stem === "full" || (stem === "sfx" && s === "sfx") || (stem === "music" && s === "music") || (stem === "voice" && (s === "voice" || s === "meme"));
   return (
     <AbsoluteFill style={{ background: "#F5F5F7" }}>
-      <TeaserScene t={t} showMascotSlotOutline={showMascotSlotOutline} jaiHindSting={jaiHindSting} grain={grain} />
+      <TeaserScene t={t} showMascotSlotOutline={showMascotSlotOutline} jaiHindSting={jaiHindSting} grain={grain} corners={corners} />
       {want("music") ? (
         <Sequence name="music" layout="none" durationInFrames={DURATION_S * FPS}>
           <Audio src={staticFile(MUSIC.src)} volume={(f) => (silent(f / FPS) ? 0 : gain(MUSIC.db))} />
