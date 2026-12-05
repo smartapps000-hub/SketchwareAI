@@ -1,7 +1,7 @@
 // The 35 s master teaser: picks the act for the current absolute time and lays out every sound cue
 // from videoData.ts (dB -> gain, strategic silences gate music and SFX, stems for separate exports).
 import React from "react";
-import { AbsoluteFill, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Sequence, getStaticFiles, staticFile, useCurrentFrame } from "remotion";
 import { Audio } from "@remotion/media";
 import "./engine/fonts";
 import { Act01 } from "./scenes/Act01";
@@ -54,6 +54,22 @@ export const TeaserScene: React.FC<{ t: number } & Pick<TeaserProps, "showMascot
   return <CornerStyleContext.Provider value={corners ?? "logos"}>{act}</CornerStyleContext.Provider>;
 };
 
+/**
+ * Third-party clips (memes) are git-ignored, so a fresh clone lacks them until they are copied from
+ * the owner's private sources backup. Such a clip is skipped (logged once) instead of failing the render.
+ * getStaticFiles() lists public/ in the Studio and in renders; an empty list = unknown, assume present.
+ */
+const warned = new Set<string>();
+const onDisk = (src: string): boolean => {
+  const files = getStaticFiles();
+  if (files.length === 0 || files.some((f) => f.name === src)) return true;
+  if (!warned.has(src)) {
+    warned.add(src);
+    console.warn(`[teaser] ${src} is not in public/ (copy it from the private sources backup); skipped`);
+  }
+  return false;
+};
+
 export const Teaser: React.FC<TeaserProps> = ({ stem, showMascotSlotOutline, jaiHindSting, grain, safeArea, corners }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
@@ -70,7 +86,7 @@ export const Teaser: React.FC<TeaserProps> = ({ stem, showMascotSlotOutline, jai
       {CUES.filter((c) => want(c.stem)).map((c) => (
         <CueAudio key={c.id} cue={c} gated={c.stem === "sfx" || c.stem === "music"} />
       ))}
-      {MEMES.filter((m) => m.file && want("meme")).map((m) => (
+      {MEMES.filter((m) => m.file && want("meme") && onDisk(m.file)).map((m) => (
         <CueAudio key={m.id} cue={{ id: `meme.${m.id}`, src: m.file as string, at: m.at, db: m.db, stem: "meme" }} gated={false} />
       ))}
       {jaiHindSting && want("voice") ? (

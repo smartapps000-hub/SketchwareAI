@@ -1,2 +1,14 @@
 node_modules/
 out/
+
+# Third-party media: never in this public repository (backed up only to the owner's private sources repo).
+# Telugu film meme clips (79 MP3s, unaltered); meme-catalog.json beside them IS tracked.
+public/assets/sfx/telugu-memes/*
+!public/assets/sfx/telugu-memes/meme-catalog.json
+# Blacklist display font (no licence file in the zip)
+public/fonts/blacklist/
+# SFX packs from the owner's Google Drive folders, and anything derived from them
+public/assets/sfx/pack/
+public/assets/sfx/derived/
+# Downloaded reference videos (YouTube / Instagram / Zomato)
+references/

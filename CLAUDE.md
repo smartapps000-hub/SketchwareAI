@@ -1314,6 +1314,21 @@ missed items"). Each line is what exists in the code now; the release list above
   devices are Phone, Foldable, Tablet, Wear OS and TV (`project.DeviceTargets`, v1.9.0; only Wear OS and TV change the
   manifest).
 
+## 13. Video engine (`video/`, Remotion 4.0.548; details in `video/README.md`)
+
+- **Mascot = Chitti** (named 5 Dec 2026): the owner's artwork, `video/public/assets/chitti-mascot.png` (1447 x 1087
+  RGBA, unchanged): a navy-suited man whose head is the Sketchware app icon (orange glow, two antennas), seated in a red
+  chair with the AiTechApp emblem and "2026 - 2027", raising a crowned app icon. `CHITTI` in `src/data/videoData.ts`;
+  rig and acting rules (four Tollywood archetypes: Venu Madhav, Rajinikanth, Brahmanandam, Prabhas) in
+  `.claude/skills/character-animator/`. Animate him as a rig cut from the image, never paste the flat picture.
+- **Promote only our own brands** (Sketchware AI, AiTechApp): corner marks are the Sketchware AI tile and the AiTechApp
+  emblem, fully inside the safe margins; no look-alike of another company's logo (the Claude starburst is banned).
+- **Third-party media never enters this public repository**: the 79 Telugu meme clips (`public/assets/sfx/telugu-memes/`,
+  unaltered; only `meme-catalog.json` is tracked), the Blacklist font (no licence file), Drive SFX packs and anything
+  derived from them, downloaded reference videos, songs. `video/.gitignore` lists them; check
+  `git status --short --ignored` before every commit. They live in the owner's private sources backup.
+- Full 35 s master only after the owner says "I'm ready"; approval pieces first (10 s half-res + 6-frame storyboard).
+
 ## Project Identity & Target Runtime
 - Project: Sketchware AI (Visual Mobile IDE)
 - Repository: smartapps000-hub/SketchwareAI

@@ -287,14 +287,16 @@ export const CUES: Cue[] = [
 ];
 
 // ---------------------------------------------------------------------------------------------
-// Meme triggers. Each plays the UNALTERED clip from "Telugu memes audio.zip" (owner's upload),
-// voiced through the mascot with a syllable-envelope mouth sync. file: null = slot still empty:
-// the caption shows, nothing plays, and the render log says so.
+// Meme triggers. Each plays the UNALTERED clip from "Telugu memes audio.zip" (owner's upload, all 79
+// in public/assets/sfx/telugu-memes/, catalogued with frames, envelope and syllable peaks in
+// meme-catalog.json), voiced through Chitti with a syllable-envelope head-screen sync. The MP3s are
+// third-party film audio: git-ignored here, kept in the owner's private sources backup. A clip that
+// is not on disk (a fresh clone) is skipped with a log line; the caption still shows.
 // ---------------------------------------------------------------------------------------------
 export type Meme = {
   id: string;
   at: number;
-  file: string | null; // e.g. "slots/memes/first_shot.mp3"
+  file: string | null; // path under public/, e.g. "assets/sfx/telugu-memes/First shot.mp3"
   db: number;
   archetype: "Venu Madhav" | "Rajinikanth" | "Brahmanandam" | "Prabhas";
   action: string;
@@ -304,7 +306,7 @@ export const MEMES: Meme[] = [
   {
     id: "firstShot",
     at: 15.2,
-    file: null,
+    file: "assets/sfx/telugu-memes/First shot.mp3", // 4.02 s = 242 frames (meme-catalog.json)
     db: -2,
     archetype: "Venu Madhav",
     action: "low-angle heroic elevation, 1.6x -> 1.0x zoom-back, chest out",
@@ -312,7 +314,7 @@ export const MEMES: Meme[] = [
   {
     id: "thanksDarling",
     at: 27.5,
-    file: null,
+    file: "assets/sfx/telugu-memes/Thanks darling.mp3", // 1.20 s = 73 frames
     db: -2,
     archetype: "Brahmanandam",
     action: "medium close-up, flying kiss with heart sparkles, then welcoming hug",
@@ -322,8 +324,25 @@ export const MEMES: Meme[] = [
 // ---------------------------------------------------------------------------------------------
 // Asset slots. A slot left null renders without that layer (never a fake stand-in in its place).
 // ---------------------------------------------------------------------------------------------
+/**
+ * Chitti: the Sketchware AI / AiTechApp mascot (owner's artwork "1004491038.png", named Chitti on
+ * 5 Dec 2026). A man in a navy suit whose head is the Sketchware app icon (orange glow, two
+ * antennas), seated in a red chair with the AiTechApp emblem and "2026 - 2027", raising a crowned
+ * app icon in his right hand. The teaser animates him as a rig cut from this one image (body + chair,
+ * head screen with a syllable waveform and expressions, spring antennas, raised forearm pivoting at
+ * the elbow). Acting rules and the four Tollywood archetypes: .claude/skills/character-animator/.
+ */
+export const CHITTI = {
+  name: "Chitti",
+  image: "assets/chitti-mascot.png", // 1447 x 1087 RGBA, the owner's artwork unchanged
+  width: 1447,
+  height: 1087,
+  archetypes: ["Venu Madhav", "Rajinikanth", "Brahmanandam", "Prabhas"] as const,
+  idleBreathS: 2.5,
+} as const;
+
 export const SLOTS = {
-  mascot: null as string | null, // "slots/mascot/1004491038.png" (7-layer rig cut from it)
+  mascot: null as string | null, // set to CHITTI.image once the Chitti rig draws him (flat image never pasted)
   motionRef: null as string | null, // "slots/1004494529.mp4" (reference only, never rendered)
   blacklistFont: null as string | null, // "fonts/blacklist.woff2" (Anton stands in)
 };
