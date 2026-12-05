@@ -149,7 +149,7 @@ export const LINES: Line[] = [
   {
     id: "brand", // v2.1.8 rolls in as the odometer under the icon
     in: 16.95,
-    out: 18.3,
+    out: 18.1, // gone before the phone drops in at x 820
     layout: "bottomLeft",
     words: [
       { text: "Sketchware", at: 17.1, role: "focal", scale: 1.4 },
@@ -169,7 +169,7 @@ export const LINES: Line[] = [
   {
     id: "ready",
     in: 24.2,
-    out: 26.8,
+    out: 26.55, // fully gone before the 27.0 s freeze (Act 04 opens on the same picture)
     layout: "rightMid",
     words: [{ text: "Ready!", at: 24.4, role: "display", accent: true, scale: 2.4 }],
   },

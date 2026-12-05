@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds the engine's audio files into public/: role-named SFX, the synth stand-in BGM, the voice
-cut, and the film-grain tile. Everything here is either synthesized (owned) or layered from the
-short real recordings Remotion's official sfx skill lists (public/sfx/rm-*.wav, from remotion.media).
+cut, and the film-grain tile. Everything here is either synthesized (owned) or uses the short CC0
+recordings Remotion's official sfx skill lists (public/sfx/rm-*.wav from remotion.media: whoosh, whip,
+mouse-click, switch, page-turn, shutter-modern; "Creative Commons 0", no attribution needed).
 Run: python3 -I scripts/make_audio.py   (numpy + Pillow; deterministic: same files every run)"""
 import os, sys, wave, numpy as np
 
@@ -127,8 +128,11 @@ def pop():
     s = t(0.09); f = 900 * np.exp(-s * 40) + 180; ph = 2 * np.pi * np.cumsum(f) / SR
     return np.sin(ph) * np.exp(-s * 45)
 
-def chime():
-    out = np.zeros(int(1.8 * SR)); place(out, rm("ding"), 0.0, 0.8)
+def chime():  # bell strike: inharmonic partials (1, 2, 2.76, 5.4) + a short click, then the arpeggio
+    out = np.zeros(int(1.8 * SR)); s = t(1.6)
+    for r, g, d in [(1.0, 0.9, 2.2), (2.0, 0.45, 3.0), (2.76, 0.35, 4.2), (5.4, 0.18, 7.0)]:
+        place(out, np.sin(2 * np.pi * 1046.5 * r * s) * np.exp(-s * d) * g, 0.0)
+    c = t(0.006); place(out, np.random.default_rng(7).standard_normal(len(c)) * np.exp(-c * 900) * 0.25, 0.0)
     for k, f in enumerate([1318.5, 1975.5, 2637.0]):
         s = t(1.4); place(out, np.sin(2 * np.pi * f * s) * np.exp(-s * 3.2) * 0.35, 0.06 * k)
     return out

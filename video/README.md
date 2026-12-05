@@ -50,9 +50,10 @@ the full master is rendered only after he approves the sample and says "I'm read
 ## Stand-ins and licences
 
 - Voice "Laptop ledu ... PC ledu": cut from the owner's own TTS file `teaser_v218_s1.wav`.
-- BGM: synthesized stand-in (120 BPM, A minor, owned). SFX: synthesized, some layered with the short
-  `rm-*.wav` recordings from remotion.media (its licence terms are not stated there: replace before a
-  commercial release if in doubt).
+- BGM: synthesized stand-in (120 BPM, A minor, owned). SFX: synthesized, some layered with six short
+  `rm-*.wav` recordings from remotion.media (whoosh, whip, mouse-click, switch, page-turn,
+  shutter-modern), each marked "Creative Commons 0" there, no attribution needed. remotion.media's
+  `ding` has no free licence, so it is not used: the chime is synthesized.
 - Fonts: Open Sauce One, Anton, JetBrains Mono, all OFL-1.1 (`public/fonts/OFL-*.txt`).
 - Channel logo: the owner's (`assets/channel-brand/images`). Knife, laptop, PC, phone and icons: vector
   art drawn in code.

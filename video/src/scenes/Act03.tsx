@@ -189,7 +189,7 @@ export const Act03: React.FC<{ t: number; grain: boolean }> = ({ t: real, grain 
           {/* waterfall cascade of coded UI */}
           {cascadeOn ? (
             <>
-              <Drop t={t} at={cueAt("glass.0")} x={760} y={150} tilt={-3} leaveAt={CLEAR}>
+              <Drop t={t} at={cueAt("glass.0")} x={820} y={150} tilt={-3} leaveAt={CLEAR}>
                 <div style={{ scale: "0.82", transformOrigin: "0 0" }}>
                   <Phone>
                     <HomeScreen t={t} injected={[0, 0, 0, 0, 0]} />
