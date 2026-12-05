@@ -25,7 +25,7 @@ export const SILENCES: Array<[number, number]> = [
 ];
 
 // ---------------------------------------------------------------------------------------------
-// Kinetic captions. role: setup = 1.0x Regular, focal = 1.35-1.75x Bold, display = Blacklist slot.
+// Kinetic captions. role: setup = 1.0x Regular, focal = 1.35-1.75x Bold, display = Anton hero line (M13).
 // at = the spoken syllable (or the beat, for lines without a voice yet): upcoming words sit at 18%
 // (#D1D1D6) and snap to 100% (#1D1D1F, or orange when accent) at `at`.
 // italic ONLY on action/urgency verbs, direct appeals and momentum bridges.
@@ -307,7 +307,7 @@ export const MEMES: Meme[] = [
     id: "firstShot",
     at: 15.2,
     file: "assets/sfx/telugu-memes/First shot.mp3", // 4.02 s = 242 frames (meme-catalog.json)
-    db: -2,
+    db: -9, // clip is -7.1 LUFS / +0.8 dBTP: -9 dB puts it at the -16 LUFS voice level (M17)
     archetype: "Venu Madhav",
     action: "low-angle heroic elevation, 1.6x -> 1.0x zoom-back, chest out",
   },
@@ -315,11 +315,29 @@ export const MEMES: Meme[] = [
     id: "thanksDarling",
     at: 27.5,
     file: "assets/sfx/telugu-memes/Thanks darling.mp3", // 1.20 s = 73 frames
-    db: -2,
-    archetype: "Brahmanandam",
+    db: -8, // clip is -8.1 LUFS: -8 dB = -16 LUFS voice level (M17)
+    archetype: "Prabhas", // M5 (5 Dec): Thanks darling = Prabhas; Brahmanandam = the double-take
     action: "medium close-up, flying kiss with heart sparkles, then welcoming hug",
   },
 ];
+
+// ---------------------------------------------------------------------------------------------
+// MARKERS (M16): the story beats every layer syncs to, in seconds. Picture, captions, SFX and the
+// meme clips are placed against these names; the 0-5 s hook gets its own SFX pass. The act scenes
+// still hold the same numbers as local constants (Act01-04.tsx); the cinematic overhaul (next
+// session) reads them from here instead. Change a beat here, never inside a scene.
+// ---------------------------------------------------------------------------------------------
+const cue = (id: string) => CUES.find((c) => c.id === id)!.at;
+export const MARKERS = {
+  MARKER_LAPTOP_SLICE: cue("knife.laptop") + 0.075, // blade contact = the "tak" on "ledu"
+  MARKER_PC_SLICE: cue("knife.pc") + 0.075,
+  MARKER_VORTEX_PEAK: 13.2, // Act02 IMPACT: the five tools fuse into the notch-free phone ("zoom ani")
+  MARKER_FIRST_SHOT: 15.2, // "First shot" meme starts (Venu Madhav, 1.6x -> 1.0x)
+  MARKER_LOGO_SURGE: 16.4, // <PixelReveal/> logo surge + bass
+  MARKER_THANKS_DARLING: 27.5, // "Thanks darling" meme (Prabhas: flying kiss, then hug)
+  MARKER_LOCKUP: 30.85, // end-frame lockup flip (caption "lockMake" lands at 31.05)
+} as const;
+export type MarkerName = keyof typeof MARKERS;
 
 // ---------------------------------------------------------------------------------------------
 // Asset slots. A slot left null renders without that layer (never a fake stand-in in its place).
@@ -344,7 +362,6 @@ export const CHITTI = {
 export const SLOTS = {
   mascot: null as string | null, // set to CHITTI.image once the Chitti rig draws him (flat image never pasted)
   motionRef: null as string | null, // "slots/1004494529.mp4" (reference only, never rendered)
-  blacklistFont: null as string | null, // "fonts/blacklist.woff2" (Anton stands in)
 };
 
 /** Owner's channel logo (AI Tech Apps, already round), resized from assets/channel-brand/images. */

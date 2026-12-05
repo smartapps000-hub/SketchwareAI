@@ -17,10 +17,20 @@ export const C = {
   appText2: "#A1A1AA",
 } as const;
 
-/** Font tokens. DISPLAY is the Blacklist slot: Anton (OFL) stands in until Blacklist's file + licence arrive. */
+/**
+ * Font tokens, all OFL-1.1 (M13, 5 Dec 2026: Blacklist is retired; it never had a licence file).
+ * body: Open Sauce One for 85-90 % of all words. display: Anton for condensed hero lines;
+ * heroWide: Archivo Black when a hero line has room to be wide. story: Fraunces for storytelling
+ * lines and italic accents (action verbs, appeals). ui: Plus Jakarta Sans inside phone UI;
+ * uiTech: Space Grotesk for numbers, badges, version strings. mono: JetBrains Mono for code.
+ */
 export const F = {
   body: "OpenSauceOne",
-  display: "BlacklistSlot",
+  display: "HeroDisplay",
+  heroWide: "HeroWide",
+  story: "StoryFraunces",
+  ui: "UiJakarta",
+  uiTech: "UiGrotesk",
   mono: "EngineMono",
 } as const;
 

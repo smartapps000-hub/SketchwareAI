@@ -10,5 +10,7 @@ public/fonts/blacklist/
 # SFX packs from the owner's Google Drive folders, and anything derived from them
 public/assets/sfx/pack/
 public/assets/sfx/derived/
-# Downloaded reference videos (YouTube / Instagram / Zomato)
-references/
+# Downloaded reference videos (YouTube / Instagram / Zomato); scripts/fetch-sources.sh links them here
+references
+# The private SFX library, linked by scripts/fetch-sources.sh
+sources-sfx

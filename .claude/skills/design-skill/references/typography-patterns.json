@@ -1,44 +1,220 @@
 {
   "name": "InsiderForce-style kinetic typography + Zane Hoyer motion, studio canvas",
-  "source": "Owner's 'Sketchware AI Master Video Engine - Reference Archive' PDF (Dec 2026), pages 1-4. Values are the archive's own; they were not re-measured from the videos in this session (YouTube downloads are not available in the cloud sandbox). Implemented in video/src/engine (tokens.ts, Kinetic.tsx, motion.ts, Canvas.tsx).",
+  "source": "Owner's 'Sketchware AI Master Video Engine - Reference Archive' PDF (Dec 2026), pages 1-4. Values are the archive's own; they were not re-measured from the videos in this session (YouTube downloads are not available in the cloud sandbox). Implemented in video/src/engine (tokens.ts, Kinetic.tsx, motion.ts, Canvas.tsx). Fonts updated 5 Dec 2026 from module M13 (OFL stack); line rules from M1 and M14.",
   "fonts": {
-    "body": { "family": "Open Sauce One", "share": "85-90%", "weights": [400, 500, 700, 800], "italic": [400, 700, 800], "licence": "OFL-1.1 (@fontsource/open-sauce-one)" },
-    "display": { "family": "Blacklist", "share": "10-15%", "use": "hero words only, uppercase", "stand_in": "Anton (OFL-1.1) until the licensed Blacklist file is supplied" },
-    "mono": { "family": "JetBrains Mono", "use": "code cards only", "licence": "OFL-1.1" }
+    "body": {
+      "family": "Open Sauce One",
+      "share": "85-90%",
+      "weights": [
+        400,
+        500,
+        700,
+        800
+      ],
+      "italic": [
+        400,
+        700,
+        800
+      ],
+      "licence": "OFL-1.1 (@fontsource/open-sauce-one)"
+    },
+    "display": {
+      "family": "Anton",
+      "share": "10-15%",
+      "use": "condensed hero words only, uppercase",
+      "licence": "OFL-1.1 (@fontsource/anton 5.3.0)",
+      "token": "F.display"
+    },
+    "hero_wide": {
+      "family": "Archivo Black",
+      "use": "hero lines with room to be wide (lockup, one-word slams)",
+      "licence": "OFL-1.1 (@fontsource/archivo-black 5.3.0)",
+      "token": "F.heroWide"
+    },
+    "story": {
+      "family": "Fraunces",
+      "weights": [
+        400,
+        600,
+        700,
+        900
+      ],
+      "italic": [
+        400,
+        600,
+        700,
+        900
+      ],
+      "use": "storytelling lines and italic accents (action verbs, appeals); the second font in the two-font gap-fill (M14)",
+      "licence": "OFL-1.1 (@fontsource/fraunces 5.3.0; upstream github.com/undercasetype/Fraunces)",
+      "token": "F.story"
+    },
+    "ui": {
+      "family": "Plus Jakarta Sans",
+      "weights": [
+        500,
+        700,
+        800
+      ],
+      "use": "app UI drawn inside the phone",
+      "licence": "OFL-1.1 (@fontsource/plus-jakarta-sans 5.3.0)",
+      "token": "F.ui"
+    },
+    "ui_tech": {
+      "family": "Space Grotesk",
+      "weights": [
+        500,
+        700
+      ],
+      "use": "numbers, counters, version strings, badges",
+      "licence": "OFL-1.1 (@fontsource/space-grotesk 5.3.0)",
+      "token": "F.uiTech"
+    },
+    "mono": {
+      "family": "JetBrains Mono",
+      "use": "code cards only",
+      "licence": "OFL-1.1"
+    },
+    "retired": {
+      "family": "Blacklist",
+      "why": "no licence file (owner's zip); replaced by the OFL stack above on 5 Dec 2026 (module M13). The zip stays in the private sources repo only, marked do-not-publish."
+    }
   },
   "scale_contrast": {
-    "setup_words": { "scale": 1.0, "weight": 400 },
-    "focal_words": { "scale_min": 1.35, "scale_max": 1.75, "weight": 800 },
+    "setup_words": {
+      "scale": 1.0,
+      "weight": 400
+    },
+    "focal_words": {
+      "scale_min": 1.35,
+      "scale_max": 1.75,
+      "weight": 800
+    },
     "base_px_at_1080p": 64,
     "rule": "one focal word per line; the layout position changes on every consecutive beat (corners, mids, centre)"
   },
   "italic_rule": "Italic ONLY on action/urgency verbs, direct appeals (Subscribe) and momentum bridges. Never on setup words or nouns.",
   "reveal": {
-    "upcoming": { "color": "#D1D1D6", "opacity": 0.18 },
-    "spoken": { "color": "#1D1D1F", "accent": "#F4511E", "snap": "on the spoken syllable, UI spring pop 1.08 -> 1.0" },
-    "rise": { "distance_em": 0.5, "blur_px": [8, 22], "ease": "ease-out-expo", "duration_s": 0.9, "stagger_s": 0.06 },
-    "exit": { "reverse_stagger_s": 0.03, "blur_px": 12, "duration_s": 0.28 },
-    "wipe_bar": { "color": "#1D1D1F", "duration_s": 0.16, "ends_on": "the syllable; the word turns canvas-coloured on the bar" }
+    "upcoming": {
+      "color": "#D1D1D6",
+      "opacity": 0.18
+    },
+    "spoken": {
+      "color": "#1D1D1F",
+      "accent": "#F4511E",
+      "snap": "on the spoken syllable, UI spring pop 1.08 -> 1.0"
+    },
+    "rise": {
+      "distance_em": 0.5,
+      "blur_px": [
+        8,
+        22
+      ],
+      "ease": "ease-out-expo",
+      "duration_s": 0.9,
+      "stagger_s": 0.06
+    },
+    "exit": {
+      "reverse_stagger_s": 0.03,
+      "blur_px": 12,
+      "duration_s": 0.28
+    },
+    "wipe_bar": {
+      "color": "#1D1D1F",
+      "duration_s": 0.16,
+      "ends_on": "the syllable; the word turns canvas-coloured on the bar"
+    }
   },
   "canvas": {
     "background": "#F5F5F7",
-    "vignette": { "color": "#E5E5EA", "strength": "15-20%" },
-    "grid": { "dot_spacing_px": 56, "dots_opacity": "18-22% behind active devices only, 0% behind pure text", "crosshairs_opacity": "28-35%", "mask": "radial, around the active device", "drift_px": [2, 4] },
-    "corner_marks": { "top_right": "Sketchware AI launcher tile (168 px, 12 deg, ~85% in frame)", "bottom_left": "AiTechApp emblem (150 px + white rim, -10 deg)", "styles": ["logos (real colours, default)", "mono (both in the theme orange)"], "rules": ["fade out while a caption uses that corner", "hidden while the same logo is the hero on screen"], "replaces": "the reference's #D96B43 10-petal starburst, banned 5 Dec 2026: it reads as Claude's logo; we promote only Sketchware AI and AiTechApp" },
-    "watermark": { "text": "aitechapp.in", "opacity": "22-28%" },
+    "vignette": {
+      "color": "#E5E5EA",
+      "strength": "15-20%"
+    },
+    "grid": {
+      "dot_spacing_px": 56,
+      "dots_opacity": "18-22% behind active devices only, 0% behind pure text",
+      "crosshairs_opacity": "28-35%",
+      "mask": "radial, around the active device",
+      "drift_px": [
+        2,
+        4
+      ]
+    },
+    "corner_marks": {
+      "top_right": "Sketchware AI launcher tile (168 px, 12 deg, ~85% in frame)",
+      "bottom_left": "AiTechApp emblem (150 px + white rim, -10 deg)",
+      "styles": [
+        "logos (real colours, default)",
+        "mono (both in the theme orange)"
+      ],
+      "rules": [
+        "fade out while a caption uses that corner",
+        "hidden while the same logo is the hero on screen"
+      ],
+      "replaces": "the reference's #D96B43 10-petal starburst, banned 5 Dec 2026: it reads as Claude's logo; we promote only Sketchware AI and AiTechApp"
+    },
+    "watermark": {
+      "text": "aitechapp.in",
+      "opacity": "22-28%"
+    },
     "grain": "animated, subtle"
   },
   "motion": {
-    "heavy_spring": { "frequency_hz": [0.9, 1.2], "damping_ratio": [0.55, 0.8], "use": "devices, camera, big objects" },
-    "ui_spring": { "frequency_hz": [2.0, 2.6], "damping_ratio": [0.38, 0.5], "use": "chips, cards, badges, word pops" },
-    "pop_in": { "blur_px": 10, "duration_s": 0.2 },
-    "always_alive": ["idle drift 2-4 px", "odometer number rolls", "glass sheens", "touch ripples", "film grain"],
+    "heavy_spring": {
+      "frequency_hz": [
+        0.9,
+        1.2
+      ],
+      "damping_ratio": [
+        0.55,
+        0.8
+      ],
+      "use": "devices, camera, big objects"
+    },
+    "ui_spring": {
+      "frequency_hz": [
+        2.0,
+        2.6
+      ],
+      "damping_ratio": [
+        0.38,
+        0.5
+      ],
+      "use": "chips, cards, badges, word pops"
+    },
+    "pop_in": {
+      "blur_px": 10,
+      "duration_s": 0.2
+    },
+    "always_alive": [
+      "idle drift 2-4 px",
+      "odometer number rolls",
+      "glass sheens",
+      "touch ripples",
+      "film grain"
+    ],
     "cuts": "designed match cuts only (zoom-through, push into the next scene's first frame); strategic silence = picture holds, grain keeps moving"
   },
   "end_lockup": {
     "layout": "4x4 grid of hairline tiles with the round channel emblem at its centre, text block to the right",
     "emblem": "AiTechApp logo + vector crown, 35 deg long cast shadow at 18%",
-    "text": ["Make sure you (setup)", "Subscribe (italic, accent, focal)", "AiTechApp (bold)"]
+    "text": [
+      "Make sure you (setup)",
+      "Subscribe (italic, accent, focal)",
+      "AiTechApp (bold)"
+    ]
   },
-  "audio": { "master": "-14 LUFS integrated, -1 dBTP true peak", "bgm": "-20 dB under voice", "stems": ["sfx-only.wav"] }
+  "audio": {
+    "master": "-14 LUFS integrated, -1 dBTP true peak",
+    "bgm": "-20 dB under voice",
+    "stems": [
+      "sfx-only.wav"
+    ]
+  },
+  "line_rules": {
+    "max_words_per_line": 5,
+    "two_font_gap_fill": "a hero word in Anton or Archivo Black, the words around it in Open Sauce One or Fraunces italic",
+    "language": "Telugu phonetic in English letters only (no Telugu script on screen)"
+  }
 }

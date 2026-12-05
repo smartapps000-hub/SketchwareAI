@@ -35,7 +35,7 @@ SCENES = {
     "Thanks darling.mp3": {
         "act": "act04",
         "at_s": 27.5,
-        "archetype": "Brahmanandam",
+        "archetype": "Prabhas",
         "action": "flying kiss with heart sparkles, then a welcoming hug",
     },
 }

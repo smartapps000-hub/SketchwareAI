@@ -42,16 +42,29 @@ the full master is rendered only after he approves the sample and says "I'm read
   `sfx-stem-sting` (the stem at the sting length), `review` (mascot outline + safe areas), `audit-10s`.
   Use with `--props=props/<name>.json`.
 
-## Slots (empty until the files arrive: nothing fake is drawn or played in their place)
+## Fresh session: private sources
 
-| Slot | Drop the file at | Then set |
+The owner's original sources (Drive SFX library, AE files, PDFs, the 79 Telugu meme clips, reference
+clips, the unlicensed Blacklist zip) are in the private repository `smartapps000-hub/Telugu-voice-apk`,
+branch `video-project-sources`; `sources/links.md` there lists every original URL with its status.
+In a new session: attach that repository (`add_repo`), then `bash video/scripts/fetch-sources.sh`. It
+clones the branch next to this checkout (single branch, depth 1), copies the memes into
+`public/assets/sfx/telugu-memes/` (checked against `meme-catalog.json`) and links the SFX library as
+`sources-sfx/` and the reference clips as `references/` (all ignored). Copy only the SFX a cue uses into
+`public/assets/sfx/pack/`.
+
+Rules: `docs/styleguide.md` (canvas, type, motion, sound, markers, checkpoints) and
+`.claude/skills/design-skill/references/real-human-editing.md` (the 18 modules). Motion helpers:
+`src/utils/springs.ts`. Chitti: `.claude/skills/character-animator/SKILL.md`.
+
+## Slots
+
+| Slot | State | Then set |
 |---|---|---|
-| Mascot `1004491038.png` | `public/slots/mascot/1004491038.png` | `SLOTS.mascot` |
-| Meme clips (from "Telugu memes audio.zip", unaltered) | `public/slots/memes/<name>.mp3` | `MEMES[i].file` |
-| "First shot" / "Thanks darling" | `public/slots/memes/` | `MEMES` entries `firstShot`, `thanksDarling` |
-| Blacklist display font (+ licence) | `public/fonts/blacklist.woff2` | url in `src/engine/fonts.ts` (Anton stands in) |
-| Real BGM track | `public/audio/bgm/` | `MUSIC.src` (the synth stand-in plays now) |
-| Voice for "Mari ela?" and the Act 02 lines | `public/audio/voice/` | new `voice` cues in `CUES` |
+| Mascot Chitti | `public/assets/chitti-mascot.png` (tracked, the owner's artwork) | `SLOTS.mascot = CHITTI.image` once the rig draws him |
+| Meme clips | `public/assets/sfx/telugu-memes/` (ignored; `fetch-sources.sh`) | `MEMES[i].file` (First shot, Thanks darling set) |
+| Real BGM track | not received | `MUSIC.src` (the synth stand-in plays now) |
+| Voice for "Mari ela?" and the Act 02 lines | not received | new `voice` cues in `CUES` |
 
 ## Stand-ins and licences
 
@@ -60,7 +73,8 @@ the full master is rendered only after he approves the sample and says "I'm read
   `rm-*.wav` recordings from remotion.media (whoosh, whip, mouse-click, switch), each marked
   "Creative Commons 0" there, no attribution needed. remotion.media's `ding` has no free licence, so it
   is not used: the chime is synthesized.
-- Fonts: Open Sauce One, Anton, JetBrains Mono, all OFL-1.1 (`public/fonts/OFL-*.txt`).
+- Fonts: Open Sauce One, Anton, Archivo Black, Fraunces, Plus Jakarta Sans, Space Grotesk, JetBrains Mono,
+  all OFL-1.1 (`public/fonts/OFL-*.txt`, npm `@fontsource/*@5.3.0`). Blacklist is retired (no licence).
 - Channel logo: the owner's (`assets/channel-brand/images`). Knife, laptop, PC, phone and icons: vector
   art drawn in code.
 - Remotion licence: free for individuals and companies of up to 3 people (remotion.dev/license).

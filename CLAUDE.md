@@ -1326,8 +1326,20 @@ missed items"). Each line is what exists in the code now; the release list above
 - **Third-party media never enters this public repository**: the 79 Telugu meme clips (`public/assets/sfx/telugu-memes/`,
   unaltered; only `meme-catalog.json` is tracked), the Blacklist font (no licence file), Drive SFX packs and anything
   derived from them, downloaded reference videos, songs. `video/.gitignore` lists them; check
-  `git status --short --ignored` before every commit. They live in the owner's private sources backup.
+  `git status --short --ignored` before every commit.
+- **Private sources** (since 5 Dec 2026): `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources` (plain git,
+  `main` untouched): Drive SFX (master library subset + an index of all 1,764 files with Drive ids), AE files,
+  Expressions.pdf, docs, memes, Chitti, fonts, reference clips; `sources/links.md` = every original URL with its status.
+  A fresh session: `add_repo smartapps000-hub/Telugu-voice-apk`, then `bash video/scripts/fetch-sources.sh`.
+- **The 18 editing modules** (owner, 5 Dec 2026): `.claude/skills/design-skill/references/real-human-editing.md`
+  (summary table in the design-skill SKILL.md), `video/docs/styleguide.md`, motion in `video/src/utils/springs.ts`
+  (AE Expressions 1 / 2, elevator-door ease, hit-stop, whip, button press, antennas), beats in `MARKERS`
+  (`videoData.ts`). Watch policy "Conditions apply": follow the written blueprints; re-watch only a specific gap.
+- **Fonts (M13)**: OFL only: Open Sauce One body, Anton / Archivo Black hero, Fraunces story + italic accents, Plus
+  Jakarta Sans / Space Grotesk UI, JetBrains Mono code (`F` in `src/engine/tokens.ts`). Blacklist is retired.
+- **Memes**: First shot = Venu Madhav (15.2 s), Thanks darling = Prabhas (27.5 s), both at the -16 LUFS voice level.
 - Full 35 s master only after the owner says "I'm ready"; approval pieces first (10 s half-res + 6-frame storyboard).
+  One video per session; never resume a session idle for over an hour (M12).
 
 ## Project Identity & Target Runtime
 - Project: Sketchware AI (Visual Mobile IDE)

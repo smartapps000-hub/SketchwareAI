@@ -1,6 +1,6 @@
 // Kinetic captions: words rise 0.5 em out of an 8-22 px blur (ease-out-expo ~0.9 s, 60 ms stagger),
 // wait at 18% (#D1D1D6), snap to 100% on the spoken syllable with a small UI-spring pop, and leave
-// in reverse with blur. Focal words 1.35-1.75x Bold, setup words 1.0x Regular, display = Blacklist slot.
+// in reverse with blur. Focal words 1.35-1.75x Bold, setup words 1.0x Regular, display = Anton hero line (M13).
 import React from "react";
 import { C, F, TYPE } from "./tokens";
 import { clamp01, easeOutExpo, sp, UI, ramp, drift } from "./motion";
