@@ -14,3 +14,6 @@ public/assets/sfx/derived/
 references
 # The private SFX library, linked by scripts/fetch-sources.sh
 sources-sfx
+
+# The owner's calendar previews (copied from the private sources repo by scripts/fetch-sources.sh)
+public/assets/calendars/

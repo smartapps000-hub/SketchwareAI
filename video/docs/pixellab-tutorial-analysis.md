@@ -65,6 +65,12 @@ The 2025-26 Chitti shows the owner's own pattern: **the mascot's head is the tut
 raised hand). A PixelLab tutorial would use a PixelLab-headed Chitti, a PicsArt tutorial a PicsArt-headed one.
 (Inference from the image; the owner has not said so.) That needs clean PixelLab and PicsArt logo files.
 
+## 4b. Calendars received later the same day (owner's own work)
+
+12 PLPs (January-December 2027, 5.1-6.4 MB each) are in the private repo with full-page previews (2880 x 3840) and the hero art of each month; `scripts/plp-render.py` draws a
+`.plp` from its own data (checked against the file's `thumb`: January 4.7 / 255 mean difference). They are the hook and mid-video previews; the first 16:9 scene using them is
+`PlpHook` (`docs/reference-insiderforce-agentvolt.md` section 6), picture only.
+
 ## 5. Edit plan (real-human pattern; owner approves before any build)
 
 1. **Conform first.** Variable frame rate causes drift in every editor: convert the recording to constant 60 fps

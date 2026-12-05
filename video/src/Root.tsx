@@ -3,12 +3,16 @@ import { Composition, type CalculateMetadataFunction } from "remotion";
 import { ShortsFrame, Teaser } from "./Teaser";
 import { Storyboard, STORYBOARD_DEFAULT, storyboardSize } from "./Storyboard";
 import { Thumbnail, THUMB_DEFAULT, THUMB_H, THUMB_W } from "./Thumbnails";
+import { HOOK_FPS, HOOK_SECONDS, PlpHookScene } from "./scenes/PlpHook";
+import { useCurrentFrame } from "remotion";
 import { DEFAULT_PROPS, DURATION_S, FPS, H, STING, W, type TeaserProps } from "./data/videoData";
 
 // 35 s = 2,100 frames; the optional Jai Hind sting adds its own length at the end.
 const withSting: CalculateMetadataFunction<TeaserProps> = ({ props }) => ({
   durationInFrames: Math.round((DURATION_S + (props.jaiHindSting ? STING.seconds : 0)) * FPS),
 });
+
+const PlpHook: React.FC = () => <PlpHookScene t={useCurrentFrame() / HOOK_FPS} />;
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -42,6 +46,7 @@ export const RemotionRoot: React.FC = () => (
       defaultProps={STORYBOARD_DEFAULT}
       calculateMetadata={storyboardSize}
     />
+    <Composition id="PlpHook" component={PlpHook} durationInFrames={HOOK_SECONDS * HOOK_FPS} fps={HOOK_FPS} width={1920} height={1080} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
 );

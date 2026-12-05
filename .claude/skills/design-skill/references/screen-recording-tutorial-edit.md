@@ -53,3 +53,9 @@ yuv420p BT.709, AAC 320 kb/s, +faststart.
 Chapters from the cut timeline (first at 0:00, at least three, at least 10 s each), 3 titles / 3 thumbnails /
 description / tags per `youtube-reach-seo.md`; this long-form video is the kind that earns watch hours
 (`watch-hours-roadmap.md`).
+
+## 9. Calendar previews for the PixelLab tutorial (owner's own work, 5 Dec 2026)
+The owner's 12 AiTechApp 2027 calendar PLPs are in the private sources repo (`sources/pixellab-calendars/`: originals, 2880 x 3840 previews, hero art). Render any
+`.plp` with `video/scripts/plp-render.py <file.plp> <out.png> --scale 2`. Use a preview as the cold-open hook (first 6 s, before the intro) and as mid-video cutaways
+(the finished page after a step, the six-month grid over a pause). Show them as cards with the measured entrance (`insiderforce-layer-breakdown.md`); the first scene
+built that way is `video/src/scenes/PlpHook.tsx`. The Jan-Jun zip password the video should say aloud is in the private `links.md`.

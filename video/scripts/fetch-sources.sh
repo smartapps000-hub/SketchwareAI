@@ -47,6 +47,14 @@ console.log(`memes: ${cat.clips.length - bad}/${cat.clips.length} match meme-cat
 process.exit(bad ? 1 : 0);
 EOF
 
+# The owner's calendar previews (PixelLab tutorial hook / mid-video previews); git-ignored.
+CAL="$VIDEO/public/assets/calendars"
+if [ -d "$SRC/sources/pixellab-calendars/previews" ]; then
+  mkdir -p "$CAL"
+  cp -p "$SRC"/sources/pixellab-calendars/previews/*.jpg "$CAL"/
+  echo "calendars: $(ls "$CAL" | wc -l) previews in public/assets/calendars/"
+fi
+
 # A link replaces an old link or an empty folder; a folder with files keeps them and gets the link inside.
 link() {
   local target=$1 name=$2

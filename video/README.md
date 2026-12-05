@@ -59,7 +59,7 @@ clones the branch next to this checkout (single branch, depth 1), copies the mem
 
 Working lean (fresh session per video, model routing, markers, visual-first gates): `docs/lean-workflow.md`; the
 last session's state: `docs/HANDOFF.md`; tools `scripts/marker.mjs` (stills of one named beat) and `scripts/preview.sh`
-(picture-only contact sheet). Scene-by-scene spec of the v2.1.8 teaser: `docs/teaser-blueprint.md`. Rules: `docs/styleguide.md` (canvas, type, motion, sound, markers, checkpoints) and
+(picture-only contact sheet). Scene-by-scene spec of the v2.1.8 teaser: `docs/teaser-blueprint.md`. Reference study of an InsiderForce-style explainer (layers, measured motion, 16:9 rule): `docs/reference-insiderforce-agentvolt.md`; PixelLab tutorial: `docs/pixellab-tutorial-analysis.md`; `scripts/plp-render.py` draws a PixelLab `.plp`; composition `PlpHook` (picture-only hook with the owner's calendars, `public/assets/calendars/` from `fetch-sources.sh`). Rules: `docs/styleguide.md` (canvas, type, motion, sound, markers, checkpoints) and
 `.claude/skills/design-skill/references/real-human-editing.md` (the 18 modules). Motion helpers:
 `src/utils/springs.ts`. Chitti: `.claude/skills/character-animator/SKILL.md`.
 
