@@ -40,6 +40,7 @@ Produce professional, intentional design, not generic templated output. The diff
 | Color palettes, color matching, contrast, color theory, brand colors | `references/color-system.md` |
 | Color correction, color grading, LUTs, skin tones, look presets for video or photos | `references/color-grading.md` |
 | Motion graphics, animation timing, kinetic typography, transitions, intros, reels, video asset packs | `references/motion-graphics.md` |
+| Studio-canvas kinetic captions (InsiderForce style: Open Sauce One + display hero word, 18% upcoming words, reveal bars), spring values, end lockup, Remotion teaser engine in `video/` | `references/typography-patterns.json` |
 | Intro, teaser, hook placement, subscribe button, like/bell animation, end screen, chroma key overlays | `references/intro-subscribe-animations.md` |
 | Background design, layer stacking, shadows, grids, footers, resizing one design to other formats | `references/background-structure.md` |
 | Fonts, font names, Telugu or bilingual Telugu + English text, Anek Telugu, Google Fonts | `references/font-guide.md` |

@@ -1,0 +1,394 @@
+// Single source of truth for the v2.1.8 master teaser: every timestamp (seconds), every on-screen
+// word (strict Telugu PHONETIC in English letters, zero Telugu script: `npm run check:text` fails on
+// any U+0C00-U+0C7F character), every sound cue, meme trigger and asset slot.
+// Change timings or words here, never inside the scenes.
+
+export const FPS = 60;
+export const W = 1920;
+export const H = 1080;
+export const DURATION_S = 35; // 2,100 frames at 60 fps
+
+// ---------------------------------------------------------------------------------------------
+// Acts (from the reference archive's 35-second scene map)
+// ---------------------------------------------------------------------------------------------
+export const ACTS = {
+  a1: { from: 0, to: 6, name: "The Problem" },
+  a2: { from: 6, to: 15, name: "Vortex Fusion" },
+  a3: { from: 15, to: 27, name: "Heroic Reveal" },
+  a4: { from: 27, to: 35, name: "Grand Finale" },
+} as const;
+
+/** Strategic silences: every music and SFX cue is muted inside these windows (voice/meme stay). */
+export const SILENCES: Array<[number, number]> = [
+  [5.0, 5.4],
+  [27.0, 27.4],
+];
+
+// ---------------------------------------------------------------------------------------------
+// Kinetic captions. role: setup = 1.0x Regular, focal = 1.35-1.75x Bold, display = Blacklist slot.
+// at = the spoken syllable (or the beat, for lines without a voice yet): upcoming words sit at 18%
+// (#D1D1D6) and snap to 100% (#1D1D1F, or orange when accent) at `at`.
+// italic ONLY on action/urgency verbs, direct appeals and momentum bridges.
+// Layouts change on every consecutive beat.
+// ---------------------------------------------------------------------------------------------
+export type Role = "setup" | "focal" | "display";
+export type Layout =
+  | "topLeft"
+  | "bottomLeft"
+  | "topRight"
+  | "bottomRight"
+  | "center"
+  | "centerHigh"
+  | "centerLow"
+  | "leftMid"
+  | "rightMid"
+  | "lockupA"
+  | "lockupB"
+  | "lockupC";
+export type Word = {
+  text: string;
+  at: number;
+  role?: Role;
+  italic?: boolean;
+  accent?: boolean; // orange instead of ink when spoken
+  bar?: boolean; // dark #1D1D1F reveal wipe bar behind the word
+  scale?: number; // overrides the role's scale (focal 1.35-1.75)
+};
+export type Line = { id: string; in: number; out: number; layout: Layout; size?: number; words: Word[] };
+
+// Voice "Laptop ledu ... PC ledu" (TTS cut teaser_v218_s1.wav): seg A 0.00-1.20 s, seg B 1.30-2.10 s.
+// Syllable onsets measured on the file's energy envelope: Laptop +0.00, ledu +0.70; PC +0.06, ledu +0.40.
+export const VOICE = {
+  file: "audio/voice/laptop_pc_ledu.wav",
+  segA: { at: 0.62, from: 0.0, to: 1.2 }, // placed so "Laptop" lands right after the pull-back
+  segB: { at: 2.02, from: 1.3, to: 2.1 },
+} as const;
+const vA = (rel: number) => VOICE.segA.at + rel;
+const vB = (rel: number) => VOICE.segB.at + rel;
+
+export const LINES: Line[] = [
+  // ACT 01 ------------------------------------------------------------------------------
+  {
+    id: "laptopLedu",
+    in: 0.34,
+    out: 1.86,
+    layout: "topLeft",
+    words: [
+      { text: "Laptop", at: vA(0.0), role: "setup" },
+      { text: "ledu", at: vA(0.7), role: "focal", accent: true, scale: 1.6 },
+    ],
+  },
+  {
+    id: "pcLedu",
+    in: 1.92,
+    out: 3.36,
+    layout: "bottomRight",
+    words: [
+      { text: "PC", at: vB(0.06), role: "setup" },
+      { text: "ledu", at: vB(0.4), role: "focal", bar: true, scale: 1.6 },
+    ],
+  },
+  {
+    id: "mariEla",
+    in: 3.78,
+    out: 5.46,
+    layout: "center",
+    size: 1.0,
+    words: [
+      { text: "Mari", at: 3.92, role: "display", scale: 2.3 },
+      { text: "ela?", at: 4.22, role: "display", accent: true, scale: 2.3 },
+    ],
+  },
+  // ACT 02 ------------------------------------------------------------------------------
+  {
+    id: "javaKotlin",
+    in: 6.6,
+    out: 8.5,
+    layout: "topLeft",
+    words: [
+      { text: "Java/Kotlin", at: 6.9, role: "focal", scale: 1.4 },
+      { text: "...", at: 7.5, role: "setup" },
+    ],
+  },
+  {
+    id: "androidStudio",
+    in: 8.6,
+    out: 10.9,
+    layout: "bottomRight",
+    words: [
+      { text: "Android", at: 8.9, role: "setup" },
+      { text: "Studio", at: 9.25, role: "focal", accent: true, scale: 1.5 },
+    ],
+  },
+  {
+    id: "okeMobileLo",
+    in: 11.2,
+    out: 12.95,
+    layout: "topRight",
+    words: [
+      { text: "Oke", at: 11.45, role: "setup" },
+      { text: "mobile", at: 11.8, role: "focal", bar: true, scale: 1.55 },
+      { text: "lo", at: 12.15, role: "setup" },
+    ],
+  },
+  {
+    id: "zoomAni",
+    in: 13.0,
+    out: 14.4,
+    layout: "leftMid", // the phone stands up right of centre
+    words: [{ text: "Zoom ani!", at: 13.2, role: "display", italic: true, accent: true, scale: 2.2 }],
+  },
+  // ACT 03 ------------------------------------------------------------------------------
+  {
+    id: "firstShot",
+    in: 15.3,
+    out: 16.9,
+    layout: "topRight",
+    words: [{ text: "First shot!", at: 15.5, role: "display", italic: true, scale: 1.9 }],
+  },
+  {
+    id: "brand", // v2.1.8 rolls in as the odometer under the icon
+    in: 16.95,
+    out: 18.3,
+    layout: "bottomLeft",
+    words: [
+      { text: "Sketchware", at: 17.1, role: "focal", scale: 1.4 },
+      { text: "AI", at: 17.4, role: "focal", accent: true, scale: 1.4 },
+    ],
+  },
+  {
+    id: "kothaDesign",
+    in: 19.6,
+    out: 22.4,
+    layout: "topLeft",
+    words: [
+      { text: "Kotha", at: 19.85, role: "setup" },
+      { text: "design", at: 20.2, role: "focal", accent: true, scale: 1.6 },
+    ],
+  },
+  {
+    id: "ready",
+    in: 24.2,
+    out: 26.8,
+    layout: "rightMid",
+    words: [{ text: "Ready!", at: 24.4, role: "display", accent: true, scale: 2.4 }],
+  },
+  // ACT 04 ------------------------------------------------------------------------------
+  {
+    id: "thanksDarling",
+    in: 27.5,
+    out: 30.6,
+    layout: "topLeft",
+    words: [
+      { text: "Thanks", at: 27.7, role: "setup" },
+      { text: "darling!", at: 28.05, role: "focal", accent: true, scale: 1.65 },
+    ],
+  },
+  // end lockup (stays to the last frame): "Make sure you" setup, *Subscribe* italic appeal, bold AiTechApp
+  {
+    id: "lockMake",
+    in: 31.05,
+    out: 99,
+    layout: "lockupA",
+    words: [
+      { text: "Make", at: 31.3, role: "setup" },
+      { text: "sure", at: 31.45, role: "setup" },
+      { text: "you", at: 31.6, role: "setup" },
+    ],
+  },
+  {
+    id: "lockSubscribe",
+    in: 31.5,
+    out: 99,
+    layout: "lockupB",
+    words: [{ text: "Subscribe", at: 32.2, role: "focal", italic: true, accent: true, scale: 1.75 }],
+  },
+  {
+    id: "lockBrand",
+    in: 32.4,
+    out: 99,
+    layout: "lockupC",
+    words: [{ text: "AiTechApp", at: 32.6, role: "focal", scale: 1.5 }],
+  },
+];
+
+/** Optional design-skill sting after the lockup (prop jaiHindSting): phonetic text, owner's own recording. */
+export const STING = {
+  at: DURATION_S,
+  seconds: 1.8,
+  audio: "audio/voice/jaihind_sting.wav",
+  words: ["Jai Hind,", "Jai Bharat"],
+} as const;
+
+// ---------------------------------------------------------------------------------------------
+// Sound. dB = level of the file as generated (peaks at -3 dBFS); the master is normalised to
+// -14 LUFS / -1 dBTP afterwards (scripts/finish.sh). stem decides which export it lands in.
+// ---------------------------------------------------------------------------------------------
+export type Stem = "voice" | "sfx" | "music" | "meme";
+export type Cue = {
+  id: string;
+  src: string;
+  at: number;
+  db: number;
+  stem: Stem;
+  from?: number; // seconds into the file
+  to?: number;
+  fadeOut?: number;
+};
+
+export const MUSIC: Cue = { id: "bgm", src: "audio/bgm/bgm_standin_120bpm.wav", at: 0, db: -20, stem: "music" };
+
+export const CUES: Cue[] = [
+  // ACT 01: deep bass hit, warning alerts, knife slices, jump cuts, strategic silence
+  { id: "bass.open", src: "sfx/bass_hit.wav", at: 0.0, db: -4, stem: "sfx" },
+  { id: "whoosh.pull", src: "sfx/soft_whoosh.wav", at: 0.02, db: -10, stem: "sfx" },
+  { id: "voice.A", src: VOICE.file, at: VOICE.segA.at, from: VOICE.segA.from, to: VOICE.segA.to, db: 0, stem: "voice" },
+  { id: "alert.laptop", src: "sfx/warning_alert.wav", at: 0.98, db: -15, stem: "sfx" },
+  { id: "knife.laptop", src: "sfx/knife_slice.wav", at: vA(0.7) - 0.075, db: -5, stem: "sfx" },
+  { id: "whip.cut1", src: "sfx/whip.wav", at: 1.86, db: -9, stem: "sfx" },
+  { id: "voice.B", src: VOICE.file, at: VOICE.segB.at, from: VOICE.segB.from, to: VOICE.segB.to, db: 0, stem: "voice" },
+  { id: "alert.pc", src: "sfx/warning_alert.wav", at: 2.2, db: -15, stem: "sfx" },
+  { id: "knife.pc", src: "sfx/knife_slice.wav", at: vB(0.4) - 0.075, db: -5, stem: "sfx" },
+  { id: "tick.jump1", src: "sfx/tick.wav", at: 3.2, db: -8, stem: "sfx" },
+  { id: "tick.jump2", src: "sfx/tick.wav", at: 3.4, db: -8, stem: "sfx" },
+  { id: "tick.jump3", src: "sfx/tick.wav", at: 3.6, db: -8, stem: "sfx" },
+  { id: "bass.mari", src: "sfx/bass_hit.wav", at: 3.9, db: -9, stem: "sfx" },
+  { id: "whoosh.mari", src: "sfx/soft_whoosh.wav", at: 3.78, db: -12, stem: "sfx" },
+  { id: "suction.dot", src: "sfx/suction.wav", at: 5.45, db: -8, stem: "sfx" },
+  // ACT 02: mechanical ticks, turbine vortex riser, suction whooshes, sub-bass impact + lock-in clicks
+  { id: "riser.vortex", src: "sfx/turbine_riser.wav", at: 5.8, db: -14, stem: "sfx" },
+  { id: "tick.java", src: "sfx/tick.wav", at: 6.6, db: -10, stem: "sfx" },
+  { id: "tick.xml", src: "sfx/tick.wav", at: 7.2, db: -10, stem: "sfx" },
+  { id: "tick.gradle", src: "sfx/tick.wav", at: 7.8, db: -10, stem: "sfx" },
+  { id: "tick.sdk", src: "sfx/tick.wav", at: 8.4, db: -10, stem: "sfx" },
+  { id: "tick.studio", src: "sfx/tick.wav", at: 9.0, db: -10, stem: "sfx" },
+  ...[9.4, 9.9, 10.4, 10.9, 11.4].flatMap((t, i) => [
+    { id: `suck.${i}`, src: "sfx/suction.wav", at: t - 0.55, db: -11, stem: "sfx" as Stem },
+    { id: `lock.${i}`, src: "sfx/lock_click.wav", at: t, db: -9, stem: "sfx" as Stem },
+  ]),
+  { id: "impact.zoom", src: "sfx/sub_impact.wav", at: 13.2, db: -3, stem: "sfx" },
+  { id: "whoosh.push", src: "sfx/soft_whoosh.wav", at: 14.55, db: -9, stem: "sfx" },
+  // ACT 03: waveform surge, waterfall glass clicks, completion chime
+  { id: "bass.surge", src: "sfx/bass_hit.wav", at: 16.4, db: -8, stem: "sfx" },
+  ...[18.2, 18.55, 18.9, 19.25, 19.6, 19.95].map((t, i) => ({
+    id: `glass.${i}`,
+    src: "sfx/glass_click.wav",
+    at: t,
+    db: -12,
+    stem: "sfx" as Stem,
+  })),
+  { id: "tap.build", src: "sfx/lock_click.wav", at: 22.3, db: -10, stem: "sfx" },
+  { id: "pop.crown", src: "sfx/pop.wav", at: 23.5, db: -8, stem: "sfx" },
+  { id: "chime.done", src: "sfx/chime.wav", at: 24.2, db: -9, stem: "sfx" },
+  // ACT 04: heart sparkle pop, lockup
+  { id: "heart.kiss", src: "sfx/heart_pop.wav", at: 28.1, db: -10, stem: "sfx" },
+  { id: "whoosh.lockup", src: "sfx/soft_whoosh.wav", at: 30.85, db: -11, stem: "sfx" },
+  { id: "pop.subscribe", src: "sfx/pop.wav", at: 32.2, db: -9, stem: "sfx" },
+];
+
+// ---------------------------------------------------------------------------------------------
+// Meme triggers. Each plays the UNALTERED clip from "Telugu memes audio.zip" (owner's upload),
+// voiced through the mascot with a syllable-envelope mouth sync. file: null = slot still empty:
+// the caption shows, nothing plays, and the render log says so.
+// ---------------------------------------------------------------------------------------------
+export type Meme = {
+  id: string;
+  at: number;
+  file: string | null; // e.g. "slots/memes/first_shot.mp3"
+  db: number;
+  archetype: "Venu Madhav" | "Rajinikanth" | "Brahmanandam" | "Prabhas";
+  action: string;
+};
+
+export const MEMES: Meme[] = [
+  {
+    id: "firstShot",
+    at: 15.2,
+    file: null,
+    db: -2,
+    archetype: "Venu Madhav",
+    action: "low-angle heroic elevation, 1.6x -> 1.0x zoom-back, chest out",
+  },
+  {
+    id: "thanksDarling",
+    at: 27.5,
+    file: null,
+    db: -2,
+    archetype: "Brahmanandam",
+    action: "medium close-up, flying kiss with heart sparkles, then welcoming hug",
+  },
+];
+
+// ---------------------------------------------------------------------------------------------
+// Asset slots. A slot left null renders without that layer (never a fake stand-in in its place).
+// ---------------------------------------------------------------------------------------------
+export const SLOTS = {
+  mascot: null as string | null, // "slots/mascot/1004491038.png" (7-layer rig cut from it)
+  motionRef: null as string | null, // "slots/1004494529.mp4" (reference only, never rendered)
+  blacklistFont: null as string | null, // "fonts/blacklist.woff2" (Anton stands in)
+};
+
+/** Owner's channel logo (AI Tech Apps, already round), resized from assets/channel-brand/images. */
+export const BRAND = { logo: "brand/aitechapp_logo.png", handle: "AiTechApp", site: "aitechapp.in" } as const;
+
+// ---------------------------------------------------------------------------------------------
+// App content shown inside the phone (Sketchware AI v2.1.8 UI and sample code).
+// ---------------------------------------------------------------------------------------------
+export const TOOLS = [
+  { id: "java", label: "Java / Kotlin", glyph: "{ }", enter: 6.6, inject: 9.4 },
+  { id: "xml", label: "XML / Compose", glyph: "</>", enter: 7.2, inject: 9.9 },
+  { id: "gradle", label: "Gradle", glyph: "G", enter: 7.8, inject: 10.4 },
+  { id: "sdk", label: "Android SDK", glyph: "SDK", enter: 8.4, inject: 10.9 },
+  { id: "studio", label: "Android Studio", glyph: "AS", enter: 9.0, inject: 11.4 },
+] as const;
+
+export const PROJECTS = [
+  { mono: "GJ", name: "GitHub + JSON Live Demo", pkg: "com.demo.githubjson", tag: "Public", hue: "#F4511E" },
+  { mono: "PS", name: "Parking Slots", pkg: "com.my.parking", tag: "Private", hue: "#7C5CFF" },
+  { mono: "TF", name: "Telugu Fonts", pkg: "com.anu.fonts", tag: "Public", hue: "#12A594" },
+  { mono: "WB", name: "Web Browser Pro", pkg: "com.my.browser", tag: "Private", hue: "#E5484D" },
+];
+
+export const JAVA_SAMPLE = [
+  "public class MainActivity extends AppCompatActivity {",
+  "  private MaterialButton button1;",
+  "  private TextView textview1;",
+  "",
+  "  @Override",
+  "  protected void onCreate(Bundle savedInstanceState) {",
+  "    super.onCreate(savedInstanceState);",
+  "    setContentView(R.layout.main);",
+  "    button1 = findViewById(R.id.button1);",
+  "    textview1 = findViewById(R.id.textview1);",
+  "    button1.setOnClickListener(v ->",
+  '        textview1.setText("Built on my phone!"));',
+  "  }",
+  "}",
+];
+
+export const XML_SAMPLE = [
+  "<com.google.android.material.button.MaterialButton",
+  '    android:id="@+id/button1"',
+  '    android:layout_width="wrap_content"',
+  '    android:layout_height="wrap_content"',
+  '    android:text="Build APK" />',
+];
+
+// ---------------------------------------------------------------------------------------------
+// Render-time toggles (Remotion defaultProps; override with --props).
+// ---------------------------------------------------------------------------------------------
+export type TeaserProps = {
+  stem: "full" | "sfx" | "voice" | "music" | "none";
+  showMascotSlotOutline: boolean; // draws a dashed box where the mascot will stand (review only)
+  jaiHindSting: boolean; // design-skill sting after the lockup (off for the 35 s map)
+  grain: boolean;
+  safeArea: boolean;
+};
+
+export const DEFAULT_PROPS: TeaserProps = {
+  stem: "full",
+  showMascotSlotOutline: false,
+  jaiHindSting: false,
+  grain: true,
+  safeArea: false,
+};

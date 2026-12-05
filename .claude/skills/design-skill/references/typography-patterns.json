@@ -1,0 +1,44 @@
+{
+  "name": "InsiderForce-style kinetic typography + Zane Hoyer motion, studio canvas",
+  "source": "Owner's 'Sketchware AI Master Video Engine - Reference Archive' PDF (Dec 2026), pages 1-4. Values are the archive's own; they were not re-measured from the videos in this session (YouTube downloads are not available in the cloud sandbox). Implemented in video/src/engine (tokens.ts, Kinetic.tsx, motion.ts, Canvas.tsx).",
+  "fonts": {
+    "body": { "family": "Open Sauce One", "share": "85-90%", "weights": [400, 500, 700, 800], "italic": [400, 700, 800], "licence": "OFL-1.1 (@fontsource/open-sauce-one)" },
+    "display": { "family": "Blacklist", "share": "10-15%", "use": "hero words only, uppercase", "stand_in": "Anton (OFL-1.1) until the licensed Blacklist file is supplied" },
+    "mono": { "family": "JetBrains Mono", "use": "code cards only", "licence": "OFL-1.1" }
+  },
+  "scale_contrast": {
+    "setup_words": { "scale": 1.0, "weight": 400 },
+    "focal_words": { "scale_min": 1.35, "scale_max": 1.75, "weight": 800 },
+    "base_px_at_1080p": 64,
+    "rule": "one focal word per line; the layout position changes on every consecutive beat (corners, mids, centre)"
+  },
+  "italic_rule": "Italic ONLY on action/urgency verbs, direct appeals (Subscribe) and momentum bridges. Never on setup words or nouns.",
+  "reveal": {
+    "upcoming": { "color": "#D1D1D6", "opacity": 0.18 },
+    "spoken": { "color": "#1D1D1F", "accent": "#F4511E", "snap": "on the spoken syllable, UI spring pop 1.08 -> 1.0" },
+    "rise": { "distance_em": 0.5, "blur_px": [8, 22], "ease": "ease-out-expo", "duration_s": 0.9, "stagger_s": 0.06 },
+    "exit": { "reverse_stagger_s": 0.03, "blur_px": 12, "duration_s": 0.28 },
+    "wipe_bar": { "color": "#1D1D1F", "duration_s": 0.16, "ends_on": "the syllable; the word turns canvas-coloured on the bar" }
+  },
+  "canvas": {
+    "background": "#F5F5F7",
+    "vignette": { "color": "#E5E5EA", "strength": "15-20%" },
+    "grid": { "dot_spacing_px": 56, "dots_opacity": "18-22% behind active devices only, 0% behind pure text", "crosshairs_opacity": "28-35%", "mask": "radial, around the active device", "drift_px": [2, 4] },
+    "starbursts": { "color": "#D96B43", "petals": 10, "rotation_deg": [8, 15], "placement": "opposite corners" },
+    "watermark": { "text": "aitechapp.in", "opacity": "22-28%" },
+    "grain": "animated, subtle"
+  },
+  "motion": {
+    "heavy_spring": { "frequency_hz": [0.9, 1.2], "damping_ratio": [0.55, 0.8], "use": "devices, camera, big objects" },
+    "ui_spring": { "frequency_hz": [2.0, 2.6], "damping_ratio": [0.38, 0.5], "use": "chips, cards, badges, word pops" },
+    "pop_in": { "blur_px": 10, "duration_s": 0.2 },
+    "always_alive": ["idle drift 2-4 px", "odometer number rolls", "glass sheens", "touch ripples", "film grain"],
+    "cuts": "designed match cuts only (zoom-through, push into the next scene's first frame); strategic silence = picture holds, grain keeps moving"
+  },
+  "end_lockup": {
+    "layout": "4x4 grid of hairline tiles with the round channel emblem at its centre, text block to the right",
+    "emblem": "AiTechApp logo + vector crown, 35 deg long cast shadow at 18%",
+    "text": ["Make sure you (setup)", "Subscribe (italic, accent, focal)", "AiTechApp (bold)"]
+  },
+  "audio": { "master": "-14 LUFS integrated, -1 dBTP true peak", "bgm": "-20 dB under voice", "stems": ["sfx-only.wav"] }
+}

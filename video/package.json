@@ -1,0 +1,35 @@
+{
+  "name": "sketchware-ai-video-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sketchware AI / AiTechApp master video engine (Remotion). Teaser v2.1.8 and reusable scenes.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "studio": "remotion studio",
+    "check:text": "node scripts/check-text.mjs",
+    "still": "remotion still",
+    "render": "remotion render",
+    "typecheck": "tsc --noEmit",
+    "stills": "node scripts/stills.mjs",
+    "sample": "bash scripts/sample.sh",
+    "finish": "bash scripts/finish.sh"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "@remotion/media": "4.0.548",
+    "@remotion/media-utils": "4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@fontsource/anton": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/open-sauce-one": "5.3.0",
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}

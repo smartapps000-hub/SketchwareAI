@@ -1,0 +1,66 @@
+# Sketchware AI master video engine (Remotion)
+
+The v2.1.8 teaser as code: 35 s, 1920×1080, 60 fps (2,100 frames), built from the owner's 4-page
+"Master Video Engine - Reference Archive" PDF. Remotion **4.0.548**; every package pinned to an exact
+version (`package.json`).
+
+## Run it
+
+| What | Command |
+|---|---|
+| Live preview in the browser | `npm ci` then `npm run studio` |
+| Approval pieces (10 s half-res sample with sound, storyboard, 0.4 s audit sheet) | `bash scripts/sample.sh` |
+| **Full master on a Windows PC** | double-click `render_pc.bat` (needs Node.js 18+; Remotion fetches its own Chrome and ships ffmpeg) |
+| Full master on Linux / macOS / a cloud session | `./render.sh` (`REMOTION_BROWSER=<chrome>` optional, `SHORTS=1` adds 9:16) |
+
+The full render writes `out/Sketchware_AI_v2.1.8_teaser_master.mp4` (libx264 crf 15, yuv420p BT.709,
+AAC 320 kb/s, +faststart, −14 LUFS / −1 dBTP) and `out/sfx-only.wav` (SFX stem). The owner's rule:
+the full master is rendered only after he approves the sample and says "I'm ready".
+
+## Where things live
+
+- `src/data/videoData.ts`: the single source of truth: act timings, every on-screen word (phonetic Telugu
+  in English letters; `npm run check:text` fails on any Telugu script), every sound cue with its dB,
+  meme triggers, asset slots, render props. Change timings or words here, never in the scenes.
+- `src/engine/`: `motion.ts` (closed-form springs in Hz / damping ratio: heavy f 1.05 ζ 0.62, UI f 2.3
+  ζ 0.44), `tokens.ts` (colours, fonts, scale contrast), `Kinetic.tsx` (captions: rise from blur, 18%
+  upcoming words snap on the syllable, reveal bars), `Canvas.tsx` (#F5F5F7 studio, masked 56 px grid,
+  starbursts, watermark, grain), `App.tsx` (the app icon, phone, Home screen, code / blocks / build
+  cards), `Objects.tsx` (laptop, PC, knife), `Badges.tsx` (crown, check), `Mascot.tsx` (slot).
+- `src/scenes/Act01-04.tsx`, `Sting.tsx`: each a pure function of absolute time `t`.
+- `src/Teaser.tsx`: picks the act and lays out the audio (dB → gain, strategic silences 5.0-5.4 s and
+  27.0-27.4 s gate music and SFX, stems). `src/Storyboard.tsx`: contact sheets from the same scenes.
+- `scripts/finish.mjs`: loudness finish (gain + look-ahead limiter in Node, measured with ffmpeg's
+  EBU R128 scanner until within 0.3 LU, true peak of the final AAC checked).
+- `scripts/make_audio.py`: rebuilds the synthesized SFX, the stand-in BGM, the voice cut and the grain tile.
+- `props/*.json`: `sfx-stem`, `with-sting` (adds the 1.8 s "Jai Hind, Jai Bharat" sting), `review`
+  (mascot outline + safe areas), `audit-10s`. Use with `--props=props/<name>.json`.
+
+## Slots (empty until the files arrive: nothing fake is drawn or played in their place)
+
+| Slot | Drop the file at | Then set |
+|---|---|---|
+| Mascot `1004491038.png` | `public/slots/mascot/1004491038.png` | `SLOTS.mascot` |
+| Meme clips (from "Telugu memes audio.zip", unaltered) | `public/slots/memes/<name>.mp3` | `MEMES[i].file` |
+| "First shot" / "Thanks darling" | `public/slots/memes/` | `MEMES` entries `firstShot`, `thanksDarling` |
+| Blacklist display font (+ licence) | `public/fonts/blacklist.woff2` | url in `src/engine/fonts.ts` (Anton stands in) |
+| Real BGM track | `public/audio/bgm/` | `MUSIC.src` (the synth stand-in plays now) |
+| Voice for "Mari ela?" and the Act 02 lines | `public/audio/voice/` | new `voice` cues in `CUES` |
+
+## Stand-ins and licences
+
+- Voice "Laptop ledu ... PC ledu": cut from the owner's own TTS file `teaser_v218_s1.wav`.
+- BGM: synthesized stand-in (120 BPM, A minor, owned). SFX: synthesized, some layered with the short
+  `rm-*.wav` recordings from remotion.media (its licence terms are not stated there: replace before a
+  commercial release if in doubt).
+- Fonts: Open Sauce One, Anton, JetBrains Mono, all OFL-1.1 (`public/fonts/OFL-*.txt`).
+- Channel logo: the owner's (`assets/channel-brand/images`). Knife, laptop, PC, phone and icons: vector
+  art drawn in code.
+- Remotion licence: free for individuals and companies of up to 3 people (remotion.dev/license).
+
+## Checked in this session
+
+`tsc --noEmit` clean; `check:text` clean; 10 s sample rendered at half resolution: −14.2 LUFS,
+−1.18 dBTP, silence measured 5.00-5.49 s, video yuv420p BT.709 60 fps; storyboard and audit sheets
+in `previews/`. The full 35 s master and the 9:16 version have **not** been rendered yet. The 9:16
+`Shorts` composition frames the 16:9 picture on a vertical canvas; it is not a reframed edit.
