@@ -3,7 +3,7 @@ Updated: 6 Dec 2026 (ninth session part, surgical polish), branch `ccr-02355d3d-
 
 ## State
 - **PixelLab calendar tutorial Part 1 (Jan-Jun): master v4** = v3 + the owner's second review (rule 25): w17 sheet fan, h1 phrase trim, h2 icons off, h3->h4 `cont`, h5 tail trim, l1 moved into l2 (callout + layered calendars), h6a shop-name scroll + chained zooms, `Key` words, grounded logos. 5:19.7, 1920x1080, 60 fps, crf 15, -14 LUFS / -1.3 dBTP. Chunks 0-1 unchanged, 2-8 re-rendered (the trims shift the timeline).
-  Output (git-ignored): `out/master/AiTechApp_2027_Calendar_Part1_FINAL_1080p60.mp4` (+ `..._review_720p.mp4`, same as `PlpTutorial_Part1_*`); audio `public/assets/tutorial/master_audio.wav`.
+  Output (git-ignored): `out/master/AiTechApp_2027_Calendar_Part1_FINAL_1080p60.mp4` (410 MB; + `..._review_720p.mp4`, `..._YouTube_1080p60_crf18.mp4` 270 MB, `..._YouTube_4K_2160p60.mp4` 668 MB, Lanczos upscale, -14 LUFS); audio `public/assets/tutorial/master_audio.wav`.
 - Single source of truth: `python3 scripts/plp-build.py` -> `src/data/plpTimeline.json` (tracked) + `$S/mst/plp_plan.json`. **Every build run changes the plan: rerun `plp-audio.py`, then `plp-audio-gate.py`** (it refuses a stale report).
   Scenes: `src/scenes/PlpMaster.tsx`, `PlpApp.tsx` (coded picker/menu/dialog/projects), `PlpExtras.tsx` (intro, CalZoom, SavedPhoto, ZipFlow), `PlpOutro.tsx` (closing), `src/engine/{CinemaRig,Glide,Chitti,Canvas,GateProbe}.tsx`.
 - Gates (design-skill rules 11-24): bundle -> `wv/bin/python scripts/plp-gate.py --jobs 4` (5 s stills) **and once `--every 0.7`** (dense: found the h2 menu clip, the h3 arrow over a label, the CalZoom pill measure); outro: mute / textless (`--props='{"textless":true}'`) / full.
@@ -18,7 +18,7 @@ Updated: 6 Dec 2026 (ninth session part, surgical polish), branch `ccr-02355d3d-
 
 ## Waiting for the owner
 1. Watch master v4; corrections name a scene id (`plpTimeline.json` w3..w26, h1..h6c, l2, intro, outro; l1 no longer exists) and touch only that scene.
-2. YouTube: vidIQ can upload a local mp4 as a Private draft (`vidiq_video_upload` localFile -> `vidiq_social_post_draft_create` -> `vidiq_social_post_publish` only after his yes); channel @aitechapp is connected, `canPublish` true.
+2. YouTube: vidIQ uploads a local mp4 as a Private draft (`vidiq_video_upload` localFile -> signed-URL PUT -> `vidiq_social_post_draft_create/_update` -> `vidiq_social_post_publish` only after his yes); channel @aitechapp connected, `canPublish` true. Draft `632b124d` holds the 4K file (chapters match v4); publish = his yes. GitHub Release creation is refused (403) for this session type.
 
 ## Commands
 - `add_repo smartapps000-hub/Telugu-voice-apk`, `bash scripts/fetch-sources.sh`, `cd video && npm ci`.
