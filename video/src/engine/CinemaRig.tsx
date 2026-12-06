@@ -46,15 +46,16 @@ export const camAtKeys = (keys: CamKey[], t: number): Cam => {
 export const dofBlur = (z: number, focusZ: number, k = 1.2) => Math.max(0, (Math.abs(z - focusZ) / 100) * k - 0.35);
 
 /** soft motion blur for a camera move: px of blur from the camera's speed (pan px/s plus half the dolly px/s), capped; 0 when the camera rests */
-export const moveBlur = (keys: CamKey[], t: number, fps = 60, k = 0.0026, cap = 2.0) => {
+export const moveBlurFn = (cam: (t: number) => Cam, t: number, fps = 60, k = 0.0026, cap = 2.0) => {
   const dt = 1 / fps;
-  const a = camAtKeys(keys, t - dt);
-  const b = camAtKeys(keys, t + dt);
+  const a = cam(t - dt);
+  const b = cam(t + dt);
   const vx = (b.x - a.x) / (2 * dt);
   const vy = (b.y - a.y) / (2 * dt);
   const vd = (b.d - a.d) / (2 * dt);
   return Math.min(cap, Math.sqrt(vx * vx + vy * vy + (0.5 * vd) ** 2) * k);
 };
+export const moveBlur = (keys: CamKey[], t: number, fps = 60, k = 0.0026, cap = 2.0) => moveBlurFn((tt) => camAtKeys(keys, tt), t, fps, k, cap);
 
 export const CinemaRig: React.FC<{ cam: Cam; blur?: number; children: React.ReactNode }> = ({ cam, blur = 0, children }) => (
   <div style={{ position: "absolute", left: 0, top: 0, width: 1920, height: 1080, perspective: `${PERSPECTIVE}px`, perspectiveOrigin: "960px 540px", overflow: "hidden", filter: blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : undefined }}>

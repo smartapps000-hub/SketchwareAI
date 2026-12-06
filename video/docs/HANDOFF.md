@@ -13,7 +13,7 @@ Updated: 6 Dec 2026 (eighth session part), branch `ccr-02355d3d-3bedst`.
 ## Known gaps (told to the owner)
 - Coded screens (no capture exists): ZArchiver list/menu/dialog, PixelLab picker/menu/dialog/projects; real screenshots r01-r06/r03c elsewhere. The raw XRecorder video was never received, so the "authentic PNG export sequence" was not rebuilt.
 - Not built from V7.0: paper-choreography modules, full CinemaRig for all scenes, StudioLightingRig module, RackFocus/MotionSfxBus/SpeechAwareBgm/RenderQualityGate as separate modules, the hook stays the approved sample.
-- Outro people are silhouettes, the flag is drawn in code (no footage, no mascot salute). s01 shows the AiTechApp emblem painted over the old icon. SFX picked by spectrum, not auditioned; BGM synthesized; Telugu ASR approximate; w10@3.5 s is a 0.1 s caption-page swap (judged, reported).
+- Outro people are silhouettes, the flag is drawn in code (no footage, no mascot salute). s01 shows the AiTechApp emblem painted over the old icon; the old "Ai Tech Apps YOUTUBE" avatar is painted out of s02-s06 (`scripts/ui-clean-avatar.py`). SFX picked by spectrum, not auditioned; BGM synthesized; Telugu ASR approximate; w10@3.5 s is a 0.1 s caption-page swap and 29 cuts open with a 0.07-0.37 s empty studio (rule 13 allows 0.35 s; judged, reported).
 - Old zip passwords are in git history (157e0c6, 4a6b5d1): change them or authorize a history rewrite.
 
 ## Waiting for the owner

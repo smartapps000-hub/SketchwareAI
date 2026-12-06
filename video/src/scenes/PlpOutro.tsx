@@ -17,7 +17,7 @@ import { C, F } from "../engine/tokens";
 import { clamp01, easeInOutCubic, easeOutExpo, lerp, springHz, drift } from "../engine/motion";
 import { Chitti, chittiIconPoint } from "../engine/Chitti";
 import { RefCaption } from "../engine/RefCaption";
-import { CinemaRig, GridLights, GroundShadow, Plane, camAtKeys, dofBlur, moveBlur, PERSPECTIVE, type CamKey } from "../engine/CinemaRig";
+import { CinemaRig, GridLights, GroundShadow, Plane, camAtKeys, dofBlur, moveBlur, moveBlurFn, PERSPECTIVE, type Cam, type CamKey } from "../engine/CinemaRig";
 import { CleanEmblem } from "./PlpExtras";
 
 const KUMKUMA = "#DF142A";
@@ -151,14 +151,16 @@ const Flag: React.FC<{ t: number; px: number; top: number; w: number; h: number;
     }
     return <polygon key={b} points={[...up, ...dn].join(" ")} fill={col} />;
   };
+  // cloth shading: fine slices (3.5 px) that overlap by a hair, so there is no banding; light and shadow stay weak so the official colours read true
   const shade: React.ReactNode[] = [];
-  for (let i = 0; i < N; i++) {
-    const u0 = i / N;
-    const u1 = (i + 1) / N;
+  const NS = 128;
+  for (let i = 0; i < NS; i++) {
+    const u0 = i / NS;
+    const u1 = Math.min(1, (i + 1.4) / NS);
     const s = slope((u0 + u1) / 2);
     const v = Math.max(-1, Math.min(1, s * 2.4));
     const pts = `${X(u0).toFixed(1)},${(top + dy(u0)).toFixed(1)} ${X(u1).toFixed(1)},${(top + dy(u1)).toFixed(1)} ${X(u1).toFixed(1)},${(top + h + dy(u1)).toFixed(1)} ${X(u0).toFixed(1)},${(top + h + dy(u0)).toFixed(1)}`;
-    shade.push(<polygon key={i} points={pts} fill={v > 0 ? "#000" : "#fff"} opacity={Math.abs(v) * (v > 0 ? 0.3 : 0.38)} />);
+    shade.push(<polygon key={i} points={pts} fill={v > 0 ? "#000" : "#fff"} opacity={Math.abs(v) * (v > 0 ? 0.2 : 0.12)} />);
   }
   const uc = 0.5;
   const cx = X(uc);
@@ -207,13 +209,18 @@ const CAM_A: CamKey[] = [
   { t: 2.9, x: 1040, y: 430, d: 90, rx: -1, ry: 1.5 },
   { t: 3.6, x: 1140, y: 440, d: 130, rx: -1, ry: 0 },
 ];
-const CAM_D: CamKey[] = [
-  { t: 3.0, x: 1700, y: 400, d: 400, rx: 7, ry: -12 },
-  { t: 3.55, x: 1680, y: 392, d: 440, rx: 6, ry: -10 },
-  { t: 4.0, x: 1400, y: 470, d: 200, rx: 3, ry: -6 },
-  { t: 4.62, x: 1030, y: 520, d: -35, rx: 0.4, ry: -1.4 },
-  { t: 5.4, x: 1030, y: 520, d: -35, rx: 0.4, ry: -1.4 },
-];
+// D/E: a slow drift in the flag shot, then ONE smoothstep pull-back (3.4 -> 4.75 s, peak about 750 px/s, no overshoot: a Hermite spline through
+// an intermediate key wound up the wrong way and read as a jerk), then rest. The pose never stops completely (breath on top in OutroS).
+const D0: Cam = { x: 1700, y: 400, d: 400, rx: 7, ry: -12, rz: 0 };
+const D1: Cam = { x: 1688, y: 396, d: 426, rx: 6.6, ry: -11.4, rz: 0 };
+const D2: Cam = { x: 1030, y: 520, d: -35, rx: 0.4, ry: -1.4, rz: 0 };
+const DT = { drift: 3.0, go: 3.4, end: 4.75 };
+const mixCam = (a: Cam, b: Cam, u: number): Cam => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), d: lerp(a.d, b.d, u), rx: lerp(a.rx, b.rx, u), ry: lerp(a.ry, b.ry, u), rz: 0 });
+const camD = (t: number): Cam => {
+  if (t <= DT.go) return mixCam(D0, D1, clamp01((t - DT.drift) / (DT.go - DT.drift)));
+  const u = clamp01((t - DT.go) / (DT.end - DT.go));
+  return mixCam(D1, D2, u * u * (3 - 2 * u));
+};
 
 /** where a world point (X, Y) on plane Z lands on the screen (rotation ignored: only used to put the grid target near the circle) */
 const project = (cam: { x: number; y: number; d: number }, X: number, Y: number, Z: number): [number, number] => {
@@ -235,12 +242,12 @@ export const OutroS: React.FC<{ t: number; p: OutroProps; pages: any[] }> = ({ t
   const speechEnd = p.speechEnd ?? 4.42;
   const CUT = hindAt - 0.12;                                // the picture leads the word by 0.12 s (J-cut)
   const afterCut = t >= CUT;
-  const cam = afterCut ? camAtKeys(CAM_D, t) : camAtKeys(CAM_A, t);
+  const cam = afterCut ? camD(t) : camAtKeys(CAM_A, t);
   // the camera never fully stops: a 1-2 px breath on every axis, on top of the settled pose
   const breath = (s: string, a: number) => drift(t, s, a);
   const cam2 = { ...cam, x: cam.x + breath("ox", 2.2), y: cam.y + breath("oy", 1.6), ry: cam.ry + breath("ory", 0.12), rx: cam.rx + breath("orx", 0.08) };
 
-  const mblur = Math.abs(t - CUT) < 0.02 ? 0 : moveBlur(afterCut ? CAM_D : CAM_A, t);
+  const mblur = Math.abs(t - CUT) < 0.02 ? 0 : afterCut ? moveBlurFn(camD, t) : moveBlur(CAM_A, t);
   // rack focus: crowd -> Chitti -> emblem -> flag -> everyone
   const focusZ = t < 0.9 ? Z_MID : t < 1.3 ? lerp(Z_MID, 0, easeInOutCubic((t - 0.9) / 0.4)) : !afterCut ? 0 : t < CUT + 0.5 ? Z_FLAG : t < CUT + 1.1 ? lerp(Z_FLAG, 0, easeInOutCubic((t - CUT - 0.5) / 0.6)) : 0;
   const K = 1.0;
@@ -267,24 +274,28 @@ export const OutroS: React.FC<{ t: number; p: OutroProps; pages: any[] }> = ({ t
 
   // --- hearts: from the viewers' phones to Chitti's raised icon (A -> B) ---------------------------------------------
   const [ix, iy] = chittiIconPoint(CH.x, CH.y, CH.w);
-  const hearts = [0, 2, 3, 5, 6, 1, 4].map((wi, i) => {
+  const hearts = [0, 2, 3, 5, 6, 1, 4].flatMap((wi, i) => {
     const m = MID[wi];
     const at = premaAt + 0.02 + i * 0.13;
     const dur = 0.95;
-    const u = (t - at) / dur;
-    if (u < 0 || u > 1) return null;
     const sx = m.x + (m.from < 0 ? 22 : -22);
     const sy = FEET_MID - m.h * 0.62;
-    const e = easeInOutCubic(u);
-    const hx = lerp(sx, ix, e) + Math.sin(u * 5 + i) * 14 * (1 - u);
-    const hy = lerp(sy, iy + 10, e) - Math.sin(u * Math.PI) * 120;
-    const a = Math.min(clamp01(u / 0.18), 1 - clamp01((u - 0.8) / 0.2));
     const col = i % 2 ? C.accentGold : KUMKUMA;
-    return (
-      <div key={i} style={{ position: "absolute", left: hx - 34, top: hy - 34, opacity: a * 0.9, transform: `scale(${0.7 + 0.3 * easeOutExpo(clamp01(u / 0.3))})` }}>
-        <HeartLight size={26} col={col} />
-      </div>
-    );
+    // the heart and three fading echoes behind it: a visible stream of light from the viewers to Chitti's raised icon
+    return [0, 1, 2, 3].map((k) => {
+      const u = (t - at) / dur - k * 0.05;
+      if (u < 0 || u > 1) return null;
+      const e = easeInOutCubic(u);
+      const hx = lerp(sx, ix, e) + Math.sin(u * 5 + i) * 14 * (1 - u);
+      const hy = lerp(sy, iy + 10, e) - Math.sin(u * Math.PI) * 120;
+      const a = Math.min(clamp01(u / 0.18), 1 - clamp01((u - 0.8) / 0.2)) * (k === 0 ? 0.95 : 0.38 / k);
+      const sc = (0.7 + 0.3 * easeOutExpo(clamp01(u / 0.3))) * (k === 0 ? 1 : 1 - 0.16 * k);
+      return (
+        <div key={`${i}-${k}`} style={{ position: "absolute", left: hx - 65, top: hy - 65, opacity: a, transform: `scale(${sc})` }}>
+          <HeartLight size={50} col={col} />
+        </div>
+      );
+    });
   });
   const crownGlow = (() => {
     let g = 0;
@@ -297,7 +308,7 @@ export const OutroS: React.FC<{ t: number; p: OutroProps; pages: any[] }> = ({ t
 
   // --- Chitti: nods on the thanks, turns to the circle, nods again --------------------------------------------------------
   const look = 7 * easeInOutCubic(clamp01((t - (brandAt - 0.18)) / 0.35)) * (1 - easeInOutCubic(clamp01((t - 3.5) / 0.5)));
-  const chittiIn = clamp01(t / 0.3);
+  const chittiIn = clamp01(t / 0.12);
   const cheers = [{ at: 0.2, amp: 0.5 }, { at: premaAt + 0.1, amp: 1 }, { at: brandAt + 0.04, amp: 1 }, { at: bharatAt + 0.62, amp: 1 }];
 
   // --- the circle -----------------------------------------------------------------------------------------------------------
@@ -323,7 +334,7 @@ export const OutroS: React.FC<{ t: number; p: OutroProps; pages: any[] }> = ({ t
   return (
     <AbsoluteFill style={{ background: C.canvas }}>
       <StudioCanvas t={t} focus={[{ x: 960, y: 540, r: 1250, strength: 1 }]} gridBoost={1.4} marks={{ sketch: 0, aitech: 0 }} watermark={false} />
-      <GridLights t={t} tx={gtx} ty={gty} go={brandAt - 0.04 - 0.6} dur={0.6} dwell={0.1} backDur={0.4} n={9} r={R_DOT} />
+      {afterCut ? null : <GridLights t={t} tx={gtx} ty={gty} go={brandAt - 0.04 - 0.6} dur={0.6} dwell={0.1} backDur={0.4} n={9} r={R_DOT} />}
 
       <CinemaRig cam={cam2} blur={mblur}>
         {/* far light: a warm rim glow high on the right (rear rim light) */}
@@ -355,7 +366,7 @@ export const OutroS: React.FC<{ t: number; p: OutroProps; pages: any[] }> = ({ t
               </defs>
               <rect x={POLE.x - 3} y={POLE.top - 12} width={7} height={POLE.feet - POLE.top + 12} rx={3.5} fill="url(#pole)" />
               <circle cx={POLE.x + 0.5} cy={POLE.top - 18} r={9} fill="url(#finial)" />
-              <Flag t={t} px={POLE.x - 3} top={POLE.top + 20} w={POLE.w} h={POLE.h} amp={flagAmp} />
+              <Flag t={t} px={POLE.x - 3} top={POLE.top - 8} w={POLE.w} h={POLE.h} amp={flagAmp} />
             </svg>
           </Plane>
         ) : null}
@@ -422,7 +433,7 @@ export const OutroS: React.FC<{ t: number; p: OutroProps; pages: any[] }> = ({ t
 
       {/* the tricolour light: saffron from above left, green from below right, a white bloom between; never a flat band */}
       {wash > 0 ? (
-        <AbsoluteFill style={{ opacity: wash, pointerEvents: "none", background: "radial-gradient(ellipse 70% 55% at 8% 0%, rgba(255,153,51,0.30), rgba(255,153,51,0) 70%), radial-gradient(ellipse 70% 55% at 96% 102%, rgba(19,136,8,0.26), rgba(19,136,8,0) 70%), radial-gradient(ellipse 45% 45% at 62% 46%, rgba(255,255,255,0.35), rgba(255,255,255,0) 75%)" }} />
+        <AbsoluteFill style={{ opacity: wash, pointerEvents: "none", background: "radial-gradient(ellipse 70% 55% at 8% 0%, rgba(255,153,51,0.30), rgba(255,153,51,0) 70%), radial-gradient(ellipse 70% 55% at 96% 102%, rgba(19,136,8,0.26), rgba(19,136,8,0) 70%), radial-gradient(ellipse 45% 45% at 50% 50%, rgba(255,255,255,0.12), rgba(255,255,255,0) 75%)" }} />
       ) : null}
       {/* soft vignette keeps the eye in the centre */}
       <AbsoluteFill style={{ pointerEvents: "none", background: "radial-gradient(ellipse 80% 76% at 50% 50%, rgba(229,229,234,0) 62%, rgba(229,229,234,0.55) 100%)" }} />

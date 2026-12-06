@@ -582,9 +582,11 @@ const AppS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
       ))}
       {cal ? <CalZoom t={t} x={cal.x ?? (flip ? 170 : 1120)} y={cal.y ?? 338} w={cal.w ?? 520} image={cal.image} regions={cal.regions} accent={cal.accent} appearAt={0.2} /> : null}
       {(p.cards ?? []).map((c: any, i: number) => {
-        const vis = t >= c.at && t < c.to + 0.6;
+        const nextAt = (p.cards ?? [])[i + 1]?.at;                         // the next card replaces this one at once (its taller text showed under the new card)
+        const endT = nextAt !== undefined ? Math.min(c.to + 0.6, nextAt) : c.to + 0.6;
+        const vis = t >= c.at && t < endT;
         if (!vis) return null;
-        const out = clamp01((c.to + 0.6 - t) / 0.3);
+        const out = clamp01((endT - t) / (nextAt !== undefined ? 0.1 : 0.3));
         return (
           <Pop key={i} t={t} at={c.at} style={{ position: "absolute", left: colX, top: 560, opacity: out }}>
             <div style={{ width: 800, borderRadius: 30, background: "#fff", boxShadow: SHADOW, padding: "26px 40px", border: "1px solid rgba(17,17,20,0.06)" }}>
