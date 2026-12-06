@@ -145,8 +145,8 @@ const PwCard: React.FC<{ y: number; part: string; file: string; pw: string }> = 
 );
 const Password: React.FC = () => (
   <>
-    <PwCard y={150} part="PART 1 · JAN – JUN" file="AiTechApp_2027_Calendars_Jan-Jun_PLP.zip" pw="AiTechApp2027" />
-    <PwCard y={470} part="PART 2 · JUL – DEC" file="AiTechApp_2027_Calendars_Jul-Dec_PLP.zip" pw="AiTechApp2027Jul" />
+    <PwCard y={150} part="PART 1 · JAN – JUN" file="AiTechApp_2027_Calendars_Jan-Jun_PLP.zip" pw="· · · · · · · · ·" />
+    <PwCard y={470} part="PART 2 · JUL – DEC" file="AiTechApp_2027_Calendars_Jul-Dec_PLP.zip" pw="· · · · · · · · ·" />
     <div style={{ position: "absolute", left: 0, right: 0, top: 820, display: "flex", justifyContent: "center" }}>
       <RefCaption lines={[W(["Ee", ["password", true], "note", "chesukondi"], 0.2, 0.25)]} t={2.6} size={80} align="center" />
     </div>

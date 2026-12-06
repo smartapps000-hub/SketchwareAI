@@ -13,6 +13,29 @@ import { BRAND, LINES } from "../data/videoData";
 
 export type Focus = { x: number; y: number; r: number; strength?: number };
 
+/** The one living grid point (owner, 6 Dec 2026): a single crosshair in Kumkuma #DF142A / Pasupu #FFC247 that glides from scene to
+ *  scene (centre first, then to the side that frames the content); every other node stays neutral grey. x, y in canvas px. */
+export type LivePoint = { x: number; y: number; k: number; hue: number };
+export const LivePointContext = createContext<LivePoint | null>(null);
+
+const LiveCross: React.FC<{ p: LivePoint; t: number; gx: number; gy: number }> = ({ p, t, gx, gy }) => {
+  // snap to the 56 px lattice of the dots (which drift by gx, gy)
+  const x = -28 + gx + 56 * Math.round((p.x + 28 - gx) / 56);
+  const y = -28 + gy + 56 * Math.round((p.y + 28 - gy) / 56);
+  const pulse = 0.5 + 0.5 * Math.sin(t * 3.1);
+  const mixc = (a: number[], b: number[], u: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * u)).join(",")})`;
+  const arm = mixc([0xdf, 0x14, 0x2a], [0xff, 0x79, 0x00], 0.25 + 0.5 * p.hue);        // Kumkuma -> orange
+  const core = mixc([0xff, 0xc2, 0x47], [0xfa, 0xcc, 0x15], p.hue);                      // Pasupu
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0, opacity: p.k, pointerEvents: "none", overflow: "visible" }}>
+      <circle cx={x} cy={y} r={26 + 8 * pulse} fill={core} opacity={0.16 + 0.1 * pulse} />
+      <circle cx={x} cy={y} r={15 + 5 * pulse} fill="none" stroke={arm} strokeWidth={2} opacity={0.55 - 0.25 * pulse} />
+      <path d={`M${x - 24} ${y} H${x + 24} M${x} ${y - 24} V${y + 24}`} stroke={arm} strokeWidth={4.5} strokeLinecap="round" />
+      <circle cx={x} cy={y} r={5.5} fill={core} stroke={arm} strokeWidth={1.5} />
+    </svg>
+  );
+};
+
 /** "logos": the real launcher tile and the full-colour emblem; "mono": both in the theme's orange. */
 export type CornerStyle = "logos" | "mono";
 export const CornerStyleContext = createContext<CornerStyle>("logos");
@@ -132,6 +155,7 @@ export const StudioCanvas: React.FC<{
 }> = ({ t, focus, grain = true, marks = {}, watermark = true, dim = 0, gridBoost = 1 }) => {
   const gx = drift(t, "grid-x", 3);
   const gy = drift(t, "grid-y", 3);
+  const live = useContext(LivePointContext);
   const maskStops = focus
     .map(
       (f) =>
@@ -159,7 +183,7 @@ export const StudioCanvas: React.FC<{
                 <circle cx="28" cy="28" r={2.1 * Math.min(1.4, gridBoost)} fill={C.ink} opacity={Math.min(0.5, 0.2 * gridBoost)} />
               </pattern>
               <pattern id="cross" width="224" height="224" patternUnits="userSpaceOnUse">
-                <path d="M28 18 V38 M18 28 H38" stroke={C.ink} strokeWidth={2 * Math.min(1.3, gridBoost)} opacity={Math.min(0.7, 0.32 * gridBoost)} />
+                <path d="M28 18 V38 M18 28 H38" stroke={live ? "#8E8E93" : C.ink} strokeWidth={2 * Math.min(1.3, gridBoost)} opacity={live ? 0.3 : Math.min(0.7, 0.32 * gridBoost)} />
               </pattern>
             </defs>
             <rect width="100%" height="100%" fill="url(#dots)" />
@@ -167,6 +191,7 @@ export const StudioCanvas: React.FC<{
           </svg>
         </AbsoluteFill>
       ) : null}
+      {live ? <LiveCross p={live} t={t} gx={gx} gy={gy} /> : null}
       {/* vignette ~18% */}
       <AbsoluteFill
         style={{

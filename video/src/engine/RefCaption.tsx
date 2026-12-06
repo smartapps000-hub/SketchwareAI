@@ -18,16 +18,17 @@ const mix = (p: number) => {
   return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * p)).join(",")})`;
 };
 
-export const RefCaption: React.FC<{ lines: RefLine[]; t: number; size?: number; align?: "left" | "center"; gap?: number }> = ({
+export const RefCaption: React.FC<{ lines: RefLine[]; t: number; size?: number; align?: "left" | "center"; gap?: number; lineH?: number }> = ({
   lines,
   t,
   size = 96,
   align = "left",
   gap = 6,
+  lineH = 1.18,
 }) => (
   <div style={{ display: "flex", flexDirection: "column", alignItems: align === "left" ? "flex-start" : "center", gap }}>
     {lines.map((line, li) => (
-      <div key={li} style={{ display: "flex", alignItems: "baseline", whiteSpace: "pre", height: size * 1.18 }}>
+      <div key={li} style={{ display: "flex", alignItems: "baseline", whiteSpace: "pre", height: size * lineH }}>
         {line.words.map((w, wi) => {
           const p = progress(t, w.at);
           const seen = t >= w.at ? Math.min(1, (t - w.at) / 0.06) : 0; // 3.6 frames to appear

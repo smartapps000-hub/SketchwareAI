@@ -15,7 +15,9 @@ export const MONTH_NAMES = ["January", "February", "March", "April", "May", "Jun
 
 export type ScreenName =
   | "canvas" | "menu" | "picker" | "picker2" | "dialog" | "projects" | "savemenu" | "export" | "layers"
-  | "zip" | "zipmenu" | "zippw" | "zipdone";
+  | "zip" | "zipmenu" | "zippw" | "zipdone"
+  | "r01" | "r02" | "r03" | "r03c" | "r04" | "r05" | "r06";   // r*: the owner's real phone screenshots (public/assets/tutorial/ui/sNN.png)
+export const REAL_FILE: Record<string, string> = { r01: "s01", r02: "s02", r03: "s03", r03c: "s03c", r04: "s04", r05: "s05", r06: "s06" };
 export type ScreenKey = { t: number; name: ScreenName };
 export type CursorSpec = { t: number; to: string; tap?: boolean };
 export type Highlight = { t0: number; t1: number; to: string; w?: number; h?: number };
@@ -29,7 +31,24 @@ export type AppSpec = {
   checked?: Array<{ t: number; rows: number[] }>; // picker2 rows that get ticked
   addedAt?: number; // the opened project shows in "my projects" from this time
   typed?: Array<{ t: number; n: number }>; // password dots
+  cam?: Array<{ t: number; cx: number; cy: number; s: number }>; // camera on the 360 x 800 screen (centre + scale), eased between keys
+  toast?: { t: number; text: string }; // "Saved to Gallery" style toast at the bottom of the screen
 };
+
+export const camAt = (cam: AppSpec["cam"], t: number): { cx: number; cy: number; s: number } => {
+  if (!cam || !cam.length || t <= cam[0].t) return cam && cam.length ? { cx: cam[0].cx, cy: cam[0].cy, s: cam[0].s } : { cx: 180, cy: 400, s: 1 };
+  for (let i = 1; i < cam.length; i++) {
+    if (t < cam[i].t) {
+      const a = cam[i - 1];
+      const b = cam[i];
+      const u = easeInOut(clamp01((t - a.t) / Math.max(0.05, b.t - a.t)));
+      return { cx: a.cx + (b.cx - a.cx) * u, cy: a.cy + (b.cy - a.cy) * u, s: a.s + (b.s - a.s) * u };
+    }
+  }
+  const z = cam[cam.length - 1];
+  return { cx: z.cx, cy: z.cy, s: z.s };
+};
+const easeInOut = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
 // anchors in the 360 x 800 screen: [x, y]
 const rowY = (i: number) => 190 + 54.5 * i;
@@ -44,7 +63,14 @@ export const ANCHOR: Record<string, [number, number]> = {
   "l.0": [100, 172], "l.1": [100, 248], "l.2": [100, 324], "l.3": [100, 400], "l.4": [100, 476], "l.5": [100, 552], "l.lock": [140, 248], "l.edit": [176, 248],
   "z.zip": [180, 305], "z.extract": [150, 328], "z.ok": [276, 464], "z.field": [180, 411],
 };
-const anchorOf = (name: string): [number, number] => ANCHOR[name] ?? [180, 400];
+/** "name" from the table, or "@x,y" = an explicit point in the 360 x 800 screen (used with the real screenshots). */
+export const anchorOf = (name: string): [number, number] => {
+  if (name.startsWith("@")) {
+    const [x, y] = name.slice(1).split(",").map(Number);
+    return [x, y];
+  }
+  return ANCHOR[name] ?? [180, 400];
+};
 
 const BAR = "#232326";
 const BG = "#151517";
@@ -107,7 +133,7 @@ const Canvas: React.FC<{ image: number }> = ({ image }) => (
     </div>
     <div style={{ position: "absolute", left: 0, top: 580, width: 360, height: 96, background: BAR }} />
     <div style={{ position: "absolute", left: 18, top: 592, width: 44, height: 44 }}><Icon d={I.folder} size={44} color="#EDEDED" fill="#EDEDED" /></div>
-    <Txt x={6} y={646} size={14} color={TXT}>my projects</Txt>
+    <Txt x={14} y={646} size={14} color={TXT}>my projects</Txt>
     {[0, 1, 2].map((i) => (
       <div key={i} style={{ position: "absolute", left: 96 + i * 82, top: 592, width: 76, height: 64, background: "#fff", overflow: "hidden", border: "2px solid #333" }}>
         <Img src={staticFile(MONTH_FILES[i])} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
@@ -144,6 +170,8 @@ const SaveMenu: React.FC<{ since: number; t: number }> = ({ since, t }) => (
   </Overlay>
 );
 
+/** a file name that has to fit the picker's width keeps its end (Jan-Jun / Jul-Dec tells the two folders apart): the middle becomes an ellipsis, like Android's own pickers */
+const fit = (n: string, max: number) => (n.length <= max ? n : `${n.slice(0, Math.ceil((max - 1) / 2))}…${n.slice(n.length - Math.floor((max - 1) / 2))}`);
 const FILES = [0, 1, 2, 3, 4, 5].map((i) => `AiTechApp_2027_${String(i + 1).padStart(2, "0")}_${MONTH_NAMES[i]}.plp`);
 const Picker: React.FC<{ since: number; t: number; inside: boolean; ticks: number[] }> = ({ since, t, inside, ticks }) => (
   <Overlay since={since} t={t}>
@@ -151,7 +179,7 @@ const Picker: React.FC<{ since: number; t: number; inside: boolean; ticks: numbe
       <div style={{ position: "absolute", left: 0, top: 0, width: "100%", height: 52, background: "#2B2B2E" }} />
       <Txt x={18} y={14} size={17} weight={600} color="#fff">Open PixelLab project</Txt>
       <div style={{ position: "absolute", left: 14, top: 62, width: 26, height: 26 }}><Icon d={I.up} size={22} color="#6B6B70" /></div>
-      <Txt x={48} y={66} size={15} color="#1C1C1E">{inside ? "/Download/AiTechApp_2027_Calendars_Jan-Jun_PLP" : "/storage/emulated/0/Download"}</Txt>
+      <Txt x={48} y={66} size={15} color="#1C1C1E">{inside ? fit("/Download/AiTechApp_2027_Calendars_Jan-Jun_PLP", 32) : "/storage/emulated/0/Download"}</Txt>
       <div style={{ position: "absolute", left: 0, top: 96, width: "100%", height: 1, background: "#D8D8DC" }} />
       {(inside ? FILES : ["Telegram", "patches", "AiTechApp_2027_Calendars_Jan-Jun_PLP", "AiTechApp_2027_Calendars_Jul-Dec_PLP"]).map((n, i) => {
         const y = rowY(i) - 56 - 16;
@@ -162,7 +190,7 @@ const Picker: React.FC<{ since: number; t: number; inside: boolean; ticks: numbe
             <div style={{ position: "absolute", left: 16, top: y - 6, width: 24, height: 24 }}>
               <Icon d={I.folder} size={24} color={inside ? "#2B7BE4" : "#8E8E93"} fill={inside ? "#2B7BE4" : "#C8C8CC"} stroke={1} />
             </div>
-            <Txt x={52} y={y - 4} size={inside ? 14 : 15} color="#1C1C1E">{n}</Txt>
+            <Txt x={52} y={y - 4} size={inside ? 14 : 15} color="#1C1C1E">{fit(n, 29)}</Txt>
           </div>
         );
       })}
@@ -310,6 +338,22 @@ const Zip: React.FC<{ screen: ScreenName; since: number; t: number; dots: number
   </>
 );
 
+// ---- real screenshots -------------------------------------------------------------------------------------------------
+const RealShot: React.FC<{ name: string; opacity?: number }> = ({ name, opacity = 1 }) => (
+  <Img src={staticFile(`assets/tutorial/ui/${REAL_FILE[name]}.png`)} style={{ position: "absolute", left: 0, top: 0, width: 360, height: 800, opacity }} />
+);
+const Toast: React.FC<{ since: number; t: number; text: string }> = ({ since, t, text }) => {
+  const dt = t - since;
+  if (dt < 0 || dt > 2.8) return null;
+  const e = clamp01(dt / 0.2) * clamp01((2.8 - dt) / 0.3);
+  return (
+    <div style={{ position: "absolute", left: 22, top: 668 + (1 - easeOutExpo(clamp01(dt / 0.25))) * 24, width: 316, height: 46, borderRadius: 23, background: "rgba(36,36,40,0.96)", opacity: e, display: "flex", alignItems: "center", justifyContent: "center", gap: 10, boxShadow: "0 6px 16px rgba(0,0,0,0.5)" }}>
+      <div style={{ width: 22, height: 22, borderRadius: 11, background: C.green, color: "#fff", fontSize: 15, fontWeight: 800, display: "grid", placeItems: "center", fontFamily: F.body }}>&#10003;</div>
+      <span style={{ fontFamily: F.ui, fontWeight: 600, fontSize: 15, color: "#fff" }}>{text}</span>
+    </div>
+  );
+};
+
 // ---- the phone with its screens, cursor and highlight rings ------------------------------------------------------------
 const lastBefore = <T extends { t: number }>(arr: T[] | undefined, t: number): T | undefined => {
   let r: T | undefined;
@@ -323,23 +367,39 @@ export const AppPhone: React.FC<{ t: number; x: number; y: number; h: number; sp
   const left = x - w / 2;
   const top = y - h / 2;
   const cur = lastBefore(spec.screens, t) ?? { t: 0, name: "canvas" as ScreenName };
+  const prev = (() => {
+    let r: ScreenKey | undefined;
+    for (const sc of spec.screens) if (sc.t < cur.t) r = sc;
+    return r;
+  })();
   const name = cur.name;
+  const isReal = name.startsWith("r0");
   const isZip = name.startsWith("zip");
   const dim = lastBefore(spec.exportDim, t)?.v ?? "normal";
   const checked = lastBefore(spec.checked, t)?.rows ?? [];
   const dots = lastBefore(spec.typed, t)?.n ?? 0;
   const layerHl = (spec.layerHl ?? []).find((l) => t >= l.t0 && t < l.t1)?.row ?? -1;
   const projAdded = spec.addedAt !== undefined && t >= spec.addedAt;
+  const cam = camAt(spec.cam, t);
+  const camT = `translate(${180 - cam.cx * cam.s}px, ${400 - cam.cy * cam.s}px) scale(${cam.s})`;
   const keys: CursorKey[] = (spec.cursor ?? []).map((c) => {
     const [ax, ay] = anchorOf(c.to);
-    return { t: c.t, x: left + ax * k, y: top + ay * k, tap: c.tap };
+    const cm = camAt(spec.cam, c.t);
+    return { t: c.t, x: left + (180 + (ax - cm.cx) * cm.s) * k, y: top + (400 + (ay - cm.cy) * cm.s) * k, tap: c.tap };
   });
   const dialogName = "AiTechApp_2027_March_Pr...";
+  const fade = clamp01((t - cur.t) / 0.18);
   return (
     <>
       <ThinPhone x={x} y={y} h={h}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 360, height: 800, transform: `scale(${k})`, transformOrigin: "0 0" }}>
-          {isZip ? (
+         <div style={{ position: "absolute", left: 0, top: 0, width: 360, height: 800, transform: camT, transformOrigin: "0 0" }}>
+          {isReal ? (
+            <>
+              {prev && prev.name.startsWith("r0") && fade < 1 ? <RealShot name={prev.name} /> : null}
+              <RealShot name={name} opacity={prev && prev.name.startsWith("r0") ? fade : 1} />
+            </>
+          ) : isZip ? (
             <Zip screen={name} since={cur.t} t={t} dots={dots} />
           ) : (
             <>
@@ -361,9 +421,11 @@ export const AppPhone: React.FC<{ t: number; x: number; y: number; h: number; sp
             const pulse = 0.5 + 0.5 * Math.sin((t - hl.t0) * 7);
             const e = clamp01((t - hl.t0) / 0.15) * clamp01((hl.t1 - t) / 0.15);
             return (
-              <div key={i} style={{ position: "absolute", left: ax - ww / 2, top: ay - hh / 2, width: ww, height: hh, borderRadius: 10, border: `3px solid ${C.accent}`, boxShadow: `0 0 ${10 + 10 * pulse}px rgba(255,121,0,${0.5 + 0.3 * pulse})`, opacity: e }} />
+              <div key={i} style={{ position: "absolute", left: ax - ww / 2, top: ay - hh / 2, width: ww, height: hh, borderRadius: 10, border: `${3 / Math.max(1, cam.s * 0.7)}px solid ${C.accent}`, boxShadow: `0 0 ${10 + 10 * pulse}px rgba(255,121,0,${0.5 + 0.3 * pulse})`, opacity: e }} />
             );
           })}
+         </div>
+         {spec.toast ? <Toast since={spec.toast.t} t={t} text={spec.toast.text} /> : null}
         </div>
       </ThinPhone>
       <Cursor keys={keys} t={t} scale={1.0} />

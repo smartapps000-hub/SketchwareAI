@@ -50,9 +50,10 @@ export const LogoGlide: React.FC<{
   const ph = seed * 2.1;
   // parallax drift: slow, a few px, different per depth, starts once the glide has mostly landed
   const live = clamp01((dt - 0.5) / 0.6);
-  x += live * 7 * depth * Math.sin(t * 0.9 + ph);
-  y += live * 9 * depth * Math.cos(t * 0.7 + ph * 1.3);
-  const rot = live * 1.3 * Math.sin(t * 0.55 + ph);
+  // wave-floating (owner, 6 Dec 2026): a slow two-harmonic wave, a few more px than before, so a logo never sits dead still
+  x += live * depth * (11 * Math.sin(t * 0.9 + ph) + 4 * Math.sin(t * 1.9 + ph * 0.7));
+  y += live * depth * (14 * Math.cos(t * 0.7 + ph * 1.3) + 5 * Math.sin(t * 1.5 + ph));
+  const rot = live * 1.9 * Math.sin(t * 0.55 + ph);
   let scale = 1 + live * 0.012 * Math.sin(t * 1.1 + ph);
   let opacity = clamp01(dt / 0.16);
   let blur = 10 * (1 - clamp01(dt / 0.2));
@@ -128,7 +129,7 @@ export const DashedArrow: React.FC<{
   const d = `M ${a[0]} ${a[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${b[0]} ${b[1]}`;
   const len = 1400; // upper bound of the path length: the mask uses pathLength so the reveal is exact
   return (
-    <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: fade, pointerEvents: "none" }}>
+    <svg width={1920} height={1080} data-gate-arrow style={{ position: "absolute", left: 0, top: 0, overflow: "visible", opacity: fade, pointerEvents: "none" }}>
       <defs>
         <mask id={id} maskUnits="userSpaceOnUse" x={0} y={0} width={1920} height={1080}>
           <path d={d} fill="none" stroke="#fff" strokeWidth={width + 12} strokeLinecap="round" pathLength={len} strokeDasharray={len} strokeDashoffset={len * (1 - p)} />
@@ -196,7 +197,7 @@ export const Cursor: React.FC<{ keys: CursorKey[]; t: number; scale?: number }> 
         );
       })}
       <div style={{ position: "absolute", left: c.x, top: c.y, opacity: appear, transform: `scale(${c.press * scale})`, transformOrigin: "4px 3px", filter: "drop-shadow(0 4px 6px rgba(17,17,20,0.35))" }}>
-        <svg width={44} height={56} viewBox="0 0 44 56">
+        <svg width={44} height={56} viewBox="0 0 44 56" data-gate-skip>
           <path d="M4 3 L4 40 L13 31.5 L19.5 46 L26 43 L19.6 29 L32 28.4 Z" fill="#FFFFFF" stroke={C.ink} strokeWidth={3} strokeLinejoin="round" />
         </svg>
       </div>

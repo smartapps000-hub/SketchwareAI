@@ -186,3 +186,34 @@ review stills), `out/` (renders, ignored). Private sources repository: `sources/
 - **Arrows:** dashed curved path (stroke-dasharray 3 / 16, round caps, 4 px ink), reveal over 0.7 s with an ease-in-out, arrowhead on the path tangent, SFX tick at onset and settle.
 - **Colour:** mood = canvas; focal = one `#FF7900` -> `#FFC247` per beat; grouping = one colour per group; `#16A34A` = confirmation only.
 - **Passwords:** split halves synced to the spoken cues, then the joined password.
+
+## 12. Pre-Render Visual & Audio Defect Gate (owner, 6 Dec 2026; rules 11-20 in the design-skill SKILL.md)
+
+Run in this order before every full render (they need the built bundle: `npx remotion bundle src/index.ts --out-dir=/tmp/plp-bundle`, and the scratch Python with numpy / opencv / soundfile):
+
+| Check | Tool | Pass |
+|---|---|---|
+| Text collisions, text outside 1920 x 1080, `COVER` (caption under a picture, arrow through a caption, measured on the revealed part of the stroke), `CLIPPED` (a word cut sideways by a screen edge; boxes are clip-aware) | `scripts/plp-gate.py` (`GateProbe` posts the real ink rectangles of every visible text node; line boxes are cut to 72 % so tight lines are not flagged) | none, > 8 % overlap of the smaller box counts |
+| Blank / lone-word frames | same script: text boxes + pictures + shadowed cards >= 2 at 0.35 s and later (no exemption: the intro shows wordmark and logo by 0.3 s) | none |
+| Frozen holds | same script compares every sample with the one 5 s earlier on blurred 96 x 54 frames (`SAMEAS`: mean difference < 1 level and < 1 % of the cells moved; the slow grid drift is not life); after the render `ffmpeg -i master.mp4 -vf freezedetect=n=-50dB:d=3 -an -f null -` | none (3 s on the real video) |
+| Loudness, clicks, silences | `scripts/plp-audio-gate.py PLAN MASTER.wav` | -14 +-0.5 LUFS, true peak <= -1, 0 clicks at the voice splices (step < 6 x local p95), no window < -58 dB of 0.25 s, every voice cut in the source's own silence (`CUT`, envelope 27 dB under speech), no gap between voice pieces over 0.6 s outside the intro, no 4 s without a sound effect, bed 2-5 %, report not older than the plan |
+| Ending | last voice piece = the owner's clip, 100 %; picture holds 0.85 s; nothing after | measured in `plp_plan.json` marks + waveform |
+| Real screens | every `AppS` screen name in `plpTimeline.json` is `r01-r06` (real) except the listed coded ones (picker, menu, dialog, projects, ZArchiver list) | the reply names the coded screens |
+| Secrets | `git grep` for each full zip password (listed only in the private `links.md`) and `git grep -n -i epidemic` return nothing in tracked files; passwords live in the private `links.md` and the chat (an old board file held them until 6 Dec 2026 and earlier commits of this branch still show them: tell the owner) | 0 hits |
+| Review | contact sheets of every changed scene (`$S/sheet.py`), then a separate Opus 5.5 audit of plan, stills, gate logs and audio report | no open finding |
+
+Camera and layer-zoom model (real screens): 360 x 800 phone space, `cam` keys `{t, cx, cy, s}`, anchors `"@x,y"`; keep every zoom inside the frame of the widest thing on the coded screen (the file picker is 316 of 360 px: `s <= 1.12`; other screens `s <= 1.6`) so no label is cut (gate `CLIPPED`), move the camera 0.5-0.8 s before the cursor arrives, never zoom into a black band (check the status-bar crop). Calendar layer zoom (`CalZoom`): region -> zoom in (0.5 s) -> orange box + label pill -> slow 5 % creep while held -> zoom out; the label pill sits above the panel, titles on one line (56 px when longer than 22 characters).
+Scene opening rule in `plp-build.py`: first anchors at 0.05-0.2 s (cards `a0 = 0.05`, chips at the word onset minus 0.05, password cards `lead = first word - 0.04`); long voice-only scenes (likes, commercial) carry looping objects and a Chitti cameo.
+
+## 13. The closing: meaning first (owner, 6 Dec 2026; rule 22 in the design-skill SKILL.md)
+
+- Replaces the old poster closing (giant Blacklist "JAI HIND, JAI BHARAT" with a tricolour fill): nothing about it may come back (no giant type, Bodoni slogan, ribbons, gold texture, white flash, shake).
+- Picture first: five beats on one continuous camera path (`CAM_A` for A-C, a motivated cut at `hindAt - 0.12` s, `CAM_D` for D-E), all in `src/scenes/PlpOutro.tsx` on `src/engine/CinemaRig.tsx` (perspective 1200 px, planes Z -300 back crowd, -120 arrivals, -60 flag, 0 Chitti + identity, +20 hearts, +120 soft foreground; the camera has 1-2 px of breath on every axis, never a dead stop).
+- Timing (scene seconds, from the owner's clip): Mee 0.12, andari 0.48, premabhimanaltho 0.84, mee 2.04, AiTechApp 2.52, Jai Hind 3.16, Jai Bharat 3.90, speech end 4.42, scene end 5.33 (0.91 s of settle). The identity returns at 4.2-4.55 s and the picture rests until the end.
+- Grid: lit dots are circles of the canvas dot radius (`2.1 x min(1.4, gridBoost)`) at the lattice nodes (`-28 + drift + 56 k`); horizontal arms Kumkuma #DF142A, vertical arms Pasupu #FFC247; nine nodes per arm travel in 0.6 s and arrive together on the node under the circle; they return along the same paths in 0.4 s, finishing before the flag cut.
+- Light: a 45-degree soft key from the upper left (silhouette gradients, cast shadows fall right), a warm rear rim (gold edge strokes + a glow plane far behind), a neutral fill; three grounding shadows under every body (contact, directional, ambient); the floor pool and the circle's glow answer the brand frame.
+- Tests (all three, on contact sheets of 12 frames): mute, textless (`textless` prop), full picture + sound. Gate: `BUNDLE=... plp-gate.py outro --every 0.4`.
+- People are neutral silhouettes (varied heights and hair, scarf bands in the studio colours); the flag is drawn in code to the official proportions. Not built, and told to the owner: real photographed flag footage and real crowd footage (none was supplied), a salute (the mascot artwork has no arm to move).
+
+## 14. Dense gate (owner's gate rules, 6 Dec 2026; rule 24 in the design-skill SKILL.md)
+Run `plp-gate.py --every 0.7` once on the final bundle after the five-second gate: menu zoom must keep the whole panel inside the phone screen, arrow tips stop at the target edge plus a gap, measured pills re-measure on resize. One transitional frame right after a page swap is judged and reported, not exempted.

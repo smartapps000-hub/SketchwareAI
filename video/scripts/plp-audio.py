@@ -8,12 +8,14 @@ Voices (owner's rulings, 5 Dec 2026): natural, no robotic filtering.
   his recording  : high-pass 60 Hz + a light afftdn (nr 9, nf -55, tn 1) only; no EQ, gate, pitch or de-reverb.
   AI Studio voice: left as it is (50 Hz high-pass for DC only).
   each voice matched to -16 LUFS on the pieces actually used, then his x1.04 (+3..5 %) and the AI x0.975 (-2..3 %).
-  pieces are cut with 14 ms equal-power crossfades centred on each joint; a shared room tone (-62 dBFS) sits under the
+  pieces are cut with 60 ms equal-power crossfades centred on each joint; a shared room tone (-62 dBFS) sits under the
   speech so the switch between the two voices never turns into a gate.
-Intro        : the channel intro's own audio, limited (its decoded peak is above 0 dBFS).
-Jai Hind     : the owner's own recording (teaser_v218_jaihind.wav), last, level-matched to the voices.
-BGM          : synthesised ambient pad (no copyright issue), peak never above 5 %, 2-3 % under speech, "breathes"
-               (<= 4.5 %) only in gaps, silent under the intro and the sting, low-pass outro.
+Intro        : coded (no intro clip audio since 6 Dec 2026: the old clip carried a jarring beat at 0:11-0:15).
+Closing      : the owner's own recording (teaser_v218_jaihind.wav, 0.30-4.78 s = "Mee andari premabhimanaltho mee AiTechApp, Jai Hind,
+               Jai Bharat!"), played in full, last, level-matched to the voices, ducking the bed like the other voices.
+BGM          : synthesised ambient pad + soft plucks (no copyright issue), continuous from the first second to the last (fade-out over
+               the closing hold); peak never above 5 %, 2-3 % under speech, 4.5 % in gaps; the stem is soft-compressed and carries mid/high
+               content (plucks to 5 kHz) so it is still audible on a phone speaker at those peak caps.
 SFX          : picked from the private library by name (see SFX table), each placed at or after its visual onset.
 Master       : -14 LUFS integrated, true peak <= -1 dBTP (measured with ffmpeg ebur128 at the end).
 
@@ -27,7 +29,6 @@ from scipy import signal
 
 SR = 48000
 LIB = "/home/user/video-sources/sources/sfx/master-sfx-library"
-INTRO_SRC = "/home/user/video-sources/sources/videos/intro_video.mp4"
 JAIHIND = "/home/user/video-sources/sources/raw/voice/teaser_v218_jaihind.wav"
 
 # name -> (library file, max seconds, fade-out ms, gain trim dB).  Chosen by spectral analysis (sfxscan.py): the sounds were
@@ -154,11 +155,31 @@ def synth_bgm(total_s, rng):
                 s *= env * lfo * (0.9 if k == 0 else 0.55)
                 L[a:b] += s * (1 - pan)
                 R[a:b] += s * pan
-    # soft bells: pentatonic notes of the current chord, an octave up, every 1.5 s (jittered)
-    for ti in np.arange(1.0, total_s, 1.5):
+    # plucked arpeggio (96 bpm quarter notes, chord tones one and two octaves up) + sparse bells: the mid / high content that a phone speaker
+    # can actually reproduce (the pad alone sits below 700 Hz and vanished on phones)
+    step = 0.625
+    k = 0
+    for ti in np.arange(0.6, total_s, step):
+        ci = int(ti // CH) % 4
+        notes = chords[ci]
+        mn = notes[[1, 2, 3, 4, 3, 2][k % 6]] + (12 if k % 4 != 3 else 24)
+        k += 1
+        f0 = mid(mn)
+        a = int(ti * SR)
+        m = int(0.9 * SR)
+        if a + m > n:
+            break
+        tt = np.arange(m) / SR
+        s = (np.sin(2 * np.pi * f0 * tt) + 0.45 * np.sin(2 * np.pi * 2 * f0 * tt) + 0.2 * np.sin(2 * np.pi * 3 * f0 * tt)) * np.exp(-tt / 0.22)
+        s[: int(0.003 * SR)] *= np.linspace(0, 1, int(0.003 * SR))
+        pan = 0.3 + 0.4 * ((k * 0.37) % 1.0)
+        amp = 0.30 if k % 2 == 0 else 0.20
+        L[a:a + m] += amp * s * (1 - pan) * 2
+        R[a:a + m] += amp * s * pan * 2
+    for ti in np.arange(1.0, total_s, 2.5):
         ti += rng.uniform(-0.12, 0.12)
         ci = int(ti // CH) % 4
-        mn = chords[ci][int(rng.integers(1, 5))] + 12
+        mn = chords[ci][int(rng.integers(1, 5))] + 24
         f0 = mid(mn)
         a = int(ti * SR)
         m = int(1.6 * SR)
@@ -168,10 +189,10 @@ def synth_bgm(total_s, rng):
         s = (np.sin(2 * np.pi * f0 * tt) + 0.25 * np.sin(2 * np.pi * 2 * f0 * tt)) * np.exp(-tt / 0.35)
         s[: int(0.004 * SR)] *= np.linspace(0, 1, int(0.004 * SR))
         pan = rng.uniform(0.25, 0.75)
-        L[a:a + m] += 0.22 * s * (1 - pan) * 2
-        R[a:a + m] += 0.22 * s * pan * 2
+        L[a:a + m] += 0.18 * s * (1 - pan) * 2
+        R[a:a + m] += 0.18 * s * pan * 2
     # warm: low-pass the lot, then a synthetic hall (exp-decay noise, 2.2 s, dark)
-    sos = signal.butter(2, 1400, "lp", fs=SR, output="sos")
+    sos = signal.butter(2, 5200, "lp", fs=SR, output="sos")
     L, R = signal.sosfilt(sos, L), signal.sosfilt(sos, R)
     irn = int(2.2 * SR)
     ti = np.arange(irn) / SR
@@ -186,6 +207,8 @@ def synth_bgm(total_s, rng):
     L = 0.55 * L + 0.45 * wetL
     R = 0.55 * R + 0.45 * wetR
     st = np.stack([L, R], 1)[: int((total_s) * SR)]
+    st /= np.max(np.abs(st)) + 1e-12
+    st = np.tanh(2.2 * st) / np.tanh(2.2)          # soft compression: the same peak cap, about 7 dB more body (audible at 2-5 %)
     st /= np.max(np.abs(st)) + 1e-12
     return st
 
@@ -227,13 +250,10 @@ def main():
     gen_raw = os.path.join(work, "gen_hp.wav")
     ffmpeg(["-i", a.gen, "-af", "highpass=f=50", "-ar", str(SR), "-ac", "1", "-c:a", "pcm_f32le", gen_raw])
     ai = load_mono(gen_raw)
-    intro_wav = os.path.join(work, "intro.wav")
-    ffmpeg(["-i", INTRO_SRC, "-vn", "-ar", str(SR), "-ac", "2", "-c:a", "pcm_f32le", intro_wav])
-    intro, _ = sf.read(intro_wav, always_2d=True)
     jh = load_mono(JAIHIND)
 
     meter = pyln.Meter(SR)
-    MARGIN = 0.007  # half of the 14 ms crossfade
+    MARGIN = 0.03  # half of the 60 ms crossfade at every splice (owner, 6 Dec 2026: no clipped syllables, no clicks)
 
     # ---- voice level match: loudness of the pieces actually used ---------------------------------------------------
     def used(src_name, arr):
@@ -275,35 +295,23 @@ def main():
     bus[:, 1] += voice
 
     for v in plan["voice"]:
-        if v["src"] == "intro":
-            x = intro[int(v["s"] * SR): int(v["e"] * SR)].copy()
-            pk = np.max(np.abs(x))
-            rep["intro_peak_dbfs_decoded"] = round(20 * np.log10(pk + 1e-12), 2)
-            lu = meter.integrated_loudness(x)
-            gi = min(db(TARGET + 3.0 - lu), db(-2.5) / (pk + 1e-12))  # level to the voices, never above -2.5 dBFS peak
-            x *= gi
-            rep["intro_gain_db"] = round(20 * np.log10(gi), 2)
-            i0 = int(v["at"] * SR)
-            n = min(len(x), N - i0)
-            fo = int(0.08 * SR)
-            x[n - fo:n] *= (np.linspace(1, 0, fo)[:, None] if x.ndim == 2 else np.linspace(1, 0, fo))
-            bus[i0:i0 + n] += x[:n]
-            rep["intro_lufs_before"] = round(lu, 2)
-        elif v["src"] == "jaihind":
-            lu = meter.integrated_loudness(jh)
-            x = jh * db(TARGET + 1.0 - lu)  # the owner's own audio, level-matched to the voices (+1 dB: it is a sting)
-            i0 = int(v["at"] * SR)
-            n = min(len(x), N - i0)
-            fo = int(0.05 * SR)
-            x[n - fo:n] *= (np.linspace(1, 0, fo)[:, None] if x.ndim == 2 else np.linspace(1, 0, fo))
-            bus[i0:i0 + n, 0] += x[:n]
-            bus[i0:i0 + n, 1] += x[:n]
-            rep["jaihind_lufs_before"] = round(lu, 2)
+        if v["src"] == "jaihind":
+            seg = jh[int(round(v["s"] * SR)): int(round(v["e"] * SR))].copy()
+            lu = meter.integrated_loudness(seg)
+            seg = seg * db(TARGET - 0.5 - lu)       # the owner's own audio, level-matched to the voices (-0.5 dB: at +1 dB its pre-limiter peak was -0.06 dBFS and the limiter squashed it)
+            fi, fo = int(0.010 * SR), int(0.040 * SR)
+            seg[:fi] *= np.linspace(0, 1, fi)
+            seg[-fo:] *= np.linspace(1, 0, fo)
+            i0 = int(round(v["at"] * SR))
+            n = min(len(seg), N - i0)
+            voice[i0:i0 + n] += seg[:n]
+            bus[i0:i0 + n, 0] += seg[:n]
+            bus[i0:i0 + n, 1] += seg[:n]
+            rep["outro_lufs_before"] = round(lu, 2)
+            rep["outro_peak_dbfs"] = round(20 * np.log10(np.max(np.abs(seg)) + 1e-12), 2)
 
     # ---- room tone ---------------------------------------------------------------------------------------------------
     room = pink(N, rng) * db(-62.0)
-    jh_at = [v["at"] for v in plan["voice"] if v["src"] == "jaihind"][0]
-    room[int((jh_at - 0.05) * SR):] *= 0.0
     bus[:, 0] += room
     bus[:, 1] += room
 
@@ -320,19 +328,12 @@ def main():
     target = np.where(act, 0.025, 0.045)
     marks = plan["marks"]
     t_env = np.arange(nenv) / ENV
-    intro_a, intro_b = marks["intro"]
-    target[(t_env >= intro_a - 0.1) & (t_env < intro_b + 0.2)] = 0.0       # the intro carries its own music
-    target[t_env >= marks["lockup"][1] - 0.3] = 0.0                          # nothing under the sting
+    # continuous bed (owner, 6 Dec 2026): never switched off in the middle of the video; it only fades in at the very start and out at the end
     gbgm = smooth_gain(target, 0.06, 0.40, ENV)
     gfull = np.interp(np.arange(N) / SR, t_env, gbgm)
-    # intro fade in/out is slow on purpose
-    gfull *= np.clip((np.arange(N) / SR) / 1.5, 0, 1)                       # fade in over the first 1.5 s
-    # low-pass outro: cross-fade to a 450 Hz version over the last 10 s before the sting
-    lo_sos = signal.butter(2, 450, "lp", fs=SR, output="sos")
-    bgm_lo = np.stack([signal.sosfilt(lo_sos, bgm[:, 0]), signal.sosfilt(lo_sos, bgm[:, 1])], 1)
-    o0 = marks["lockup"][1] - 10.0
-    xf = np.clip((np.arange(N) / SR - o0) / 10.0, 0, 1)[:, None]
-    bgm = bgm * (1 - xf) + bgm_lo * xf
+    tt_ = np.arange(N) / SR
+    gfull *= np.clip(tt_ / 1.2, 0, 1)                                       # fade in over the first 1.2 s
+    gfull *= np.clip((total - tt_) / 1.4, 0, 1)                             # fade out over the last 1.4 s (the closing hold)
     bgm *= gfull[:, None]
     rep["bgm_peak_linear"] = round(float(np.max(np.abs(bgm))), 4)
     rep["bgm_speech_gain"] = 0.025
