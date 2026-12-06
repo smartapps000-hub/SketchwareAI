@@ -217,3 +217,10 @@ Scene opening rule in `plp-build.py`: first anchors at 0.05-0.2 s (cards `a0 = 0
 
 ## 14. Dense gate (owner's gate rules, 6 Dec 2026; rule 24 in the design-skill SKILL.md)
 Run `plp-gate.py --every 0.7` once on the final bundle after the five-second gate: menu zoom must keep the whole panel inside the phone screen, arrow tips stop at the target edge plus a gap, measured pills re-measure on resize. One transitional frame right after a page swap is judged and reported, not exempted.
+
+## 15. Surgical polish (owner's second review, 6 Dec 2026; rule 25 in the design-skill SKILL.md)
+- w17 (.PLP + 4K): six ready-made 4K month sheets slide out from behind the 4K badge in a fan (`SheetFan`, spring 1.5 Hz, sheets 200 x 267, rotation k x 7.5 degrees, deep three-part shadow) on the word "4K".
+- h1: the second "ee app use chesi" (raw 24.2-26.45) is cut (`ZCUT`); h2: the two unlabeled PixelLab icons top-right are removed; h3 -> h4 `cont`: no gap, no phone re-entry; h5 ends before "pin to pin kuda nenu" (raw 155.3).
+- l1 is gone from its place between h5 and h6a: its 50-likes / A4-printer / calendar-at-home callout (cards, odometer, paper loop) plays at the end of l2 under "Print it. Publish it. Sell it.", with three parallax calendar layers behind; its voice is the clean ranges 317.0-330.0 and 335.3-340.5 (no double "already", no clipped "oka i but").
+- h6a: the shop-name line is scrolled to, then read in two chained zooms ("YOUR COMPANY", "SHOP NAME HERE"), the way the customer logo is.
+- Typography: `Key` on "ZIP", "add", "projects", "4K", "layer", "Sell it.", "MAKE IT AT HOME"; grounded logos in w17 and h1.

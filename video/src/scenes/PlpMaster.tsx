@@ -79,6 +79,17 @@ const Pill: React.FC<{ text: string; solid?: boolean; dashed?: boolean; size?: n
     background: solid ? C.ink : "#fff", color: solid ? "#fff" : C.ink, border: solid ? "none" : `2px ${dashed ? "dashed" : "solid"} rgba(17,17,20,0.7)`, boxShadow: solid ? "0 10px 24px -8px rgba(17,17,20,0.45)" : "none" }}>{text}</div>
 );
 
+// a key word: heavy italic on a gold highlighter swipe that draws across it (owner 6 Dec 2026: stronger bold + italic + highlight contrast)
+const Key: React.FC<{ t: number; at: number; children: React.ReactNode }> = ({ t, at, children }) => {
+  const e = easeOutExpo(clamp01((t - at) / 0.35));
+  return (
+    <span style={{ position: "relative", display: "inline-block", fontStyle: "italic", fontWeight: 900, padding: "0 0.14em" }}>
+      <span style={{ position: "absolute", left: 0, right: 0, top: "10%", bottom: 0, borderRadius: 10, background: `linear-gradient(100deg, ${C.accentGold}, #FFE08A)`, transformOrigin: "0% 50%", transform: `scaleX(${e}) skewX(-8deg)`, opacity: 0.92 }} />
+      <span style={{ position: "relative" }}>{children}</span>
+    </span>
+  );
+};
+
 const Caps: React.FC<{ pages: Page[]; t: number; mode: string }> = ({ pages, t, mode }) => {
   if (mode === "none") return null;
   const pg = pages.find((p) => t >= p.from && t < p.to);
@@ -439,10 +450,32 @@ const PinS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   );
 };
 
+// the ready-made 4K sheets of the pack slide out from behind the 4K badge and fan across (outer sheets first in z-order, the middle ones on top)
+const SheetFan: React.FC<{ t: number; at: number }> = ({ t, at }) => (
+  <>
+    {[0, 5, 1, 4, 2, 3].map((i) => {
+      const k = i - 2.5;
+      const dt = t - (at + Math.abs(k) * 0.06);
+      if (dt < 0) return null;
+      const sp = springHz(dt, 1.5, 0.72);
+      const x = 960 + k * 156 * sp;
+      const y = 330 + Math.abs(k) * 20 * sp + Math.sin(t * 0.8 + i * 1.3) * 5 * sp;
+      const rot = k * 7.5 * sp + Math.sin(t * 0.55 + i) * 1.1 * sp;
+      return (
+        <div key={i} style={{ position: "absolute", left: x - 100, top: y - 134, width: 200, height: 267, borderRadius: 8, overflow: "hidden", opacity: clamp01(dt / 0.12), transform: `rotate(${rot}deg) scale(${0.6 + 0.4 * sp})`, transformOrigin: "50% 100%",
+          boxShadow: "0 3px 4px rgba(17,17,20,0.30), 0 16px 20px -4px rgba(17,17,20,0.34), 22px 42px 50px -14px rgba(17,17,20,0.30)", border: "1px solid rgba(17,17,20,0.08)" }}>
+          <Img src={staticFile(MONTH_FILES[i])} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        </div>
+      );
+    })}
+  </>
+);
+
 const FourKS: React.FC<{ t: number; p: any }> = ({ t, p }) => (
   <>
     <Bg t={t} focus={[{ x: 960, y: 380, r: 820, strength: 1 }]} />
-    <LogoGlide t={t} at={p.plpAt} w={230} h={243} src={ORIG_LOGO} seed={3} path={{ from: [-200, 600], c1: [60, 160], c2: [260, 200], to: [380, 360] }} />
+    {p.stackAt !== undefined ? <SheetFan t={t} at={p.stackAt} /> : null}
+    <LogoGlide t={t} at={p.plpAt} w={230} h={243} src={ORIG_LOGO} seed={3} ground path={{ from: [-200, 600], c1: [60, 160], c2: [260, 200], to: [380, 360] }} />
     <Pop t={t} at={p.plpAt + 0.45} style={{ position: "absolute", left: 250, top: 520 }}>
       <Pill text=".PLP · FOR EDITING" size={0.85} />
     </Pop>
@@ -454,7 +487,7 @@ const FourKS: React.FC<{ t: number; p: any }> = ({ t, p }) => (
     </Pop>
     <Ring t={t} at={p.k4} x={960} y={370} r={150} />
     <Arrow2 t={t} at={p.plpAt + 0.6} from={[520, 330]} to={[790, 360]} bend={-0.3} shorten={0} dur={0.6} hideAt={p.fourAt + 1.2} />
-    <LogoGlide t={t} at={p.picsAt} w={230} src={PICS_LOGO} seed={4} path={{ from: [2140, 640], c1: [1860, 160], c2: [1700, 200], to: [1520, 360] }} />
+    <LogoGlide t={t} at={p.picsAt} w={230} src={PICS_LOGO} seed={4} ground path={{ from: [2140, 640], c1: [1860, 160], c2: [1700, 200], to: [1520, 360] }} />
     <Pop t={t} at={p.picsAt + 0.45} style={{ position: "absolute", left: 1400, top: 520 }}>
       <Pill text="OPENS IN PICSART TOO" size={0.8} />
     </Pop>
@@ -563,18 +596,20 @@ const AppS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   const colX = flip ? 140 : 980;
   const zoom = p.zoom ? 1 + (p.zoom.to - 1) * ramp(t, p.zoom.at, 0.9, easeInOutCubic) : 1;
   const spec = p.app as AppSpec;
-  const enter = springHz(t - 0.05, 1.3, 0.78);
+  const enter = p.cont ? 1 : springHz(t - 0.05, 1.3, 0.78);       // a continued scene keeps the phone exactly where the last one left it
+  const ti = p.key ? String(p.title).indexOf(p.key) : -1;
+  const titleEl = ti >= 0 ? <>{String(p.title).slice(0, ti)}<Key t={t} at={0.45}>{p.key}</Key>{String(p.title).slice(ti + p.key.length)}</> : p.title;
   const cal = p.cal as { image: string; regions: CalRegion[]; x?: number; y?: number; w?: number; accent?: string } | undefined;
   return (
     <>
       <Bg t={t} focus={[{ x: PX, y: PY, r: 640, strength: 1 }, { x: flip ? 560 : 1380, y: 620, r: cal ? 520 : 300, strength: cal ? 0.9 : 0.2 }]} />
-      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - enter) * 120}px) scale(${zoom})`, transformOrigin: `${PX}px ${PY - 120}px`, opacity: clamp01((t - 0.02) / 0.2) }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${(1 - enter) * 120}px) scale(${zoom})`, transformOrigin: `${PX}px ${PY - 120}px`, opacity: p.cont ? 1 : clamp01((t - 0.02) / 0.2) }}>
         <AppPhone t={t} x={PX} y={PY} h={PH} spec={spec} />
       </div>
       <div style={{ position: "absolute", left: colX, top: 118 }}>
         <Pop t={t} at={0.1} from={0.9} style={{}}>
           <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 30, letterSpacing: 5, color: flip ? C.goldDeep : C.accent }}>{p.step}</div>
-          <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: p.title.length > 22 ? 56 : 68, color: C.ink, letterSpacing: -1.8, marginTop: 6, lineHeight: 1.05, width: flip ? 1000 : 800, whiteSpace: "nowrap" }}>{p.title}</div>
+          <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: p.title.length > 22 ? 56 : 68, color: C.ink, letterSpacing: -1.8, marginTop: 6, lineHeight: 1.05, width: flip ? 1000 : 800, whiteSpace: "nowrap" }}>{titleEl}</div>
         </Pop>
       </div>
       {(p.items ?? []).map((it: any, i: number) => (
@@ -620,9 +655,50 @@ const AppS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   );
 };
 
-const LikesS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
-  const n = Math.round(50 * easeInOutCubic(clamp01((t - p.count0) / 1.3)));
-  const again = t > p.again ? 1 + 0.06 * Math.sin((t - p.again) * 12) * Math.exp(-(t - p.again) * 2) : 1;
+// three layers of calendar sheets drift behind the callout cards at different speeds (parallax); the near layer arrives with "ela intlone tayaru"
+const LayerCalendars: React.FC<{ t: number; at: number; at2: number }> = ({ t, at, at2 }) => {
+  const layers = [
+    { xs: [240, 720, 1200, 1680], w: 380, op: 0.34, blur: 3, sp: 0.3, amp: 30, at, y0: 575, ya: 40 },
+    { xs: [330, 960, 1590], w: 300, op: 0.5, blur: 1.2, sp: 0.5, amp: 44, at: at + 0.3, y0: 610, ya: 56 },
+    { xs: [90, 680, 1240, 1830], w: 230, op: 0.8, blur: 0, sp: 0.7, amp: 26, at: at2, y0: 640, ya: 40 },
+  ];
+  return (
+    <>
+      {layers.flatMap((L, li) => L.xs.map((bx, i) => {
+        const dt = t - L.at - i * 0.12;
+        if (dt < 0) return null;
+        const e = easeOutExpo(clamp01(dt / 0.7));
+        const h = Math.round((L.w * 4) / 3);
+        const x = bx + Math.sin(t * L.sp + i * 1.9 + li) * L.amp - (1 - e) * 120;
+        const y = L.y0 + Math.sin(t * 0.6 * L.sp + i * 2.3) * L.ya + (1 - e) * 60;
+        const rot = (i % 2 ? 1 : -1) * (3.5 + li * 2.5) + Math.sin(t * 0.4 + i + li) * 2;
+        return (
+          <div key={`${li}-${i}`} style={{ position: "absolute", left: x - L.w / 2, top: y - h / 2, width: L.w, height: h, borderRadius: 6, overflow: "hidden", opacity: L.op * e, transform: `rotate(${rot}deg)`, filter: `blur(${L.blur}px)`,
+            boxShadow: "0 3px 4px rgba(17,17,20,0.24), 0 14px 18px -4px rgba(17,17,20,0.28)" }}>
+            <Img src={staticFile(MONTH_FILES[(i + li * 2) % 6])} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+          </div>
+        );
+      }))}
+    </>
+  );
+};
+
+const CommercialS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
+  const call = p.call as undefined | { at: number; layer2: number; like: number; count0: number; count1: number; a4: number; home: number; again: number };
+  const out1 = call ? 1 - clamp01((t - (call.at - 0.1)) / 0.3) : 1;       // the list of uses gives way to the 50-likes callout
+  // a month card cycles up from the pill (print it -> publish it -> sell it) so the long list is never a dead stop
+  const loop = (at: number, x: number, dur: number, file: string, rise: number) => {
+    if (t < at || out1 <= 0.003) return null;
+    const cyc = ((t - at) % dur) / dur;
+    const e = easeInOutCubic(clamp01(cyc / 0.8));
+    return (
+      <div key={`${x}-${at}`} style={{ position: "absolute", left: x - 62, top: 690 - rise * e, width: 124, height: 165, borderRadius: 6, overflow: "hidden", boxShadow: SHADOW, opacity: clamp01(cyc / 0.08) * (1 - clamp01((cyc - 0.82) / 0.18)) * out1, transform: `rotate(${(1 - e) * -4}deg)` }}>
+        <Img src={staticFile(file)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </div>
+    );
+  };
+  const n = call ? Math.round(50 * easeInOutCubic(clamp01((t - call.count0) / 1.3))) : 0;
+  const again = call && t > call.again ? 1 + 0.06 * Math.sin((t - call.again) * 12) * Math.exp(-(t - call.again) * 2) : 1;
   const node = (x: number, y: number, children: React.ReactNode, at: number) => (
     <Pop t={t} at={at} from={0.6} style={{ position: "absolute", left: x - 230 + Math.sin(t * 0.9 + x) * 5, top: y - 190 + Math.sin(t * 1.1 + x * 0.01) * 8, width: 460, height: 380 }}>
       <div style={{ width: "100%", height: "100%", borderRadius: 44, background: "#fff", boxShadow: SHADOW, border: "1px solid rgba(17,17,20,0.06)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 18 }}>{children}</div>
@@ -630,81 +706,60 @@ const LikesS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   );
   return (
     <>
-      <Bg t={t} focus={[{ x: 960, y: 480, r: 900, strength: 1 }]} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 100, textAlign: "center" }}>
-        <Pop t={t} at={0.15} from={0.9} style={{}}>
-          <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 32, letterSpacing: 6, color: C.accent }}>NEXT VIDEO</div>
-          <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 82, color: C.ink, letterSpacing: -2 }}>Make it at home</div>
-        </Pop>
-      </div>
-      {node(400, 560, (
-        <>
-          <svg width={140} height={140} viewBox="0 0 24 24" fill={C.accent} stroke={C.accent} strokeWidth={1} strokeLinejoin="round"><path d="M2 21H6V10H2Z M8 10L12 3C13.5 3 14.5 4 14 6L13 9H19A2 2 0 0 1 21 11.4L19.6 19A2 2 0 0 1 17.7 21H8Z" /></svg>
-          <div style={{ transform: `scale(${again})`, fontFamily: F.heroWide, fontSize: 130, color: C.ink, letterSpacing: -3, lineHeight: 1 }}>{p.count0 <= t ? n : 0}<span style={{ fontSize: 50 }}> LIKES</span></div>
-        </>
-      ), p.like)}
-      {node(960, 560, (
-        <>
-          <svg width={150} height={150} viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M7 9V3H17V9 M7 17H5A2 2 0 0 1 3 15V10A2 2 0 0 1 5 8H19A2 2 0 0 1 21 10V15A2 2 0 0 1 19 17H17 M7 14H17V21H7Z" /></svg>
-          <Pill text="A4 PRINTER" solid />
-        </>
-      ), p.a4)}
-      {node(1520, 560, (
-        <>
-          <svg width={150} height={150} viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M3 11L12 3L21 11 M5 10V21H19V10 M10 21V14H14V21" /></svg>
-          <Pill text="CALENDAR AT HOME" />
-        </>
-      ), p.home)}
-      <Pop t={t} at={p.goal} from={0.7} style={{ position: "absolute", left: 400 - 175, top: 800 + Math.sin(t * 1.2) * 4 }}>
-        <Pill text="GOAL · 50 LIKES" solid size={0.85} />
-      </Pop>
-      <Arrow2 t={t} at={p.a4 - 0.1} from={[640, 400]} to={[730, 400]} bend={-0.35} dur={0.5} shorten={0} />
-      <Arrow2 t={t} at={p.home - 0.1} from={[1190, 400]} to={[1290, 400]} bend={-0.35} dur={0.5} shorten={0} />
-      {t > p.a4 + 0.8 ? (() => {
-        const cyc = ((t - p.a4 - 0.8) % 3.4) / 3.4;
-        const e = easeInOutCubic(clamp01(cyc / 0.75));
-        return (
-          <div style={{ position: "absolute", left: 960 - 55, top: 420 - 150 * e, width: 110, height: 146, borderRadius: 6, overflow: "hidden", boxShadow: SHADOW, opacity: clamp01(cyc / 0.1) * (1 - clamp01((cyc - 0.8) / 0.2)), transform: `rotate(${(1 - e) * -4}deg)` }}>
-            <Img src={staticFile(MONTH_FILES[5])} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-          </div>
-        );
-      })() : null}
-      <Chitti t={t} x={1640} y={925} w={400} seed={1} opacity={clamp01((t - 0.3) / 0.35)} cheers={[{ at: p.like + 0.2 }, { at: p.goal + 0.1 }, { at: p.count1 + 0.9 }, { at: p.a4 + 0.1 }, { at: p.home + 0.1 }, { at: p.again }]} />
-    </>
-  );
-};
-
-const CommercialS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
-  // a month card cycles up from the pill (print it -> publish it -> sell it) so the long list is never a dead stop
-  const loop = (at: number, x: number, dur: number, file: string, rise: number) => {
-    if (t < at) return null;
-    const cyc = ((t - at) % dur) / dur;
-    const e = easeInOutCubic(clamp01(cyc / 0.8));
-    return (
-      <div key={`${x}-${at}`} style={{ position: "absolute", left: x - 62, top: 690 - rise * e, width: 124, height: 165, borderRadius: 6, overflow: "hidden", boxShadow: SHADOW, opacity: clamp01(cyc / 0.08) * (1 - clamp01((cyc - 0.82) / 0.18)), transform: `rotate(${(1 - e) * -5 + Math.sin(t * 1.3 + x) * 1.2}deg) scale(${0.8 + 0.2 * e})` }}>
-        <Img src={staticFile(file)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-      </div>
-    );
-  };
-  return (
-    <>
       <Bg t={t} focus={[{ x: 960, y: 520, r: 900, strength: 1 }]} />
+      {call ? <LayerCalendars t={t} at={call.at} at2={call.layer2} /> : null}
       <div style={{ position: "absolute", left: 0, right: 0, top: 120, textAlign: "center" }}>
         <Pop t={t} at={p.head} from={0.9} style={{}}>
           <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 32, letterSpacing: 6, color: C.accent }}>COMING NEXT</div>
-          <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 88, color: C.ink, letterSpacing: -2 }}>Print it. Publish it. Sell it.</div>
+          <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 88, color: C.ink, letterSpacing: -2 }}>Print it. Publish it. <Key t={t} at={p.sellAt ?? 1.5}>Sell it.</Key></div>
         </Pop>
       </div>
       {p.chips.map((c: any, i: number) => (
-        <Chip key={i} t={t} at={c.at} text={c.text} x={i < 3 ? 190 : 1130} y={380 + (i % 3) * 130 + Math.sin(t * 1.15 + i * 1.3) * 7} size={0.95} solid={i === 1} icon={i === 1 ? "none" : "spark"} />
+        <Chip key={i} t={t} at={c.at} text={c.text} x={i < 3 ? 190 : 1130} y={380 + (i % 3) * 130 + Math.sin(t * 1.15 + i * 1.3) * 7} size={0.95} solid={i === 1} icon={i === 1 ? "none" : "spark"} fade={out1} />
       ))}
       {loop(p.head + 0.5, 900, 3.2, MONTH_FILES[0], 300)}
       {loop(p.head + 1.4, 960, 3.2, MONTH_FILES[3], 360)}
       {loop(p.head + 2.3, 1020, 3.2, MONTH_FILES[5], 300)}
+      {call ? (
+        <>
+          <Pop t={t} at={call.at + 0.05} from={0.9} style={{ position: "absolute", left: 0, right: 0, top: 286, textAlign: "center" }}>
+            <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 34, letterSpacing: 6, color: C.accent }}>NEXT VIDEO · <Key t={t} at={call.at + 0.3}>MAKE IT AT HOME</Key></div>
+          </Pop>
+          {node(400, 570, (
+            <>
+              <svg width={140} height={140} viewBox="0 0 24 24" fill={C.accent} stroke={C.accent} strokeWidth={1} strokeLinejoin="round"><path d="M2 21H6V10H2Z M8 10L12 3C13.5 3 14.5 4 14 6L13 9H19A2 2 0 0 1 21 11.4L19.6 19A2 2 0 0 1 17.7 21H8Z" /></svg>
+              <div style={{ transform: `scale(${again})`, fontFamily: F.heroWide, fontSize: 130, color: C.ink, letterSpacing: -3, lineHeight: 1 }}>{call.count0 <= t ? n : 0}<span style={{ fontSize: 50 }}> LIKES</span></div>
+            </>
+          ), call.like)}
+          {node(960, 570, (
+            <>
+              <svg width={150} height={150} viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M7 9V3H17V9 M7 17H5A2 2 0 0 1 3 15V10A2 2 0 0 1 5 8H19A2 2 0 0 1 21 10V15A2 2 0 0 1 19 17H17 M7 14H17V21H7Z" /></svg>
+              <Pill text="A4 PRINTER" solid />
+            </>
+          ), call.a4)}
+          {node(1520, 570, (
+            <>
+              <svg width={150} height={150} viewBox="0 0 24 24" fill="none" stroke={C.ink} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round"><path d="M3 11L12 3L21 11 M5 10V21H19V10 M10 21V14H14V21" /></svg>
+              <Pill text="CALENDAR AT HOME" />
+            </>
+          ), call.home)}
+          <Arrow2 t={t} at={call.a4 - 0.1} from={[640, 410]} to={[730, 410]} bend={-0.35} dur={0.5} shorten={0} />
+          <Arrow2 t={t} at={call.home - 0.1} from={[1190, 410]} to={[1290, 410]} bend={-0.35} dur={0.5} shorten={0} />
+          {t > call.a4 + 0.8 ? (() => {
+            const cyc = ((t - call.a4 - 0.8) % 3.4) / 3.4;
+            const e = easeInOutCubic(clamp01(cyc / 0.75));
+            return (
+              <div style={{ position: "absolute", left: 960 - 55, top: 430 - 96 * e, width: 110, height: 146, borderRadius: 6, overflow: "hidden", boxShadow: SHADOW, opacity: clamp01(cyc / 0.1) * (1 - clamp01((cyc - 0.8) / 0.2)), transform: `rotate(${(1 - e) * -4}deg)` }}>
+                <Img src={staticFile(MONTH_FILES[5])} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              </div>
+            );
+          })() : null}
+        </>
+      ) : null}
       <Pop t={t} at={p.next} from={0.8} style={{ position: "absolute", left: 640, top: 830 }}>
         <Pill text="LIKE · COMMENT · SUBSCRIBE" size={0.9} />
       </Pop>
-      <Chitti t={t} x={1700} y={900} w={380} seed={2} opacity={clamp01((t - p.head) / 0.4)} cheers={p.chips.map((c: any) => ({ at: c.at + 0.1 }))} />
+      <Chitti t={t} x={1700} y={900} w={380} seed={2} opacity={clamp01((t - p.head) / 0.4)} cheers={[...p.chips.map((c: any) => ({ at: c.at + 0.1 })), ...(call ? [{ at: call.like + 0.2 }, { at: call.a4 + 0.1 }, { at: call.home + 0.1 }, { at: call.again }] : [])]} />
     </>
   );
 };
@@ -830,7 +885,6 @@ const renderScene = (s: SceneT, t: number): React.ReactNode => {
     case "slots": return <SlotsS t={t} p={p} />;
     case "download": return <DownloadS t={t} p={p} />;
     case "app": return <AppS t={t} p={p} />;
-    case "likes": return <LikesS t={t} p={p} />;
     case "commercial": return <CommercialS t={t} p={p} />;
     case "part2a": return <Part2aS t={t} p={p} />;
     case "part2b": return <Part2bS t={t} p={p} />;
@@ -847,7 +901,7 @@ const SceneShell: React.FC<{ s: SceneT; idx: number }> = ({ s, idx }) => {
   const t = (f + s.f0) / TL.fps - s.start;
   const plain = NO_SHELL.has(s.kind);
   // a hard cut that settles (blur + 10 px rise over 0.16 s): never a fade, so two scenes can never show the washed-out canvas between them
-  const inE = plain ? 1 : easeOutExpo(clamp01(t / 0.16));
+  const inE = plain || s.props?.cont ? 1 : easeOutExpo(clamp01(t / 0.16));
   const u = clamp01(t / Math.max(1, s.dur));
   const live = s.kind === "hook" ? null : livePoint(KINDS, idx, t);
   return (

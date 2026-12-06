@@ -28,6 +28,10 @@ const bezierTan = (a: P, b: P, c: P, d: P, u: number): P => {
 // stays, leaves along another arc. No tile, no border box: the PNG's own alpha is the shape (rounded hairline optional).
 // ---------------------------------------------------------------------------------------------------------------------
 export type GlidePath = { from: P; c1: P; c2: P; to: P };
+// the logos' shadow: the standard pair, or (ground) a contact shadow, a mid shadow and a long ambient one
+const SH = (ground: boolean) => ground
+  ? "drop-shadow(0 3px 3px rgba(17,17,20,0.34)) drop-shadow(0 12px 12px rgba(17,17,20,0.30)) drop-shadow(0 34px 34px rgba(17,17,20,0.26))"
+  : "drop-shadow(0 2px 3px rgba(17,17,20,0.16)) drop-shadow(0 18px 22px rgba(17,17,20,0.22))";
 export const LogoGlide: React.FC<{
   src?: string;
   t: number;
@@ -40,8 +44,9 @@ export const LogoGlide: React.FC<{
   depth?: number;
   seed?: number;
   round?: number; // corner radius as a fraction of w (only for square artwork without alpha)
+  ground?: boolean; // deeper contact + ambient shadow and a soft floor ellipse (touched scenes only, owner 6 Dec 2026)
   children?: React.ReactNode; // any node instead of an image (e.g. the AiTechApp emblem)
-}> = ({ src, t, at, w, h, path, exitAt, exit, depth = 1, seed = 0, round = 0, children }) => {
+}> = ({ src, t, at, w, h, path, exitAt, exit, depth = 1, seed = 0, round = 0, ground = false, children }) => {
   const dt = t - at;
   if (dt < 0) return null;
   const hh = h ?? w;
@@ -80,8 +85,9 @@ export const LogoGlide: React.FC<{
         willChange: "transform",
       }}
     >
+      {ground ? <div style={{ position: "absolute", left: "9%", right: "9%", top: "86%", height: "20%", borderRadius: "50%", background: "radial-gradient(ellipse at 50% 40%, rgba(17,17,20,0.34) 0%, rgba(17,17,20,0.14) 55%, rgba(17,17,20,0) 100%)", filter: "blur(7px)" }} /> : null}
       {children ? (
-        <div style={{ width: "100%", height: "100%", filter: "drop-shadow(0 2px 3px rgba(17,17,20,0.16)) drop-shadow(0 18px 22px rgba(17,17,20,0.22))" }}>{children}</div>
+        <div style={{ width: "100%", height: "100%", filter: SH(ground) }}>{children}</div>
       ) : (
         <Img
           src={staticFile(src ?? "")}
@@ -90,7 +96,7 @@ export const LogoGlide: React.FC<{
             height: "100%",
             objectFit: "contain",
             borderRadius: round * w,
-            filter: "drop-shadow(0 2px 3px rgba(17,17,20,0.16)) drop-shadow(0 18px 22px rgba(17,17,20,0.22))",
+            filter: SH(ground),
           }}
         />
       )}

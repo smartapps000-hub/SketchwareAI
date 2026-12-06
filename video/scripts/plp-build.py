@@ -272,10 +272,12 @@ for i, (gid, kind, ks) in enumerate(GROUPS):
         cue(st + 0.04, "whoosh_a", -16)
         cue(EA(aw(16, "pin")) - 0.03, "arrow_move", -23); cue(EA(aw(16, "pin")) + 0.80, "tick_soft", -19); cue(EA(aw(16, "white")) - 0.02, "pop_b", -17)
     elif kind == "fourk":
-        props = {"plpAt": 0.10, "fourAt": 0.55, "picsAt": round(L(aw(17, "pack")) - 0.05, 3), "t0": 0.0, "k4": round(L(aw(17, "4K")) - 0.05, 3)}
+        props = {"plpAt": 0.10, "fourAt": 0.55, "picsAt": round(L(aw(17, "pack")) - 0.05, 3), "t0": 0.0, "k4": round(L(aw(17, "4K")) - 0.05, 3),
+                 "stackAt": round(max(1.0, L(aw(17, "4K")) - 0.10), 3)}
         cue(st + 0.08, "whoosh_a", -15); cue(st + 0.60, "tick_soft", -19)
         cue(st + 0.53, "phone_thud", -17); cue(EA(aw(17, "4K")) + 0.05, "text_pop", -15)
         cue(EA(aw(17, "pack")) - 0.03, "whoosh_b", -16); cue(EA(aw(17, "pack")) + 0.50, "tick_soft", -20)
+        cue(st + max(1.0, L(aw(17, "4K")) - 0.10) + 0.02, "whoosh_b", -17); cue(st + max(1.0, L(aw(17, "4K")) - 0.10) + 0.45, "tick_soft", -21)    # the sheets slide out
     elif kind == "slots":
         props = {"s1": 0.1, "s2": 0.55, "lock": round(L(aw(20, "migilina")) - 0.05, 3), "first2": round(L(aw(20, "Modati")) - 0.05, 3), "t4": round(L(aw(19, "nalugu")) - 0.05, 3)}
         cue(st + 0.02, "whoosh_c", -15)
@@ -313,7 +315,7 @@ def his_run(ranges, start, gap_between=0.06):
     for ri, rg in enumerate(ranges):
         a, b = rg[0], rg[1]
         nxt = ranges[ri + 1][0] if ri + 1 < len(ranges) else None
-        lim_end = (nxt - 0.03) if nxt is not None else b + 0.45
+        lim_end = (nxt - 0.03) if (nxt is not None and nxt > b) else b + 0.45     # a range that follows an earlier recording time (the relocated callout) is limited only by its own end
         if len(rg) > 2 and rg[2] == "x":
             runs = [(a, b)]
             explicit = True
@@ -353,7 +355,7 @@ def his_run(ranges, start, gap_between=0.06):
             chunks.append({"s": round(rs, 3), "e": round(re_, 3), "at": round(t, 3), "pause_raw": 0.0 if prev_end is None else round(cs - prev_end, 2)})
             t += re_ - rs
             prev_end = ce
-        t += gap_between
+        t += rg[3] if len(rg) > 3 else gap_between     # (a, b, "", gap): a breath after this range
     # two chunks that join in continuous speech (a cut that removes nothing) are one chunk: no gap, no splice
     merged, shift = [], 0.0
     for c in chunks:
@@ -416,7 +418,13 @@ def hv(tt, n, db=-18):
 TAP = "tap"
 # H1: archive manager (raw 19.7-29.4). Real home screen first (ZArchiver icon), then the coded ZArchiver screens, then the ZArchiver ->
 # PixelLab flow (ZArchiver logo, .zip badge, arrow, PixelLab logos).
-def p_zip(L, E, st):
+ZCUT = (24.45, 26.2)      # raw seconds removed from h1: the repeated phrase "ee app use chesi" (owner 6 Dec 2026)
+def R(x):
+    """an event that sat inside the removed phrase moves to just after the join (a small spread keeps their order)"""
+    return x if not (ZCUT[0] < x < ZCUT[1]) else ZCUT[1] + (x - ZCUT[0]) * 0.3
+def p_zip(L0, E0, st):
+    L = lambda x: L0(R(x))
+    E = lambda x: E0(R(x))
     raw = lambda x: E(x)
     for x, n in [(21.4, TAP), (22.9, TAP), (25.5, TAP)]:
         cue(raw(x), n, -17)
@@ -426,7 +434,7 @@ def p_zip(L, E, st):
     cue(raw(23.2) - 0.03, "whoosh_b", -17); cue(raw(23.2) + 0.45, "pop_b", -17)
     cue(raw(24.8) - 0.02, "pop_a", -16); cue(raw(24.8) + 0.12, "click_soft", -20)
     cue(raw(26.4), "arrow_move", -24); cue(raw(27.0) - 0.03, "whoosh_a", -16); cue(raw(27.0) + 0.50, "pop_b", -17); cue(raw(27.25) + 0.50, "pop_a", -17)
-    return {"step": "STEP 1", "title": "Extract the ZIP", "app": {
+    return {"step": "STEP 1", "title": "Extract the ZIP", "key": "ZIP", "app": {
         "screens": [{"t": 0, "name": "r01"}, {"t": L(21.0), "name": "zip"}, {"t": L(22.0), "name": "zipmenu"}, {"t": L(23.0), "name": "zippw"}, {"t": L(25.8), "name": "zipdone"}],
         "cursor": [{"t": 0.0, "to": "@160,380"}, {"t": 0.8, "to": "@144,296", "tap": False}, {"t": L(20.4), "to": "z.zip"}, {"t": L(21.4), "to": "z.zip", "tap": True}, {"t": L(22.8), "to": "z.extract", "tap": True}, {"t": L(25.4), "to": "z.ok", "tap": True}],
         "typed": [{"t": L(23.3 + 0.1 * i), "n": i + 1} for i in range(12)],
@@ -434,7 +442,7 @@ def p_zip(L, E, st):
         "items": [{"at": 0.35, "text": "ZArchiver — Unzip .zip File", "hideAt": L(21.0)}, {"at": L(21.2), "text": "Long-press the ZIP"}, {"at": L(22.6), "text": "Extract here"}, {"at": L(24.0), "text": "Enter the password"}, {"at": L(26.5), "text": "Folder of .plp files"}],
         "arrows": [{"at": 0.3, "from": [1010, 420], "toA": "@144,296", "hideAt": L(20.6), "shorten": 60}, {"at": L(22.3), "from": [1080, 640], "toA": "z.extract", "hideAt": L(23.0)}],
         "zx": {"logoAt": L(23.2), "zipAt": L(24.8), "arrowAt": L(26.4), "plpAt": L(27.0), "exitAt": max(L(28.9), L(27.0) + 1.2)}}
-t_cur = his_scene("h1", "app", [(19.7, 29.4)], t_cur + 0.0, p_zip)
+t_cur = his_scene("h1", "app", [(19.7, ZCUT[0] - 0.05), (ZCUT[1], 29.4)], t_cur + 0.0, p_zip)
 t_cur += 0.15
 cue(t_cur + 0.0, "whoosh_c", -17)
 
@@ -454,7 +462,6 @@ def p_open(L, E, st):
                 {"t": L(66.6), "cx": 180, "cy": 400, "s": 1.12}, {"t": L(67.4), "cx": 180, "cy": 400, "s": 1.0}],   # the picker is 316 of the screen's 360 wide: a zoom above 1.12 cuts its text at the screen edge (gate CLIPPED)
         "cursor": [{"t": L(31.0), "to": "@170,380"}, {"t": L(32.3), "to": "@213,296"}, {"t": L(34.4), "to": "@213,296", "tap": True}, {"t": L(44.0), "to": "myprojects"}, {"t": L(47.2), "to": "dots", "tap": True}, {"t": L(53.2), "to": "m.open", "tap": True}, {"t": L(66.0), "to": "p.folder", "tap": True}],
         "hl": [{"t0": L(32.0), "t1": L(35.5), "to": "@213,296", "w": 78, "h": 96}, {"t0": L(45.3), "t1": L(47.2), "to": "dots", "w": 46, "h": 46}, {"t0": L(50.2), "t1": L(53.2), "to": "m.open", "w": 232, "h": 34}, {"t0": L(58.0), "t1": L(59.6), "to": "p.jan", "w": 300, "h": 44}, {"t0": L(59.7), "t1": L(61.3), "to": "p.feb", "w": 300, "h": 44}, {"t0": L(63.0), "t1": L(66.0), "to": "p.folder", "w": 300, "h": 44}]},
-        "logos": {"greenAt": L(32.0), "origAt": L(32.5), "exitAt": L(37.0)},
         "items": [{"at": L(32.3), "text": "PixelLab — Edit .plp File", "hideAt": L(36.0)}, {"at": L(39.0), "text": "The ZIP holds .plp files"}, {"at": L(45.5), "text": "Three dots, top right"}, {"at": L(50.5), "text": "open .plp file"}, {"at": L(56.8), "text": "Browse to the unzipped folder"}, {"at": L(63.1), "text": "Pick your folder"}],
         "arrows": [{"at": L(32.2), "from": [1010, 420], "toA": "@213,296", "hideAt": L(35.3), "shorten": 60},
                    {"at": L(45.5), "from": [1010, 330], "toA": "dots", "hideAt": L(48.5)},
@@ -468,7 +475,7 @@ def p_add(L, E, st):
         cue(E(x), n, -17 if n not in ("chime_micro",) else -21)
     cue(E(84.4) + 0.2, "arrow_move", -24); cue(E(89.7) + 0.2, "arrow_move", -24)
     cue(st + 0.02, "whoosh_a", -15)
-    return {"step": "STEP 3", "title": "Open only or Open and add", "app": {
+    return {"step": "STEP 3", "title": "Open only or Open and add", "key": "add", "app": {
         "screens": [{"t": 0, "name": "picker2"}, {"t": L(83.9), "name": "dialog"}, {"t": L(96.8), "name": "r03c"}, {"t": L(105.0), "name": "projects"}, {"t": L(108.6), "name": "r03c"}, {"t": L(111.0), "name": "menu"}, {"t": L(113.6), "name": "picker"}],
         "image": 5, "addedAt": L(96.8),
         "checked": [{"t": L(80.6), "rows": [0]}, {"t": L(81.7), "rows": [0, 2]}],
@@ -481,14 +488,14 @@ def p_add(L, E, st):
         "arrows": [{"at": L(84.6), "from": [1010, 450], "toA": "d.only", "hideAt": L(89.0), "bend": -0.6},
                    {"at": L(89.9), "from": [1010, 640], "toA": "d.add", "hideAt": L(98.5), "shorten": 96}]}
 t_cur = his_scene("h3", "app", [(79.7, 115.2)], t_cur, p_add)
-t_cur += 0.15
+t_cur += 0.0          # h4 continues on the same phone (no gap, no re-entry: owner 6 Dec 2026)
 
 # H4: my projects (raw 117.3-129.5)
 def p_proj(L, E, st):
     for x, n in [(118.4, "pop_a"), (123.8, "pop_b"), (124.9, "pop_a")]:
         cue(E(x), n, -17)
     cue(st + 0.02, "whoosh_c", -16)
-    return {"step": "STEP 3", "title": "Where your projects go", "app": {
+    return {"step": "STEP 3", "title": "Where your projects go", "key": "projects", "cont": True, "app": {
         "screens": [{"t": 0, "name": "projects"}], "image": 5, "addedAt": 0,
         "cursor": [{"t": L(118.0), "to": "pr.1"}, {"t": L(118.8), "to": "pr.0", "tap": True}],
         "hl": [{"t0": L(118.4), "t1": L(122.4), "to": "pr.0", "w": 300, "h": 62}]},
@@ -500,7 +507,7 @@ t_cur += 0.15
 # H5: export 4K PNG ultra (raw 133-156.5): the owner's real PixelLab screenshots 03 -> 04 -> 05 -> 06, a camera that follows the
 # tap, the toast and the saved high-resolution calendar photo.
 def p_export(L, E, st):
-    for x, n in [(139.5, TAP), (140.9, TAP), (146.3, TAP), (143.2, "pop_a"), (144.9, "pop_b"), (147.0, "pop_a"), (149.4, "pop_b"), (155.8, "pop_a")]:
+    for x, n in [(139.5, TAP), (140.9, TAP), (146.3, TAP), (143.2, "pop_a"), (144.9, "pop_b"), (147.0, "pop_a"), (149.4, "pop_b")]:
         cue(E(x), n, -17)
     cue(E(144.7) + 0.05, "click_soft", -19)
     cue(st + 0.02, "whoosh_a", -15)
@@ -508,7 +515,7 @@ def p_export(L, E, st):
     cue(E(146.45), "chime_a", -13); cue(E(146.5), "pop_a", -17)          # saved: the celebratory chime on SAVE TO GALLERY
     cue(E(146.7), "whoosh_b", -17); cue(E(146.7) + 0.35, "thud_a", -19); cue(E(146.7) + 0.55, "pop_b", -17)
     toast = L(146.45)
-    return {"step": "STEP 4", "title": "Save the 4K PNG", "app": {
+    return {"step": "STEP 4", "title": "Save the 4K PNG", "key": "4K", "app": {
         "screens": [{"t": 0, "name": "r03c"}, {"t": L(139.7), "name": "r03"}, {"t": L(141.2), "name": "r04"}, {"t": L(143.5), "name": "r05"}, {"t": L(145.4), "name": "r06"}],
         "cam": [{"t": 0, "cx": 180, "cy": 400, "s": 1.0}, {"t": L(138.5), "cx": 180, "cy": 400, "s": 1.0}, {"t": L(139.2), "cx": 150, "cy": 215, "s": 1.9}, {"t": L(140.6), "cx": 170, "cy": 215, "s": 1.9},
                 {"t": L(141.2), "cx": 180, "cy": 400, "s": 1.0}, {"t": L(148.6), "cx": 180, "cy": 400, "s": 1.0}],   # the export dialog (real screenshots 04-06) is as wide as the screen: any zoom cut the first letters of its rows and the SAVE / SHARE buttons (Opus audit, 6 Dec)
@@ -522,58 +529,29 @@ def p_export(L, E, st):
                   {"at": L(147.6), "text": "Saved in the gallery", "icon": "check", "slot": 0}, {"at": L(150.4), "text": "Full 4K, no crop", "slot": 1}],   # the first three chips are gone by then: these two take the top slots (they sat under the photo at slots 3-4)
         "saved": {"at": L(146.7)},
         "tags": [], "arrows": []}
-t_cur = his_scene("h5", "app", [(133.0, 156.5)], t_cur, p_export)
+t_cur = his_scene("h5", "app", [(133.0, 155.3)], t_cur, p_export)
 t_cur += 0.15
 cue(t_cur, "whoosh_c", -16)
 
-# L1: 50 likes and A4 printing at home (raw 311.6-342.3). Explicit cuts: the stumble "Pin to pin ..." (before 315.0) and the triple
-# repetition of "nenu already vere vallaku chesanu idi" (330.42-332.62) are cut out, one clean take stays.
-LIKE_START = t_cur
-def p_likes(L, E, st):
-    for x, n in [(317.4, "pop_a"), (324.0, "pop_b"), (327.6, "pop_a"), (336.0, "pop_b"), (340.0, "pop_a")]:
-        cue(E(x), n, -16)
-    cue(E(318.6), "chime_a", -14)
-    cue(st + 0.02, "whoosh_a", -15)
-    # odometer: one tick for every 2 likes while 0 -> 50 runs (1.3 s, ease in-out), card-land thuds
-    c0 = E(317.4)
-    def inv(y):
-        lo, hi = 0.0, 1.0
-        for _ in range(40):
-            mid = (lo + hi) / 2
-            v = 4 * mid ** 3 if mid < 0.5 else 1 - (-2 * mid + 2) ** 3 / 2
-            lo, hi = (mid, hi) if v < y else (lo, mid)
-        return (lo + hi) / 2
-    for k in range(1, 26):
-        cue(c0 + 1.3 * inv(2 * k / 50), "tick_soft", -23 + (3 if k == 25 else 0))
-    cue(E(317.0) + 0.25, "thud_a", -18); cue(E(323.9) + 0.25, "thud_b", -18); cue(E(328.2) + 0.25, "thud_a", -18)
-    cue(E(317.0) - 0.03, "whoosh_b", -18); cue(E(323.9) - 0.03, "whoosh_b", -18); cue(E(328.2) - 0.03, "whoosh_b", -18)
-    cue(E(341.5), "chime_micro", -20)
-    for ck in (317.6, 324.0, 328.3, 341.6):                          # Chitti's cheers
-        cue(E(ck) + 0.05, "chime_micro", -23)
-    k0 = E(323.9) + 0.8                                                # the paper loop: one sheet every 3.4 s (LikesS), a whoosh as it leaves and a pop as it clears the printer
-    kk = 0
-    while k0 + 3.4 * kk < E(342.0) - 0.6:
-        cue(k0 + 3.4 * kk + 0.02, "whoosh_b", -24); cue(k0 + 3.4 * kk + 0.55, "pop_a", -24)
-        kk += 1
-    cue(E(320.9) - 0.01, "pop_b", -18); cue(E(320.9) + 0.12, "chime_micro", -22)
-    return {"goal": L(320.9), "like": L(317.0), "fifty": L(318.5), "a4": L(323.9), "home": L(328.2), "again": L(341.5), "line1": L(312.8), "count0": L(317.4), "count1": L(318.8)}
-t_cur = his_scene("l1", "likes", [(315.0, 330.42, "x"), (332.62, 342.3, "x")], t_cur, p_likes)
-LIKE_END = t_cur
-t_cur += 0.15
+# L1 (50 likes / A4 printer at home) moved into L2 (owner 6 Dec 2026: it interrupted the export -> layers flow); see p_comm.
 
 # H6: layers (raw 167.3-210, 269.3-281.0, 302.0-311.5). The real layers panel plus the real calendar photo with a camera that zooms
 # in, highlights and zooms out on one layer at a time.
 CAL_IMG = "assets/calendars/06_June_2880x3840.jpg"
 R_ART = (0.50, 0.19, 0.93, 0.26)
-R_SHOP = (0.50, 0.915, 0.72, 0.06)
+R_SHOP = (0.50, 0.915, 0.66, 0.06)
+R_SHOP_L = (0.36, 0.915, 0.34, 0.06)      # "YOUR COMPANY" (the line is 0.20-0.80 of the sheet wide)
+R_SHOP_R = (0.64, 0.915, 0.34, 0.06)      # "SHOP NAME HERE"
 R_LOGO = (0.78, 0.973, 0.30, 0.05)
 R_DATES = (0.38, 0.60, 0.62, 0.42)
 R_FEST = (0.82, 0.47, 0.30, 0.26)
 R_BANNER = (0.50, 0.325, 0.95, 0.075)
-def region(r, t0, t1, label, sub=None):
+def region(r, t0, t1, label, sub=None, chain=False):
     d = {"t0": round(t0, 3), "t1": round(t1, 3), "cx": r[0], "cy": r[1], "w": r[2], "h": r[3], "label": label}
     if sub:
         d["sub"] = sub
+    if chain:
+        d["chain"] = True         # the camera pans on from the previous region without zooming out first
     return d
 def zoom_cues(E, st, regs):
     for r in regs:
@@ -585,13 +563,14 @@ def p_layers_a(L, E, st):
     tight = lambda r, k: [r[0], r[1], r[2] * k, r[3] * k]
     mid = lambda a, b: (a + b) / 2
     regs = [region(R_ART, L(175.3), mid(L(175.3), L(185.2)), "Artwork", "swap or resize"), region(tight(R_ART, 0.6), mid(L(175.3), L(185.2)) + 0.05, L(185.2), "Artwork", "closer: swap or resize"),
-            region(R_SHOP, L(185.6), L(191.3), "Shop name", "edit text and size"),
+            region(R_SHOP, L(185.6), L(187.5), "Shop name", "edit text and size"),
+            region(R_SHOP_L, L(187.5), L(189.4), "Shop name", "edit text and size", chain=True), region(R_SHOP_R, L(189.4), L(191.3), "Shop name", "edit text and size", chain=True),
             region(R_LOGO, L(191.5), L(195.9), "Customer logo", "badge slot"),
             region(R_DATES, L(196.0), mid(L(196.0), L(204.0)), "Dates and panchangam", "lock or hide"), region(tight(R_DATES, 0.62), mid(L(196.0), L(204.0)) + 0.05, L(204.0), "Dates and panchangam", "closer: every line"),
             region([0.5, 0.5, 1.0, 1.0], L(204.3), L(209.5), "Everything stays editable", "layer by layer")]
     zoom_cues(E, st, regs)
     cue(E(170.4), "pop_a", -17)
-    return {"step": "STEP 5", "title": "Edit every layer", "app": {
+    return {"step": "STEP 5", "title": "Edit every layer", "key": "layer", "app": {
         "screens": [{"t": 0, "name": "r03c"}, {"t": L(171.8), "name": "r02"}],
         "cam": [{"t": 0, "cx": 180, "cy": 400, "s": 1.0}, {"t": L(171.8), "cx": 180, "cy": 400, "s": 1.0}, {"t": L(174.8), "cx": 160, "cy": 330, "s": 1.35}, {"t": L(185.4), "cx": 160, "cy": 410, "s": 1.35},
                 {"t": L(191.4), "cx": 160, "cy": 500, "s": 1.35}, {"t": L(198.5), "cx": 150, "cy": 330, "s": 1.5}, {"t": L(204.5), "cx": 180, "cy": 400, "s": 1.0}],
@@ -634,14 +613,43 @@ def p_layers_c(L, E, st):
 t_cur = his_scene("h6c", "app", [(302.0, 311.5)], t_cur, p_layers_c)
 t_cur += 0.15
 
-# L2: commercial teaser (raw 379.4-401.9)
+# L2: commercial teaser (raw 379.4-401.9) + the relocated callout "50 likes -> A4 printer at home" (raw 317-340, owner 6 Dec 2026: it
+# interrupted the export -> layers flow; the stumbles "pin to pin kuda nenu" (155.8), the double "already" (332.5-335.3) and the clipped "oka i but"
+# (341.5+) are not in the cut ranges any more)
 def p_comm(L, E, st):
     for x, n in [(380.6, "pop_a"), (382.7, "pop_b"), (387.7, "pop_a"), (391.4, "pop_b"), (394.3, "pop_a"), (395.3, "pop_b"), (400.2, "chime_micro")]:
         cue(E(x), n, -17 if n != "chime_micro" else -21)
     cue(st + 0.02, "whoosh_a", -15); cue(st + 0.35, "thud_a", -18)
+    # the callout (raw times inside the kept ranges only: E() of a time outside them would fall back to the scene start)
+    global LIKE_START
+    LIKE_START = E(317.3)
+    c0 = E(317.4)
+    for x, n in [(317.4, "pop_a"), (324.0, "pop_b"), (328.2, "pop_a"), (336.0, "pop_b")]:
+        cue(E(x), n, -16)
+    cue(E(318.7), "chime_a", -14)
+    def inv(y):
+        lo, hi = 0.0, 1.0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            v = 4 * mid ** 3 if mid < 0.5 else 1 - (-2 * mid + 2) ** 3 / 2
+            lo, hi = (mid, hi) if v < y else (lo, mid)
+        return (lo + hi) / 2
+    for k in range(1, 26):                                           # odometer: one tick for every 2 likes while 0 -> 50 runs
+        cue(c0 + 1.3 * inv(2 * k / 50), "tick_soft", -23 + (3 if k == 25 else 0))
+    for x in (317.3, 323.9, 328.2):
+        cue(E(x) + 0.25, "thud_a" if x != 323.9 else "thud_b", -18); cue(E(x) - 0.03, "whoosh_b", -18)
+    cue(E(339.9), "chime_micro", -20)
+    cue(E(320.9) - 0.01, "pop_b", -18); cue(E(320.9) + 0.12, "chime_micro", -22)      # the near layer of calendars arrives
+    k0 = E(323.9) + 0.8
+    kk = 0
+    while k0 + 3.4 * kk < E(340.3) - 0.6:                           # the paper loop: a sheet every 3.4 s
+        cue(k0 + 3.4 * kk + 0.02, "whoosh_b", -24); cue(k0 + 3.4 * kk + 0.55, "pop_a", -24)
+        kk += 1
     return {"head": 0.04, "chips": [{"at": L(380.6), "text": "Print it"}, {"at": L(382.7), "text": "Sell it commercially"}, {"at": L(387.7), "text": "Publish it"},
-                                        {"at": L(391.4), "text": "Local shops"}, {"at": L(394.3), "text": "Customers"}, {"at": L(395.3), "text": "Leaders"}], "next": L(399.9)}
-t_cur = his_scene("l2", "commercial", [(379.4, 401.9)], t_cur, p_comm)
+                                        {"at": L(391.4), "text": "Local shops"}, {"at": L(394.3), "text": "Customers"}, {"at": L(395.3), "text": "Leaders"}], "next": L(399.9), "sellAt": L(382.7) - 0.05,
+            "call": {"at": round(L(317.3) - 0.1, 3), "like": L(317.3), "count0": L(317.4), "count1": L(318.7), "a4": L(323.9), "home": L(328.2), "again": L(339.9), "layer2": L(320.9)}}
+t_cur = his_scene("l2", "commercial", [(379.4, 401.9, "", 0.30), (317.0, 330.0, "", 0.06), (335.3, 340.5)], t_cur, p_comm)
+LIKE_END = t_cur
 t_cur += 0.35
 HIS_END = t_cur
 

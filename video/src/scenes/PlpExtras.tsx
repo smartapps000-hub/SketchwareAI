@@ -93,7 +93,7 @@ export const ZipFlow: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   const zipPop = springHz(t - p.zipAt, 2.3, 0.46);
   return (
     <>
-      <LogoGlide t={t} at={p.logoAt} w={140} src={ZA_LOGO} seed={7} depth={0.8} round={0.22} path={{ from: [2100, 1100], c1: [1900, 860], c2: [1500, 940], to: [1080, Y] }} />
+      <LogoGlide t={t} at={p.logoAt} w={140} src={ZA_LOGO} seed={7} depth={0.8} round={0.22} ground path={{ from: [2100, 1100], c1: [1900, 860], c2: [1500, 940], to: [1080, Y] }} />
       {label(p.logoAt + 0.4, 1080, "ZArchiver", "Unzip .zip File")}
       {t >= p.zipAt ? (
         <div style={{ position: "absolute", left: 1210, top: Y - 36, opacity: clamp01((t - p.zipAt) / 0.12), transform: `scale(${lerp(0.5, 1, zipPop)})`, transformOrigin: "50% 50%" }}>
@@ -101,8 +101,8 @@ export const ZipFlow: React.FC<{ t: number; p: any }> = ({ t, p }) => {
         </div>
       ) : null}
       <DashedArrow t={t} at={p.arrowAt} dur={0.7} a={[1330, Y]} c1={[1400, Y - 80]} c2={[1480, Y - 80]} b={[1550, Y]} />
-      <LogoGlide t={t} at={p.plpAt} w={118} src={GREEN_LOGO} seed={8} depth={0.7} path={{ from: [1760, 1140], c1: [1700, 900], c2: [1640, 860], to: [1625, Y] }} exitAt={p.exitAt} exit={{ c1: [1700, 600], c2: [1850, 300], to: [2100, 120] }} />
-      <LogoGlide t={t} at={p.plpAt + 0.25} w={110} h={116} src={ORIG_LOGO} seed={9} depth={0.7} path={{ from: [2100, 1100], c1: [1950, 900], c2: [1860, 860], to: [1750, Y] }} exitAt={p.exitAt} exit={{ c1: [1850, 600], c2: [1950, 300], to: [2150, 160] }} />
+      <LogoGlide t={t} at={p.plpAt} w={118} src={GREEN_LOGO} seed={8} depth={0.7} ground path={{ from: [1760, 1140], c1: [1700, 900], c2: [1640, 860], to: [1625, Y] }} exitAt={p.exitAt} exit={{ c1: [1700, 600], c2: [1850, 300], to: [2100, 120] }} />
+      <LogoGlide t={t} at={p.plpAt + 0.25} w={110} h={116} src={ORIG_LOGO} seed={9} depth={0.7} ground path={{ from: [2100, 1100], c1: [1950, 900], c2: [1860, 860], to: [1750, Y] }} exitAt={p.exitAt} exit={{ c1: [1850, 600], c2: [1950, 300], to: [2150, 160] }} />
       {label(p.plpAt + 0.5, 1688, "PixelLab", "Edit .plp File", 300, true)}
     </>
   );
@@ -111,7 +111,7 @@ export const ZipFlow: React.FC<{ t: number; p: any }> = ({ t, p }) => {
 // ---------------------------------------------------------------------------------------------------------------------
 // calendar camera: the real calendar photo with dynamic zoom-in / highlight / zoom-out per layer
 // ---------------------------------------------------------------------------------------------------------------------
-export type CalRegion = { t0: number; t1: number; cx: number; cy: number; w: number; h: number; label: string; sub?: string };
+export type CalRegion = { t0: number; t1: number; cx: number; cy: number; w: number; h: number; label: string; sub?: string; chain?: boolean };
 export const CalZoom: React.FC<{ t: number; x: number; y: number; w: number; image: string; regions: CalRegion[]; accent?: string; appearAt?: number }> = ({ t, x, y, w, image, regions, accent = C.accent, appearAt = 0 }) => {
   // the label pill sits on the card's top-left; when the card is near the right edge the pill (up to ~560 px) would leave the canvas: it is measured and shifted left (gate OUTSIDE)
   const pillRef = React.useRef<HTMLDivElement>(null);
@@ -130,12 +130,12 @@ export const CalZoom: React.FC<{ t: number; x: number; y: number; w: number; ima
   const h = Math.round((w * 4) / 3);
   const ph = Math.round(h * 0.92);
   const keys: Array<{ t: number; cx: number; cy: number; s: number }> = [{ t: 0, cx: 0.5, cy: 0.5, s: 1 }];
-  regions.forEach((r) => {
+  regions.forEach((r, ri) => {
     const s = Math.min(3.6, 0.94 / r.w);
-    keys.push({ t: r.t0 - 0.05, cx: keys[keys.length - 1].cx, cy: keys[keys.length - 1].cy, s: keys[keys.length - 1].s });
-    keys.push({ t: r.t0 + 0.7, cx: r.cx, cy: r.cy, s });
+    if (!r.chain) keys.push({ t: r.t0 - 0.05, cx: keys[keys.length - 1].cx, cy: keys[keys.length - 1].cy, s: keys[keys.length - 1].s });
+    keys.push({ t: r.t0 + (r.chain ? 0.55 : 0.7), cx: r.cx, cy: r.cy, s });          // a chained region pans on from the one before (no zoom-out between)
     keys.push({ t: Math.max(r.t0 + 0.8, r.t1 - 0.45), cx: r.cx, cy: r.cy, s });
-    keys.push({ t: r.t1 + 0.05, cx: 0.5, cy: 0.5, s: 1.0 });
+    if (!regions[ri + 1]?.chain) keys.push({ t: r.t1 + 0.05, cx: 0.5, cy: 0.5, s: 1.0 });
   });
   keys.sort((a, b) => a.t - b.t);
   const cam0 = camAt(keys, t);
