@@ -1671,10 +1671,14 @@ report. Stop only for what the session cannot do: the YouTube verification link,
 
 - **Rule J, the proactive channel assistant (scheduled tasks)** (owner, 7 Dec 2026, for `@aitechapp` and `O4ixLYN2Bsk`;
   it supersedes Rule H's "same answer, only reworded" for password questions: the reply below is posted verbatim).
-  Scheduled tasks start fresh sessions that have no memory of this one: they read these rules and `.claude/skills/yt-comment`
-  from the branch `ccr-02355d3d-3bedst` until the owner puts them on `main`, copy `.claude/youtube/voice.md` to
-  `~/.claude/youtube/voice.md`, and use vidIQ. Which tasks exist and when: `video/docs/HANDOFF.md` (they are listed with
-  `list_triggers`; one is paused or deleted only on the owner's word).
+  The tasks are bound to the session that created them (`persistent_session_id`), not fresh sessions: a task made with
+  `create_new_session_on_fire` stores no MCP connector in this organisation (the `connectors` parameter is refused), so its
+  session would have no vidIQ tools. A bound task resumes that session, which holds vidIQ and keeps the list of drafts it
+  already showed; if that session is ever gone, recreate the three tasks from a session that has vidIQ and re-read these rules
+  from the branch `ccr-02355d3d-3bedst` (until the owner puts them on `main`). The session copies `.claude/youtube/voice.md`
+  to `~/.claude/youtube/voice.md`. A bound task cannot push-notify by itself: each run ends with one `PushNotification` when
+  there is something to approve. Which tasks exist and when: `video/docs/HANDOFF.md` (also `list_triggers`; one is paused or
+  deleted only on the owner's word).
   - **Comment queue** (daily 08:47 with the summary, then 13:41, 18:41, 23:41 IST): read recent comments on `O4ixLYN2Bsk` and
     the font videos `4FAnS3Hv92g`, `66st2ex0R9k`, `ahw40OWwAUY`; cost-saving recipe: one `vidiq_video_comments` call for
     `O4ixLYN2Bsk` (`order: time`) and one channel-wide call (`channelId`, `order: time`, 50) filtered to the three font videos,
