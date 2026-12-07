@@ -1420,7 +1420,7 @@ Every release candidate must pass all automated test lanes prior to pushing:
 
 ---
 
-## 7. YouTube releases, download ZIPs and the Part 2 pipeline (owner's standing orders, 7 Dec 2026)
+## 14. YouTube releases, download ZIPs and the Part 2 pipeline (owner's standing orders, 7 Dec 2026)
 
 Follow these in every session without asking again. The ZIP password itself is never written in this repository, a
 YouTube description or a pinned comment (its source of truth is the private `links.md` and the rendered video).

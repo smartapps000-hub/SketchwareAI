@@ -18,7 +18,7 @@ Updated: 6 Dec 2026 (ninth session part, surgical polish), branch `ccr-02355d3d-
 
 ## Waiting for the owner
 1. Part 1 `O4ixLYN2Bsk` is uploaded Private, scheduled Mon 7 Dec 2026 12:00 UTC (5:30 PM IST); ZIP + `is.gd/TeluguCalendar2027PLPFree` verified. Corrections name a scene id (`plpTimeline.json`) and touch only that scene.
-2. Standing rules A-D, hosting / upload / best-time facts and the automatic Part 2 pipeline: `CLAUDE.md` section 7 (read it first; no password in any tracked file). The YouTube verification link is the only step the owner must tap.
+2. Standing rules A-D, hosting / upload / best-time facts and the automatic Part 2 pipeline: `CLAUDE.md` section 14 (read it first; no password in any tracked file). The YouTube verification link is the only step the owner must tap.
 
 ## Commands
 - `add_repo smartapps000-hub/Telugu-voice-apk`, `bash scripts/fetch-sources.sh`, `cd video && npm ci`.
