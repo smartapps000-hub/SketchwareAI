@@ -18,10 +18,11 @@ Alphabet: 31 characters with no look-alikes (no i l o 0 1), lower case, so a vie
 (`git log --all -i -G<secret>`: diffs that add or remove it), (3) commit messages, (4) ref names (branches, tags). It prints only
 commit ids, paths and the secret's fingerprint, and exits 1 on any hit. Not covered, said every time: objects no ref reaches
 (`git fsck --lost-found`), other clones and the GitHub pull-request refs, and files that are git-ignored (they are never pushed).
+git receives the secret as an argument, so it is visible in the process list while git runs: use a cloud session or a machine you own.
 Run it before every push and before any merge to `main`. Halves are checked too unless --full-only (use that only to test the tool on
 an old password whose halves are ordinary words).
 """
-import argparse, hashlib, json, os, secrets, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, os, re, secrets, shutil, subprocess, sys, tempfile
 
 ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789"
 CHUNK = 4 * 1024 * 1024
@@ -37,6 +38,11 @@ def sh(args, cwd=None, check=False):
 def repo_root(path):
     r = sh(["git", "-C", path, "rev-parse", "--show-toplevel"])
     return os.path.realpath(r.stdout.strip()) if r.returncode == 0 else None
+
+
+def ere(s):
+    """escape a literal for git's -G (POSIX extended regex): a password with . + * ( [ ... must still be searched as text"""
+    return re.sub(r"([.^$*+?()\[\]{}|\\])", r"\\\1", s)
 
 
 def fp(s):
@@ -135,7 +141,7 @@ def cmd_check(a):
     # 2 history (pickaxe), 3 commit messages, 4 ref names
     ncommit = len(sh(["git", "rev-list", "--all"], cwd=repo).stdout.split())
     for label, s in secs:
-        r = sh(["git", "log", "--all", "-i", "-G" + s, "--format=%h"], cwd=repo)
+        r = sh(["git", "log", "--all", "-i", "-G" + ere(s), "--format=%h"], cwd=repo)
         for sha in r.stdout.split():
             leaks.append(f"LEAK {label}: history commit {sha} (a diff adds or removes it; `git show {sha} --stat` to see where)")
         r = sh(["git", "log", "--all", "-i", "--fixed-strings", "--grep=" + s, "--format=%h"], cwd=repo)
