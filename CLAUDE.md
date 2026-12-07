@@ -1561,6 +1561,21 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     about Telugu fonts / PixelLab / calendar PLP files (the old one was Sketchware / Arduino / App Inventor), shelf order: featured
     video for subscribers `O4ixLYN2Bsk` (once public), trailer `ahw40OWwAUY`, For You, the 2027-2028 playlist, a "Telugu Fonts
     Masterclass" playlist, Popular videos; POS / DBT device videos in their own playlist at the bottom.
+  - Cross-promotion (owner, 7 Dec 2026; done for Part 1): a banner with the new video's link goes on top of the descriptions of
+    the font videos `4FAnS3Hv92g`, `66st2ex0R9k`, `ahw40OWwAUY` and the previous calendar video `bJINWrq5MU0`, through
+    `vidiq_update_video` (a full-description replacement: re-fetch the text first, keep it unchanged below the banner, and
+    measure the headroom: YouTube's limit is 5,000 characters and `ahw40OWwAUY` is 4,872, so it takes a one-line banner only).
+    Banner wording stays true before and after the publish ("live today 5:30 PM IST, <date>"); do it when the video is
+    scheduled only if the owner asks (a link to a private video shows "unavailable" until it goes public), else at publish time.
+    Launch posts (Community tab, WhatsApp channel, Short teaser with the Jai Hind sting) are ready-made in
+    `video/docs/launch-promo-pack-part1.md` and are posted by the owner after the video is public. A title / thumbnail
+    Test & Compare set in Studio is invisible to the API and vidIQ without the browser extension: never overwrite the title or
+    thumbnail by API while the owner may have a test running.
+  - Website `aitechapp.in` (checked 7 Dec 2026): no site source exists in this repository (only links to it) and it is not on Wix,
+    WordPress.com or Vercel under the connected accounts; it sits behind Cloudflare and answered HTTP 520 (origin error) that
+    morning, so a session cannot publish there. A ready static page (video embed, ZIP short link only, password only as "shown in
+    the video", honest font note) is `video/docs/aitechapp-2027-telugu-calendar-page.html`; the owner uploads it (suggested address
+    `/2027-telugu-calendar-plp/`). Never the password, never `is.gd`.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
