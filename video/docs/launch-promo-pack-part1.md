@@ -9,21 +9,30 @@ Video link for every post: https://youtu.be/O4ixLYN2Bsk
 
 ```
 🔥 కొత్త వీడియో లైవ్! 2027 తెలుగు క్యాలెండర్ – ఉచిత ఎడిటబుల్ PixelLab PLP ఫైల్స్ (పార్ట్ 1: జనవరి–జూన్)
-✅ 6 PLP ఫైల్స్ – పంచాంగం, పండుగల పేర్లతో
+✅ 6 PLP ఫైల్స్ + 6 ప్రింట్-రెడీ 4K PNG షీట్స్ – పంచాంగం, పండుగల పేర్లతో
 ✅ మీ షాప్ పేరు, లోగో పెట్టి 4K PNG గా సేవ్ చేసి ప్రింట్ చేయండి
 ✅ అంతా ఫోన్‌లోనే – కంప్యూటర్ అవసరం లేదు
 ▶️ ఇప్పుడే చూడండి: https://youtu.be/O4ixLYN2Bsk
-ZIP పాస్‌వర్డ్ రెండు భాగాలు వీడియోలోనే చూపిస్తాం – నోట్ చేసుకోండి.
+📥 ZIP డౌన్‌లోడ్: https://tinyurl.com/23ema5zj
+🔑 ZIP పాస్‌వర్డ్ రెండు భాగాలు వీడియోలోనే స్క్రీన్ మీద చూపిస్తాం – పూర్తి వీడియో చూసి నోట్ చేసుకోండి.
 పార్ట్ 2 (జూలై–డిసెంబర్) త్వరలో – సబ్‌స్క్రైబ్ చేసి 🔔 నొక్కండి.
 
 🔥 New video is live! 2027 Telugu Calendar – free editable PixelLab PLP files (Part 1: Jan–Jun)
-✅ 6 PLP files with panchangam and festival names
+✅ 6 PLP files + 6 print-ready 4K PNG sheets, with panchangam and festival names
 ✅ Add your shop name and logo, save the 4K PNG, print
 ✅ All on your phone – no computer
 ▶️ Watch now: https://youtu.be/O4ixLYN2Bsk
-The ZIP password parts are shown inside the video – note them down.
+📥 ZIP download: https://tinyurl.com/23ema5zj
+🔑 Both password parts are shown on screen inside the video – watch it and note them down.
 Part 2 (Jul–Dec) is next – subscribe and tap 🔔.
 ```
+
+How to post it (YouTube has no API for Posts: the owner does it in Studio, right after 5:30 PM IST when the video is Public):
+the Studio app / youtube.com -> Create (+) -> Create post (Posts tab of `@aitechapp`) -> paste the block above. The `youtu.be` link
+makes YouTube attach the video card with the live Main thumbnail, so no separate picture is needed (a post carries one attachment:
+an image, a video, a poll or a quiz, so adding a picture instead of the video card is the other option: the Main thumbnail
+`assets/youtube-thumbnails/part1-owner/Thumb3_MAIN_Shine_Phone_Chitti_1920x1080.jpg`, 1920x1080, 0.9 MB). Check before tapping Post:
+the video card shows (not "unavailable"), the tinyurl opens the ZIP download, no password anywhere in the text.
 
 Optional poll under it (Community tab -> Poll): "పార్ట్ 2 లో ఏ స్టైల్ కావాలి? / Which style do you want in Part 2?" with the options
 "3D art", "Simple clean", "Festival special", "Business / shop style".

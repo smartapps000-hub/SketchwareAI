@@ -1548,8 +1548,13 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     on Part 1) -> font install video `66st2ex0R9k`; at "Print it. Publish it. Sell it." (4:15) -> the previous PixelLab calendar
     video `bJINWrq5MU0`; at the "next part" chapter (4:47) -> the playlist (before it exists `ahw40OWwAUY`); never a card before the
     download / open / save steps. End screen (last 20 s, 5:00-5:20 on Part 1): video `ahw40OWwAUY` (or the newest best long-form
-    font video) + the playlist + Subscribe. No tool can set a card, an end screen or a pinned comment, nor create a playlist or add
-    a video to one: the owner does these in Studio; Claude prepares the text and the timestamps from `plpTimeline.json`. Part 1's
+    font video) + the playlist + Subscribe. No tool can set a card, an end screen, a pinned comment or a **Community post** (checked
+    7 Dec 2026: vidIQ's social drafts have no Posts-tab type, its YOUTUBE destination uploads a video; IFTTT's YouTube service has
+    only update_video_details, upload_video, reply_to_comment, create_playlist and add_video_to_playlist; the YouTube Data API has
+    no Community-post insert, so nothing here can publish one): the owner does these in Studio; Claude prepares the text and the
+    timestamps from `plpTimeline.json`. Correction of 7 Dec 2026: **a playlist can be created and videos added by IFTTT's YouTube
+    actions** (15 IFTTT credits each) once the owner connects YouTube in IFTTT (it was not connected that day:
+    `get_actions youtube` returned `connected: false`); it is a public, outward-facing write, so only on his word. Part 1's
     ready-to-paste texts (playlist title + description, pinned comment, cards, end screen, channel keywords, About text, shelves):
     `video/docs/youtube-studio-handover.md`.
   - Playlist (public, evergreen): **"Telugu Calendar 2027-2028 in Mobile | PixelLab PLP Files + Telugu Fonts Free Download"** (85
