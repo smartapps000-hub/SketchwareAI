@@ -49,7 +49,7 @@ the Clean High-CTR standard.
 ## How I reply to comments
 
 Telugu and English, short, helpful, polite, answer first. Read from `4FAnS3Hv92g` on 7 Dec 2026 (the channel's real replies,
-2025-2026): one to five words, no emoji, English with an occasional Telugu word: "Tq", "Thanks", "Tq for comment", "Video
+2025-2026): one to five words, an occasional 😊 / 🎉 / ❤️ at the end (checked again 7 Dec 2026: "Tq brother! 😊", "Thanks! 🎉"), English with an occasional Telugu word: "Tq", "Thanks", "Tq for comment", "Video
 description", "NEW video watch first", "Full video watch", "Video watch first", "Whatsapp Group లో check pin", "My full video
 watch 100% working Solution". Viewers mostly ask for the app link ("App Link", "Anna app link", "అన్న App లింక్ కావాలి") and the
 channel points them to the video, its description or the WhatsApp group. Drafts stay that short and add the one useful fact
