@@ -1445,6 +1445,23 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   (`https://studio.youtube.com/video/<id>/edit`), `ffprobe` of the uploaded file and its processing status.
 - **Chapters** come from the `start` values in `plpTimeline.json`, never from the check-sheet tile labels (those are
   mid-scene probes; the first v4 chapter list was up to 17 s late). YouTube needs at least 10 s per chapter: merge short scenes.
+- **Rule E, Opus-led SEO from the channel's own analytics** (owner, 7 Dec 2026; Part 2 runs it automatically). The description,
+  hashtags and video tags of every release are researched and applied by a subagent on the strongest Opus (Agent tool with
+  `model: "opus"`, foreground; a Sonnet session hands over, then verifies and reports). Recipe: (1) `vidiq_channel_analytics` with the
+  search-source detail (YouTube search, last 12 months) for `@aitechapp`'s proven search terms, plus the top videos' tags, never an
+  invented term (Dec 2026: telugu fonts free download, anu fonts telugu free download, telugu fonts for pixellab, how to download
+  telugu fonts, how to add telugu fonts in pixellab; no calendar / PLP term yet: move them up front once they appear);
+  (2) `vidiq_keyword_research` (country IN) on 10-15 candidates, rank by overall score / volume / competition (Dec 2026 starters:
+  2027 calendar 72, calendar design 74, PixelLab tutorial 70, PLP file for PixelLab 68, Telugu calendar 2027, Telugu panchangam
+  2027; add month terms for Part 2); (3) description: two keyword-rich opening lines, the tinyurl block, the password hint line, the
+  how-to, the chapters from `plpTimeline.json` untouched, short natural paragraphs, a "Popular on this channel" line of proven terms
+  only (nothing for tools the video does not use), then 5-8 hashtags at the very bottom (YouTube shows the first three above the
+  title and ignores all above 15); (4) tags: the best-scored, channel-aligned, true-for-the-video set, 459 plain / at most 500
+  counted YouTube's way (quotes around multi-word tags plus commas), most important first; (5) never write the password, nor the
+  channel name directly next to the year, in the description, hashtags or tags (regex-check before the write); (6) exactly one
+  `vidiq_update_video` with only channelId, videoId, description and tags, then verify privacy, `scheduledPublishAt`, title and
+  thumbnail with `vidiq_user_videos`. About 75 credits. Part 1's saved result: record in `video/docs/HANDOFF.md`; vidIQ lists this
+  5-minute video as `videoType: "short"` (a label, not our setting).
 
 Hosting and upload facts (cloud session):
 - The Drive connector uploads at most 10 MB per file and a GitHub Release cannot be created (HTTP 403): do not retry either.
@@ -1468,7 +1485,7 @@ Hosting and upload facts (cloud session):
 
 **Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
-PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) make 3 thumbnails (`video/thumbnails/README.md`: 1280x720 JPG < 2 MB, the video's theme, Telugu in Noto Sans Telugu Black; score with
+PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make 3 thumbnails (`video/thumbnails/README.md`: 1280x720 JPG < 2 MB, the video's theme, Telugu in Noto Sans Telugu Black; score with
 `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
 `@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
 `vidiq_update_video_thumbnail`; (5) send the Rule D
