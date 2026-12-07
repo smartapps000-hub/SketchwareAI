@@ -1510,9 +1510,23 @@ Hosting and upload facts (cloud session):
 
 **Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
-PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases and the typography prompt by Rule F (month images 07-12; score the
+PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases by Rule F and put the type on with the CLEAN Part 2 standard (below; never the Part 1 3D look) (month images 07-12; score the
 finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
 `@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
 `vidiq_update_video_thumbnail`; (5) send the Rule D
 report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file
 (ask once, in one message).
+
+**Part 2 thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; it supersedes every heavy 3D typography,
+bevel, extrusion, metallic lettering and glow instruction for Part 2; Part 1's `typography-prompt.md` / `combined-prompt.md` stay Part 1
+only; prompt, base notes and QA in `video/thumbnails/bases/part2-clean-prompt.md`). A. x 6-50 % only typography and clean negative
+space; crisp NEUTRAL white studio lighting (so the Part 2 bases get a neutral white / light-grey backdrop, not Part 1's warm cream /
+gold / warm slate); product colours preserved; natural soft directional drop shadows; no warm yellow cast, artificial glow or heavy
+outline. B. All text left-aligned at x = 6 %; clean, bold, stroke-free; correct Telugu Unicode shaping, conjuncts and vowel signs; no
+3D extrusion, bevel, emboss, neon glints or decorative strokes. C. Highlight exactly ONE key hook phrase: solid #FFE600 clean
+rectangle, pure black #000000 bold text, no gradient / metallic border / glow; every other text unboxed. D. Rule F's blue and green
+falling PixelLab icons stay flat, translucent, behind the product, motion trails blended into the background with soft opacity
+falloff and directional blur, never hard opaque foreground objects. E. Pre-export QA, reject and revise on any failure: exactly one
+highlighted hook, zero text / product collisions, zero heavy outlines or glows, neutral white lighting and accurate product colours,
+readable at 160 x 90, consistent hierarchy; `video/thumbnails/bases/qa_part2.py <base> <result>` measures what can be measured
+(the rest is checked by eye on the preview and zoomed Telugu).

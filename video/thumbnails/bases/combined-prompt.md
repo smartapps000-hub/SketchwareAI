@@ -1,5 +1,8 @@
 # One combined thumbnail from the three bases: image-model prompt (owner's request, 7 Dec 2026)
 
+PART 1 ONLY. The 3D bevel / emboss, warm shadows and gold look below were asked for Part 1's thumbnail. Part 2 thumbnails follow the
+mandatory clean standard in `part2-clean-prompt.md` (flat stroke-free type, one #FFE600 hook rectangle, neutral lighting, no glow).
+
 The owner uploads all three text-free bases to ChatGPT's image model at once and wants ONE thumbnail, not three. Upload order:
 
 1. `Base1_Main_CalendarFan_TextFree_1280x720.png` (cream / gold background + fan of six sheets) = the canvas

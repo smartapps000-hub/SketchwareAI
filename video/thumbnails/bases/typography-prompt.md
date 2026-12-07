@@ -1,5 +1,8 @@
 # Image-model typography prompt for the text-free bases (owner's workflow, 7 Dec 2026)
 
+PART 1 ONLY: the heavy 3D look below is superseded for Part 2 thumbnails by the owner's Clean High-CTR Typography override
+(`part2-clean-prompt.md`).
+
 HTML / CSS is no longer used for the final thumbnail text. The three bases in `assets/youtube-thumbnails/part1-bases/` are
 text-free; the model adds the type. Use an image model with an edit / reference mode, attach ONE base, paste the master prompt,
 then the block for that base. If the tool has a mask, paint only x 60-680 px (Base 2: 60-705), y 120-580 px: the model then cannot
