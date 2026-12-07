@@ -1425,13 +1425,14 @@ Every release candidate must pass all automated test lanes prior to pushing:
 Follow these in every session without asking again. The ZIP password itself is never written in this repository, a
 YouTube description or a pinned comment (its source of truth is the private `links.md` and the rendered video).
 
-- **Rule A, video-to-ZIP password lock.** A release ZIP holds only the 6 PLP files of its half-year, never an MP4. It is
+- **Rule A, video-to-ZIP password lock.** A release ZIP holds the 6 PLP files and the 6 print-ready 4K PNG sheets of its
+  half-year (Rule I), never an MP4. It is
   encrypted with standard ZipCrypto (`zip -P`, stored, encrypted flag, not AES: ZArchiver opens it) using the exact
   combined password the video shows in two places. Part 1: cards 1A and 1B (`PwS` in `video/src/scenes/PlpMaster.tsx`);
   the halves are typed on screen, the voice only says "the first / second password part is on screen, note it down".
   Before any upload: read both halves from the rendered frames (ffmpeg stills at the scene starts of
   `video/src/data/plpTimeline.json`, about 1.5 s in), join them with no separator, extract the ZIP with that string and
-  compare the sha256 of all 6 files with `pixellab-calendars/plp/` in the private sources repo.
+  compare the sha256 of the 6 PLP files with `pixellab-calendars/plp/` in the private sources repo (the PNGs: Rule I).
 - **Rule B, never leak the password.** No password in the YouTube description or a pinned comment. The description has
   only the short download link (a hint line that the two parts are shown in the video is allowed). **Never use `is.gd`**
   (owner, 7 Dec 2026: it is DNS-blocked on Indian mobile networks, Jio / Airtel give DNS_PROBE_FINISHED_NXDOMAIN): short links
@@ -1441,7 +1442,7 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   (`UCJ3CJgGZfWunvRcegqX0Xtg`, account `aitechapps4@gmail.com`). Disclosure: Part 1's 4K file (`O4ixLYN2Bsk`) is a Lanczos
   upscale of its 1080p60 master, not a native render.
 - **Rule D, always report to the owner** (Telugu, after every upload or build): both video timestamps with the part
-  shown there, the combined password, the short link (tinyurl), ZIP size and sha256, the Studio edit link
+  shown there, the combined password, the short link (tinyurl), ZIP size, sha256 and contents (PLP + PNG count), the Studio edit link
   (`https://studio.youtube.com/video/<id>/edit`), `ffprobe` of the uploaded file and its processing status.
 - **Chapters** come from the `start` values in `plpTimeline.json`, never from the check-sheet tile labels (those are
   mid-scene probes; the first v4 chapter list was up to 17 s late). YouTube needs at least 10 s per chapter: merge short scenes.
@@ -1497,9 +1498,11 @@ Hosting and upload facts (cloud session):
   **tinyurl.com** short link (`curl -G https://tinyurl.com/api-create.php --data-urlencode "url=<raw url>"`; the legacy endpoint
   needs no token and gives a random alias, a custom alias needs an API token the session does not have; a link cannot be edited,
   a changed raw URL needs a new link). Verify every short link before use: `curl -L` ends in HTTP 200 on
-  `raw.githubusercontent.com` with the exact byte size and sha256, and `unzip -P <password> -t` passes. Part 1 lives in commit
-  `c23b291` with the link `https://tinyurl.com/22zdxeko` (the old `is.gd/TeluguCalendar2027PLPFree` / `...2026PLPFree` aliases
-  stay dead for Indian viewers: never publish them again). The tinyurl redirect ends on `raw.githubusercontent.com`; a network that
+  `raw.githubusercontent.com` with the exact byte size and sha256, and `unzip -P <password> -t` passes. Part 1 (6 PLP + 6 4K PNG,
+  65,652,749 bytes) lives in commit `033b8f2404b6501c0ff562d9c7c2979eaa3b8d38` with the link `https://tinyurl.com/23ema5zj`
+  (7 Dec 2026). The first, PLP-only Part 1 pack (commit `c23b291`, `https://tinyurl.com/22zdxeko`) is superseded: that link
+  cannot be edited and still serves the PLP-only file, never give it out. The old `is.gd/TeluguCalendar2027PLPFree` /
+  `...2026PLPFree` aliases stay dead for Indian viewers: never publish them again. The tinyurl redirect ends on `raw.githubusercontent.com`; a network that
   blocks that host too cannot be tested from a session, so report it as a residual risk. The ZIP reaches `main` only when the owner
   says so (then fast-forward; keep the branch until then).
 - Upload: `vidiq_video_upload` (`localFile`, then a resumable signed-URL PUT) -> `vidiq_social_post_draft_create` /
@@ -1512,7 +1515,7 @@ Hosting and upload facts (cloud session):
 
 **Part 2 (July-December 2027) runs end to end without asking** (step 0 = Rule H's pre-production pass: `/yt-viral`, `/yt-script`, `/yt-package`): (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
-PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases by Rule F and put the type on with the CLEAN Part 2 standard (below; never the Part 1 3D look) (month images 07-12; score the
+PLP files and their 6 true-4K print PNGs by Rules A and I, extraction and the Rule I checks verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases by Rule F and put the type on with the CLEAN Part 2 standard (below; never the Part 1 3D look) (month images 07-12; score the
 finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
 `@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
 `vidiq_update_video_thumbnail`; (5) apply Rule G (font funnel in the description, pinned comment, cards, end screen, playlist
@@ -1630,6 +1633,41 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     toward the 4,000 hours, so each one points to the long video). `/yt-plan`, `/yt-audit`, `/yt-edit`: only when asked (the calendar
     masters are code-rendered, so `/yt-edit` is for recorded raw voice only).
   - Rule D's report gets one line whenever a `yt-*` result was used: which skill, which input, what changed.
+
+- **Rule I, every calendar ZIP bundles the PLP source AND true-4K print PNGs** (owner, 7 Dec 2026, hours before Part 1 went
+  public: the video promises "4K quality print-ready images" in the ZIP but the first pack held only the 6 PLP files; fixed the
+  same day. The directive said "Rule H/I"; H was already the `yt-*` skills, so this is Rule I). Applies to Part 1, Part 2
+  (Jul-Dec 2027) and every later calendar pack; a pack without both halves is not published.
+  - **Contents**: the 6 `.plp` of the half-year (unchanged bytes, `AiTechApp_<year>_<Month>_Print_Master.plp`) and the 6 PNGs
+    (`AiTechApp_<year>_<Month>_Print_Master_4K.png`), flat, nothing else (no MP4). The ZIP keeps the file name the video's
+    password card shows (Part 1: `AiTechApp_2027_Calendars_Jan-Jun_PLP.zip`; read the card's frame before naming it, the name
+    is on screen) and the same password rules as Rule A / B.
+  - **PNG spec**: rendered from each PLP by `video/scripts/plp-render.py <plp> <png> --scale 2` (the "ultra" scale: 2880 x 3840
+    for the 1440 x 1920 canvas, 3:4 kept, at least 2160 px wide, 3840 px long edge), then normalised without touching a pixel:
+    8-bit RGB (colour type 2, no alpha), `sRGB` chunk (perceptual) + `gAMA` 45455, `pHYs` 300 DPI (11811 px/m). **Never 8K**
+    (crashes phone gallery viewers and mobile print apps: HP Smart, Mopria, AirPrint). No A4 (2480 x 3508) or 9:16 crop and no
+    padding unless the owner asks: the sheet prints on A4 at about 348 DPI when scaled to the width, 9.6 x 12.8 in at 300 DPI
+    native, about 240 DPI at 12 x 16 in. `video/scripts/plp-print-pack.py` does render + normalise + verify + ZIP in one run
+    (password read from a file outside the repository, `--password-file`).
+  - **Checks before anything is hosted** (all of them, in this order): (1) every PNG pixel-identical to its render; (2) header
+    at least 2160 wide, bit depth 8, colour type 2, `sRGB` + `pHYs` 300 DPI present, `identify` agrees; (3) a contact sheet of
+    all six, one PLP-thumbnail parity pair, and a 100 % crop of the smallest Telugu lines (panchangam, Rahu, festival bars):
+    sharp, nothing shifted; (4) the ZIP is ZipCrypto + stored (`zipinfo`: `Bl stor`), a wrong password fails, the right one
+    tests clean, the PLP sha256 equal the sources', the PNG sha256 equal the verified files; (5) the password joined from the
+    card frames of the video itself opens it (Rule A); (6) after hosting, the tinyurl link ends in HTTP 200 with the exact size
+    and sha256 (Hosting facts below).
+  - **State the limits every time** (they are facts, not hedges): the PNGs come from our Chromium reconstruction of the PLP
+    (`plp-render.py` ignores rotation, stroke, opacity and 3D and reports each as a `note:`; its coarse difference to
+    PixelLab's own thumbnail was 2.7-5.1 / 255 in Part 1), not from PixelLab's own export, so the user's own PixelLab "Save 4K
+    PNG" after editing stays the way to print a personalised sheet; printing through HP Smart, Mopria or AirPrint and on a
+    commercial flex / offset machine cannot be tested from a session (the format is the universal one: 8-bit sRGB PNG, 300 DPI
+    tag, under 6 MB a sheet); the ZIP stays under GitHub's 100 MB file limit (Part 1: 65.7 MB), and if a pack ever exceeds about
+    95 MB, ask the owner instead of lowering the resolution or splitting it silently.
+  - **Changing a published pack**: a changed ZIP is a new commit and a new tinyurl (links cannot be edited; the old one stays
+    pinned to the old file, note it as superseded in `assets/calendars-2027-plp/README.md` and never give it out), and the
+    YouTube description, `video/docs/aitechapp-2027-telugu-calendar-page.html` and `video/docs/HANDOFF.md` change in the same
+    turn. The video's schedule is never touched (`vidiq_update_video` with the description only, then `vidiq_user_videos` to
+    re-check privacy and `scheduledPublishAt`).
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
