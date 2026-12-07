@@ -1,0 +1,32 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="thumb.css">
+<style>
+/* Variation 3: brand orange-to-gold full bleed, phone editing the calendar, SHOP NAME strip called out */
+.hero{position:absolute;left:44px;top:120px;z-index:20}
+.hook{font-size:128px;line-height:1.22;white-space:nowrap;color:var(--ink);text-shadow:0 3px 0 rgba(255,255,255,.35)}
+.hook u{text-decoration:none;display:inline-block;background:var(--ink);color:#fff;border-radius:22px;padding:0 26px;margin-left:-6px;text-shadow:none}
+.sub{margin-top:16px;display:flex;gap:14px;align-items:center}
+.sub .pill{font-size:42px;padding:12px 28px 10px}
+.strip{position:absolute;left:44px;top:452px;width:560px;z-index:21;background:#fff;border-radius:14px;padding:10px;box-shadow:0 8px 0 rgba(17,17,20,.9),0 20px 30px rgba(17,17,20,.28)}
+.strip .crop{width:540px;height:66px;border-radius:8px;background:#fffdf6 url("../../public/assets/tutorial/Jan_shop.png") no-repeat;background-size:833.1px 1110.9px;background-position:-146.6px -997.8px}
+.free{position:absolute;left:44px;top:596px;z-index:21;font-size:44px;padding:12px 30px 10px}
+.strip::before{content:"";position:absolute;inset:-6px;border:5px dashed var(--ink);border-radius:20px;opacity:.9}
+.phone{position:absolute;left:836px;top:44px;width:372px;height:660px;border-radius:44px;background:var(--ink);padding:9px;box-shadow:0 0 0 3px #2a2a30,0 30px 60px rgba(60,20,0,.5);transform:rotate(6deg);z-index:10;overflow:hidden}
+.screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#fff}
+.screen .bar{position:absolute;left:0;right:0;top:0;height:46px;background:#3b3b40;z-index:3;display:flex;gap:26px;align-items:center;padding-left:18px}
+.screen .bar i{display:block;width:24px;height:24px;border-radius:5px;background:#e8e8ea;opacity:.9}
+.screen img.cal{position:absolute;left:-14px;top:46px;width:100%;transform-origin:0 0;width:114%}
+.ring{position:absolute;left:20px;bottom:60px;width:330px;height:62px;border:5px solid var(--accent);border-radius:14px;box-shadow:0 0 0 6px rgba(255,121,0,.28);z-index:4}
+.arrow{position:absolute;z-index:22}
+</style></head><body><div class="stage bg-brand"><div class="grid"></div>
+<div class="brandmark"><img src="../../public/brand/aitechapp_emblem_clean.png"><div><b>AiTechApp</b><i style="background:var(--ink)"></i></div></div>
+
+<div class="hero">
+  <div class="te hook">మీ <u>షాప్</u> పేరు</div>
+  <div class="sub"><div class="pill ink">EDIT IN PIXELLAB</div></div>
+</div>
+<div class="strip"><div class="crop"></div></div>
+<div class="pill gold free" style="background:var(--green);color:#fff;box-shadow:0 6px 0 rgba(17,17,20,.9)">FREE .PLP</div>
+<svg class="arrow" style="left:604px;top:520px" width="240" height="120" viewBox="0 0 240 120" fill="none"><path d="M6 40 C 80 100, 150 100, 214 52" stroke="#111114" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 17"/><path d="M196 30 L222 50 L190 70" stroke="#111114" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+<div class="phone"><div class="screen"><div class="bar"><i></i><i></i><i></i><i></i></div><img class="cal" src="../../public/assets/calendars/01_January_2880x3840.jpg"><div class="ring"></div></div></div>
+</div></body></html>
