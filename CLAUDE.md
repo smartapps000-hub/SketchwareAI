@@ -1462,6 +1462,24 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   `vidiq_update_video` with only channelId, videoId, description and tags, then verify privacy, `scheduledPublishAt`, title and
   thumbnail with `vidiq_user_videos`. About 75 credits. Part 1's saved result: record in `video/docs/HANDOFF.md`; vidIQ lists this
   5-minute video as `videoType: "short"` (a label, not our setting).
+- **Rule F, thumbnails = text-free bases + an image-model typography prompt, never HTML / CSS text** (owner, 7 Dec 2026; Part 2
+  does the same). Workflow, recorded in `video/thumbnails/bases/README.md` and `typography-prompt.md`: (1) build THREE clean
+  1280x720 bases, no overlay text: Base 1 Main = warm cream / gold with the fanned sheets of the six months, Base 2 = dark slate with
+  a warm glow, Chitti in the red chair with the calendar, Base 3 = orange-to-gold, a phone with the editable PixelLab calendar and its
+  shop-name strip. The left zone x 6-52 % (Base 2: 6-54 %) is empty (soft shade only, no grid, no text), the product sits in x 52-96 %.
+  (2) every base carries all THREE logos: the original blue PixelLab icon (`public/assets/brands/pixellab_original_logo.png`), the
+  green PixelLab icon (`Green_Pixellab_logo_hires.png`) and the round AiTechApp channel logo (`public/brand/aitechapp_logo.png`)
+  sharp and unblurred in the top-left (92 px at x 77, y 26); the two PixelLab icons fall from the top edge into the product zone with
+  strictly VERTICAL motion blur (ghost trail above, speed streaks, a crisp leading edge) and deep contact + ground shadows
+  (`video/thumbnails/bases/compose.py`; PixelLab's icons are third-party logos used nominatively). (3) host the PNG bases like the ZIP
+  (Hosting facts below) and give the owner one tinyurl.com link per base. (4) hand over the typography prompt
+  (`video/thumbnails/bases/typography-prompt.md`): all rows left-aligned on x = 6 %, row 1 "2027" y 18-36 %, Telugu line y 39-57 %,
+  badge y 63-79 %, Baahubali-style cinematic yellow 3D (face #FFF033 / #FFE600 -> #FF9900, bevel, 5 px dark maroon-black outline, block
+  extrusion, three-layer shadow, warm glow), per-base contrast blocks, zero overlap with the product zone; no star or four-point
+  glints; the image model edits only the left zone. (5) check the Telugu zoomed in (conjuncts), score with `vidiq_score_thumbnail`, the
+  best one is the Main (`vidiq_update_video_thumbnail`). No "Baahubali" brief is saved anywhere in the repository: the typography
+  prompt file is now that brief. The HTML thumbnails of Part 1 (`video/thumbnails/part1/`) stay as the old record; Part 1's live
+  thumbnail V1 and the `O4ixLYN2Bsk` schedule were not touched by this workflow.
 
 Hosting and upload facts (cloud session):
 - The Drive connector uploads at most 10 MB per file and a GitHub Release cannot be created (HTTP 403): do not retry either.
@@ -1485,8 +1503,8 @@ Hosting and upload facts (cloud session):
 
 **Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
-PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make 3 thumbnails (`video/thumbnails/README.md`: 1280x720 JPG < 2 MB, the video's theme, Telugu in Noto Sans Telugu Black; score with
-`vidiq_score_thumbnail`; the best-matching one is the Main), upload to
+PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases and the typography prompt by Rule F (month images 07-12; score the
+finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
 `@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
 `vidiq_update_video_thumbnail`; (5) send the Rule D
 report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file

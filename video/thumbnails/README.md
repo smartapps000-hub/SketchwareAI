@@ -12,3 +12,9 @@ Render: `node thumbnails/render.mjs thumbnails/part1 <out dir>` (Chromium at 2x,
 The calendar sheets (`public/assets/calendars/`) and the shop-strip layer (`public/assets/tutorial/Jan_shop.png`) are the owner's
 private sources (git-ignored, `scripts/fetch-sources.sh`). Final JPGs: `assets/youtube-thumbnails/part1/`.
 For Part 2 copy `part1/` to `part2/` and swap the month images (07-12) and the "PART 1 · JAN–JUN" tag.
+
+## Text-free bases (7 Dec 2026, owner: stop rendering final text with HTML / CSS)
+
+`bases/` builds three clean 1280x720 bases with the three logos and the falling, vertically motion-blurred PixelLab icons, and
+`bases/typography-prompt.md` is the image-model prompt that adds the Baahubali-style yellow 3D type. See `bases/README.md`; the rule
+is CLAUDE.md section 14 Rule F. The `part1/` HTML files above are the earlier text-in-HTML versions (V1 is the live thumbnail).
