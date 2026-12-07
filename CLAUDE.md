@@ -1510,7 +1510,7 @@ Hosting and upload facts (cloud session):
 - Best time (vidIQ, Dec 2026): the audience is 100 % India; subscriber activity in UTC peaks Sun 15-18, Mon 06-09 and
   Mon 12-15 (17:30-20:30 IST). Schedule at least 12 h ahead so 4K processing finishes. Trending cannot be scheduled.
 
-**Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
+**Part 2 (July-December 2027) runs end to end without asking** (step 0 = Rule H's pre-production pass: `/yt-viral`, `/yt-script`, `/yt-package`): (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
 PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases by Rule F and put the type on with the CLEAN Part 2 standard (below; never the Part 1 3D look) (month images 07-12; score the
 finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
@@ -1576,6 +1576,60 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     morning, so a session cannot publish there. A ready static page (video embed, ZIP short link only, password only as "shown in
     the video", honest font note) is `video/docs/aitechapp-2027-telugu-calendar-page.html`; the owner uploads it (suggested address
     `/2027-telugu-calendar-plp/`). Never the password, never `is.gd`.
+
+- **Rule H, the YouTube agent skills `yt-*` and how they plug into Rules A-G** (owner, 7 Dec 2026). Eleven third-party skills (MIT,
+  Jake Schincariol, https://github.com/Jakeschincariol/youtube-agent-skill, commit `a2feb21`) are installed unchanged in
+  `.claude/skills/`: `yt-script`, `yt-package`, `yt-comment`, `yt-retention`, `yt-viral`, `yt-seo`, `yt-chapters`, `yt-shorts`,
+  `yt-edit`, `yt-plan`, `yt-audit`. Source, licence and upgrade steps: `third_party/youtube-agent-skill/SOURCE.md`; the channel's
+  voice file: `.claude/youtube/voice.md`. Reviewed before install: plain writing instructions plus six stdlib-only Python tools
+  (`hookscore.py`, `title.py`, `deadair.py`, `chapters.py`, `retention.py`, `swipe.py`) that read the files they are given and make
+  no network, subprocess or write calls. Run them with `python3 -I` from `.claude/skills/yt-*/` (they import their siblings by relative
+  path: keep the folders side by side) and delete any `__pycache__` before a commit. Never edit the vendored files: adjust here.
+  - **Precedence.** Rules A-G, the Clean High-CTR thumbnail override, design-skill rules 00 / 0b / 0c / 0e and the owner's directives
+    win over any `yt-*` advice. The skills only write: every YouTube write keeps this section's standing authorisations (a Private
+    upload or the owner's own schedule is pre-authorised, going public at once is not), and the title, thumbnail, schedule and
+    description of `O4ixLYN2Bsk` are never touched by a `yt-*` run (a Studio Test & Compare may be running, Rule G).
+  - **Voice file.** The skills read `~/.claude/youtube/voice.md`, empty in a fresh container: copy the repo's
+    `.claude/youtube/voice.md` there at the first use, and do not ask the owner for three videos while it exists. Its two TO FILL
+    fields come from `vidiq_video_transcript` of `4FAnS3Hv92g`, `ahw40OWwAUY`, `nGwlSTEw4uU`; never invent his words.
+  - **Post-launch, `O4ixLYN2Bsk` (from 12:00 UTC, 7 Dec 2026): `/yt-comment`.** Read the thread with vidIQ's comment reader, triage it
+    into the skill's four piles, draft replies in Telugu + English, under 30 words, answer first, no invented number or promise.
+    A question about the password always gets the same answer, only reworded: it is shown in two parts on screen inside the video;
+    watch the full video, note both parts and enter them joined; the download link is in the description. Never the password, a hint
+    of its characters or length, a yes / no to a viewer's guess, or a repeat of a password-looking string a viewer posts; the only
+    link is the `tinyurl.com` one (never `is.gd`, never the raw GitHub URL). A font question gets the honest bridge and `66st2ex0R9k` /
+    `4FAnS3Hv92g` (the calendar video does not show font installation). Drafts go to the owner in one copy block; a reply is posted
+    through vidIQ's comment-reply tool only after the owner approves that exact text (an outward-facing write), and the report says
+    which were posted. Pinning and hearting are Studio-only; the skill names the one question to pin.
+  - **Post-launch: `/yt-retention`**, only once a real curve exists (never from a few dozen views). Input: the owner's Studio export
+    (Analytics -> Engagement -> Audience retention -> download), or a per-second curve from vidIQ analytics if it returns one. Run
+    `retention.py <csv> --duration <seconds> --transcript <srt of the master's voice>` (Part 1 = 320 s) and map each cliff to a
+    `plpTimeline.json` scene id. One fix at a time; a healthy hook with a flat slide means packaging, not the video. The result is one
+    line in `video/docs/HANDOFF.md` and feeds the Part 2 hook and pacing; the published Part 1 is never silently re-edited.
+  - **Part 2 (Jul-Dec 2027) and later videos: a pre-production pass before Part 2 step (1).** (a) `/yt-viral`: the niche's outliers
+    (Telugu calendar, PixelLab PLP, Telugu fonts) ranked by multiple over each channel's own median, public listings only. A session's
+    youtube.com requests answer 429, so collect the rows with vidIQ's search / channel-video tools (check `vidiq_balance` first), at
+    least four videos per channel; its formula label judges the title's words, not why the video worked. (b) `/yt-script`: five hooks off
+    the 21 formulas, the top two shown with their `hookscore.py` panels, then beats with `[ON SCREEN: ...]` mapped to `MARKERS` / scene
+    ids; the first 15 s confirm the click, open a question and prove the payoff; no channel intro or subscribe pitch before 0:45; the
+    Jai Hind sting stays the last beat (design-skill 00), spoken lines keep Telugu phonetic on-screen text (0b), no memes, no number or
+    claim that cannot be shown. **`hookscore.py` is tuned to English words** (measured 7 Dec 2026: a Telugu-script hook scored 30 / WEAK
+    only because none of its English patterns matched): score the English line (title, thumbnail hook, Community post, English caption)
+    with it, judge the Telugu spoken hook against the 21 formulas as a checklist plus the Opus review, and never read a Telugu "WEAK"
+    as a verdict. Runtime comes from the measured voice track, not the skill's 150 words per minute. (c) `/yt-package`: title and
+    thumbnail hook written as ONE pairing before the three bases are built, alongside Rule F (flat translucent PixelLab icons behind the
+    product, left zone clean) and the Clean High-CTR standard, whose layout does not change. `title.py` is advisory: its 60 / 40-character
+    flags do not override Rule E / G titles of 75-85 characters (the vidIQ title score ranks them; keep subject and year in the first
+    40 characters), its three-word cap applies to the ONE highlighted hook phrase, and its duplicate check is bare word overlap (it
+    flagged the shared word "plp"): judge by meaning. `vidiq_score_title` / `vidiq_score_thumbnail` and `qa_part2.py` stay the scoring
+    authority. Then Rule E (Opus + vidIQ SEO, tags counted at most 500, no invented term) and Rule G (font funnel, playlist) run as written.
+  - **Helpers, on demand.** `/yt-chapters` only validates a list (first entry 00:00, at least three, each at least 10 s): chapters still
+    come from `plpTimeline.json` starts and its boundary titles are drafts. `/yt-seo`: use its "three queries the title and the first
+    two description lines must contain" test inside Rule E; Rule E's tag rules win over its "fifteen tags" advice. `/yt-shorts`: the Short
+    pattern of `launch-promo-pack-part1.md` (a new first line, cut from the master, ending in the 1.2 s Jai Hind sting; Shorts do not count
+    toward the 4,000 hours, so each one points to the long video). `/yt-plan`, `/yt-audit`, `/yt-edit`: only when asked (the calendar
+    masters are code-rendered, so `/yt-edit` is for recorded raw voice only).
+  - Rule D's report gets one line whenever a `yt-*` result was used: which skill, which input, what changed.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D

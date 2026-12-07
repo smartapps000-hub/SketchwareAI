@@ -83,3 +83,9 @@ uses them.
 
 The app's licence screen (`LicenseActivity`) shows `assets/oss.txt`, which lists these additions too; the full aapt2 NOTICE and the font licence are in
 `assets/licenses/` inside the APK.
+
+## 7. Channel tooling (not part of the APK)
+
+| Part | Licence | Checked from |
+|---|---|---|
+| `yt-*` Claude skills in `.claude/skills/` (eleven skills, six stdlib-only Python tools), by Jake Schincariol, https://github.com/Jakeschincariol/youtube-agent-skill, commit `a2feb21`, vendored unchanged | MIT | `third_party/youtube-agent-skill/LICENSE` (copyright notice kept with the copy) |
