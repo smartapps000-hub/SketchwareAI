@@ -17,7 +17,7 @@ Updated: 6 Dec 2026 (ninth session part, surgical polish), branch `ccr-02355d3d-
 - Old zip passwords are in git history (157e0c6, 4a6b5d1): change them or authorize a history rewrite.
 
 ## Waiting for the owner
-1. Part 1 `O4ixLYN2Bsk` is uploaded Private, scheduled Mon 7 Dec 2026 12:00 UTC (5:30 PM IST); ZIP + `is.gd/TeluguCalendar2027PLPFree` verified. Corrections name a scene id (`plpTimeline.json`) and touch only that scene.
+1. Part 1 `O4ixLYN2Bsk` is uploaded Private, scheduled Mon 7 Dec 2026 12:00 UTC (5:30 PM IST); ZIP + `tinyurl.com/22zdxeko` verified (HTTP 200, sha256 ok; is.gd is blocked in India: never use it). Corrections name a scene id (`plpTimeline.json`) and touch only that scene.
 2. Standing rules A-D, hosting / upload / best-time facts and the automatic Part 2 pipeline: `CLAUDE.md` section 14 (read it first; no password in any tracked file). The YouTube verification link is the only step the owner must tap.
 
 ## Commands

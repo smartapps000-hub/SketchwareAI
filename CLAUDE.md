@@ -1433,13 +1433,15 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   `video/src/data/plpTimeline.json`, about 1.5 s in), join them with no separator, extract the ZIP with that string and
   compare the sha256 of all 6 files with `pixellab-calendars/plp/` in the private sources repo.
 - **Rule B, never leak the password.** No password in the YouTube description or a pinned comment. The description has
-  only the `is.gd` download link (a hint line that the two parts are shown in the video is allowed).
+  only the short download link (a hint line that the two parts are shown in the video is allowed). **Never use `is.gd`**
+  (owner, 7 Dec 2026: it is DNS-blocked on Indian mobile networks, Jio / Airtel give DNS_PROBE_FINISHED_NXDOMAIN): short links
+  are `tinyurl.com` or an unblocked direct https link, every time.
 - **Rule C, native 4K 60 fps.** Final YouTube masters are native 3840x2160 at 60 fps (Remotion `--scale 2`, about 4x the
   1080p render time: plan it; the gates keep running at 1080p), uploaded straight to `@aitechapp`
   (`UCJ3CJgGZfWunvRcegqX0Xtg`, account `aitechapps4@gmail.com`). Disclosure: Part 1's 4K file (`O4ixLYN2Bsk`) is a Lanczos
   upscale of its 1080p60 master, not a native render.
 - **Rule D, always report to the owner** (Telugu, after every upload or build): both video timestamps with the part
-  shown there, the combined password, the `is.gd` link, ZIP size and sha256, the Studio edit link
+  shown there, the combined password, the short link (tinyurl), ZIP size and sha256, the Studio edit link
   (`https://studio.youtube.com/video/<id>/edit`), `ffprobe` of the uploaded file and its processing status.
 - **Chapters** come from the `start` values in `plpTimeline.json`, never from the check-sheet tile labels (those are
   mid-scene probes; the first v4 chapter list was up to 17 s late). YouTube needs at least 10 s per chapter: merge short scenes.
@@ -1447,10 +1449,15 @@ YouTube description or a pinned comment (its source of truth is the private `lin
 Hosting and upload facts (cloud session):
 - The Drive connector uploads at most 10 MB per file and a GitHub Release cannot be created (HTTP 403): do not retry either.
   The ZIP is committed on the session branch under `assets/calendars-2027-plp/<part>/` (a regular git blob, under 100 MB),
-  downloaded through the commit-pinned URL `github.com/smartapps000-hub/SketchwareAI/raw/<full sha>/<path>` and wrapped in an
-  `is.gd` alias (`https://is.gd/create.php?format=json&url=<raw url>&shorturl=<alias>`; an alias cannot be edited, a changed
-  raw URL needs a new alias). Part 1 lives in commit `c23b291` with the aliases `TeluguCalendar2027PLPFree` and
-  `TeluguCalendar2026PLPFree` (same ZIP). The ZIP reaches `main` only when the owner says so (then fast-forward; keep the branch until then).
+  downloaded through the commit-pinned URL `github.com/smartapps000-hub/SketchwareAI/raw/<full sha>/<path>` and wrapped in a
+  **tinyurl.com** short link (`curl -G https://tinyurl.com/api-create.php --data-urlencode "url=<raw url>"`; the legacy endpoint
+  needs no token and gives a random alias, a custom alias needs an API token the session does not have; a link cannot be edited,
+  a changed raw URL needs a new link). Verify every short link before use: `curl -L` ends in HTTP 200 on
+  `raw.githubusercontent.com` with the exact byte size and sha256, and `unzip -P <password> -t` passes. Part 1 lives in commit
+  `c23b291` with the link `https://tinyurl.com/22zdxeko` (the old `is.gd/TeluguCalendar2027PLPFree` / `...2026PLPFree` aliases
+  stay dead for Indian viewers: never publish them again). The tinyurl redirect ends on `raw.githubusercontent.com`; a network that
+  blocks that host too cannot be tested from a session, so report it as a residual risk. The ZIP reaches `main` only when the owner
+  says so (then fast-forward; keep the branch until then).
 - Upload: `vidiq_video_upload` (`localFile`, then a resumable signed-URL PUT) -> `vidiq_social_post_draft_create` /
   `_update` (YouTube, `privacyStatus` private, `publishAt` for a schedule) -> `vidiq_social_post_publish`. The first publish
   needs a YouTube verification link that only the owner can open (every permission box ticked). A Private upload or a release at
@@ -1461,7 +1468,7 @@ Hosting and upload facts (cloud session):
 
 **Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
-PLP files by Rule A, extraction verified; (3) host it and make the alias `TeluguCalendar2027Part2PLP`; (4) upload to
-`@aitechapp` as Private (or scheduled as instructed) with only the `is.gd` link in the description; (5) send the Rule D
+PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) upload to
+`@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description; (5) send the Rule D
 report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file
 (ask once, in one message).
