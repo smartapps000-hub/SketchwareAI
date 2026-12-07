@@ -1515,9 +1515,52 @@ halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown i
 PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases by Rule F and put the type on with the CLEAN Part 2 standard (below; never the Part 1 3D look) (month images 07-12; score the
 finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
 `@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
-`vidiq_update_video_thumbnail`; (5) send the Rule D
+`vidiq_update_video_thumbnail`; (5) apply Rule G (font funnel in the description, pinned comment, cards, end screen, playlist
+line) and hand the owner the Studio-only steps of Rule G; (6) send the Rule D
 report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file
 (ask once, in one message).
+
+- **Rule G, channel funnel and the 2027-2028 playlist** (owner, 7 Dec 2026; Opus + vidIQ + YouTube Analytics audit of `@aitechapp`,
+  windows 2025-12-07..2026-12-06 and 2026-09-07..2026-12-06; full data, files and prompts were in the session scratchpad, the numbers
+  that matter are here). Findings: YouTube search brings 37,328 of the channel's views in 12 months (SHORTS 25,552; END_SCREEN only 56,
+  cards 37, PLAYLIST 223: the funnel features are barely used). Top proven search terms (views, 12 months): telugu fonts free download
+  643, anu fonts telugu free download 454, telugu fonts 395, how to download telugu fonts 167, telugu fonts for pixellab 163, telugu
+  fonts download 106, anu fonts 102, anu fonts in mobile 98, pixellab telugu fonts download 76, how to add telugu fonts in pixellab 43,
+  pixellab editing 26; no calendar / PLP term appears yet (the report gives views, minutes and average duration only, **no search-term
+  impressions or CTR**). vidIQ IN volume: 2027 calendar 72 (+127 %), calendar design 74 (+48 %), PLP file for PixelLab 68, calendar
+  design tutorial 64; 2028 terms have no measurable volume yet (re-check mid 2027); the two biggest font terms are falling (-53 % /
+  -51 %). Top watch time (12 months): `4FAnS3Hv92g` Best Free Telugu Fonts for PixelLab (a 1:27 Short, 6,557 min, 26 subscribers),
+  `ahw40OWwAUY` Can ANU FONTS Really Change Your Telugu Design Game Forever? (3,510 min, 14 subs, 25.3 % viewed),
+  `nGwlSTEw4uU` 5 Secrets Telugu Designers Use with Anu Fonts Daily (3,368 min); `66st2ex0R9k` Anu fonts 6.0 | how to download
+  install pixellab anu fonts is the direct install walk-through (1,873 min, 25.7 %). Font tutorials convert 3.3-7.1 subscribers per
+  1K views; off-topic Shorts 0-1. Public watch hours 709.8 of 4,000 (8,000 for new applicants from 1 Feb 2027).
+  - Description of every calendar video: the "Step-by-Step Telugu Fonts for This Calendar" block (links `4FAnS3Hv92g`,
+    `66st2ex0R9k`, `ahw40OWwAUY`, exact titles; re-pull watch time first and swap only if the data changed) under the honest bridge
+    paragraph: the text layers are editable, a restyle with installed fonts is optional, **the calendar video does not show font
+    installation** (never claim a video shows what it does not); then the proven-terms "Popular on this channel" line and the
+    calendar "Related searches" line; the password only ever as the hint line. Applied to `O4ixLYN2Bsk` on 7 Dec 2026 (description
+    4,285 characters, 21 tags / 484 counted); the live thumbnail is the owner's third (Main).
+  - Pinned comment (Studio only; English + one Telugu line, no password): the two font videos, the playlist URL, one question
+    ("Which Telugu font will you use for your shop name?"). Cards (Studio only): about 8 s into the "edit every layer" chapter (3:30
+    on Part 1) -> font install video `66st2ex0R9k`; at "Print it. Publish it. Sell it." (4:15) -> the previous PixelLab calendar
+    video `bJINWrq5MU0`; at the "next part" chapter (4:47) -> the playlist (before it exists `ahw40OWwAUY`); never a card before the
+    download / open / save steps. End screen (last 20 s, 5:00-5:20 on Part 1): video `ahw40OWwAUY` (or the newest best long-form
+    font video) + the playlist + Subscribe. No tool can set a card, an end screen or a pinned comment, nor create a playlist or add
+    a video to one: the owner does these in Studio; Claude prepares the text and the timestamps from `plpTimeline.json`. Part 1's
+    ready-to-paste texts (playlist title + description, pinned comment, cards, end screen, channel keywords, About text, shelves):
+    `video/docs/youtube-studio-handover.md`.
+  - Playlist (public, evergreen): **"Telugu Calendar 2027-2028 in Mobile | PixelLab PLP Files + Telugu Fonts Free Download"** (85
+    characters, vidIQ title score 92; the owner's example scored 79). Description = a hybrid of the calendar series and the font
+    searches, no password, ends with the subscribe link and aitechapp.in. Order: Part 1 `O4ixLYN2Bsk`, Part 2 (Jul-Dec 2027), later
+    the 2028 parts, then the font block `4FAnS3Hv92g`, `66st2ex0R9k`, `ahw40OWwAUY`, `zywhhLiKCCo`, then `bJINWrq5MU0` and
+    `0i-hjUw7n2A`; "add new videos to top" OFF. A private video in a public playlist is hidden from viewers, so add Part 1 after it
+    goes public. **Playlist ID / URL: not created yet (7 Dec 2026), the owner makes it in Studio; record `PLAYLIST_ID` and the URL
+    here when he sends it.** Every later calendar video (Part 2, 2028) goes into it, and its URL is then appended to each
+    calendar description (`{{PLAYLIST_URL}}` line) and used in the pinned comment, card 3 and the end screen.
+  - Channel (Studio, owner): 20 channel keywords from the proven terms (the channel had none), an About text in Telugu + English
+    about Telugu fonts / PixelLab / calendar PLP files (the old one was Sketchware / Arduino / App Inventor), shelf order: featured
+    video for subscribers `O4ixLYN2Bsk` (once public), trailer `ahw40OWwAUY`, For You, the 2027-2028 playlist, a "Telugu Fonts
+    Masterclass" playlist, Popular videos; POS / DBT device videos in their own playlist at the bottom.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
