@@ -1482,7 +1482,11 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   glints; the image model edits only the left zone. (5) check the Telugu zoomed in (conjuncts), score with `vidiq_score_thumbnail`, the
   best one is the Main (`vidiq_update_video_thumbnail`). No "Baahubali" brief is saved anywhere in the repository: the typography
   prompt file is now that brief. The HTML thumbnails of Part 1 (`video/thumbnails/part1/`) stay as the old record; Part 1's live
-  thumbnail V1 and the `O4ixLYN2Bsk` schedule were not touched by this workflow.
+  thumbnail V1 and the `O4ixLYN2Bsk` schedule were not touched by this workflow. When the owner wants ONE thumbnail from the three
+  bases, use `video/thumbnails/bases/combined-prompt.md` (image 1 = canvas with a soft diagonal shine, Chitti + phone cut out of 2 and 3,
+  an "AI TECH APPS" pill beside the logo, bevel / emboss yellow 3D Telugu line, a "CALENDAR .PLP" tappable button; one key light from the
+  upper-left, warm brown shadows). Its shadow rules are NOT from the owner's yellow-colour-theory short (never found: ask for the link
+  or file) but from his pasted spec + the Balu's View contact + directional shadow rule.
 
 Hosting and upload facts (cloud session):
 - The Drive connector uploads at most 10 MB per file and a GitHub Release cannot be created (HTTP 403): do not retry either.

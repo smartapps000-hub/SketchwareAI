@@ -5,7 +5,10 @@ text-free; the model adds the type. Use an image model with an edit / reference 
 then the block for that base. If the tool has a mask, paint only x 60-680 px (Base 2: 60-705), y 120-580 px: the model then cannot
 touch the icons, the logo or the product.
 
-No saved "Baahubali" brief exists in the repository or the private sources (searched 7 Dec 2026). The look below is the owner's
+For ONE thumbnail built from all three bases (owner's later request) use `combined-prompt.md` instead of this file.
+
+No saved "Baahubali" brief exists in the repository or the private sources (searched 7 Dec 2026, the second time including PDFs, every
+reference clip and the filenames; the first search used a wrong folder). The look below is the owner's
 pasted spec (#FFF033 / #FFE600 -> #FF9900, 5 px dark maroon-black outline, block extrusion, multi-layer shadow, warm glow) on top of
 the channel's gold 3D recipe in `.claude/skills/design-skill/references/channel-style-ai-tech-apps.md`.
 

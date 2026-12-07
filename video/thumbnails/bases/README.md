@@ -1,7 +1,8 @@
 # Text-free 1280x720 bases (owner's workflow, 7 Dec 2026)
 
 Final thumbnail text is NOT rendered with HTML / CSS any more: three clean bases are made here, the type is added by an image model
-with `typography-prompt.md`.
+with `typography-prompt.md` (one base at a time) or `combined-prompt.md` (ONE thumbnail from all three bases: image 1 is the canvas,
+Chitti and the phone are cut out of images 2 and 3; layout checked in `assets/youtube-thumbnails/part1-bases/Combined_LayoutGuide_NOT_FINAL_1280x720.png`).
 
 1. `v1_base_fan.html`, `v2_base_chitti.html`, `v3_base_shopname.html`: background + product only, no text, no logos. Left zone x 77-666
    px (52 %; Base 2: 691 px, 54 %) stays empty (soft shade only); the product sits in the right zone to x 1229 (96 %).
