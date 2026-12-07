@@ -1417,3 +1417,51 @@ Every release candidate must pass all automated test lanes prior to pushing:
 - **Fixture 922:** ESCPOS hardware & peripheral library integration.
 - **Fixture 908:** Material 3 save, hint verification, and clean build.
 - **Ten-Project Open/Save Lane:** Verify zero corruption when batch opening and saving existing projects.
+
+---
+
+## 7. YouTube releases, download ZIPs and the Part 2 pipeline (owner's standing orders, 7 Dec 2026)
+
+Follow these in every session without asking again. The ZIP password itself is never written in this repository, a
+YouTube description or a pinned comment (its source of truth is the private `links.md` and the rendered video).
+
+- **Rule A, video-to-ZIP password lock.** A release ZIP holds only the 6 PLP files of its half-year, never an MP4. It is
+  encrypted with standard ZipCrypto (`zip -P`, stored, encrypted flag, not AES: ZArchiver opens it) using the exact
+  combined password the video shows in two places. Part 1: cards 1A and 1B (`PwS` in `video/src/scenes/PlpMaster.tsx`);
+  the halves are typed on screen, the voice only says "the first / second password part is on screen, note it down".
+  Before any upload: read both halves from the rendered frames (ffmpeg stills at the scene starts of
+  `video/src/data/plpTimeline.json`, about 1.5 s in), join them with no separator, extract the ZIP with that string and
+  compare the sha256 of all 6 files with `pixellab-calendars/plp/` in the private sources repo.
+- **Rule B, never leak the password.** No password in the YouTube description or a pinned comment. The description has
+  only the `is.gd` download link (a hint line that the two parts are shown in the video is allowed).
+- **Rule C, native 4K 60 fps.** Final YouTube masters are native 3840x2160 at 60 fps (Remotion `--scale 2`, about 4x the
+  1080p render time: plan it; the gates keep running at 1080p), uploaded straight to `@aitechapp`
+  (`UCJ3CJgGZfWunvRcegqX0Xtg`, account `aitechapps4@gmail.com`). Disclosure: Part 1's 4K file (`O4ixLYN2Bsk`) is a Lanczos
+  upscale of its 1080p60 master, not a native render.
+- **Rule D, always report to the owner** (Telugu, after every upload or build): both video timestamps with the part
+  shown there, the combined password, the `is.gd` link, ZIP size and sha256, the Studio edit link
+  (`https://studio.youtube.com/video/<id>/edit`), `ffprobe` of the uploaded file and its processing status.
+- **Chapters** come from the `start` values in `plpTimeline.json`, never from the check-sheet tile labels (those are
+  mid-scene probes; the first v4 chapter list was up to 17 s late). YouTube needs at least 10 s per chapter: merge short scenes.
+
+Hosting and upload facts (cloud session):
+- The Drive connector uploads at most 10 MB per file and a GitHub Release cannot be created (HTTP 403): do not retry either.
+  The ZIP is committed on the session branch under `assets/calendars-2027-plp/<part>/` (a regular git blob, under 100 MB),
+  downloaded through the commit-pinned URL `github.com/smartapps000-hub/SketchwareAI/raw/<full sha>/<path>` and wrapped in an
+  `is.gd` alias (`https://is.gd/create.php?format=json&url=<raw url>&shorturl=<alias>`; an alias cannot be edited, a changed
+  raw URL needs a new alias). Part 1 lives in commit `c23b291` with the aliases `TeluguCalendar2027PLPFree` and
+  `TeluguCalendar2026PLPFree` (same ZIP). The ZIP reaches `main` only when the owner says so (then fast-forward; keep the branch until then).
+- Upload: `vidiq_video_upload` (`localFile`, then a resumable signed-URL PUT) -> `vidiq_social_post_draft_create` /
+  `_update` (YouTube, `privacyStatus` private, `publishAt` for a schedule) -> `vidiq_social_post_publish`. The first publish
+  needs a YouTube verification link that only the owner can open (every permission box ticked). A Private upload or a release at
+  the time the owner names is pre-authorized; going Public immediately is not, unless he says so for that video.
+  `vidiq_update_video` edits description, tags or schedule afterwards (5 credits).
+- Best time (vidIQ, Dec 2026): the audience is 100 % India; subscriber activity in UTC peaks Sun 15-18, Mon 06-09 and
+  Mon 12-15 (17:30-20:30 IST). Schedule at least 12 h ahead so 4K processing finishes. Trending cannot be scheduled.
+
+**Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
+halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
+PLP files by Rule A, extraction verified; (3) host it and make the alias `TeluguCalendar2027Part2PLP`; (4) upload to
+`@aitechapp` as Private (or scheduled as instructed) with only the `is.gd` link in the description; (5) send the Rule D
+report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file
+(ask once, in one message).
