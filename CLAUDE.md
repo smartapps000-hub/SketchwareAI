@@ -1669,6 +1669,39 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     turn. The video's schedule is never touched (`vidiq_update_video` with the description only, then `vidiq_user_videos` to
     re-check privacy and `scheduledPublishAt`).
 
+- **Rule J, the proactive channel assistant (scheduled tasks)** (owner, 7 Dec 2026, for `@aitechapp` and `O4ixLYN2Bsk`;
+  it supersedes Rule H's "same answer, only reworded" for password questions: the reply below is posted verbatim).
+  Scheduled tasks start fresh sessions that have no memory of this one: they read these rules and `.claude/skills/yt-comment`
+  from the branch `ccr-02355d3d-3bedst` until the owner puts them on `main`, copy `.claude/youtube/voice.md` to
+  `~/.claude/youtube/voice.md`, and use vidIQ. Which tasks exist and when: `video/docs/HANDOFF.md` (they are listed with
+  `list_triggers`; one is paused or deleted only on the owner's word).
+  - **Comment queue** (daily 08:47 with the summary, then 13:41, 18:41, 23:41 IST): read recent comments on `O4ixLYN2Bsk` and
+    the font videos `4FAnS3Hv92g`, `66st2ex0R9k`, `ahw40OWwAUY`; cost-saving recipe: one `vidiq_video_comments` call for
+    `O4ixLYN2Bsk` (`order: time`) and one channel-wide call (`channelId`, `order: time`, 50) filtered to the three font videos,
+    5 credits each, a second page only while every comment on the page is still newer than the last check. A thread needs a
+    reply when it is not `byChannelOwner`, has no reply by the channel, and the channel's own one-word thank-you ("Tq")
+    does not count as an answer to a question. Triage with `yt-comment`'s four piles, draft Telugu + English replies of under
+    30 words in the channel's own short style, number them, show them in one copy block with the comment text, author and
+    link, and push-notify the owner. **A scheduled task never posts**: a reply goes out through `vidiq_reply_to_comment` only
+    after the owner approves that exact text in that session (Rule H). Hearting, pinning and deleting are Studio-only.
+  - **Fixed password reply** (any question about the password, a hint, its length, "is it ...?", "not working"), posted
+    verbatim: `వీడియోలో రెండు భాగాలుగా స్క్రీన్ మీద చూపిస్తాం, పూర్తి వీడియో చూసి రెండూ నోట్ చేసి కలిపి ఎంటర్ చేయండి. / Both
+    parts of the password are shown on screen inside the video—watch the full video to note both parts.` Never the password,
+    never a hint of a character or its length, never a yes / no to a guess, never a repeat of a password-looking string.
+  - **Facts a reply may state** (all verified 7 Dec 2026): the ZIP at `https://tinyurl.com/23ema5zj` (the only link; never
+    `22zdxeko`, `is.gd` or the raw GitHub URL) holds 6 `.plp` files and 6 print-ready 4K PNG sheets (2880 x 3840 px, sRGB,
+    300 DPI); the calendar video does not teach font installation (fonts: `66st2ex0R9k`, `4FAnS3Hv92g`); no promise about views,
+    money or a date that is not in the video or the description; a question the facts do not answer goes to the owner unanswered.
+  - **Launch check** (one run, 17:50 IST on 7 Dec 2026) and **daily summary** (08:47 IST): is `O4ixLYN2Bsk` Public, early
+    views / likes / comments (`vidiq_video_stats`), the ZIP link still ends in HTTP 200 with 65,652,749 bytes, what viewers
+    ask or complain about and what Part 2 (Jul-Dec 2027) should change because of it, and every post-launch item still open
+    (playlist, pinned comment, Community post, cards, end screen, banner check; texts in `youtube-studio-handover.md` and
+    `launch-promo-pack-part1.md`). They change nothing on YouTube: no privacy, schedule, title, thumbnail or description edit.
+  - **Credits and limits**: about 10-15 credits a queue run, a few more for the summary; vidIQ's balance was 1,534 on 7 Dec
+    2026 and renews on 12 Dec: check `vidiq_balance` in each summary and say when it falls under 300. Posting a reply also
+    needs the owner's one-time YouTube comment permission (`vidiq_comment_reply_permission` said `canReply: false` on 7 Dec
+    until he opens vidIQ's authorisation link and ticks every box): until then the queue still drafts, and the summary says so.
+
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
 typography, bevel, extrusion, metallic lettering, stroke and glow instruction; Part 1's legacy 3D prompt (appendix of
