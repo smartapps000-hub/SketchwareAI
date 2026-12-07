@@ -1476,17 +1476,19 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   (`LAYERS=1 node thumbnails/render.mjs thumbnails/bases <dir>`), icons stacked between them
   (`video/thumbnails/bases/compose.py`; PixelLab's icons are third-party logos used nominatively). (3) host the PNG bases like the ZIP
   (Hosting facts below) and give the owner one tinyurl.com link per base. (4) hand over the typography prompt
-  (`video/thumbnails/bases/typography-prompt.md`): all rows left-aligned on x = 6 %, row 1 "2027" y 18-36 %, Telugu line y 39-57 %,
-  badge y 63-79 %, Baahubali-style cinematic yellow 3D (face #FFF033 / #FFE600 -> #FF9900, bevel, 5 px dark maroon-black outline, block
-  extrusion, three-layer shadow, warm glow), per-base contrast blocks, zero overlap with the product zone; no star or four-point
-  glints; the image model edits only the left zone. (5) check the Telugu zoomed in (conjuncts), score with `vidiq_score_thumbnail`, the
-  best one is the Main (`vidiq_update_video_thumbnail`). No "Baahubali" brief is saved anywhere in the repository: the typography
-  prompt file is now that brief. The HTML thumbnails of Part 1 (`video/thumbnails/part1/`) stay as the old record; Part 1's live
-  thumbnail V1 and the `O4ixLYN2Bsk` schedule were not touched by this workflow. When the owner wants ONE thumbnail from the three
-  bases, use `video/thumbnails/bases/combined-prompt.md` (image 1 = canvas with a soft diagonal shine, Chitti + phone cut out of 2 and 3,
-  an "AI TECH APPS" pill beside the logo, bevel / emboss yellow 3D Telugu line, a "CALENDAR .PLP" tappable button; one key light from the
-  upper-left, warm brown shadows). Its shadow rules are NOT from the owner's yellow-colour-theory short (never found: ask for the link
-  or file) but from his pasted spec + the Balu's View contact + directional shadow rule.
+  (`video/thumbnails/bases/typography-prompt.md`): its DEFAULT master prompt is the Clean High-CTR standard (below: flat stroke-free
+  type left-aligned at x = 6 %, row 1 "2027" y 18-36 %, Telugu line y 39-57 %, ONE #FFE600 hook rectangle with #000000 text y 63-79 %,
+  neutral white light, soft drop shadows, nothing past x = 50 %); the heavy Baahubali-style 3D version (face #FFF033 / #FFE600 ->
+  #FF9900, bevel, 5 px dark maroon-black outline, extrusion, three-layer shadow, warm glow) is its Part 1 legacy appendix only; no star
+  or four-point glints; the image model edits only the left zone. (5) check the Telugu zoomed in (conjuncts), run `qa_part2.py`, score
+  with `vidiq_score_thumbnail`, the best one is the Main (`vidiq_update_video_thumbnail`). No "Baahubali" brief is saved anywhere in
+  the repository: the Part 1 legacy appendix is that brief. The HTML thumbnails of Part 1 (`video/thumbnails/part1/`) stay as the old
+  record; Part 1's live thumbnail V1 and the `O4ixLYN2Bsk` schedule were not touched by this workflow. When the owner wants ONE
+  thumbnail from the three Part 1 bases, `video/thumbnails/bases/combined-prompt.md` exists (Part 1 only: image 1 = canvas with a soft
+  diagonal shine, Chitti + phone cut out of 2 and 3, an "AI TECH APPS" pill beside the logo, bevel / emboss yellow 3D Telugu line, a
+  "CALENDAR .PLP" tappable button, warm brown shadows). Its shadow rules were written before the owner's reference short
+  (https://youtube.com/shorts/FVTfYBPyoAw, found 7 Dec 2026) arrived and conflict with its white-light advice: a thumbnail that
+  follows the short uses the clean standard below.
 
 Hosting and upload facts (cloud session):
 - The Drive connector uploads at most 10 MB per file and a GitHub Release cannot be created (HTTP 403): do not retry either.
@@ -1517,16 +1519,26 @@ finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the M
 report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file
 (ask once, in one message).
 
-**Part 2 thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; it supersedes every heavy 3D typography,
-bevel, extrusion, metallic lettering and glow instruction for Part 2; Part 1's `typography-prompt.md` / `combined-prompt.md` stay Part 1
-only; prompt, base notes and QA in `video/thumbnails/bases/part2-clean-prompt.md`). A. x 6-50 % only typography and clean negative
-space; crisp NEUTRAL white studio lighting (so the Part 2 bases get a neutral white / light-grey backdrop, not Part 1's warm cream /
-gold / warm slate); product colours preserved; natural soft directional drop shadows; no warm yellow cast, artificial glow or heavy
-outline. B. All text left-aligned at x = 6 %; clean, bold, stroke-free; correct Telugu Unicode shaping, conjuncts and vowel signs; no
-3D extrusion, bevel, emboss, neon glints or decorative strokes. C. Highlight exactly ONE key hook phrase: solid #FFE600 clean
-rectangle, pure black #000000 bold text, no gradient / metallic border / glow; every other text unboxed. D. Rule F's blue and green
-falling PixelLab icons stay flat, translucent, behind the product, motion trails blended into the background with soft opacity
-falloff and directional blur, never hard opaque foreground objects. E. Pre-export QA, reject and revise on any failure: exactly one
-highlighted hook, zero text / product collisions, zero heavy outlines or glows, neutral white lighting and accurate product colours,
-readable at 160 x 90, consistent hierarchy; `video/thumbnails/bases/qa_part2.py <base> <result>` measures what can be measured
-(the rest is checked by eye on the preview and zoomed Telugu).
+**Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
+task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
+typography, bevel, extrusion, metallic lettering, stroke and glow instruction; Part 1's legacy 3D prompt (appendix of
+`typography-prompt.md`) and `combined-prompt.md` are Part 1 only). The master prompt and its follow-ups are in
+`video/thumbnails/bases/typography-prompt.md` (single source); the standard, base notes and QA are in
+`video/thumbnails/bases/part2-clean-prompt.md`. **Reference: the owner's short https://youtube.com/shorts/FVTfYBPyoAw** (vidIQ
+transcript read 7 Dec 2026): "AI slop" = dark neon, greenish-blue shades and strokes under the text; the fix is NEGATIVE SPACING
+(do not fill the background), ONE key word highlighted on a YELLOW background (the eye goes to yellow first), shadows and background
+lighting for a cinematic feel, and WHITE lighting, never yellow / warm. The owner's three points: (1) the left zone x 6-50 % is clean
+negative space with crisp white lighting and natural soft drop shadows (no heavy outlines, no neon glints, no warm yellow colour cast
+over the image); (2) clean, stroke-free bold typography strictly left-aligned at x = 6 %, highlighting ONLY ONE key hook phrase inside
+a solid bright-yellow #FFE600 rectangle with pure black #000000 bold text; (3) the flat, translucent falling PixelLab icons stay
+BEHIND the product layer as in Rule F. In detail: A. x 6-50 % only typography and clean negative space; crisp NEUTRAL white studio
+lighting (so the Part 2 bases get a neutral white / light-grey backdrop, not Part 1's warm cream / gold / warm slate); product colours
+preserved; natural soft directional drop shadows; no warm yellow cast, artificial glow or heavy outline. B. All text left-aligned at
+x = 6 %; clean, bold, stroke-free; correct Telugu Unicode shaping, conjuncts and vowel signs; no 3D extrusion, bevel, emboss, neon
+glints or decorative strokes. C. Highlight exactly ONE key hook phrase: solid #FFE600 clean rectangle, pure black #000000 bold text,
+no gradient / metallic border / glow; every other text unboxed. D. Rule F's blue and green falling PixelLab icons stay flat,
+translucent, behind the product, motion trails blended into the background with soft opacity falloff and directional blur, never hard
+opaque foreground objects. E. Pre-export QA, reject and revise on any failure: exactly one highlighted hook, zero text / product
+collisions, zero heavy outlines or glows, neutral white lighting and accurate product colours, readable at 160 x 90, consistent
+hierarchy; `video/thumbnails/bases/qa_part2.py <base> <result>` measures what can be measured (the rest is checked by eye on the
+preview and zoomed Telugu).

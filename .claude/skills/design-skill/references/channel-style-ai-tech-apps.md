@@ -2,6 +2,11 @@
 
 Read this FIRST for any thumbnail, poster, video graphic, intro, or social post for the user's own channel (AI Tech Apps, Telugu tutorials on fonts, PixelLab, PicsArt, Canva, Photoshop Touch). It captures the channel's own look from 19 of the user's thumbnails and posters (mid-2025 to late-2026) and says how to implement it at a more advanced, professional level. For clean concept ads and client posters use `signature-style.md` instead; see "Two style modes" in section 1.
 
+> **Thumbnail override (owner, 7 Dec 2026):** for YouTube thumbnails the gold / chrome 3D, bevel, stroke, glow and warm-background recipes
+> in this file are superseded by the Clean High-CTR Typography standard (`thumbnails-social.md`, rule 0e in `SKILL.md`): negative space,
+> flat stroke-free type, ONE `#FFE600` hook rectangle, neutral white light. Use the 3D recipes only when the user asks for that look
+> (for example Part 1's legacy prompt) or for posters and non-thumbnail graphics.
+
 ## 1. Two style modes (choose before designing)
 
 | Mode | Use for | Look |

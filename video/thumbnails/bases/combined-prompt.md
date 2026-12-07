@@ -19,11 +19,14 @@ cinematic lettering ("సెల్యులర్ గ్రాఫిక్స్
 English "CALENDAR .PLP" is a tappable-looking button. One background (image 1's) is used; if the owner meant all three backgrounds
 blended in one frame, that is a different prompt.
 
-Shadows: the owner's "yellow colour theory" short video was NOT found (searched 7 Dec 2026: links.md, docs incl. PDFs, the seven
-SaveClip reels, the six zomato-editing-style clips, the vidssave / XRecorder clips, the vidIQ search). The shadow block below is
-therefore (a) the owner's own pasted three-layer shadow, (b) the repo's recorded Balu's View rule "tight contact shadows + soft
-directional shadows" (design-skill, 6 Dec 2026), (c) one measured fact: yellow on this cream is 1.07:1, so the dark outline and the
-shadow carry the legibility. It must be re-checked against the video once the owner sends the link or file.
+Shadows and the reference: the owner's "yellow colour theory" short is https://youtube.com/shorts/FVTfYBPyoAw (found 7 Dec 2026 from his
+link; vidIQ transcript). It says: highlight ONE key word on a yellow background, keep negative space, shadows and background lighting
+make it cinematic, and use WHITE light, not yellow / warm (warm shade is what makes a thumbnail look like "AI slop"). The shadow block
+below was written BEFORE that link arrived, from (a) the owner's own pasted three-layer shadow, (b) the repo's recorded Balu's View rule
+"tight contact shadows + soft directional shadows" (design-skill, 6 Dec 2026) and (c) one measured fact: yellow on this cream is
+1.07:1, so the dark outline and the shadow carry the legibility. Its warm-brown shadows and gold 3D letters CONFLICT with the short's
+white-light advice; they stay here only because Part 1's thumbnail was asked that way. For a thumbnail that follows the short, use
+the clean standard (`typography-prompt.md` master prompt, `part2-clean-prompt.md`) on a neutral backdrop instead.
 
 ## Prompt (paste as is, after attaching the three images in the order above)
 
