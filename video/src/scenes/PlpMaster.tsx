@@ -4,7 +4,7 @@
 // ultra-thin phone, dashed curved arrows, no face-cam, phonetic captions in the measured reference style.
 import { GateProbe } from "../engine/GateProbe";
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Img, Sequence, getInputProps, staticFile, useCurrentFrame } from "remotion";
 import "../engine/fonts";
 import { StudioCanvas, LivePointContext, type Focus } from "../engine/Canvas";
 import { RefCaption } from "../engine/RefCaption";
@@ -405,6 +405,43 @@ const PwS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
         </div>
         <div style={{ position: "relative", height: 52, marginTop: 40 }}>
           <Chip t={t} at={p.at + 0.2} text="Note it down" x={0} y={0} size={0.62} icon="check" />
+        </div>
+      </div>
+      <Ring t={t} at={p.typeAt + 0.2} x={960} y={350} r={120} />
+    </>
+  );
+};
+
+// Part 2 password cards 2A / 2B (owner, 7 Dec 2026: a brand-new password, never in a tracked file or in git history). The halves are NOT in
+// this repository: they arrive at render time from an untracked file made by `scripts/pw-tool.py gen --dir <folder outside the repo>`
+// (`remotion render ... --props=<folder>/props.json`, read here as getInputProps().pw). Without it the card shows bullets and a red
+// PLACEHOLDER chip, so a still, a gate run or a sample render can neither leak nor invent a password.
+const PW2_ZIP = "AiTechApp_2027_Calendars_Jul-Dec_PLP.zip";
+export const PwP2: React.FC<{ t: number; p: any }> = ({ t, p }) => {
+  const a = p.part === "2A";
+  const ip = getInputProps() as { pw?: { first?: string; second?: string } };
+  const first = ip.pw?.first ?? "";
+  const mine = (a ? first : ip.pw?.second ?? "") || "\u2022".repeat(6);
+  const loaded = !!(a ? first : ip.pw?.second);
+  const land = springHz(t - p.at, 1.4, 0.6);
+  return (
+    <>
+      <Bg t={t} focus={[{ x: 960, y: 380, r: 760, strength: 1 }]} />
+      <div style={{ position: "absolute", left: 260, top: 130 + (1 - land) * 90, width: 1400, height: 440, borderRadius: 44, background: "#fff", boxShadow: SHADOW, border: "1px solid rgba(17,17,20,0.06)", padding: "40px 60px", boxSizing: "border-box" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 32, letterSpacing: 4, color: C.accent, whiteSpace: "nowrap" }}>PASSWORD · {a ? "FIRST" : "SECOND"} HALF</div>
+          <div style={{ fontFamily: F.mono, fontSize: 24, color: "#6B6B70", whiteSpace: "nowrap" }}>{PW2_ZIP}</div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 36, marginTop: 52 }}>
+          <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 100, color: C.accentGold, border: `6px solid ${C.accentGold}`, borderRadius: 26, padding: "0 30px", lineHeight: 1.18 }}>{p.part}</div>
+          {!a ? <span style={{ fontFamily: F.mono, fontWeight: 700, fontSize: 96, color: "#C9C9CE", letterSpacing: -2 }}>{first || "\u2022".repeat(6)}</span> : null}
+          <div style={{ borderBottom: `8px solid ${C.accentGold}`, lineHeight: 1.1 }}>
+            <Mono text={mine} t={t} at={p.typeAt} size={150} />
+          </div>
+        </div>
+        <div style={{ position: "relative", height: 52, marginTop: 40 }}>
+          <Chip t={t} at={p.at + 0.2} text="Note it down" x={0} y={0} size={0.62} icon="check" />
+          {!loaded ? <span style={{ position: "absolute", left: 420, top: 4, fontFamily: F.uiTech, fontWeight: 700, fontSize: 26, color: "#fff", background: "#D92D20", borderRadius: 12, padding: "4px 16px" }}>PLACEHOLDER: no password loaded</span> : null}
         </div>
       </div>
       <Ring t={t} at={p.typeAt + 0.2} x={960} y={350} r={120} />
@@ -879,6 +916,8 @@ const renderScene = (s: SceneT, t: number): React.ReactNode => {
     case "layers": return <LayersS t={t} p={p} />;
     case "pw1a": return <PwS t={t} p={p} />;
     case "pw1b": return <Pw1B t={t} p={p} />;
+    case "pw2a": return <PwP2 t={t} p={p} />;
+    case "pw2b": return <PwP2 t={t} p={p} />;
     case "crowns": return <CrownsS t={t} p={p} />;
     case "pinspace": return <PinS t={t} p={p} />;
     case "fourk": return <FourKS t={t} p={p} />;

@@ -377,6 +377,31 @@ def main():
         n_ok += 1
     rep["sfx_cues"] = n_ok
 
+    # ---- SFX against the voice (owner, 7 Dec 2026: sound effects stay at least 6 dB under the voice; read by plp-audio-gate.py SFXLEVEL).
+    # Nothing here changes a sample of the mix: these are measurements of the stems as they are about to be summed.
+    sfx_m = sfx.mean(axis=1)
+    rep["voice_peak_linear"] = round(float(np.max(np.abs(voice))), 4)
+    rep["sfx_peak_linear"] = round(float(np.max(np.abs(sfx_m))), 4)
+    WIN = int(0.4 * SR)  # 400 ms from each cue's start: the part of an effect that can mask a syllable
+    n_under_speech, worst = 0, []
+    for c in plan["cues"]:
+        if c["n"] not in SFX:
+            continue
+        i0 = int(round(c["t"] * SR))
+        if i0 < 0 or i0 + WIN > N:
+            continue
+        v_db = 10 * np.log10(float(np.mean(voice[i0:i0 + WIN] ** 2)) + 1e-12)
+        if v_db < -45.0:  # no speech under this cue: nothing to mask, not judged
+            continue
+        s_db = 10 * np.log10(float(np.mean(sfx_m[i0:i0 + WIN] ** 2)) + 1e-12)
+        n_under_speech += 1
+        worst.append((round(v_db - s_db, 2), c["n"], round(c["t"], 2)))
+    worst.sort()
+    rep["sfx_cues_under_speech"] = n_under_speech
+    rep["sfx_cues_below_6db"] = sum(1 for m, _, _ in worst if m < 6.0)
+    rep["sfx_worst_margins"] = [{"margin_db": m, "cue": n, "t": t} for m, n, t in worst[:12]]
+    rep["sfx_min_margin_db"] = worst[0][0] if worst else None
+
     # ---- mix, master -------------------------------------------------------------------------------------------------
     mix = bus + bgm + sfx
     T = int(total * SR)

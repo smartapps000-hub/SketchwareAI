@@ -12,12 +12,17 @@ Then it makes the ZIP (ZipCrypto, stored, flat: PLP bytes unchanged + the PNGs) 
 (wrong password fails, right one tests clean, every file's sha256 equals its source, nothing is AES). The password is
 read from a file and never printed or written anywhere; `zip -P` shows it in the process list while zip runs, so run
 this on a machine you own or a cloud session, not on a shared host.
+Optional --credit-file TEXT (owner's wording only, UTF-8, `Key: value` lines with Key in CREDIT_KEYS, e.g. `Author: ...`, `Source: ...`,
+`Comment: ...`; Part 2 plan: docs/part2-script-draft.md section 7): the same text goes into every PNG as iTXt metadata (pixels untouched, so
+the pixel-identical check still holds) and into the ZIP's archive comment (not a file: the ZIP still holds exactly the 6 PLP + 6 PNG,
+PLP bytes unchanged; Rule I). Without the flag nothing is added.
 It does not host anything and does not say a print app accepts the file: see Rule I for the checks done by eye and the limits.
 """
 import argparse, glob, hashlib, io, os, re, struct, subprocess, sys, tempfile, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RENDER = os.path.join(HERE, "plp-render.py")
+CREDIT_KEYS = ("Title", "Author", "Description", "Copyright", "Source", "Comment", "License")
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
@@ -42,16 +47,42 @@ def chunk(typ, body):
     return struct.pack(">I", len(body)) + typ + body + struct.pack(">I", zlib.crc32(typ + body) & 0xFFFFFFFF)
 
 
-def normalise(src, dst):
+def read_credit(path):
+    """-> (list of (Key, value), raw text). Refuses an unknown key or a line without `Key: value` (a typo must not ship half a note)."""
+    text = open(path, encoding="utf8").read().strip()
+    items = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        key, sep, val = line.partition(":")
+        key, val = key.strip(), val.strip()
+        if not sep or key not in CREDIT_KEYS or not val:
+            sys.exit(f"credit file: bad line {line[:60]!r}; use `Key: value` with Key one of {', '.join(CREDIT_KEYS)}")
+        items.append((key, val))
+    if not items:
+        sys.exit("credit file is empty")
+    return items, text
+
+
+def itxt(key, val):
+    """PNG iTXt chunk: UTF-8, uncompressed, no language tag (Telugu is fine here; the older tEXt is Latin-1 only)."""
+    return chunk(b"iTXt", key.encode("latin-1") + b"\x00\x00\x00\x00\x00" + val.encode("utf-8"))
+
+
+def normalise(src, dst, credit=None):
     """Same pixels, 8-bit RGB, sRGB + gAMA + pHYs 300 DPI (Pillow writes pHYs, the other two are inserted after IHDR)."""
     from PIL import Image
     im = Image.open(src).convert("RGB")
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True, compress_level=9, dpi=(300, 300))
     out = [b"\x89PNG\r\n\x1a\n"]
+    added = False
     for typ, body in chunks(buf.getvalue()):
         if typ in (b"sRGB", b"gAMA", b"cHRM", b"iCCP"):
             continue
+        if typ == b"IDAT" and credit and not added:
+            out += [itxt(k, v) for k, v in credit]
+            added = True
         out.append(chunk(typ, body))
         if typ == b"IHDR":
             out.append(chunk(b"sRGB", b"\x00"))
@@ -60,12 +91,15 @@ def normalise(src, dst):
         f.write(b"".join(out))
 
 
-def check_png(png, raw, min_width):
+def check_png(png, raw, min_width, credit=None):
     from PIL import Image, ImageChops
     data = open(png, "rb").read()
-    seen, ihdr, phys = [], None, None
+    seen, ihdr, phys, texts = [], None, None, []
     for typ, body in chunks(data):
         seen.append(typ)
+        if typ == b"iTXt":
+            k, _, rest = body.partition(b"\x00")
+            texts.append((k.decode("latin-1"), rest[4:].decode("utf-8")))
         if typ == b"IHDR":
             ihdr = struct.unpack(">IIBBBBB", body)
         if typ == b"pHYs":
@@ -80,6 +114,8 @@ def check_png(png, raw, min_width):
         problems.append("no sRGB chunk")
     if not phys or phys[2] != 1 or round(phys[0] * 0.0254) != 300:
         problems.append("pHYs is not 300 DPI")
+    if (credit or []) != texts:
+        problems.append("credit metadata differs from the credit file" if credit else "unexpected text chunks in the PNG")
     a, b = Image.open(png).convert("RGB"), Image.open(raw).convert("RGB")
     if a.size != b.size or ImageChops.difference(a, b).getbbox() is not None:
         problems.append("pixels differ from the render")
@@ -98,6 +134,7 @@ def main():
     ap.add_argument("--password-file", required=True)
     ap.add_argument("--scale", type=float, default=2)
     ap.add_argument("--min-width", type=int, default=2160)
+    ap.add_argument("--credit-file", help="optional owner-approved credit text: iTXt in every PNG + the ZIP comment (see the docstring)")
     ap.add_argument("--raw-dir", help="reuse renders named <Month>.png from here instead of rendering again (a rerun)")
     a = ap.parse_args()
 
@@ -108,6 +145,9 @@ def main():
     password = open(a.password_file, encoding="utf8").read().strip()
     if not password:
         sys.exit("empty password file")
+    credit, credit_text = read_credit(a.credit_file) if a.credit_file else (None, None)
+    if credit_text and password.lower() in credit_text.lower():
+        sys.exit("the credit text contains the password: refusing")
 
     plps = sorted(glob.glob(os.path.join(a.plp_dir, "AiTechApp_*_Print_Master.plp")),
                   key=lambda p: MONTHS.index(re.search(r"_(" + "|".join(MONTHS) + r")_Print_Master", p).group(1)))
@@ -133,8 +173,8 @@ def main():
                     print(f"  {month}: {line}")
         png_name = base.replace(".plp", "_4K.png")
         png = os.path.join(pack, png_name)
-        normalise(r, png)
-        size, problems = check_png(png, r, a.min_width)
+        normalise(r, png, credit)
+        size, problems = check_png(png, r, a.min_width, credit)
         print(f"{month}: {size[0]}x{size[1]}  {'OK' if not problems else 'FAIL ' + '; '.join(problems)}")
         if problems:
             sys.exit(1)
@@ -147,7 +187,8 @@ def main():
     if os.path.exists(zip_path):
         os.remove(zip_path)
     names = sorted(expected)
-    res = run(["zip", "-0", "-X", "-q", "-P", password, zip_path] + names, cwd=pack)
+    res = run(["zip", "-0", "-X", "-q", "-P", password] + (["-z"] if credit_text else []) + [zip_path] + names, cwd=pack,
+              **({"input": credit_text + "\n"} if credit_text else {}))
     if res.returncode != 0:
         sys.exit("zip failed: " + res.stderr.replace(password, "<password>"))
 
@@ -163,6 +204,10 @@ def main():
         sys.exit("FAIL: AES entries (ZArchiver needs ZipCrypto)")
     if verbose.count("none (stored)") != len(expected) or verbose.count("encrypted") < len(expected):
         sys.exit("FAIL: entries are not all stored + encrypted")
+    if credit_text:
+        zc = run(["unzip", "-z", zip_path]).stdout
+        if credit_text not in zc:
+            sys.exit("FAIL: the ZIP comment is not the credit text")
     with tempfile.TemporaryDirectory() as tmp:
         ex = run(["unzip", "-q", "-P", password, zip_path, "-d", tmp])
         if ex.returncode != 0:

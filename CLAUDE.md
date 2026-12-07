@@ -1441,6 +1441,17 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   current tree; on 7 Dec 2026 the pickaxe found the Part 1 password in commits 157e0c6, 4a6b5d1 and ee0b256 of the session
   branch, which is why that branch must not be fast-forwarded onto `main` as it is: rewrite or squash first, only on the owner's
   word; the password never goes into a tracked file, a commit message or a branch name, not even briefly).
+  **Owner's decision, 7 Dec 2026 (after that finding): (a)** the history stays as it is and this branch is never merged into `main`
+  as it is (nothing is rewritten without his later word); **(c)** Part 2 gets a brand-new password. Tools, both in `video/scripts/`:
+  `pw-tool.py gen --dir <folder outside every repository>` makes it (secrets module, 31 look-alike-free lower-case characters, 6 + 6, files
+  mode 0600, prints only paths, length and a fingerprint) and `pw-tool.py check --dir <that folder>` looks for the whole password and each
+  half in the working tree, in every commit on every ref (pickaxe), in commit messages and in ref names, prints only commit ids and
+  paths, exits 1 on a hit (`pw-tool.py selftest` proves it on a throw-away repository; on the real repository it finds exactly the three
+  Part 1 commits above). Run `check` before every push of video work and before any merge to `main`. The Part 2 cards (`PwP2`, scene
+  kinds `pw2a` / `pw2b`) read the halves at render time from `--props=<folder>/props.json` (`getInputProps().pw`) and show bullets and a
+  red PLACEHOLDER chip without it, so no half is ever in `src/` or `plpTimeline.json`; Part 1's cards (`PwS`) are literal text because
+  that video shows them: Part 2 never does that. The folder lives only as long as the session: the owner gets the password in the Rule D
+  report, and a lost folder is recovered from the rendered card frames (Rule A check), never regenerated after the video exists.
 - **Rule C, native 4K 60 fps.** Final YouTube masters are native 3840x2160 at 60 fps (Remotion `--scale 2`, about 4x the
   1080p render time: plan it; the gates keep running at 1080p), uploaded straight to `@aitechapp`
   (`UCJ3CJgGZfWunvRcegqX0Xtg`, account `aitechapps4@gmail.com`). Disclosure: Part 1's 4K file (`O4ixLYN2Bsk`) is a Lanczos
@@ -1508,7 +1519,8 @@ Hosting and upload facts (cloud session):
   cannot be edited and still serves the PLP-only file, never give it out. The old `is.gd/TeluguCalendar2027PLPFree` /
   `...2026PLPFree` aliases stay dead for Indian viewers: never publish them again. The tinyurl redirect ends on `raw.githubusercontent.com`; a network that
   blocks that host too cannot be tested from a session, so report it as a residual risk. The ZIP reaches `main` only when the owner
-  says so (then fast-forward; keep the branch until then).
+  says so, and not by merging this branch (his decision of 7 Dec 2026, Rule B): by default a new commit on `main` that adds only the
+  wanted files, unless he picks another way; keep the branch until then.
 - Upload: `vidiq_video_upload` (`localFile`, then a resumable signed-URL PUT) -> `vidiq_social_post_draft_create` /
   `_update` (YouTube, `privacyStatus` private, `publishAt` for a schedule) -> `vidiq_social_post_publish`. The first publish
   needs a YouTube verification link that only the owner can open (every permission box ticked). A Private upload or a release at
@@ -1518,7 +1530,7 @@ Hosting and upload facts (cloud session):
   Mon 12-15 (17:30-20:30 IST). Schedule at least 12 h ahead so 4K processing finishes. Trending cannot be scheduled.
 
 **Part 2 (July-December 2027) runs end to end without asking** (step 0 = Rule H's pre-production pass: `/yt-viral`, `/yt-script`, `/yt-package`): (1) render native 4K 60 fps with the Part 2 password
-halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
+halves (made by `pw-tool.py gen`, never printed; cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
 PLP files and their 6 true-4K print PNGs by Rules A and I, extraction and the Rule I checks verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) run Rule E (Opus-led SEO), make the 3 text-free bases by Rule F and put the type on with the CLEAN Part 2 standard (below; never the Part 1 3D look) (month images 07-12; score the
 finished thumbnails with `vidiq_score_thumbnail`; the best-matching one is the Main), upload to
 `@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
@@ -1602,8 +1614,10 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     upload or the owner's own schedule is pre-authorised, going public at once is not), and the title, thumbnail, schedule and
     description of `O4ixLYN2Bsk` are never touched by a `yt-*` run (a Studio Test & Compare may be running, Rule G).
   - **Voice file.** The skills read `~/.claude/youtube/voice.md`, empty in a fresh container: copy the repo's
-    `.claude/youtube/voice.md` there at the first use, and do not ask the owner for three videos while it exists. Its two TO FILL
-    fields come from `vidiq_video_transcript` of `4FAnS3Hv92g`, `ahw40OWwAUY`, `nGwlSTEw4uU`; never invent his words.
+    `.claude/youtube/voice.md` there at the first use, and do not ask the owner for three videos while it exists. Its two
+    fields ("Words I never use" / "Words I do use") were filled on 7 Dec 2026 from `vidiq_video_transcript` of `4FAnS3Hv92g`,
+    `ahw40OWwAUY`, `nGwlSTEw4uU` (YouTube's approximate captions; "never use" means "not heard", a later transcript can overturn
+    it); never invent his words.
   - **Post-launch, `O4ixLYN2Bsk` (from 12:00 UTC, 7 Dec 2026): `/yt-comment`.** Read the thread with vidIQ's comment reader, triage it
     into the skill's four piles, draft replies in Telugu + English, under 30 words, answer first, no invented number or promise.
     A question about the password always gets the same answer, only reworded: it is shown in two parts on screen inside the video;
@@ -1665,6 +1679,13 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     tests clean, the PLP sha256 equal the sources', the PNG sha256 equal the verified files; (5) the password joined from the
     card frames of the video itself opens it (Rule A); (6) after hosting, the tinyurl link ends in HTTP 200 with the exact size
     and sha256 (Hosting facts below).
+  - **Credit / commercial-use note** (owner asked 7 Dec 2026 for a clean, unobtrusive `@aitechapp` / `aitechapp.in` credit and video
+    reference for Part 2; the WORDING is his, nothing is added until he approves it): `plp-print-pack.py --credit-file <text>` puts it in
+    every PNG as iTXt metadata (pixels untouched, so check (1) still holds) and as the ZIP's archive comment, which is not a file, so the ZIP
+    still holds exactly the 6 PLP + 6 PNG with the PLP bytes unchanged; the flag is optional and off by default. Never an extra file in the
+    ZIP, never inside a PLP, never printed on the artwork (shops print under their own brand). The video, the YouTube description and the
+    site page carry the same note. It must not contradict the video, which says the viewer may print, publish and sell: any wish to forbid
+    re-uploading the files themselves is his call. Part 1 stays as published. Draft wording: `video/docs/part2-script-draft.md` section 7.
   - **State the limits every time** (they are facts, not hedges): the PNGs come from our Chromium reconstruction of the PLP
     (`plp-render.py` ignores rotation, stroke, opacity and 3D and reports each as a `note:`; its coarse difference to
     PixelLab's own thumbnail was 2.7-5.1 / 255 in Part 1), not from PixelLab's own export, so the user's own PixelLab "Save 4K

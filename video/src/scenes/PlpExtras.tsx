@@ -28,7 +28,7 @@ export const CleanEmblem: React.FC<{ size: number }> = ({ size }) => (
 // ---------------------------------------------------------------------------------------------------------------------
 const NODE: Record<string, [number, number]> = {
   welcome: [560, 520], audience: [560, 480], twelve: [960, 420], parts: [560, 520], art: [760, 470], panch: [880, 400], editions: [1560, 800],
-  layers: [520, 620], pw1a: [960, 380], pw1b: [960, 380], crowns: [560, 540], pinspace: [560, 540], fourk: [960, 380], slots: [960, 450],
+  layers: [520, 620], pw1a: [960, 380], pw1b: [960, 380], pw2a: [960, 380], pw2b: [960, 380], crowns: [560, 540], pinspace: [560, 540], fourk: [960, 380], slots: [960, 450],
   download: [960, 380], app: [230, 520], likes: [960, 480], commercial: [960, 520], part2a: [960, 400], part2b: [560, 460], cta: [960, 430],
   hook: [960, 540], intro: [200, 880], outro: [1700, 900],
 };

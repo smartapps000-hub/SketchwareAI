@@ -10,9 +10,13 @@
   PAUSE      the gap between two voice pieces stays <= 0.60 s (the intro, where the voice rests on purpose, is the one exception)
   CUEGAP     no sound-effect gap of 4 s or more anywhere in the picture
   BGM        the background bed stays between 2 % and 5 % (linear peak <= 0.05, gain under speech <= 0.05) per the audio report
+  SFXLEVEL   sound effects stay at least 6 dB under the voice (owner, 7 Dec 2026), from the stems in the audio report: whole video (stem LUFS),
+             peaks (<= 0.7 x the voice peak) and every cue that starts under speech (first 400 ms, RMS); a report without these keys is refused
 Usage: plp-audio-gate.py PLAN.json MASTER.wav [--report REPORT.json --rec REC48.wav --gen GEN48.wav]        exit code 1 on any defect"""
 import json, re, subprocess, sys
 import numpy as np, soundfile as sf
+
+SFX_MARGIN_DB = 6.0  # the owner's number (7 Dec 2026); never lowered to make a master pass
 
 def opt(name):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
@@ -77,6 +81,21 @@ if rp:
     if R["bgm_peak_linear"] > 0.05 or R["bgm_speech_gain"] > 0.05 or R["bgm_gap_gain"] > 0.05: bad.append("BGM above 5 %")
     if R["bgm_speech_gain"] < 0.02: bad.append("BGM below 2 % (inaudible)")
     if abs(R["total_s"] - plan["total"]) > 0.5: bad.append(f"STALE report: audio {R['total_s']} s vs plan {plan['total']} s (run plp-audio.py after plp-build.py)")
+    # SFXLEVEL (owner, 7 Dec 2026): sound effects stay at least SFX_MARGIN_DB under the voice. Three readings, all from the stems plp-audio.py summed:
+    #   whole video   voice stem LUFS - sfx stem LUFS >= 6 dB
+    #   peaks         sfx sample peak <= 0.7 x voice sample peak (the reference engine's rule for effects)
+    #   under speech  every cue that starts while the voice speaks: its first 400 ms are >= 6 dB below the voice in the same 400 ms (RMS)
+    if "sfx_peak_linear" not in R: bad.append("SFXLEVEL no data: this report predates the check (run plp-audio.py again, it only adds measurements)")
+    else:
+        gap = R["stem_lufs_voice"] - R["stem_lufs_sfx"]
+        ratio = R["sfx_peak_linear"] / max(1e-9, R["voice_peak_linear"])
+        print(f"sfx: {gap:.1f} dB under the voice overall (>= {SFX_MARGIN_DB:g}), peak {ratio:.2f} x the voice peak (<= 0.70), "
+              f"{R['sfx_cues_below_6db']} of {R['sfx_cues_under_speech']} cues under speech within {SFX_MARGIN_DB:g} dB (worst {R['sfx_min_margin_db']} dB)")
+        if gap < SFX_MARGIN_DB: bad.append(f"SFXLEVEL whole video: effects only {gap:.1f} dB under the voice (need {SFX_MARGIN_DB:g})")
+        if ratio > 0.7: bad.append(f"SFXLEVEL peaks: effect peak {ratio:.2f} x the voice peak (limit 0.70)")
+        if R["sfx_cues_below_6db"]:
+            w = ", ".join(f"{z['cue']}@{z['t']}s {z['margin_db']} dB" for z in R["sfx_worst_margins"] if z["margin_db"] < SFX_MARGIN_DB)
+            bad.append(f"SFXLEVEL under speech: {R['sfx_cues_below_6db']} of {R['sfx_cues_under_speech']} cues are less than {SFX_MARGIN_DB:g} dB under the voice; worst: {w}")
 # silence
 s = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", wav, "-af", "silencedetect=n=-58dB:d=0.25", "-f", "null", "-"], capture_output=True, text=True).stderr
 for l in s.splitlines():
