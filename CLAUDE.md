@@ -1468,7 +1468,9 @@ Hosting and upload facts (cloud session):
 
 **Part 2 (July-December 2027) runs end to end without asking**: (1) render native 4K 60 fps with the Part 2 password
 halves (cards 2A, 2B, already promised as "four parts in all" in Part 1) shown in two places; (2) ZIP of the 6 Jul-Dec
-PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) upload to
-`@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description; (5) send the Rule D
+PLP files by Rule A, extraction verified; (3) host it and make its tinyurl.com short link (never is.gd); (4) make 3 thumbnails (`video/thumbnails/README.md`: 1280x720 JPG < 2 MB, the video's theme, Telugu in Noto Sans Telugu Black; score with
+`vidiq_score_thumbnail`; the best-matching one is the Main), upload to
+`@aitechapp` as Private (or scheduled as instructed) with only that tinyurl link in the description and the Main set via
+`vidiq_update_video_thumbnail`; (5) send the Rule D
 report. Stop only for what the session cannot do: the YouTube verification link, a refused host or a missing source file
 (ask once, in one message).
