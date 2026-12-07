@@ -43,7 +43,7 @@ Optional poll under it (Community tab -> Poll): "పార్ట్ 2 లో ఏ
 🔥 *కొత్త వీడియో లైవ్!* 🔥
 *2027 తెలుగు క్యాలెండర్ – ఉచిత ఎడిటబుల్ PixelLab PLP ఫైల్స్* (పార్ట్ 1: జనవరి–జూన్)
 
-✅ 6 PLP ఫైల్స్ – పంచాంగం + పండుగల పేర్లతో
+✅ 6 PLP ఫైల్స్ + 6 ప్రింట్-రెడీ 4K PNG షీట్స్ – పంచాంగం + పండుగల పేర్లతో
 ✅ షాప్ పేరు, లోగో మార్చి 4K PNG గా ప్రింట్ చేయండి
 ✅ అంతా ఫోన్‌లోనే
 
@@ -55,7 +55,7 @@ Optional poll under it (Community tab -> Poll): "పార్ట్ 2 లో ఏ
 
 🔥 *New video is live!*
 *2027 Telugu Calendar – free editable PixelLab PLP files* (Part 1: Jan–Jun)
-✅ 6 PLP files with panchangam and festival names
+✅ 6 PLP files + 6 print-ready 4K PNG sheets, with panchangam and festival names
 ✅ Change shop name and logo, print the 4K PNG
 ✅ All on your phone
 ▶️ Video: https://youtu.be/O4ixLYN2Bsk
