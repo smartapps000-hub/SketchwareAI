@@ -1436,7 +1436,11 @@ YouTube description or a pinned comment (its source of truth is the private `lin
 - **Rule B, never leak the password.** No password in the YouTube description or a pinned comment. The description has
   only the short download link (a hint line that the two parts are shown in the video is allowed). **Never use `is.gd`**
   (owner, 7 Dec 2026: it is DNS-blocked on Indian mobile networks, Jio / Airtel give DNS_PROBE_FINISHED_NXDOMAIN): short links
-  are `tinyurl.com` or an unblocked direct https link, every time.
+  are `tinyurl.com` or an unblocked direct https link, every time. **Check the history as well as the tree** before every push and
+  before any merge to `main`: `git log --all -S"$(cat <password file>)" --oneline` must print nothing (`git grep` sees only the
+  current tree; on 7 Dec 2026 the pickaxe found the Part 1 password in commits 157e0c6, 4a6b5d1 and ee0b256 of the session
+  branch, which is why that branch must not be fast-forwarded onto `main` as it is: rewrite or squash first, only on the owner's
+  word; the password never goes into a tracked file, a commit message or a branch name, not even briefly).
 - **Rule C, native 4K 60 fps.** Final YouTube masters are native 3840x2160 at 60 fps (Remotion `--scale 2`, about 4x the
   1080p render time: plan it; the gates keep running at 1080p), uploaded straight to `@aitechapp`
   (`UCJ3CJgGZfWunvRcegqX0Xtg`, account `aitechapps4@gmail.com`). Disclosure: Part 1's 4K file (`O4ixLYN2Bsk`) is a Lanczos
