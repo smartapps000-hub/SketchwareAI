@@ -1704,7 +1704,7 @@ report. Stop only for what the session cannot do: the YouTube verification link,
   - **Credits and limits**: about 10-15 credits a queue run, a few more for the summary; vidIQ's balance was 1,534 on 7 Dec
     2026 and renews on 12 Dec: check `vidiq_balance` in each summary and say when it falls under 300. Posting a reply also
     needs the owner's one-time YouTube comment permission (`vidiq_comment_reply_permission` said `canReply: false` on 7 Dec
-    until he opens vidIQ's authorisation link and ticks every box): until then the queue still drafts, and the summary says so.
+    until he opens vidIQ's authorisation link and ticks every box; a link expires within about half an hour, so give it only when he is ready to open it; he did it at 17:06 IST and `canReply` was `true`): if it is ever `false` again the queue still drafts, and the summary says so.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
