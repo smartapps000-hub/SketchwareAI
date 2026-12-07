@@ -12,8 +12,8 @@ the channel's gold 3D recipe in `.claude/skills/design-skill/references/channel-
 ## Master prompt
 
 EDIT the attached 1280x720 YouTube thumbnail base. Keep EVERY pixel outside the three text boxes below exactly as it is: the
-background, the right-hand visual zone (calendars / Chitti / phone), the blue and green PixelLab icons with their downward motion
-blur and shadows, and the round AiTechApp logo in the top-left corner. Do not redraw, recolour, move, crop, restyle or add anything on
+background, the right-hand visual zone (calendars / Chitti / phone), the blue and green PixelLab icons (flat, translucent, falling behind the
+product with a vertical motion blur and no shadow), and the round AiTechApp logo in the top-left corner. Do not redraw, recolour, move, crop, restyle or add anything on
 the right (x > 666 px) or over the logo (x < 190 px, y < 135 px). Add only the text below, in the empty left zone.
 
 LAYOUT (canvas 1280x720). All rows are LEFT-ALIGNED to ONE vertical edge at x = 77 px (6 %), ragged right. Nothing, including the

@@ -1,9 +1,14 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../part1/thumb.css">
 <style>
+/* layers (render.mjs LAYERS=1): #bg = background only, #fg = product only on a transparent page; compose.py puts the falling icons BETWEEN them */
+html.L-bg .product{display:none}
+html.L-fg .bgl{display:none}
+html.L-fg,html.L-fg body{background:transparent}
+.bgl{position:absolute;inset:0;overflow:hidden}
 /* Base 1 (Main): warm cream / gold studio, fan of Jan-Jun sheets in the right zone (52-96 % = x 666-1229).
    Left zone x 77-666 stays empty (a soft amber shade only, so yellow type has something to sit on). No text, no logos here:
    compose.py adds the AiTechApp logo and the two falling PixelLab icons. */
-.stage{background:
+.bgl{background:
   radial-gradient(ellipse at 74% 50%,rgba(255,252,240,.95) 0%,rgba(255,246,222,0) 58%),
   radial-gradient(ellipse at 100% 100%,rgba(255,193,71,.50) 0%,rgba(255,193,71,0) 52%),
   radial-gradient(ellipse at 100% 0%,rgba(255,193,71,.34) 0%,rgba(255,193,71,0) 46%),
@@ -12,8 +17,8 @@
 .grid{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 50%,#000 66%);mask-image:linear-gradient(90deg,transparent 0,transparent 50%,#000 66%);opacity:.5}
 .fan{position:absolute;left:666px;top:0;width:563px;height:720px;transform:scale(.95);transform-origin:50% 50%;filter:drop-shadow(0 0 34px rgba(255,170,40,.55))}
 .fan .sheet{left:131.5px;top:196px;transform-origin:50% 114%}
-</style></head><body><div class="stage"><div class="shade"></div><div class="grid"></div>
-<div class="fan">
+</style><script>document.documentElement.className='L-'+(location.hash.slice(1)||'all')</script></head><body><div class="stage"><div class="bgl"><div class="shade"></div><div class="grid"></div></div>
+<div class="fan product">
   <div class="sheet" style="transform:rotate(-19deg);z-index:1"><img src="../../public/assets/calendars/01_January_2880x3840.jpg"></div>
   <div class="sheet" style="transform:rotate(-11.4deg);z-index:2"><img src="../../public/assets/calendars/02_February_2880x3840.jpg"></div>
   <div class="sheet" style="transform:rotate(-3.8deg);z-index:3"><img src="../../public/assets/calendars/03_March_2880x3840.jpg"></div>

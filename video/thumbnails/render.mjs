@@ -20,6 +20,19 @@ for (const f of files) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(400);
   const base = f.replace(/\.html$/, "");
+  if (process.env.LAYERS) {                      // bases/: background and product as two files, so the falling icons can sit between them
+    await page.close();
+    for (const layer of ["bg", "fg"]) {
+      const lp = await ctx.newPage();
+      await lp.goto("file://" + path.join(dir, f) + "#" + layer);
+      await lp.evaluate(() => document.fonts.ready);
+      await lp.waitForTimeout(400);
+      await lp.screenshot({ path: path.join(out, base + "_" + layer + "@2x.png"), omitBackground: layer === "fg" });
+      await lp.close();
+    }
+    console.log("rendered layers", base);
+    continue;
+  }
   const big = path.join(out, base + "@2x.png");
   await page.screenshot({ path: big });
   await page.close();

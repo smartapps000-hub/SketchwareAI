@@ -1,14 +1,19 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../part1/thumb.css">
 <style>
+/* layers (render.mjs LAYERS=1): #bg = background only, #fg = product only on a transparent page; compose.py puts the falling icons BETWEEN them */
+html.L-bg .product{display:none}
+html.L-fg .bgl{display:none}
+html.L-fg,html.L-fg body{background:transparent}
+.bgl{position:absolute;inset:0;overflow:hidden}
 /* Base 3 (Shop name edit): brand orange-to-gold, phone editing the PixelLab calendar in x 666-1229, the shop-name strip
    called out beside it. Left zone empty. No overlay text, no logos (compose.py adds them). */
-.stage{background:linear-gradient(118deg,#E8590A 0%,#FF8A14 44%,#FFC247 100%)}
-.stage::after{content:"";position:absolute;inset:0;background:
+.bgl{background:linear-gradient(118deg,#E8590A 0%,#FF8A14 44%,#FFC247 100%)}
+.bgl::after{content:"";position:absolute;inset:0;background:
   radial-gradient(ellipse at 74% 52%,rgba(255,236,170,.55) 0%,rgba(255,236,170,0) 52%),
   linear-gradient(90deg,rgba(120,36,0,.30) 0%,rgba(120,36,0,.10) 38%,rgba(120,36,0,0) 56%),
   radial-gradient(ellipse at 50% 50%,rgba(190,70,0,0) 55%,rgba(150,48,0,.36) 100%)}
 .grid{background-image:radial-gradient(circle,rgba(255,255,255,.42) 1.6px,transparent 2px);-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 50%,#000 66%);mask-image:linear-gradient(90deg,transparent 0,transparent 50%,#000 66%);opacity:.7;z-index:1}
-.phone{position:absolute;left:858px;top:46px;width:340px;height:612px;border-radius:42px;background:var(--ink);padding:9px;box-shadow:0 0 0 3px #2a2a30,0 34px 64px rgba(70,20,0,.55);transform:rotate(4deg);z-index:10;overflow:hidden}
+.phone{position:absolute;left:858px;top:66px;width:340px;height:612px;border-radius:42px;background:var(--ink);padding:9px;box-shadow:0 0 0 3px #2a2a30,0 34px 64px rgba(70,20,0,.55);transform:rotate(4deg) scale(.9);z-index:10;overflow:hidden}
 .screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:#fff}
 .screen .bar{position:absolute;left:0;right:0;top:0;height:44px;background:#3b3b40;z-index:3;display:flex;gap:24px;align-items:center;padding-left:16px}
 .screen .bar i{display:block;width:22px;height:22px;border-radius:5px;background:#e8e8ea;opacity:.9}
@@ -17,7 +22,7 @@
 .strip{position:absolute;left:682px;top:520px;width:430px;z-index:21;background:#fff;border-radius:14px;padding:9px;box-shadow:0 8px 0 rgba(17,17,20,.9),0 22px 34px rgba(60,16,0,.40);transform:rotate(-3deg)}
 .strip::before{content:"";position:absolute;inset:-6px;border:5px dashed var(--ink);border-radius:20px;opacity:.9}
 .strip .crop{width:412px;height:50px;border-radius:8px;background:#fffdf6 url("../../public/assets/tutorial/Jan_shop.png") no-repeat;background-size:638.5px 851.4px;background-position:-112.4px -764.7px}
-</style></head><body><div class="stage"><div class="grid"></div>
-<div class="phone"><div class="screen"><div class="bar"><i></i><i></i><i></i><i></i></div><img class="cal" src="../../public/assets/calendars/01_January_2880x3840.jpg"><div class="ring"></div></div></div>
-<div class="strip"><div class="crop"></div></div>
+</style><script>document.documentElement.className='L-'+(location.hash.slice(1)||'all')</script></head><body><div class="stage"><div class="bgl"><div class="grid"></div></div>
+<div class="phone product"><div class="screen"><div class="bar"><i></i><i></i><i></i><i></i></div><img class="cal" src="../../public/assets/calendars/01_January_2880x3840.jpg"><div class="ring"></div></div></div>
+<div class="strip product"><div class="crop"></div></div>
 </div></body></html>

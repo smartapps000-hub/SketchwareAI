@@ -1469,8 +1469,11 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   shop-name strip. The left zone x 6-52 % (Base 2: 6-54 %) is empty (soft shade only, no grid, no text), the product sits in x 52-96 %.
   (2) every base carries all THREE logos: the original blue PixelLab icon (`public/assets/brands/pixellab_original_logo.png`), the
   green PixelLab icon (`Green_Pixellab_logo_hires.png`) and the round AiTechApp channel logo (`public/brand/aitechapp_logo.png`)
-  sharp and unblurred in the top-left (92 px at x 77, y 26); the two PixelLab icons fall from the top edge into the product zone with
-  strictly VERTICAL motion blur (ghost trail above, speed streaks, a crisp leading edge) and deep contact + ground shadows
+  sharp and unblurred in the top-left (92 px at x 77, y 26); the two PixelLab icons fall from the top edge **behind** the product
+  (owner's correction, 7 Dec 2026: they never land on the sheets / Chitti / phone): flat, translucent (opacity 0.62-0.82, merged with
+  the background), strictly VERTICAL motion blur (ghost trail that fades upward, speed streaks), NO shadow, glow or 3D, their lower part
+  sliding behind the product, staggered so they fall one by one. Build = background and product rendered as two layers
+  (`LAYERS=1 node thumbnails/render.mjs thumbnails/bases <dir>`), icons stacked between them
   (`video/thumbnails/bases/compose.py`; PixelLab's icons are third-party logos used nominatively). (3) host the PNG bases like the ZIP
   (Hosting facts below) and give the owner one tinyurl.com link per base. (4) hand over the typography prompt
   (`video/thumbnails/bases/typography-prompt.md`): all rows left-aligned on x = 6 %, row 1 "2027" y 18-36 %, Telugu line y 39-57 %,
