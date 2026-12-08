@@ -53,8 +53,14 @@ script, never a translation). The spoken register is colloquial Telangana Telugu
 - **Closer** (all three): "ఈ వీడియోకి ఇంతే ఫ్రెండ్స్" (`Ee videoki inthe friends`), "లైక్ షేర్ సబ్స్క్రైబ్ అసలు మర్చిపోవద్దు" (`Like share
   subscribe asalu marchipovaddu`, two of three), then "జై హింద్, జై భారత్" (`Jai Hind, Jai Bharat`, all three; the sting stays the last
   beat, design-skill rule 00).
+- **Added 8 Dec 2026** (re-read `66st2ex0R9k` and `bJINWrq5MU0`, same approximate captions): "ఈరోజు వీడియోలో చూద్దాం" (`Eeroju videolo chuddam`, `66st2ex0R9k`, twice: a
+  plain, spoken way to name the topic, unlike the stiff "ఈ రోజు మనం తెలుసుకుందాం" above); the next-video promise in his words ("నెక్స్ట్ వీడియోలో చెప్పబోతున్నాను", `bJINWrq5MU0` twice; "ఒక వీడియో రిలీజ్ చేస్తాను", `ahw40OWwAUY`):
+  a promise he makes is a promise the next video must keep, so a script names it only when it will be made.
 - **Habit to handle with care**: two of three ask for "100 లైక్స్ టార్గెట్ / 100 కామెంట్స్". An ask for a like is his style; never make a
   file, a password or a download depend on it (Part 1 does not), and never promise a count.
+- **Pace** (8 Dec 2026, whole-video Telugu caption words per second of video, approximate): `ahw40OWwAUY` 112 wpm, `66st2ex0R9k` 109 wpm, `bJINWrq5MU0` 79 wpm (a live demo
+  with long pauses); he slows to about 80-105 wpm where he points at the screen and speeds to 117-180 wpm on the promise and the asks. A script's runtime is planned at 105-112 wpm
+  and decided by the measured voice track (Rule H).
 - **Shape of his lines**: short, one action per sentence, spoken to "మీరు", the screen is pointed at ("ఇక్కడ చూడండి") before it is
   explained, and the Part 1 / Part 2 calendar videos (code-drawn UI, no on-camera host) keep that rhythm: a line, a pointer, a result.
 
