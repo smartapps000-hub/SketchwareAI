@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/2027-telugu-calendar-part1",
+      "destination": "https://github.com/smartapps000-hub/aitechapp-calendars/releases/download/2027-part1/2027-Telugu-Calendar-Part1-Jan-Jun.zip",
+      "statusCode": 302
+    },
+    {
+      "source": "/2027-telugu-calendar-part2",
+      "destination": "https://github.com/smartapps000-hub/aitechapp-calendars/releases/download/2027-part2/2027-Telugu-Calendar-Part2-Jul-Dec.zip",
+      "statusCode": 302
+    }
+  ]
+}

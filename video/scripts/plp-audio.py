@@ -19,7 +19,10 @@ BGM          : synthesised ambient pad + soft plucks (no copyright issue), conti
 SFX          : picked from the private library by name (see SFX table), each placed at or after its visual onset.
 Master       : -14 LUFS integrated, true peak <= -1 dBTP (measured with ffmpeg ebur128 at the end).
 
-Usage: wv/bin/python scripts/plp-audio.py --plan PLAN.json --rec rec48.wav --gen gen48.wav [--out master.wav]
+SFX cap      : opt-in (--sfx-cap, owner's SFXLEVEL rule of 7 Dec 2026): every cue that starts under speech is lowered, if needed, until its first
+               400 ms are SFX_CAP_TARGET_DB under the voice (plp-audio-gate.py reads the same measurement). Without the flag nothing changes.
+
+Usage: wv/bin/python scripts/plp-audio.py --plan PLAN.json --rec rec48.wav --gen gen48.wav [--out master.wav] [--sfx-cap]
 """
 import argparse, json, os, subprocess, sys, tempfile
 import numpy as np
@@ -57,6 +60,68 @@ SFX = {
 
 def db(x):
     return 10 ** (x / 20.0)
+
+
+# The gate's number is 6.0 dB (plp-audio-gate.py SFX_MARGIN_DB, never lowered); the cap aims 0.25 dB past it so the report's 2-decimal rounding and
+# the master limiter can never tip a cue back under.
+SFX_CAP_TARGET_DB = 6.25
+SFX_WINDOW_S = 0.4  # the part of an effect that can mask a syllable: its first 400 ms (same window as the SFXLEVEL measurement)
+
+
+def cap_sfx(cues, known, sfx_sound, voice, n_total):
+    """Per-cue gain cap. Builds the SFX bus like the normal path but with one extra gain cut (dB) per cue; for every cue that starts under speech
+    (voice 400 ms RMS above -45 dB, as in the measurement) whose first 400 ms are less than SFX_CAP_TARGET_DB under the voice, every cue that
+    sounds in that window is lowered by the shortfall (the largest one it is asked for). Attenuation only ever lowers a window's energy, so a window
+    that passes keeps passing and the loop ends in a pass or two. Returns the stereo bus and a report dict."""
+    win = int(SFX_WINDOW_S * SR)
+    items = []
+    for c in cues:
+        if c["n"] not in known:
+            continue
+        x, trim = sfx_sound(c["n"])
+        i0 = int(round(c["t"] * SR))
+        if i0 < 0 or i0 >= n_total:
+            continue
+        items.append({"cue": c["n"], "t": c["t"], "i0": i0, "x": x, "g": db(c["db"] + trim), "cut": 0.0, "n": min(len(x), n_total - i0)})
+    judged = []
+    for k, it in enumerate(items):
+        i0 = it["i0"]
+        if i0 + win > n_total:
+            continue
+        v_db = 10 * np.log10(float(np.mean(voice[i0:i0 + win] ** 2)) + 1e-12)
+        if v_db >= -45.0:
+            judged.append((k, v_db))
+
+    def build():
+        m = np.zeros(n_total)
+        for it in items:
+            m[it["i0"]:it["i0"] + it["n"]] += it["x"][:it["n"]] * (it["g"] * db(-it["cut"]))
+        return m
+
+    passes = 0
+    while True:
+        m = build()
+        need = {}
+        for k, v_db in judged:
+            i0 = items[k]["i0"]
+            s_db = 10 * np.log10(float(np.mean(m[i0:i0 + win] ** 2)) + 1e-12)
+            short = SFX_CAP_TARGET_DB - (v_db - s_db)
+            if short <= 0:
+                continue
+            for j, jt in enumerate(items):
+                if jt["i0"] < i0 + win and jt["i0"] + jt["n"] > i0:
+                    need[j] = max(need.get(j, 0.0), short)
+        if not need or passes >= 12:
+            break
+        for j, cut_db in need.items():
+            items[j]["cut"] += cut_db
+        passes += 1
+    cut_items = [it for it in items if it["cut"] > 0]
+    rep = {"enabled": True, "target_margin_db": SFX_CAP_TARGET_DB, "passes": passes, "cues_lowered": len(cut_items),
+           "max_cut_db": round(max((it["cut"] for it in cut_items), default=0.0), 2),
+           "cues_cut_over_10db": [{"cue": it["cue"], "t": round(it["t"], 2), "cut_db": round(it["cut"], 1)} for it in cut_items if it["cut"] > 10.0],
+           "converged": not need}
+    return np.stack([m, m], 1), rep
 
 
 def load_mono(path, sr=SR):
@@ -234,6 +299,7 @@ def main():
     ap.add_argument("--out", default="public/assets/tutorial/master_audio.wav")
     ap.add_argument("--report", default=None)
     ap.add_argument("--work", default=None)
+    ap.add_argument("--sfx-cap", action="store_true", help="lower every cue that starts under speech until it is %.2f dB under the voice (SFXLEVEL)" % SFX_CAP_TARGET_DB)
     a = ap.parse_args()
     plan = json.load(open(a.plan))
     total = plan["total"]
@@ -376,6 +442,8 @@ def main():
         sfx[i0:i0 + n, 1] += x[:n] * g
         n_ok += 1
     rep["sfx_cues"] = n_ok
+    if a.sfx_cap:
+        sfx, rep["sfx_cap"] = cap_sfx(plan["cues"], SFX, sfx_sound, voice, N)
 
     # ---- SFX against the voice (owner, 7 Dec 2026: sound effects stay at least 6 dB under the voice; read by plp-audio-gate.py SFXLEVEL).
     # Nothing here changes a sample of the mix: these are measurements of the stems as they are about to be summed.

@@ -1436,7 +1436,7 @@ YouTube description or a pinned comment (its source of truth is the private `lin
 - **Rule B, never leak the password.** No password in the YouTube description or a pinned comment. The description has
   only the short download link (a hint line that the two parts are shown in the video is allowed). **Never use `is.gd`**
   (owner, 7 Dec 2026: it is DNS-blocked on Indian mobile networks, Jio / Airtel give DNS_PROBE_FINISHED_NXDOMAIN): short links
-  are `tinyurl.com` or an unblocked direct https link, every time. **Check the history as well as the tree** before every push and
+  are `tinyurl.com` or an unblocked direct https link (**from 8 Dec 2026 new links are direct only: Rule K**), every time. **Check the history as well as the tree** before every push and
   before any merge to `main`: `git log --all -S"$(cat <password file>)" --oneline` must print nothing (`git grep` sees only the
   current tree; on 7 Dec 2026 the pickaxe found the Part 1 password in commits 157e0c6, 4a6b5d1 and ee0b256 of the session
   branch, which is why that branch must not be fast-forwarded onto `main` as it is: rewrite or squash first, only on the owner's
@@ -1735,6 +1735,34 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     2026 and renews on 12 Dec: check `vidiq_balance` in each summary and say when it falls under 300. Posting a reply also
     needs the owner's one-time YouTube comment permission (`vidiq_comment_reply_permission` said `canReply: false` on 7 Dec
     until he opens vidIQ's authorisation link and ticks every box; a link expires within about half an hour, so give it only when he is ready to open it; he did it at 17:06 IST and `canReply` was `true`): if it is ever `false` again the queue still drafts, and the summary says so.
+
+- **Rule K, the owner's eight Part 2 decisions of 8 Dec 2026** (records: `video/docs/part2-script-final.md`, `part2-plp-layers.md`,
+  `part2-festival-dates-check.md`, `part1-pinned-comment-password.md`, `part2-credit-note.txt`, `video/hosting/part2-direct-download/`).
+  (1) **Credit and commercial wording** (replaces the draft options of Rule I's credit note): local shops, businesses and individuals may print,
+  publish and sell calendars under their own shop name and logo, and keeping the `@aitechapp` footer credit is appreciated; creators / YouTubers who
+  share or feature the files must credit `@aitechapp` (AiTechApp) and link the video so viewers download from its description; re-uploading or
+  reselling the raw ZIP / PLP / PNG files is not allowed. It goes into the video (`p2-commercial`), the description, the site page and, with
+  `plp-print-pack.py --credit-file video/docs/part2-credit-note.txt`, into every PNG's iTXt and the ZIP comment.
+  (2) The A4-at-home / from-scratch calendar tutorial is promised as a separate next video (`p2-more`); no segment of it goes into Part 2.
+  (3) The welcome line stays at 0:16 after the shop-name proof; all three closing asks stay; **the brand is written "ఏఐటెక్ యాప్ / AiTechApp"
+  (no trailing s) in every script, caption and description from now on** (his older videos say "AI Tech Apps": do not copy that).
+  (4) Part 1 and Part 2 ZIPs have separate two-part passwords (`p2-slots` says so; Part 1's pinned comment text is drafted, posted by him only
+  after the Release exists and he confirms).
+  (5) Festival dates: checked against Drik Panchang, the Telangana list (three news outlets) and the AP list (third-party only); **the TTD
+  Panchangam for the Plavanga year does not exist yet (the published one ends 6 Apr 2027)**: nothing on the sheets changed; the Krishnashtami
+  variants, Telangana's 26 Dec and three "(ఏపీ*)" stars wait for his word. Re-check against TTD's Plavanga Panchangam before the Part 2 ZIP is hosted.
+  (6) **No TinyURL and no `aitechapp.in` line for Part 2 (and later) downloads**: clean-named ZIPs on GitHub Releases
+  (`2027-Telugu-Calendar-Part1-Jan-Jun.zip`, `2027-Telugu-Calendar-Part2-Jul-Dec.zip`; the Part 2 password card shows its name), optionally behind the
+  zero-cost redirects in `hosting/part2-direct-download/` (`_redirects`, `vercel.json`); check every link with `scripts/direct-link-check.sh`
+  (one hop, exact size and sha256, not HTML). Recommended repository `smartapps000-hub/aitechapp-calendars` (the app repository's latest release is
+  the app updater's source: never publish a calendar release as "latest" there). A session cannot create a Release (403): the owner does it, the session
+  checks. **Part 1 keeps `tinyurl.com/23ema5zj` and `O4ixLYN2Bsk` stays untouched until he has seen about 24 h of Studio data and confirms.**
+  (7) The shop strip's logo layer is `shape22` in all six Jul-Dec sheets (hidden, unlocked, 130 x 84 at 64, 1745): made by
+  `video/scripts/plp-part2-prep.py` (proves nothing else changed; a `.plp` has no layer-name field); layer counts 299-331 per sheet; the script's
+  `p2-layers` is the 10-20 s guide (about 300 layers, four edits).
+  (8) `plp-audio.py --sfx-cap` lowers every cue that starts under speech until it is 6.25 dB under the voice (the gate's 6 dB never lowered):
+  on Part 1's inputs 33 cues were lowered by at most 6.4 dB and the gate was clean; without the flag the master is byte-identical. Part 2 builds with
+  the flag. The finished Telugu script is for him to read aloud and refine before recording.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D

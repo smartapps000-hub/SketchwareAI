@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects (zero cost). One line = one branded link -> the GitHub Release asset, which GitHub serves as a direct download
+# (one 302, then the file with Content-Disposition: attachment; no preview or interstitial page).
+# Format: /path  destination  status.  302 (not 301) so the target can be changed later without a browser keeping the old one.
+# Repo and tags are the recommended ones (README.md, section 1). Changing them = editing the two destinations below and vercel.json.
+/2027-telugu-calendar-part1  https://github.com/smartapps000-hub/aitechapp-calendars/releases/download/2027-part1/2027-Telugu-Calendar-Part1-Jan-Jun.zip  302
+/2027-telugu-calendar-part2  https://github.com/smartapps000-hub/aitechapp-calendars/releases/download/2027-part2/2027-Telugu-Calendar-Part2-Jul-Dec.zip  302

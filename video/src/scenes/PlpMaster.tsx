@@ -416,7 +416,7 @@ const PwS: React.FC<{ t: number; p: any }> = ({ t, p }) => {
 // this repository: they arrive at render time from an untracked file made by `scripts/pw-tool.py gen --dir <folder outside the repo>`
 // (`remotion render ... --props=<folder>/props.json`, read here as getInputProps().pw). Without it the card shows bullets and a red
 // PLACEHOLDER chip, so a still, a gate run or a sample render can neither leak nor invent a password.
-const PW2_ZIP = "AiTechApp_2027_Calendars_Jul-Dec_PLP.zip";
+const PW2_ZIP = "2027-Telugu-Calendar-Part2-Jul-Dec.zip"; // owner, 8 Dec 2026: clean direct-download name (hosting/part2-direct-download); build the ZIP with --zip-name <this>
 export const PwP2: React.FC<{ t: number; p: any }> = ({ t, p }) => {
   const a = p.part === "2A";
   const ip = getInputProps() as { pw?: { first?: string; second?: string } };
