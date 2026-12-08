@@ -1,13 +1,13 @@
 {
   "total_users": 4,
   "latest_version": "v2.1.8",
-  "latest_apk_downloads": 15,
-  "total_apk_downloads": 15,
+  "latest_apk_downloads": 17,
+  "total_apk_downloads": 17,
   "versions": [
     {
       "version": "v2.1.8",
-      "apk_downloads": 15
+      "apk_downloads": 17
     }
   ],
-  "updated_at": "2026-12-06T20:57:35Z"
+  "updated_at": "2026-12-08T08:12:45Z"
 }
