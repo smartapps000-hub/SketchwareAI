@@ -5,6 +5,7 @@ Download packs for the AiTechApp YouTube tutorial "2027 Telugu Calendar - Editab
 | Pack | File | Contents |
 |---|---|---|
 | Part 1 (January - June) | `part1-jan-jun/AiTechApp_2027_Calendars_Jan-Jun_PLP.zip` | 6 PixelLab `.plp` print masters + 6 print-ready 4K PNG sheets (`*_Print_Master_4K.png`), January to June 2027 |
+| Part 2 (July - December) | `part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip` (63,734,972 bytes, sha256 `664e410d63413a7d0eaf35b93eb312d6b47e386d5929160e2f2d9df053ae154b`, commit `be91a56a4052268a3a9f66ee08d45dab19074515`) | 6 PixelLab `.plp` print masters + 6 print-ready 4K PNG sheets, July to December 2027 |
 
 Every release ZIP holds both the editable `.plp` source and the print-ready PNG of each sheet (CLAUDE.md section 14, Rule I).
 Each PNG is 2880 x 3840 px (portrait 3:4, the sheet's native ratio), 8-bit sRGB RGB without alpha, sRGB chunk, 300 DPI.
@@ -23,3 +24,9 @@ artwork, dates, festival names) and save as a 4K PNG.
 
 Link history: the first Part 1 pack (PLP only, 34,748,484 bytes, commit `c23b291`) is superseded; its short link
 `tinyurl.com/22zdxeko` cannot be edited and still serves that PLP-only file, so it must not be given out any more.
+
+Part 2 history: the first Part 2 pack (commit `904b6da`, 63,747,631 bytes, Telugu-letter state labels on the sheets) is
+**retired permanently** (owner's word, 8 Dec 2026). The commit stays in the repository history, which is not rewritten;
+its file at this path was replaced by the pack of `be91a56`, which is the only Part 2 pack: it adds the English "(AP)" /
+"(TS)" tags on the three corrected festival rows only, and leaves every other row as the owner made it. Never link, host
+or release the `904b6da` file.

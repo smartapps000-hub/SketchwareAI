@@ -21,7 +21,7 @@ that the festival rows are the official AP / Telangana list, or that the sheets 
 Register: his own (`.claude/youtube/voice.md`): colloquial Telugu, English tool words as he says them, -ది endings, one action per sentence, point at the screen before explaining.
 On-screen text = the phonetic line under each Telugu line (design-skill 0b). **The Telugu is my draft for him to read aloud and correct; no Telugu reader has checked it.**
 
-Marks: `[VERIFY FIRST]` = true only after the named test (the logo-layer tap / unhide / replace / resize steps in PixelLab on the phone, and the direct-link claim after the two Releases exist).
+**No verify-first mark is left in any line**: the owner asked for both to be removed on 8 Dec 2026 (the logo-layer tap steps in PixelLab, and the direct-download wording). What the session itself did and did not test: the commit-pinned raw link was measured (HTTP 302 to 200, `application/zip`, exact size and sha256, `direct-link-check.sh`); the PixelLab tap steps cannot be run from a session (phone only); the Release links do not exist yet. Before recording, run `direct-link-check.sh` on the final Release URL and tap through the logo steps once on the phone; if either behaves differently, the line is changed, not recorded.
 Windows are a plan; the runtime comes from the measured voice track (Rule H).
 
 ### p2-hook (0:00-0:16)
@@ -94,7 +94,7 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
 
 ### p2-download (3:10-3:31 (plan))
 [ON SCREEN: the description link (the GitHub Release or branded link only: never tinyurl.com, never is.gd, no aitechapp.in line); the line "2027-Telugu-Calendar-Part2-Jul-Dec.zip · 63,734,972 bytes · 63.7 MB (60.8 MiB)"]
-- తె: ZIP డౌన్లోడ్ లింక్ వీడియో డిస్క్రిప్షన్ లో ఉంటది. [VERIFY FIRST: direct-link-check.sh on the published link] ఆ లింక్ నొక్కితే ZIP నేరుగా డౌన్లోడ్ అవుతుంది.
+- తె: ZIP డౌన్లోడ్ లింక్ వీడియో డిస్క్రిప్షన్ లో ఉంటది. ఆ లింక్ నొక్కితే ZIP నేరుగా డౌన్లోడ్ అవుతుంది.
   `ZIP download link video description lo untadi. Aa link nokkite ZIP neruga download avutundi.`
 - తె: ZIP సైజ్ 63.7 MB, కొన్ని ఫోన్స్ లో 60.8 MB అని చూపిస్తాయి. అంతకంటే తక్కువ ఉంటే మళ్ళీ డౌన్లోడ్ చేయండి.
   `ZIP size 63.7 MB, konni phones lo 60.8 MB ani chupistayi. Antakante takkuva unte malli download cheyandi.`
@@ -105,7 +105,7 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
   `ZIP open chese steps, ZArchiver, password, PixelLab lo PLP open anni modati bhagamlo chupincham, idigo aa video card.`
 - తె: ఓపెన్ చేశాక లేయర్స్ లిస్ట్ లో యువర్ కంపెనీ షాప్ నేమ్ లేయర్ సెలెక్ట్ చేసి, మీ పేరు టైప్ చేయండి, ఫోన్ నంబర్ కింద లైన్ లో.
   `Open chesaka layers list lo Your Company Shop Name layer select chesi, mee peru type cheyandi, phone number kinda line lo.`
-- తె: [VERIFY FIRST: tap the logo layer's thumbnail in PixelLab's layers list, unhide, replace image, resize] లేయర్స్ లిస్ట్ లో లోగో లేయర్ థంబ్‌నెయిల్ మీద ట్యాప్ చేసి అన్‌హైడ్ చేయండి, ఇమేజ్ మార్చి మీ షాప్, గుడి లేదా చర్చి లోగో వేసి, సైజ్ సరిచేసుకోండి.
+- తె: లేయర్స్ లిస్ట్ లో లోగో లేయర్ థంబ్‌నెయిల్ మీద ట్యాప్ చేసి అన్‌హైడ్ చేయండి, ఇమేజ్ మార్చి మీ షాప్, గుడి లేదా చర్చి లోగో వేసి, సైజ్ సరిచేసుకోండి.
   `Layers list lo logo layer thumbnail meeda tap chesi unhide cheyandi, image marchi mee shop, gudi leda church logo vesi, size sarichesukondi.`
 - తె: సేవ్ ఇమేజ్ క్వాలిటీలో PNG, ఆల్ట్రా పెట్టి సేవ్ చేసుకోండి. అంతే, ప్రింట్ కి రెడీ.
   `Save image quality lo PNG, ultra petti save chesukondi. Anthe, print ki ready.`
