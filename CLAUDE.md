@@ -1763,6 +1763,38 @@ report. Stop only for what the session cannot do: the YouTube verification link,
   (8) `plp-audio.py --sfx-cap` lowers every cue that starts under speech until it is 6.25 dB under the voice (the gate's 6 dB never lowered):
   on Part 1's inputs 33 cues were lowered by at most 6.4 dB and the gate was clean; without the flag the master is byte-identical. Part 2 builds with
   the flag. The finished Telugu script is for him to read aloud and refine before recording.
+  **Second directive, same day:** August shows Krishnashtami 24 (AP) / 25 / 26 (TG) and December 26 (TG), by `video/scripts/plp-part2-festivals.py` (proof inside; checked at 100 % in the 4K PNGs); the Part 2 ZIP is built
+  (`2027-Telugu-Calendar-Part2-Jul-Dec.zip`, 63,747,631 bytes = 63.7 MB, sha256 `28fde699...ae24b0`, commit `904b6da` on the session branch; its password is only in the owner's report and a 0600 folder outside every repository); the script
+  says "100 % print-ready" and the temple / Christian bonus without claiming Christian content or any panchangam check that could not be read (`part2-festival-dates-check.md` section 7); release creation was refused with HTTP 403 (Rule L), so
+  `video/hosting/part2-direct-download/release-workflow.yml` is the owner's one-tap route.
+
+- **Rule L, `$GH_TOKEN` for GitHub Releases, and the anti-leak guard** (owner, 8 Dec 2026, second directive; also in `VIDEO_PIPELINE_ROADMAP.md`).
+  * **Where the token comes from.** The environment holds the owner's GitHub token as the encrypted runtime variable `GH_TOKEN` (a fine-grained
+    `github_pat_` token; `GITHUB_TOKEN` is set too). Every session reads it from the environment and nowhere else. Check presence only with
+    `[ -n "${GH_TOKEN:-}" ]`. Ask the owner only when it is MISSING in a brand-new environment, once, through `request_credential` (hosts
+    `api.github.com` and `uploads.github.com`), never by pasting it into the chat.
+  * **What it is for.** Creating and updating GitHub Releases, uploading and verifying their assets, on repositories owned by `smartapps000-hub`
+    (`aitechapp-calendars`, `SketchwareAI`, the private `Telugu-voice-apk`, repositories the owner creates later), only when the task asks for it.
+    `gh api` reads `GH_TOKEN` by itself (`gh api -X POST repos/<owner>/<repo>/releases -f tag_name=... -F draft=true`); where raw `curl` is needed the
+    header goes in through stdin, so the token is never in argv: `printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN" | curl -K - <url>`.
+    A fine-grained token needs "Contents: read and write" on that repository for releases.
+  * **Never**: print, echo, log, `set -x` / `bash -x`, `env` / `printenv` dumps; write the token or any copy into a file, script, URL, commit message,
+    branch or tag name, release or PR text, memory file, `HANDOFF.md` or a report; pass it as a command-line argument; send it to any host other than
+    `api.github.com` / `uploads.github.com`. Tool output that may contain it is shown through
+    `sed -E 's/(github_pat_|gh[pousr]_)[A-Za-z0-9_]+/[REDACTED]/g'`. A ZIP password is never in a release body, asset name or comment (Rule B).
+  * **What the session can really do (measured 8 Dec 2026).** Reading releases works. **Creating one on `aitechapp-calendars` returned HTTP 403
+    "Creating, editing, or deleting releases is not permitted for this session type" with a valid token: the block is the session proxy, not the
+    token.** One attempt per repository per session; on that 403 stop, report it, and hand the owner the route that does not need the session
+    (`video/hosting/part2-direct-download/release-workflow.yml`, run from his phone, or the Releases page). Never retry through another endpoint,
+    tool or token, never push a tag to force a release (also refused). This rule widens nothing the harness blocks.
+  * **Anti-leak guard.** `video/scripts/secret-scan.sh` looks for `github_pat_`, `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` strings and for the live
+    `GH_TOKEN` / `GITHUB_TOKEN` values (fixed-string match read from the environment through a pipe); it prints `file:line` and the pattern NAME, never
+    the text. `.githooks/pre-push` scans every commit about to be pushed (a new branch: every commit not yet on a remote) and, when `PW_CHECK_DIR`
+    names the Part 2 password folder, also runs `pw-tool.py check`. `video/scripts/install-hooks.sh` switches the hook on for a clone
+    (`core.hooksPath` is local config: run it at the start of every session that will push, in every clone). Before every push also run
+    `bash video/scripts/secret-scan.sh --tree` and `--history` (5 s on this repository); after any change to the scanner run `--selftest`
+    (11 checks, the fake tokens are generated at run time, never stored). A hit stops the push: report `path:line` only; the owner revokes the token
+    on GitHub; rewriting pushed history is his call (Rule B). For another repository copy the two scripts or call them by path.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D

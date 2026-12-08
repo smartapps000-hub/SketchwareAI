@@ -1,0 +1,65 @@
+# Publish the two 2027 calendar Releases (owner runs it once from his phone). Put this file in the repository
+# smartapps000-hub/aitechapp-calendars as  .github/workflows/publish-calendar-releases.yml  (GitHub app or website: Add file > Create new file,
+# paste, Commit), then Actions > "Publish 2027 calendar releases" > Run workflow.
+#
+# Why this exists: a Claude Code session's proxy answers HTTP 403 "Creating, editing, or deleting releases is not permitted for this session type"
+# (8 Dec 2026), even with a valid token. This workflow runs on GitHub itself with the workflow's OWN short-lived token (permissions: contents: write);
+# no personal token or password is used or stored anywhere. Each ZIP is downloaded from its commit-pinned URL in the public SketchwareAI repository,
+# refused unless size AND sha256 match, published under its clean name, then the public link is downloaded again and compared.
+# The ZIPs are password-protected (ZipCrypto); a public Release exposes only the encrypted file. Release notes never contain a password.
+name: Publish 2027 calendar releases
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "Which release to publish"
+        required: true
+        default: both
+        type: choice
+        options: [both, part1, part2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download, verify, publish, re-verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+          WHICH: ${{ inputs.which }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SRC=smartapps000-hub/SketchwareAI
+          publish() {  # tag  clean-name  commit  path-in-source-repo  bytes  sha256  title  notes
+            local tag="$1" name="$2" commit="$3" path="$4" bytes="$5" sha="$6" title="$7" notes="$8"
+            echo "== $tag: downloading $name from $SRC@${commit:0:7}"
+            curl -fsSL --retry 4 --retry-delay 5 -o "$name" "https://github.com/$SRC/raw/$commit/$path"
+            [ "$(stat -c %s "$name")" = "$bytes" ] || { echo "SIZE MISMATCH for $name (expected $bytes)"; exit 1; }
+            echo "$sha  $name" | sha256sum -c -
+            if gh release view "$tag" --repo "$REPO" >/dev/null 2>&1; then
+              echo "release $tag exists: replacing the asset"
+              gh release upload "$tag" "$name" --clobber --repo "$REPO"
+            else
+              gh release create "$tag" "$name" --repo "$REPO" --title "$title" --notes "$notes" --latest=false
+            fi
+            local url="https://github.com/$REPO/releases/download/$tag/$name"
+            echo "== $tag: re-checking the public link $url"
+            curl -fsSL --retry 4 --retry-delay 5 -o "check-$name" -w 'HTTP %{http_code}, %{num_redirects} redirect(s), %{size_download} bytes, type %{content_type}\n' "$url"
+            [ "$(sha256sum "check-$name" | cut -d' ' -f1)" = "$sha" ] || { echo "PUBLIC LINK SHA MISMATCH"; exit 1; }
+            rm -f "check-$name" "$name"
+            echo "OK $tag -> $url"
+          }
+          NOTE="Editable PixelLab (.plp) files + print-ready true-4K PNG sheets by AiTechApp (@aitechapp). Download only; the ZIP password is shown inside the video on the @aitechapp channel. Shops, businesses and individuals may print, publish and sell under their own shop name and logo; keeping the @aitechapp footer credit is appreciated. Creators who share or feature these files must credit @aitechapp (AiTechApp) and link the video; re-uploading or reselling the raw ZIP, PLP or PNG files is not allowed."
+          if [ "$WHICH" = both ] || [ "$WHICH" = part1 ]; then
+            publish 2027-part1 2027-Telugu-Calendar-Part1-Jan-Jun.zip 033b8f2404b6501c0ff562d9c7c2979eaa3b8d38 \
+              assets/calendars-2027-plp/part1-jan-jun/AiTechApp_2027_Calendars_Jan-Jun_PLP.zip 65652749 \
+              08377ee745b99a16ef0959b7bf8ae80131c55124b4840577113ffb6a6052250e \
+              "2027 Telugu Calendar Part 1 (Jan-Jun): PixelLab PLP + 4K PNG" "Part 1, January to June 2027. $NOTE"
+          fi
+          if [ "$WHICH" = both ] || [ "$WHICH" = part2 ]; then
+            publish 2027-part2 2027-Telugu-Calendar-Part2-Jul-Dec.zip 904b6da48f41621c076f9c7be24c7d9d661ec826 \
+              assets/calendars-2027-plp/part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip 63747631 \
+              28fde69999f12913c64a11eaa83ec7e0afab73352ed4a7b42ae3e7b247ae24b0 \
+              "2027 Telugu Calendar Part 2 (Jul-Dec): PixelLab PLP + 4K PNG" "Part 2, July to December 2027. $NOTE"
+          fi

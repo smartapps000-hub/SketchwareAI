@@ -31,9 +31,21 @@ Not verified: that no network the viewers use blocks `github.com` / `*.githubuse
 
 ## 3. The owner's steps for each release (phone is enough; a session cannot create a Release: the API answers 403)
 
+**State on 8 Dec 2026, second directive:** `smartapps000-hub/aitechapp-calendars` exists (public, README, no releases). A session with the environment's `GH_TOKEN`
+tried once to create the Part 1 Release as a draft and got **HTTP 403 "Creating, editing, or deleting releases is not permitted for this session type"**: the block is the
+session proxy, not the token (CLAUDE.md Rule L: one attempt, then stop; no other route was tried).
+
+**3a. One tap, recommended: `release-workflow.yml` (this folder).** In the repository (GitHub app or website): Add file → Create new file →
+name it `.github/workflows/publish-calendar-releases.yml` → paste the file → Commit. Then Actions → *Publish 2027 calendar releases* → Run workflow → `both`.
+It downloads each ZIP from its commit-pinned URL, stops unless size and sha256 match, creates the Release (tags `2027-part1`, `2027-part2`) under the clean name, and
+downloads the public link again to compare. It uses the workflow's own token (no personal token, no password). The Part 2 commit must be pushed first
+(`904b6da48f41621c076f9c7be24c7d9d661ec826`, branch `ccr-02355d3d-3bedst`). Afterwards the session checks both URLs with `direct-link-check.sh`.
+
+**3b. By hand (the original steps):**
+
 **Part 1** (the ZIP already exists; do these once):
 
-1. Create the public repository `aitechapp-calendars` (GitHub app or mobile site: + → New repository, Public, add a README).
+1. (Done by the owner: the public repository `aitechapp-calendars` exists.)
 2. Get the file onto the phone: open
    `https://github.com/smartapps000-hub/SketchwareAI/raw/033b8f2404b6501c0ff562d9c7c2979eaa3b8d38/assets/calendars-2027-plp/part1-jan-jun/AiTechApp_2027_Calendars_Jan-Jun_PLP.zip`
    (65,652,749 bytes, one `302`, no preview page; sha256 `08377ee745b99a16ef0959b7bf8ae80131c55124b4840577113ffb6a6052250e`), then in the phone's Files app
@@ -44,7 +56,8 @@ Not verified: that no network the viewers use blocks `github.com` / `*.githubuse
    note; never the password.
 4. Tell the session it is published. It runs `scripts/direct-link-check.sh` on the final URL (size, sha256, one hop, no HTML) and reports.
 
-**Part 2** (after its ZIP exists; the session builds it as `2027-Telugu-Calendar-Part2-Jul-Dec.zip` with `plp-print-pack.py --zip-name ...` and hands over the commit-pinned
+**Part 2** (the ZIP exists since 8 Dec 2026: 63,747,631 bytes, sha256 `28fde69999f12913c64a11eaa83ec7e0afab73352ed4a7b42ae3e7b247ae24b0`, commit-pinned link
+`https://github.com/smartapps000-hub/SketchwareAI/raw/904b6da48f41621c076f9c7be24c7d9d661ec826/assets/calendars-2027-plp/part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip`; originally the session builds it as `2027-Telugu-Calendar-Part2-Jul-Dec.zip` with `plp-print-pack.py --zip-name ...` and hands over the commit-pinned
 link, size and sha256 the same way): same steps with tag `2027-part2`.
 
 Command-line alternative for a computer: `gh release create 2027-part1 2027-Telugu-Calendar-Part1-Jan-Jun.zip --repo smartapps000-hub/aitechapp-calendars --title "..." --notes "..."`.

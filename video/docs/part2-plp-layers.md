@@ -10,15 +10,15 @@ every id in it is one layer, hidden ones included.
 | Month | Layers | Text | Image shapes | Hidden | Locked | Visible and unlocked |
 |---|---|---|---|---|---|---|
 | July | 310 | 221 | 89 | 7 | 97 | 206 |
-| August | 328 | 235 | 93 | 15 | 101 | 214 |
+| August | 328 | 235 | 93 | 11 (15 before the second directive) | 101 | 218 (214 before) |
 | September | 303 | 214 | 89 | 7 | 97 | 199 |
 | October | 331 | 231 | 100 | 7 | 108 | 216 |
 | November | 299 | 211 | 88 | 7 | 96 | 196 |
-| December | 307 | 218 | 89 | 7 | 97 | 203 |
+| December | 309 (307 before the 26 Dec row) | 220 | 89 | 7 | 97 | 205 |
 
 Range: **299 to 331 layers per file** (Oct has the most, Nov the fewest; the count follows the number of festival rows and
-badges). August has 8 more hidden layers than the others: the Andhra / Telangana variants of Krishnashtami that were left
-hidden on purpose (see `part2-festival-dates-check.md`). Everything else hidden (7 per file) is guide text for the artwork and
+badges). August had 8 more hidden layers than the others (the Andhra / Telangana Krishnashtami variants); since the second directive of 8 Dec 2026 four of them
+(the 24 AP and 26 TG date + name pairs) are shown, so August has 11 hidden layers and 218 visible, unlocked ones (`plp-part2-festivals.py`, `part2-festival-dates-check.md` section 7). Everything else hidden (7 per file) is guide text for the artwork and
 footer banner (`text9001` ... `text9006`) plus the logo frame (`shape22`).
 
 ## 2. Layer map by area of the sheet (1440 x 1920 canvas, same ids in all six months)
@@ -66,3 +66,9 @@ footer. The gold frames and the grid frames are locked on purpose so a tap canno
   so it is not done; say the word and `plp-part2-prep.py` can do it (a one-line change plus the same proof).
 * The six prepared sheets (output of `plp-part2-prep.py`, outside the repository) go into the ZIP only after the owner approves
   the logo frame; the sources he sent stay untouched.
+
+## 5. Temples and Christian congregations (second directive, 8 Dec 2026)
+
+The same unlocked layers serve them: `text14` (name), `text15` (second line: puja timings, or a short Bible reference), `shape22` (the logo frame), the festival list rows (`text51` heading, the date / name pairs: replaced by the congregation's own feast days)
+and the footer. The grid's day numbers, tithi, nakshatra and Rahu texts stay as printed (don't touch). Nothing in the sheets is Christian content; the bonus is that the layers can be changed. In PixelLab the logo layer is found by its thumbnail in the Layers list
+(a cream rounded frame): the gesture "tap the thumbnail to unhide, then replace the image" is `[VERIFY FIRST]` in the script until it is tried on the phone (the file only guarantees: hidden, unlocked, 130 x 84, image A0103).

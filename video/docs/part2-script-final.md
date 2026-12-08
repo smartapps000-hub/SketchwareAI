@@ -1,32 +1,38 @@
-# Part 2 (July-December 2027): final Telugu voiceover script, revised 8 Dec 2026 with the owner's eight decisions
+# Part 2 (July-December 2027): final Telugu voiceover script, second revision 8 Dec 2026 (owner's MASTER EXECUTION PROMPT)
 
-Replaces the beat list of `part2-script-draft.md` (that file keeps the sheet table, the hook scores and the credit plan). Built from the audit in
-`part2-prelaunch-audit.md`; the owner's decisions of 8 Dec 2026 are in. **No password is in this file** (Rule B): the voice never says a character,
+Replaces the first final draft of the same day (his eight decisions stay in). **No password is in this file** (Rule B): the voice never says a character,
 a length or a character class; the halves come from `pw-tool.py gen` and render-time props. Nothing is rendered or uploaded. `O4ixLYN2Bsk` and `main` are untouched.
 
-What changed against the first final draft (his points 1-8): (1) `p2-commercial` carries his credit / creator / no-reselling wording; (2) `p2-more` keeps the A4-at-home promise
-as a next video, nothing of it is added to Part 2; (3) the welcome line stays at 0:16 and all three closing asks stay; the brand is **"ఏఐటెక్ యాప్ / AiTechApp"** everywhere
-(never "AI Tech Apps"); (4) `p2-slots` states that the two ZIPs and their passwords are separate (the Part 1 pinned-comment text is in `part1-pinned-comment-password.md`);
-(5) dates were checked, nothing on the sheets changed (`part2-festival-dates-check.md`, the Telangana / AP rows still wait for his decisions there); (6) no TinyURL and no `aitechapp.in`
-line in `p2-download` (`hosting/part2-direct-download/`); (7) `p2-layers` is now the 10-20 s layer guide, with the real layer count and the four edits (`part2-plp-layers.md`), and `p2-app` adds the logo step;
-(8) the SFX cap exists in `plp-audio.py --sfx-cap` and the gate passes on Part 1's inputs.
+What changed in this revision (his points A-G):
+* **Sheets**: August now shows Krishnashtami as three rows, **24 (AP) · 25 · 26 (TG)**, in date order with no overlap; December adds **26 Dec (Telangana general holiday)**; optional
+  holidays are not added (`plp-part2-festivals.py`, rendered and checked at 100 %). The ZIP is built with these sheets.
+* **p2-time, p2-layers, p2-commercial** say the sheets are "100 % print-ready" and carry the bonus: every layer can be changed for shops and businesses, **temples (దేవాలయాలు)** and
+  **Christian congregations (క్రైస్తవ సిద్ధాంతం ప్రకారం: feast days, Bible verse, logo)**. A coded three-strip callout (shop / temple / church) is planned in `p2-time` and repeated short in `p2-commercial`.
+* **p2-app**: the ZArchiver line and the "Only open / Open and add" line are gone (the first line sends viewers to the Part 1 card); the logo step now says what to tap.
+* **No viewer-facing "check before you print" nudge is left** (p2-time's was removed; so was "zoom and look once" in p2-app). What stays is plain fact: the times are Visakhapatnam local time.
+* `p2-download` has the exact size of the built ZIP: **63,747,631 bytes = 63.7 MB (60.8 MiB)**; no `[FILL]` is left.
+* `p2-fonts` is one line now: the first line ("the fonts are inside the file") was an unverified claim and is dropped; `p2-fest` lost its filler intro line.
+* Kept as he asked: the welcome line at 0:16 after the shop-name proof, all three closing asks, `p2-slots`, `p2-more`, the credit wording in `p2-commercial` (and `--credit-file`),
+  the brand "ఏఐటెక్ యాప్ / AiTechApp" everywhere.
 
-Register: his own (`.claude/youtube/voice.md`, re-read on 8 Dec with `bJINWrq5MU0` and `66st2ex0R9k`): colloquial Telugu, English tool words as he says
-them, -ది endings, one action per sentence, point at the screen before explaining. On-screen text = the phonetic line under each Telugu line
-(design-skill 0b). **The Telugu is my draft for him to read aloud and correct; no Telugu reader has checked it.**
+**What this script does NOT claim** (so no line says it): that any date was checked against Gantala, Pidaparthi, Mulugu or TTD (the Plavanga-year editions are not published yet; TTD's current one ends 6 Apr 2027),
+that the festival rows are the official AP / Telangana list, or that the sheets contain Christian feasts (they are Telugu panchangam sheets; a church adds its own in the editable festival list). Details: `part2-festival-dates-check.md`.
 
-Marks: `[VERIFY FIRST]` = true only after the named test. `[FILL]` = a fact known only after the pack is built. No `[OWNER PICK]` is left: every one was decided on 8 Dec.
+Register: his own (`.claude/youtube/voice.md`): colloquial Telugu, English tool words as he says them, -ది endings, one action per sentence, point at the screen before explaining.
+On-screen text = the phonetic line under each Telugu line (design-skill 0b). **The Telugu is my draft for him to read aloud and correct; no Telugu reader has checked it.**
+
+Marks: `[VERIFY FIRST]` = true only after the named test (the logo-layer tap / unhide / replace / resize steps in PixelLab on the phone, and the direct-link claim after the two Releases exist).
 Windows are a plan; the runtime comes from the measured voice track (Rule H).
 
 ### p2-hook (0:00-0:16)
-`[ON SCREEN: December sheet full frame, slow push-in; at 0:10 the shop-name strip text swaps from "YOUR COMPANY / SHOP NAME HERE" to a marked sample name]`
+[ON SCREEN: December sheet full frame, slow push-in; at 0:10 the shop-name strip text swaps from "YOUR COMPANY / SHOP NAME HERE" to a marked sample name]
 - తె: 2027 సెకండ్ హాఫ్ క్యాలెండర్, జులై నుంచి డిసెంబర్ వరకు, మళ్ళీ మొదటి నుంచి డిజైన్ చేయకుండా ఎలా ప్రింట్ చేసుకోవాలో తెలియట్లేదా? అయితే ఈ వీడియోని పూర్తిగా చూడండి.
   `2027 second half calendar, July nunchi December varaku, malli modati nunchi design cheyakunda ela print chesukovalo teliyatleda? Ayithe ee videoni purthiga chudandi.`
 - తె: ఇదిగోండి డిసెంబర్ షీట్. ఇక్కడ చూడండి, షాప్ పేరు ఇలా మారిపోతది, చూసారా? అది కూడా ఫోన్ లోనే.
   `Idigondi December sheet. Ikkada chudandi, shop peru ila maripotadi, chusara? Adi kooda phone lone.`
 
 ### p2-welcome (0:16-0:38)
-`[ON SCREEN: six sheets fly into a 3 x 2 grid, badge "Part 2 · Jul-Dec"; a card to Part 1 appears at about 0:30 (YouTube card, set in Studio)]`
+[ON SCREEN: six sheets fly into a 3 x 2 grid, badge "Part 2 · Jul-Dec"; a card to Part 1 appears at about 0:30 (YouTube card, set in Studio)]
 - తె: వెల్కమ్ బ్యాక్ టు ది ఏఐటెక్ యాప్. ఇది 2027 తెలుగు క్యాలెండర్ రెండో భాగం, జులై నుంచి డిసెంబర్ వరకు ఆరు నెలలు.
   `Welcome back to the AiTechApp. Idi 2027 Telugu calendar rendo bhagam, July nunchi December varaku aaru nelalu.`
 - తె: జనవరి నుంచి జూన్ వరకు మొదటి భాగంలో చూపించాం, ఆ వీడియో ఇక్కడ కార్డ్ లో ఉంటది.
@@ -34,88 +40,82 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
 - తె: డౌన్లోడ్ లింక్ ఈ వీడియో డిస్క్రిప్షన్ లో ఉంటది. దానికి లైక్స్ తో సంబంధం లేదు, ఇప్పుడే డౌన్లోడ్ చేసుకోవచ్చు.
   `Download link ee video description lo untadi. Daaniki likes tho sambandham ledu, ippude download chesukovachu.`
 
-### p2-fest (0:38-1:20)
-`[ON SCREEN: per month the banner art, then a zoom on that month's festival panel; a cursor tick on each named row. The voice names festivals only, never a date: the dates are the sheets' own text]`
-- తె: ముందు ఈ ఆరు నెలల్లో ఏమేం ఉన్నాయో చూద్దాం.
-  `Mundu ee aaru nelallo emem unnayo chuddam.`
+### p2-fest (0:38-1:16 (plan))
+[ON SCREEN: per month the banner art, then a zoom on that month's festival panel; a cursor tick on each named row. In August the three Krishnashtami rows (AP · common · TG) are ticked one after the other. The voice names festivals only, never a date: the dates are the sheets' own text]
 - తె: జులైలో తొలి ఏకాదశి, గురు పౌర్ణమి. ఆగస్టులో బోనాలు, వరలక్ష్మీ వ్రతం, రాఖీ పౌర్ణమి, శ్రీకృష్ణాష్టమి.
   `July lo tholi ekadashi, guru pournami. August lo bonalu, varalakshmi vratam, rakhi pournami, srikrishnashtami.`
 - తె: సెప్టెంబర్ లో వినాయక చవితి. అక్టోబర్ లో బతుకమ్మ, దసరా, దీపావళి. నవంబర్ లో కార్తీక పౌర్ణమి, తులసి వివాహం. డిసెంబర్ లో దత్త జయంతి, క్రిస్మస్.
   `September lo vinayaka chavithi. October lo bathukamma, dasara, deepavali. November lo karthika pournami, tulasi vivaham. December lo datta jayanthi, christmas.`
-- తె: ఇవన్నీ ఆ నెల షీట్ లోనే ఉన్నాయి అన్నమాట.
-  `Ivanni aa nela sheet lone unnayi annamata.`
+- తె: ఏపీ, తెలంగాణ సెలవులు కూడా మార్క్ చేసి ఉన్నాయి, కృష్ణాష్టమికి రెండు రాష్ట్రాల రోజులూ చూపించాం.
+  `AP, Telangana selavulu kooda mark chesi unnayi, krishnashtamiki rendu rashtrala rojulu chupincham.`
 
-### p2-time (1:20-1:35)
-`[ON SCREEN: the footer legend "విశాఖపట్నం • స్థానిక సమయం" and "* ఐచ్ఛిక సెలవు" zoomed on one sheet]`
-- తె: తిథి, నక్షత్రం సమయాలు విశాఖపట్నం లోకల్ టైమ్ ప్రకారం ఇచ్చాం. మీ ఊరిలో కొంచెం తేడా ఉండొచ్చు, ప్రింట్ కి ఇచ్చే ముందు ఒకసారి చూసుకోండి.
-  `Tithi, nakshatram samayalu Visakhapatnam local time prakaram ichcham. Mee oorilo konchem theda undochu, print ki ichche mundu okasari chusukondi.`
+### p2-time (1:16-1:36 (plan))
+[ON SCREEN: one sheet fills the frame and a coded "100% PRINT READY" badge lands on it (ink #111114 on #FFC247). The footer legend "విశాఖపట్నం • స్థానిక సమయం" zooms for 2 s. Then the BONUS CALLOUT: three example strips replace the shop strip of the same sheet, one after the other, each with a coded icon and an invented name (no real shop, temple or church): 1 SHOP "శ్రీ లక్ష్మి జనరల్ స్టోర్ · ఫోన్ నంబర్" + shop-bag icon; 2 TEMPLE "శ్రీ వేంకటేశ్వర స్వామి ఆలయం · పూజా సమయాలు" + gopuram icon; 3 CHURCH "మీ సంఘం పేరు · యోహాను 3:16" + plain cross, dove outline and open-book outline (all drawn in code; the Bible line is a reference label, no Telugu verse text is quoted, no copied logo). Caption: "Layer by layer: shops · temples · churches"]
+- తె: ఈ షీట్లు 100% ప్రింట్ కి రెడీ. తిథి, నక్షత్రం సమయాలు విశాఖపట్నం లోకల్ టైమ్ ప్రకారం ఇచ్చాం.
+  `Ee sheetlu 100% print ki ready. Tithi, nakshatram samayalu Visakhapatnam local time prakaram ichcham.`
+- తె: ఇంకో బోనస్ ఏంటంటే, ప్రతి లేయర్ మీరే మార్చుకోవచ్చు, షాపులు, బిజినెస్‌లు, దేవాలయాలు, క్రైస్తవ సంఘాలు ఎవరైనా వాడుకోవచ్చు.
+  `Inko bonus entante, prati layer meere marchukovachu, shapulu, businesslu, devalayalu, kraisthava sanghalu evaraina vadukovachu.`
 
-### p2-pw2a (1:35-1:50)
-`[ON SCREEN: Card 2A (PwP2, half from the render-time props), held at least 8 s, large glyphs, nothing else moving; no sound effect starts under the voice; the card shows the file name 2027-Telugu-Calendar-Part2-Jul-Dec.zip]`
+### p2-pw2a (1:36-1:51 (plan))
+[ON SCREEN: Card 2A (PwP2, half from the render-time props), held at least 8 s, large glyphs, nothing else moving; no sound effect starts under the voice; the card shows the file name 2027-Telugu-Calendar-Part2-Jul-Dec.zip]
 - తె: ఇప్పుడు స్క్రీన్ మీద కనిపిస్తున్నది ఈ ZIP ఫైల్ మొదటి పాస్‌వర్డ్ భాగం. పాజ్ చేసి నోట్ చేసుకోండి, స్క్రీన్ మీద ఎలా ఉందో అలాగే రాసుకోండి.
   `Ippudu screen meeda kanipistunnadi ee ZIP file modati password bhagam. Pause chesi note chesukondi, screen meeda ela undo alage rasukondi.`
 
-### p2-layers (1:50-2:10): the 10-20 second layer guide
-`[ON SCREEN: July sheet; PixelLab's layer list scrolls fast with a counter "about 300 layers"; then four chips light up on the shop strip and footer: 1 shop name · 2 phone number · 3 footer line · 4 logo layer (hidden, "turn on"); the gold frames and the grid frames show a small lock icon; the date texts get a "don't touch" tag]`
-- తె: ఒక్కో షీట్ లో దాదాపు 300 లేయర్స్ ఉంటాయి, కానీ షాప్ కోసం నాలుగే కావాలి.
-  `Okko sheet lo dadapu 300 layers untayi, kani shop kosam naalge kavali.`
-- తె: షాప్ పేరు, ఫోన్ నంబర్, ఫుటర్ లైన్, ఇంకా దాచి ఉన్న లోగో లేయర్.
-  `Shop peru, phone number, footer line, inka dachi unna logo layer.`
-- తె: ఫ్రేమ్స్ లాక్ చేసి ఉన్నాయి కాబట్టి కదలవు, తేదీల టెక్స్ట్ మాత్రం ముట్టుకోకండి.
-  `Frames lock chesi unnayi kabatti kadalavu, tedheela text matram muttukokandi.`
+### p2-layers (1:51-2:11 (plan): the 10-20 second layer guide)
+[ON SCREEN: July sheet; PixelLab's layer list scrolls fast with a counter "about 300 layers"; four chips light up on the shop strip and footer: 1 shop name · 2 phone number · 3 footer line · 4 logo layer (hidden, "turn on"). The three callout strips from p2-time flash back with their own words: TEMPLE = name + puja timings, CHURCH = Bible verse + your feast days in the festival list. The gold frames and the grid frames show a small lock icon; the grid's date texts get a "don't touch" tag]
+- తె: ఒక్కో షీట్ లో దాదాపు 300 లేయర్స్, కానీ నాలుగే కావాలి: పేరు, ఫోన్ నంబర్, ఫుటర్ లైన్, లోగో.
+  `Okko sheet lo dadapu 300 layers, kani naalge kavali: peru, phone number, footer line, logo.`
+- తె: గుడి అయితే ఆలయం పేరు, పూజా సమయాలు. చర్చి అయితే బైబిల్ వచనం, మీ పండుగ రోజులు.
+  `Gudi ayite alayam peru, puja samayalu. Church ayite bible vachanam, mee pandugu rojulu.`
+- తె: ఫ్రేమ్స్ లాక్ ఉన్నాయి, గ్రిడ్ లో తేదీల టెక్స్ట్ ముట్టుకోకండి.
+  `Frames lock unnayi, grid lo tedheela text muttukokandi.`
 
-### p2-fonts (2:10-2:22)
-`[ON SCREEN: one text layer with its font name]`
-- తె: [VERIFY FIRST] ఫాంట్స్ కూడా ఫైల్ లోనే ఉంటాయి, అందుకే ఇవి మీ ఫోన్ లో ఉన్న ఫాంట్స్ మీద ఆధారపడవు.
-  `Fonts kooda file lone untayi, anduke ivi mee phone lo unna fonts meeda adharapadavu.`
+### p2-fonts (2:11-2:19 (plan))
+[ON SCREEN: one text layer with its font name]
 - తె: మీకు నచ్చిన ఫాంట్ వేయాలంటే ఫాంట్స్ ఇన్స్టాల్ వీడియోలు వేరే ఉన్నాయి, డిస్క్రిప్షన్ లో లింక్స్ ఉంటాయి.
   `Meeku nachchina font veyalante fonts install videos vere unnayi, description lo links untayi.`
 
-### p2-fourk (2:22-2:40)
-`[ON SCREEN: a PLP and its 4K PNG side by side, the line "2880 x 3840"]`
+### p2-fourk (2:19-2:37 (plan))
+[ON SCREEN: a PLP and its 4K PNG side by side, the line "2880 x 3840"]
 - తె: ZIP లో ప్రతి నెలకు PLP ఫైల్ తో పాటు ప్రింట్ కి రెడీగా ఉన్న 4K PNG కూడా ఉంటది. ఎడిట్ చేయకుండానే నేరుగా ప్రింట్ తీసుకోవచ్చు.
   `ZIP lo prati nelaku PLP file tho patu print ki ready ga unna 4K PNG kooda untadi. Edit cheyakundane neruga print teesukovachu.`
 
-### p2-pw2b (2:40-2:55)
-`[ON SCREEN: Card 2B, the first half stays grey on the card, held at least 8 s]`
+### p2-pw2b (2:37-2:52 (plan))
+[ON SCREEN: Card 2B, the first half stays grey on the card, held at least 8 s]
 - తె: ఇప్పుడు కనిపిస్తున్నది రెండో పాస్‌వర్డ్ భాగం. దీన్ని కూడా నోట్ చేసుకోండి.
   `Ippudu kanipistunnadi rendo password bhagam. Deenni kooda note chesukondi.`
 
-### p2-slots (2:55-3:13)
-`[ON SCREEN: the ZIP with 12 files: 6 .plp + 6 _4K.png; "2A + 2B"; then two ZIP icons "Jan-Jun" and "Jul-Dec" with two separate keys]`
+### p2-slots (2:52-3:10 (plan))
+[ON SCREEN: the ZIP with 12 files: 6 .plp + 6 _4K.png; "2A + 2B"; then two ZIP icons "Jan-Jun" and "Jul-Dec" with two separate keys]
 - తె: రెండు భాగాలనీ మధ్యలో ఖాళీ లేకుండా ఒకదాని తర్వాత ఒకటి కలిపి టైప్ చేస్తే ఈ ZIP తెరుచుకుంటది.
   `Rendu bhagalani madhyalo khali lekunda okadani tarvata okati kalipi type cheste ee ZIP teruchukuntadi.`
 - తె: జనవరి నుంచి జూన్ ZIP వేరు, జులై నుంచి డిసెంబర్ ZIP వేరు, వాటి పాస్‌వర్డ్స్ కూడా వేరు వేరు.
   `January nunchi June ZIP veru, July nunchi December ZIP veru, vaati passwords kooda veru veru.`
 
-### p2-download (3:13-3:30)
-`[ON SCREEN: the description link (the GitHub Release or branded link only: never tinyurl.com, never is.gd, no aitechapp.in line), the ZIP size line]`
+### p2-download (3:10-3:31 (plan))
+[ON SCREEN: the description link (the GitHub Release or branded link only: never tinyurl.com, never is.gd, no aitechapp.in line); the line "2027-Telugu-Calendar-Part2-Jul-Dec.zip · 63,747,631 bytes · 63.7 MB (60.8 MiB)"]
 - తె: ZIP డౌన్లోడ్ లింక్ వీడియో డిస్క్రిప్షన్ లో ఉంటది. [VERIFY FIRST: direct-link-check.sh on the published link] ఆ లింక్ నొక్కితే ZIP నేరుగా డౌన్లోడ్ అవుతుంది.
   `ZIP download link video description lo untadi. Aa link nokkite ZIP neruga download avutundi.`
-- తె: ZIP సైజ్ [FILL] MB ఉండాలి, అంతకంటే తక్కువ ఉంటే మళ్ళీ డౌన్లోడ్ చేయండి.
-  `ZIP size [FILL] MB undali, antakante takkuva unte malli download cheyandi.`
+- తె: ZIP సైజ్ 63.7 MB, కొన్ని ఫోన్స్ లో 60.8 MB అని చూపిస్తాయి. అంతకంటే తక్కువ ఉంటే మళ్ళీ డౌన్లోడ్ చేయండి.
+  `ZIP size 63.7 MB, konni phones lo 60.8 MB ani chupistayi. Antakante takkuva unte malli download cheyandi.`
 
-### p2-app (3:30-4:35)
-`[ON SCREEN: Part 1's coded scenes h1-h6c with the Part 2 file names; a card to Part 1 at 3:30]`
-- తె: మొదటి భాగంలో ఎలా ఓపెన్ చేయాలో స్టెప్ బై స్టెప్ చూపించాం. ఇక్కడ క్విక్ గా చూద్దాం, పూర్తిగా కావాలంటే ఇదిగో ఆ వీడియో.
-  `Modati bhagamlo ela open cheyalo step by step chupincham. Ikkada quick ga chuddam, purthiga kavalante idigo aa video.`
-- తె: ఫస్ట్ ZArchiver లో ZIP మీద లాంగ్ ప్రెస్ చేసి, Extract here, ఆ రెండు పాస్‌వర్డ్ భాగాలు కలిపి ఎంటర్ చేయండి.
-  `First ZArchiver lo ZIP meeda long press chesi, Extract here, aa rendu password bhagalu kalipi enter cheyandi.`
-- తె: తర్వాత PixelLab ఓపెన్ చేసి, కుడి వైపు త్రీ డాట్స్ క్లిక్ చేసి, ఓపెన్ డాట్ PLP ఫైల్ క్లిక్ చేయండి.
-  `Tarvata PixelLab open chesi, kudi vaipu three dots click chesi, Open dot PLP file click cheyandi.`
-- తె: ఓన్లీ ఓపెన్ అంటే ఓపెన్ అవుద్ది అంతే, సేవ్ అయి ఉండదు. ఓపెన్ అండ్ యాడ్ అంటే మీ ప్రాజెక్ట్స్ లో ఉంటది.
-  `Only open ante open avuddi anthe, save ayi undadu. Open and add ante mee projects lo untadi.`
-- తె: లేయర్స్ ఓపెన్ చేసి, యువర్ కంపెనీ షాప్ నేమ్ లేయర్ సెలెక్ట్ చేసి, మీ షాప్ పేరు టైప్ చేయండి. ఫోన్ నంబర్ కింద లైన్ లో పెట్టుకోవచ్చు.
-  `Layers open chesi, Your Company Shop Name layer select chesi, mee shop peru type cheyandi. Phone number kinda line lo pettukovachu.`
-- తె: [VERIFY FIRST: the show / replace-image / resize steps in PixelLab on the phone] లోగో లేయర్ ఆన్ చేసి, ఇమేజ్ మార్చి, మీ లోగో వేసి, సైజ్ సరిచేసుకోండి.
-  `Logo layer on chesi, image marchi, mee logo vesi, size sarichesukondi.`
-- తె: సేవ్ ఇమేజ్ క్వాలిటీలో PNG, ఆల్ట్రా పెట్టి సేవ్ చేసుకోండి. జూమ్ చేసి ఒకసారి చూసుకోండి, అంతే, ప్రింట్ కి రెడీ.
-  `Save image quality lo PNG, ultra petti save chesukondi. Zoom chesi okasari chusukondi, anthe, print ki ready.`
+### p2-app (3:31-4:16 (plan))
+[ON SCREEN: a card to Part 1 at 4:10 (ZIP opening, ZArchiver, the password, Open in PixelLab all live there); then Part 1's coded scenes h5-h6c with the Part 2 file names: Layers list, the shop-name layer, the phone-number line; the logo layer's thumbnail in the Layers list is circled, tapped, shown, its image replaced by a coded sample logo, resized; last, Save image, quality PNG, Ultra]
+- తె: ZIP ఓపెన్ చేసే స్టెప్స్, ZArchiver, పాస్‌వర్డ్, PixelLab లో PLP ఓపెన్ అన్నీ మొదటి భాగంలో చూపించాం, ఇదిగో ఆ వీడియో కార్డ్.
+  `ZIP open chese steps, ZArchiver, password, PixelLab lo PLP open anni modati bhagamlo chupincham, idigo aa video card.`
+- తె: ఓపెన్ చేశాక లేయర్స్ లిస్ట్ లో యువర్ కంపెనీ షాప్ నేమ్ లేయర్ సెలెక్ట్ చేసి, మీ పేరు టైప్ చేయండి, ఫోన్ నంబర్ కింద లైన్ లో.
+  `Open chesaka layers list lo Your Company Shop Name layer select chesi, mee peru type cheyandi, phone number kinda line lo.`
+- తె: [VERIFY FIRST: tap the logo layer's thumbnail in PixelLab's layers list, unhide, replace image, resize] లేయర్స్ లిస్ట్ లో లోగో లేయర్ థంబ్‌నెయిల్ మీద ట్యాప్ చేసి అన్‌హైడ్ చేయండి, ఇమేజ్ మార్చి మీ షాప్, గుడి లేదా చర్చి లోగో వేసి, సైజ్ సరిచేసుకోండి.
+  `Layers list lo logo layer thumbnail meeda tap chesi unhide cheyandi, image marchi mee shop, gudi leda church logo vesi, size sarichesukondi.`
+- తె: సేవ్ ఇమేజ్ క్వాలిటీలో PNG, ఆల్ట్రా పెట్టి సేవ్ చేసుకోండి. అంతే, ప్రింట్ కి రెడీ.
+  `Save image quality lo PNG, ultra petti save chesukondi. Anthe, print ki ready.`
 
-### p2-commercial (4:35-5:15)
-`[ON SCREEN: a printed sheet on a shop wall (coded, no stock photo), then three cards: local shop, business, individual; the footer line with the @aitechapp credit; last, a "creators: credit @aitechapp + link the video" card and a "no re-upload / no reselling the files" card]`
-- తె: ఈ క్యాలెండర్లను లోకల్ షాపులు, బిజినెస్‌లు, వ్యక్తులు ఎవరైనా మీ షాప్ పేరు, లోగోతో ప్రింట్ చేసి, పబ్లిష్ చేసి, అమ్ముకోవచ్చు.
-  `Ee calendarlanu local shapulu, businesslu, vyaktulu evaraina mee shop peru, logo tho print chesi, publish chesi, ammukovachu.`
+### p2-commercial (4:16-5:04 (plan))
+[ON SCREEN: a printed sheet on a shop wall (coded, no stock photo); the three callout strips from p2-time return for 4 s (shop, temple, church); the footer line with the @aitechapp credit; last, a "creators: credit @aitechapp + link the video" card and a "no re-upload / no reselling the files" card]
+- తె: ఈ షీట్లు 100% ప్రింట్ కి రెడీ కాబట్టి, లోకల్ షాపులు, బిజినెస్‌లు, దేవాలయాలు, చర్చిలు, వ్యక్తులు ఎవరైనా మీ పేరు, లోగోతో ప్రింట్ చేసి, పబ్లిష్ చేసి, అమ్ముకోవచ్చు.
+  `Ee sheetlu 100% print ki ready kabatti, local shapulu, businesslu, devalayalu, churchlu, vyaktulu evaraina mee peru, logo tho print chesi, publish chesi, ammukovachu.`
+- తె: బోనస్: పూజా సమయాలు, క్రైస్తవ సిద్ధాంతం ప్రకారం పండుగ రోజులు, బైబిల్ వచనం, లోగో, ఏ లేయర్ అయినా మీరే మార్చుకోవచ్చు.
+  `Bonus: puja samayalu, kraisthava siddhantam prakaram pandugu rojulu, bible vachanam, logo, e layer ayina meere marchukovachu.`
 - తె: ఫుటర్ లో ఉన్న @aitechapp క్రెడిట్ ని అలాగే ఉంచితే మాకు చాలా సంతోషం.
   `Footer lo unna @aitechapp credit ni alage unchite maaku chala santosham.`
 - తె: క్రియేటర్స్, యూట్యూబర్స్ ఈ ఫైల్స్ ని చూపిస్తే, @aitechapp ఏఐటెక్ యాప్ కి క్రెడిట్ ఇచ్చి, మా వీడియో లింక్ కూడా ఇవ్వండి.
@@ -125,36 +125,36 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
 - తె: కానీ ఈ ZIP, PLP, PNG ఫైల్స్ ని అలాగే రీ-అప్లోడ్ చేయడం, అమ్మడం మాత్రం చేయకండి.
   `Kani ee ZIP, PLP, PNG files ni alage re-upload cheyadam, ammadam matram cheyakandi.`
 
-### p2-more (5:15-5:27)
-`[ON SCREEN: a plain card "Next video: A4 calendar at home"; no segment of that tutorial is in this video]`
+### p2-more (5:04-5:16 (plan))
+[ON SCREEN: a plain card "Next video: A4 calendar at home"; no segment of that tutorial is in this video]
 - తె: మొదటి భాగంలో చెప్పినట్టు, ఇంట్లో A4 ప్రింటర్ తో క్యాలెండర్ ఎలా చేసుకోవాలో నెక్స్ట్ వీడియోలో చెప్తా.
   `Modati bhagamlo cheppinattu, intlo A4 printer tho calendar ela chesukovalo next videolo chepta.`
 
-### p2-cta (5:27-5:41)
+### p2-cta (5:16-5:30 (plan))
 - తె: ఈ వీడియోకి ఇంతే ఫ్రెండ్స్. లైక్ షేర్ సబ్స్క్రైబ్ అసలు మర్చిపోవద్దు.
   `Ee videoki inthe friends. Like share subscribe asalu marchipovaddu.`
 
-### p2-outro (5:41-5:49)
+### p2-outro (5:30-5:38 (plan))
 His own recording, as in Part 1, then the sting as the last beat (design-skill rule 00).
 - తె: మీ అందరి ప్రేమాభిమానాలతో మీ ఏఐటెక్ యాప్, జై హింద్, జై భారత్.
   `Mee andari premabhimanalatho mee AiTechApp, Jai Hind, Jai Bharat.`
 
-## Runtime check (8 Dec 2026, computed, not rendered)
+## Runtime check (8 Dec 2026, computed by counting, not rendered)
 
-Spoken Telugu words per beat (whitespace tokens of the Telugu lines; bracket tags removed): p2-hook 36, p2-welcome 46, p2-fest 46, p2-time 19, p2-pw2a 20, p2-layers 33, p2-fonts 27, p2-fourk 21, p2-pw2b 9, p2-slots 29, p2-download 24, p2-app 116, p2-commercial 66, p2-more 13, p2-cta 9, p2-outro 10.
-**Core total 524 words; no optional lines are left** (the first draft had 59 words of `[OWNER PICK]` lines: they are now decided and inside the total).
-The layer guide `p2-layers` is 33 words = about 18 s at 112 wpm / 18 s at 109 wpm, inside the owner's 10-20 s.
-His own measured pace (YouTube's approximate captions of three non-Part-1 videos, whole video incl. pauses and music): `ahw40OWwAUY` 112 wpm,
-`66st2ex0R9k` 109 wpm, `bJINWrq5MU0` 79 wpm (a screen demo with long live pauses).
+Spoken Telugu words per beat (whitespace tokens of the Telugu lines; bracket tags removed): p2-hook 36, p2-welcome 46, p2-fest 44, p2-time 28, p2-pw2a 20, p2-layers 36, p2-fonts 13, p2-fourk 21, p2-pw2b 9, p2-slots 29, p2-download 31, p2-app 73, p2-commercial 88, p2-more 13, p2-cta 9, p2-outro 10.
+**Core total 506 words** (first final draft of the same day: 524).
+The layer guide `p2-layers` is 36 words = about 19 s at 112 wpm (his rule: 10-20 s).
+His own measured pace (YouTube's approximate captions of three non-Part-1 videos, whole video incl. pauses and music): `ahw40OWwAUY` 112 wpm, `66st2ex0R9k` 109 wpm, `bJINWrq5MU0` 79 wpm (a screen demo with long live pauses).
 
 | Pace | voice alone |
 |---|---|
-| 112 wpm | 4:41 |
-| 109 wpm | 4:48 |
-| 79 wpm (slow demo) | 6:38 |
+| 112 wpm | 4:31 |
+| 109 wpm | 4:39 |
 
-The two password cards (at least 8 s each, silence before them), the hook push-in, the sheet grid, the layer lift, the card to Part 1 and the 2 s Jai Hind sting add about
-45-60 s of picture time. So at his normal pace the cut is **about 5:25-5:50** (4:41-4:48 of voice + 45-60 s); the beat windows above add up to 5:49. That is longer than Part 1 (5:19.7) and
-about 30 s longer than the first final draft with every optional line counted (473 words, 4:13-4:20): the added words are the commercial / credit wording (+23), the layer guide with the fonts beat (+16) and the logo step and phone-number line in `p2-app` (+13).
-The final length comes from the measured voice track (Rule H). If he wants it back near 5:20: `p2-app` (116 words) re-teaches Part 1's steps and links to that video, and its
-"Only open / Open and add" line (21 words) and the ZArchiver line (19 words) are the first to go; `p2-fest` (46 words) can lose one festival sentence. His call; nothing was cut.
+Beat windows above add up to **5:38** (plan; the first two beats keep the owner's 0:00 and 0:16 marks).
+
+**Honest runtime.** At his normal pace the voice alone is 4:31-4:39. The two password cards (held at least 8 s, silence before them), the hook push-in, the sheet grid, the layer lift, the callout strips, the card to Part 1 and the 2 s Jai Hind sting add roughly 45-60 s of picture time (an estimate), so the cut is about **5:16-5:39**, not 5:00. The real length is the measured voice track (Rule H).
+
+Net effect of this revision: **506 words against 524** in the first final draft of the same day. Removed: the ZArchiver line (19 words) and the "Only open / Open and add" line (21) he named, the unverified fonts line (14), the festival intro (8), the zoom-and-look line (5) and a few words in the bonus lines. Added: the 100% print-ready and bonus lines for shops, temples and Christian congregations, the AP / Telangana line, the exact ZIP size and the logo-tap sentence. Everything he said to keep is kept.
+
+If he wants it nearer 5:00, these are the next cuts, in this order (none is made; his call), with what each saves at 112 wpm: the two `p2-fest` month lines (32 words), `p2-fourk` (21, `p2-time` already says print-ready), the second `p2-welcome` line (13, once the card to Part 1 is on screen) and `p2-slots` line 2 (15, if the on-screen card says the ZIPs are separate). Together 81 words = about 43 s, which puts the cut at about **4:33-4:56**.

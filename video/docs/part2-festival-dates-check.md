@@ -57,9 +57,8 @@ Vijayadashami 9 Oct, the following day 10 Oct (Telangana; printed on the sheet),
 ## 5. What this means for the video and the claims
 
 * The script says the six sheets carry the festivals "marked", never that they are the official AP / Telangana government list, and does not say "TTD-verified".
-* Safe wording for the description: "festival and holiday dates checked against the Drik Panchang 2027 festival list and the Telangana 2027 holiday
-  announcement; Andhra Pradesh dates from the announced list; confirm local holidays with your own government notice before printing."
-  Say "re-checked when the Plavanga-year panchangam is published" only if he will do it.
+* Description wording (second directive: no "check before you print" nudge; only what is true): "Festival and holiday dates follow the Drik Panchang 2027 festival list and the
+  announced 2027 Telangana and Andhra Pradesh holiday lists; times are Visakhapatnam local time." Do not write "verified against TTD / Gantala / Pidaparthi / Mulugu": none of those could be read (below).
 * Unverified until the G.O. PDFs / TTD Plavanga panchangam are read: AP dates (all third-party), the AP-optional stars, December after the 3rd, and any
   Telangana optional row in section 4 item 2.
 
@@ -69,3 +68,26 @@ Vijayadashami 9 Oct, the following day 10 Oct (Telangana; printed on the sheet),
 2. Add 26 Dec (and optionally 24 Dec, 13 Sep, 15 Oct) to the Telangana side.
 3. Keep or drop the three unverified "(ఏపీ*)" stars.
 4. Re-check against TTD's Plavanga Panchangam when it appears, before the ZIP is hosted (a later check, not a blocker for the script).
+
+## 7. Second directive, 8 Dec 2026 (owner: "zero doubt", show AP 24 and TG 26, add 26 Dec): what was done and what could not be
+
+**Done and rendered (`video/scripts/plp-part2-festivals.py`, proofs inside the script):** August shows Krishnashtami as three rows in date order, **24 (AP holiday) · 25 (the tithi day, as printed) · 26 (TG order)**,
+the rows below moved down one step each, 16 rows end 20 px inside the panel frame; December gains **26 · క్రిస్మస్ మరుసటి రోజు (టీజీ)**, 11 rows, inside the frame. Optional holidays (24 Dec, 13 Sep, 15 Oct) are not added.
+The other four sheets are byte-identical copies. Checked at 100 % in the 4K PNGs of the Part 2 ZIP (no overlap, Telugu sharp).
+
+**Majority check, as far as it can be read from a session (searches on 8 Dec 2026):**
+| Item | What the readable sources say | Result |
+|---|---|---|
+| Krishna Janmashtami 2027 | Drik Panchang festival list, ishvaram, prokerala, templesinindiainfo, sampangi (Telugu-family site): **Wed 25 Aug**. Drik's Hindi page and Dekho Panchang: Tue 24 Aug. Drik ISKCON / prokerala: 25 Aug with the Nishita puja after midnight on 26 Aug. | majority = 25 Aug (kept); 24 and 26 are shown as the AP and Telangana holiday rows |
+| 26 Dec | Telangana Today's list of the 2027 G.O. (issued 28 Nov 2026, G.O.Rt.No.1743) includes "following day of Christmas (Boxing Day)", 26 Dec, Sunday | added as the Telangana general holiday |
+| Deepavali 29 Oct, Naraka Chaturdashi 28 Oct | one calendar read in this session agrees with the sheet | unchanged |
+| Bathukamma | a Central Government list (not the state list) prints 8 Oct restricted; the sheet's Saddula Bathukamma / Durgashtami is 7 Oct (three Telangana news outlets, Drik) | unchanged, not resolved by this search |
+
+**Could not be done, and the script says nothing as if it had been:** the Gantala, Pidaparthi and Mulugu panchangams for the Plavanga year (published around Ugadi, 7 Apr 2027: none exists yet; the one TTD publishes now ends 6 Apr 2027), the Amazon / Flipkart printed 2027 calendars
+(product pages are images and show the Parabhava / Plavanga split in no readable text), the Telangana G.O. PDF and the AP G.O. PDFs (not readable from here). So "zero doubt" is not claimed: the dates follow Drik Panchang plus the announced holiday lists, and the sheets print their own
+legend ("విశాఖపట్నం • స్థానిక సమయం", "* ఐచ్ఛిక సెలవు • సమయాలు గణితం"). The three "(ఏపీ*)" stars are unchanged. When the Plavanga panchangams exist, re-run this section's table against them.
+
+**Christian and temple use (web research, 8 Dec 2026):** no Telugu Christian wall-calendar layout source was found (the searches returned English church calendars with one scripture verse and one picture per month, and Telugu calendars with no church content).
+What the research did give: 2027 church-year dates from Western liturgical calendars (USCCB, Saint Louis University, a New Zealand national calendar): Advent begins 28 Nov, Christ the King 21 Nov, All Saints 1 Nov, Immaculate Conception 8 Dec, Christmas 25 Dec (Saturday).
+They are not on the sheets and the script does not claim they are: a congregation changes the festival list, the strip lines and the logo itself (the layers are unlocked, `part2-plp-layers.md`). The callout uses invented names, a plain cross, a dove outline and an open-book outline drawn in code, and a Bible reference label
+("యోహాను 3:16") without quoting any Telugu Bible text (Telugu translations carry their own copyrights).
