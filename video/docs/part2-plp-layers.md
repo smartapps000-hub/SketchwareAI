@@ -10,15 +10,15 @@ every id in it is one layer, hidden ones included.
 | Month | Layers | Text | Image shapes | Hidden | Locked | Visible and unlocked |
 |---|---|---|---|---|---|---|
 | July | 310 | 221 | 89 | 7 | 97 | 206 |
-| August | 328 | 235 | 93 | 11 (15 before the second directive) | 101 | 218 (214 before) |
+| August | 330 (328 before the two tag layers) | 237 | 93 | 11 (15 before the second directive) | 101 | 220 (214 before) |
 | September | 303 | 214 | 89 | 7 | 97 | 199 |
 | October | 331 | 231 | 100 | 7 | 108 | 216 |
 | November | 299 | 211 | 88 | 7 | 96 | 196 |
-| December | 309 (307 before the 26 Dec row) | 220 | 89 | 7 | 97 | 205 |
+| December | 310 (307 before the 26 Dec row and its tag layer) | 221 | 89 | 7 | 97 | 206 |
 
 Range: **299 to 331 layers per file** (Oct has the most, Nov the fewest; the count follows the number of festival rows and
 badges). August had 8 more hidden layers than the others (the Andhra / Telangana Krishnashtami variants); since the second directive of 8 Dec 2026 four of them
-(the 24 AP and 26 TG date + name pairs) are shown, so August has 11 hidden layers and 218 visible, unlocked ones (`plp-part2-festivals.py`, `part2-festival-dates-check.md` section 7). Everything else hidden (7 per file) is guide text for the artwork and
+(the 24 AP and 26 TG date + name pairs) are shown, so August has 11 hidden layers and 220 visible, unlocked ones (two of them the new "(AP)" / "(TS)" tag layers `text9211` / `text9212`; December's tag layer is `text9203`) (`plp-part2-festivals.py`, `part2-festival-dates-check.md` section 7). Everything else hidden (7 per file) is guide text for the artwork and
 footer banner (`text9001` ... `text9006`) plus the logo frame (`shape22`).
 
 ## 2. Layer map by area of the sheet (1440 x 1920 canvas, same ids in all six months)

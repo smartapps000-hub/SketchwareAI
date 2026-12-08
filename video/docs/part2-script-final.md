@@ -4,13 +4,13 @@ Replaces the first final draft of the same day (his eight decisions stay in). **
 a length or a character class; the halves come from `pw-tool.py gen` and render-time props. Nothing is rendered or uploaded. `O4ixLYN2Bsk` and `main` are untouched.
 
 What changed in this revision (his points A-G):
-* **Sheets**: August now shows Krishnashtami as three rows, **24 (AP) · 25 · 26 (TG)**, in date order with no overlap; December adds **26 Dec (Telangana general holiday)**; optional
-  holidays are not added (`plp-part2-festivals.py`, rendered and checked at 100 %). The ZIP is built with these sheets.
+* **Sheets**: August now shows Krishnashtami as three rows, **24 (AP) · 25 · 26 (TS)**, in date order with no overlap; December adds **26 Dec (TS)**; optional
+  holidays are not added (`plp-part2-festivals.py`, rendered and checked at 100 %). **Only these three corrected rows carry an English tag** ("(AP)" / "(TS)", a separate bold-Latin layer after the name: the Telugu font has no Latin letters); no other row was given a tag by this work, and the owner's own row marks are untouched. The ZIP is built with these sheets.
 * **p2-time, p2-layers, p2-commercial** say the sheets are "100 % print-ready" and carry the bonus: every layer can be changed for shops and businesses, **temples (దేవాలయాలు)** and
   **Christian congregations (క్రైస్తవ సిద్ధాంతం ప్రకారం: feast days, Bible verse, logo)**. A coded three-strip callout (shop / temple / church) is planned in `p2-time` and repeated short in `p2-commercial`.
 * **p2-app**: the ZArchiver line and the "Only open / Open and add" line are gone (the first line sends viewers to the Part 1 card); the logo step now says what to tap.
 * **No viewer-facing "check before you print" nudge is left** (p2-time's was removed; so was "zoom and look once" in p2-app). What stays is plain fact: the times are Visakhapatnam local time.
-* `p2-download` has the exact size of the built ZIP: **63,747,631 bytes = 63.7 MB (60.8 MiB)**; no `[FILL]` is left.
+* `p2-download` has the exact size of the built ZIP: **63,734,972 bytes = 63.7 MB (60.8 MiB)**; no `[FILL]` is left.
 * `p2-fonts` is one line now: the first line ("the fonts are inside the file") was an unverified claim and is dropped; `p2-fest` lost its filler intro line.
 * Kept as he asked: the welcome line at 0:16 after the shop-name proof, all three closing asks, `p2-slots`, `p2-more`, the credit wording in `p2-commercial` (and `--credit-file`),
   the brand "ఏఐటెక్ యాప్ / AiTechApp" everywhere.
@@ -41,13 +41,13 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
   `Download link ee video description lo untadi. Daaniki likes tho sambandham ledu, ippude download chesukovachu.`
 
 ### p2-fest (0:38-1:16 (plan))
-[ON SCREEN: per month the banner art, then a zoom on that month's festival panel; a cursor tick on each named row. In August the three Krishnashtami rows (AP · common · TG) are ticked one after the other. The voice names festivals only, never a date: the dates are the sheets' own text]
+[ON SCREEN: per month the banner art, then a zoom on that month's festival panel; a cursor tick on each named row. In August the three Krishnashtami rows (AP · common · TS) are ticked one after the other. The voice names festivals only, never a date: the dates are the sheets' own text]
 - తె: జులైలో తొలి ఏకాదశి, గురు పౌర్ణమి. ఆగస్టులో బోనాలు, వరలక్ష్మీ వ్రతం, రాఖీ పౌర్ణమి, శ్రీకృష్ణాష్టమి.
   `July lo tholi ekadashi, guru pournami. August lo bonalu, varalakshmi vratam, rakhi pournami, srikrishnashtami.`
 - తె: సెప్టెంబర్ లో వినాయక చవితి. అక్టోబర్ లో బతుకమ్మ, దసరా, దీపావళి. నవంబర్ లో కార్తీక పౌర్ణమి, తులసి వివాహం. డిసెంబర్ లో దత్త జయంతి, క్రిస్మస్.
   `September lo vinayaka chavithi. October lo bathukamma, dasara, deepavali. November lo karthika pournami, tulasi vivaham. December lo datta jayanthi, christmas.`
-- తె: ఏపీ, తెలంగాణ సెలవులు కూడా మార్క్ చేసి ఉన్నాయి, కృష్ణాష్టమికి రెండు రాష్ట్రాల రోజులూ చూపించాం.
-  `AP, Telangana selavulu kooda mark chesi unnayi, krishnashtamiki rendu rashtrala rojulu chupincham.`
+- తె: కృష్ణాష్టమికి AP, TS రోజులు రెండూ చూపించాం.
+  `Krishnashtamiki AP, TS rojulu rendu chupincham.`
 
 ### p2-time (1:16-1:36 (plan))
 [ON SCREEN: one sheet fills the frame and a coded "100% PRINT READY" badge lands on it (ink #111114 on #FFC247). The footer legend "విశాఖపట్నం • స్థానిక సమయం" zooms for 2 s. Then the BONUS CALLOUT: three example strips replace the shop strip of the same sheet, one after the other, each with a coded icon and an invented name (no real shop, temple or church): 1 SHOP "శ్రీ లక్ష్మి జనరల్ స్టోర్ · ఫోన్ నంబర్" + shop-bag icon; 2 TEMPLE "శ్రీ వేంకటేశ్వర స్వామి ఆలయం · పూజా సమయాలు" + gopuram icon; 3 CHURCH "మీ సంఘం పేరు · యోహాను 3:16" + plain cross, dove outline and open-book outline (all drawn in code; the Bible line is a reference label, no Telugu verse text is quoted, no copied logo). Caption: "Layer by layer: shops · temples · churches"]
@@ -93,7 +93,7 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
   `January nunchi June ZIP veru, July nunchi December ZIP veru, vaati passwords kooda veru veru.`
 
 ### p2-download (3:10-3:31 (plan))
-[ON SCREEN: the description link (the GitHub Release or branded link only: never tinyurl.com, never is.gd, no aitechapp.in line); the line "2027-Telugu-Calendar-Part2-Jul-Dec.zip · 63,747,631 bytes · 63.7 MB (60.8 MiB)"]
+[ON SCREEN: the description link (the GitHub Release or branded link only: never tinyurl.com, never is.gd, no aitechapp.in line); the line "2027-Telugu-Calendar-Part2-Jul-Dec.zip · 63,734,972 bytes · 63.7 MB (60.8 MiB)"]
 - తె: ZIP డౌన్లోడ్ లింక్ వీడియో డిస్క్రిప్షన్ లో ఉంటది. [VERIFY FIRST: direct-link-check.sh on the published link] ఆ లింక్ నొక్కితే ZIP నేరుగా డౌన్లోడ్ అవుతుంది.
   `ZIP download link video description lo untadi. Aa link nokkite ZIP neruga download avutundi.`
 - తె: ZIP సైజ్ 63.7 MB, కొన్ని ఫోన్స్ లో 60.8 MB అని చూపిస్తాయి. అంతకంటే తక్కువ ఉంటే మళ్ళీ డౌన్లోడ్ చేయండి.
@@ -141,20 +141,20 @@ His own recording, as in Part 1, then the sting as the last beat (design-skill r
 
 ## Runtime check (8 Dec 2026, computed by counting, not rendered)
 
-Spoken Telugu words per beat (whitespace tokens of the Telugu lines; bracket tags removed): p2-hook 36, p2-welcome 46, p2-fest 44, p2-time 28, p2-pw2a 20, p2-layers 36, p2-fonts 13, p2-fourk 21, p2-pw2b 9, p2-slots 29, p2-download 31, p2-app 73, p2-commercial 88, p2-more 13, p2-cta 9, p2-outro 10.
-**Core total 506 words** (first final draft of the same day: 524).
+Spoken Telugu words per beat (whitespace tokens of the Telugu lines; bracket tags removed): p2-hook 36, p2-welcome 46, p2-fest 38, p2-time 28, p2-pw2a 20, p2-layers 36, p2-fonts 13, p2-fourk 21, p2-pw2b 9, p2-slots 29, p2-download 31, p2-app 73, p2-commercial 88, p2-more 13, p2-cta 9, p2-outro 10.
+**Core total 500 words** (first final draft of the same day: 524).
 The layer guide `p2-layers` is 36 words = about 19 s at 112 wpm (his rule: 10-20 s).
 His own measured pace (YouTube's approximate captions of three non-Part-1 videos, whole video incl. pauses and music): `ahw40OWwAUY` 112 wpm, `66st2ex0R9k` 109 wpm, `bJINWrq5MU0` 79 wpm (a screen demo with long live pauses).
 
 | Pace | voice alone |
 |---|---|
-| 112 wpm | 4:31 |
-| 109 wpm | 4:39 |
+| 112 wpm | 4:28 |
+| 109 wpm | 4:35 |
 
 Beat windows above add up to **5:38** (plan; the first two beats keep the owner's 0:00 and 0:16 marks).
 
-**Honest runtime.** At his normal pace the voice alone is 4:31-4:39. The two password cards (held at least 8 s, silence before them), the hook push-in, the sheet grid, the layer lift, the callout strips, the card to Part 1 and the 2 s Jai Hind sting add roughly 45-60 s of picture time (an estimate), so the cut is about **5:16-5:39**, not 5:00. The real length is the measured voice track (Rule H).
+**Honest runtime.** At his normal pace the voice alone is 4:28-4:35. The two password cards (held at least 8 s, silence before them), the hook push-in, the sheet grid, the layer lift, the callout strips, the card to Part 1 and the 2 s Jai Hind sting add roughly 45-60 s of picture time (an estimate), so the cut is about **5:13-5:35**, not 5:00. The real length is the measured voice track (Rule H).
 
-Net effect of this revision: **506 words against 524** in the first final draft of the same day. Removed: the ZArchiver line (19 words) and the "Only open / Open and add" line (21) he named, the unverified fonts line (14), the festival intro (8), the zoom-and-look line (5) and a few words in the bonus lines. Added: the 100% print-ready and bonus lines for shops, temples and Christian congregations, the AP / Telangana line, the exact ZIP size and the logo-tap sentence. Everything he said to keep is kept.
+Net effect of this revision: **500 words against 524** in the first final draft of the same day. Removed: the ZArchiver line (19 words) and the "Only open / Open and add" line (21) he named, the unverified fonts line (14), the festival intro (8), the zoom-and-look line (5) and a few words in the bonus lines. Added: the 100% print-ready and bonus lines for shops, temples and Christian congregations, the short AP / TS Krishnashtami line, the exact ZIP size and the logo-tap sentence. Everything he said to keep is kept.
 
-If he wants it nearer 5:00, these are the next cuts, in this order (none is made; his call), with what each saves at 112 wpm: the two `p2-fest` month lines (32 words), `p2-fourk` (21, `p2-time` already says print-ready), the second `p2-welcome` line (13, once the card to Part 1 is on screen) and `p2-slots` line 2 (15, if the on-screen card says the ZIPs are separate). Together 81 words = about 43 s, which puts the cut at about **4:33-4:56**.
+If he wants it nearer 5:00, these are the next cuts, in this order (none is made; his call), with what each saves at 112 wpm: the two `p2-fest` month lines (32 words), `p2-fourk` (21, `p2-time` already says print-ready), the second `p2-welcome` line (13, once the card to Part 1 is on screen) and `p2-slots` line 2 (15, if the on-screen card says the ZIPs are separate). Together 81 words = about 43 s, which puts the cut at about **4:30-4:52**.

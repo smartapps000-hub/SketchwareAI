@@ -71,8 +71,9 @@ Vijayadashami 9 Oct, the following day 10 Oct (Telangana; printed on the sheet),
 
 ## 7. Second directive, 8 Dec 2026 (owner: "zero doubt", show AP 24 and TG 26, add 26 Dec): what was done and what could not be
 
-**Done and rendered (`video/scripts/plp-part2-festivals.py`, proofs inside the script):** August shows Krishnashtami as three rows in date order, **24 (AP holiday) · 25 (the tithi day, as printed) · 26 (TG order)**,
-the rows below moved down one step each, 16 rows end 20 px inside the panel frame; December gains **26 · క్రిస్మస్ మరుసటి రోజు (టీజీ)**, 11 rows, inside the frame. Optional holidays (24 Dec, 13 Sep, 15 Oct) are not added.
+**Done and rendered (`video/scripts/plp-part2-festivals.py`, proofs inside the script):** August shows Krishnashtami as three rows in date order, **24 కృష్ణాష్టమి (AP) · 25 శ్రీకృష్ణాష్టమి (the tithi day, as printed) · 26 కృష్ణాష్టమి (TS)**,
+the rows below moved down one step each, 16 rows end 20 px inside the panel frame; December gains **26 · క్రిస్మస్ మరుసటి రోజు (TS)**, 11 rows, inside the frame.
+**Owner's correction (same day): the English "(AP)" / "(TS)" tags exist only on these three corrected rows**; each is a separate text layer in the sheet's own bold Latin font (the Telugu font has no Latin letters) placed at the measured end of the festival name; no other row was tagged by this work, and his own marks ("(ఏపీ/టీజీ)", "(టీజీ)", "(ఏపీ*)", "*") are untouched. PixelLab's own text layout may differ by a pixel or two from our render; that cannot be checked from a session. Optional holidays (24 Dec, 13 Sep, 15 Oct) are not added.
 The other four sheets are byte-identical copies. Checked at 100 % in the 4K PNGs of the Part 2 ZIP (no overlap, Telugu sharp).
 
 **Majority check, as far as it can be read from a session (searches on 8 Dec 2026):**

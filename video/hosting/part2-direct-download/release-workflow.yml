@@ -58,8 +58,8 @@ jobs:
               "2027 Telugu Calendar Part 1 (Jan-Jun): PixelLab PLP + 4K PNG" "Part 1, January to June 2027. $NOTE"
           fi
           if [ "$WHICH" = both ] || [ "$WHICH" = part2 ]; then
-            publish 2027-part2 2027-Telugu-Calendar-Part2-Jul-Dec.zip 904b6da48f41621c076f9c7be24c7d9d661ec826 \
-              assets/calendars-2027-plp/part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip 63747631 \
-              28fde69999f12913c64a11eaa83ec7e0afab73352ed4a7b42ae3e7b247ae24b0 \
+            publish 2027-part2 2027-Telugu-Calendar-Part2-Jul-Dec.zip be91a56a4052268a3a9f66ee08d45dab19074515 \
+              assets/calendars-2027-plp/part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip 63734972 \
+              664e410d63413a7d0eaf35b93eb312d6b47e386d5929160e2f2d9df053ae154b \
               "2027 Telugu Calendar Part 2 (Jul-Dec): PixelLab PLP + 4K PNG" "Part 2, July to December 2027. $NOTE"
           fi

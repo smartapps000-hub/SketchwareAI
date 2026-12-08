@@ -25,7 +25,7 @@
 |---|---|---|---|
 | Part 1 (Jan-Jun) ZIP + video `O4ixLYN2Bsk` | public since 7 Dec, link `tinyurl.com/23ema5zj`, video untouched | wait for about 24 h of Studio data | confirm, then swap the description link to the direct Release URL and post the pinned comment (`video/docs/part1-pinned-comment-password.md`) |
 | Part 1 clean-named ZIP `2027-Telugu-Calendar-Part1-Jan-Jun.zip` | same bytes as the published ZIP (65,652,749 bytes, sha256 `08377ee7...052250e`); not yet a Release asset | owner publishes the Release (workflow or Releases page) | none |
-| Part 2 (Jul-Dec) sheets | logo frame `shape22` unlocked in all six; August shows AP 24 / 25 / TG 26 Krishnashtami; December adds 26 Dec (TG); optional holidays skipped | none | TTD's Plavanga Panchangam does not exist yet (the published one ends 6 Apr 2027): re-check the dates when it appears |
+| Part 2 (Jul-Dec) sheets | logo frame `shape22` unlocked in all six; August shows Krishnashtami 24 (AP) / 25 / 26 (TS); December adds 26 Dec (TS); English tags only on those three rows; optional holidays skipped | none | TTD's Plavanga Panchangam does not exist yet (the published one ends 6 Apr 2027): re-check the dates when it appears |
 | Part 2 ZIP `2027-Telugu-Calendar-Part2-Jul-Dec.zip` | built with a fresh password kept outside every repository, credit note inside | owner publishes the Release | give him the password in the report only |
 | Part 2 video | script final (`video/docs/part2-script-final.md`), recording by the owner | render native 4K 60 fps with `--sfx-cap` audio and the password cards after the voice exists | his voice recording |
 | Next video `p2-more` | promised in Part 2: A4 print at home + a calendar from scratch | script after Part 2 is public | none |

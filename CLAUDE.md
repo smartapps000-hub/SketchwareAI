@@ -1763,8 +1763,8 @@ report. Stop only for what the session cannot do: the YouTube verification link,
   (8) `plp-audio.py --sfx-cap` lowers every cue that starts under speech until it is 6.25 dB under the voice (the gate's 6 dB never lowered):
   on Part 1's inputs 33 cues were lowered by at most 6.4 dB and the gate was clean; without the flag the master is byte-identical. Part 2 builds with
   the flag. The finished Telugu script is for him to read aloud and refine before recording.
-  **Second directive, same day:** August shows Krishnashtami 24 (AP) / 25 / 26 (TG) and December 26 (TG), by `video/scripts/plp-part2-festivals.py` (proof inside; checked at 100 % in the 4K PNGs); the Part 2 ZIP is built
-  (`2027-Telugu-Calendar-Part2-Jul-Dec.zip`, 63,747,631 bytes = 63.7 MB, sha256 `28fde699...ae24b0`, commit `904b6da` on the session branch; its password is only in the owner's report and a 0600 folder outside every repository); the script
+  **Second directive, same day:** August shows Krishnashtami 24 (AP) / 25 / 26 (TS) and December 26 (TS), by `video/scripts/plp-part2-festivals.py` (owner's third correction, same day: the English tags "(AP)" / "(TS)" go only on these three corrected rows, as a separate bold-Latin layer after the name; no other row gets a tag from this work, his own row marks stay) (proof inside; checked at 100 % in the 4K PNGs); the Part 2 ZIP is built
+  (`2027-Telugu-Calendar-Part2-Jul-Dec.zip`, 63,734,972 bytes = 63.7 MB, sha256 `664e410d...53ae154b`, commit `be91a56` on the session branch; the first pack of `904b6da` (Telugu-letter labels) is superseded and never to be given out; its password is only in the owner's report and a 0600 folder outside every repository); the script
   says "100 % print-ready" and the temple / Christian bonus without claiming Christian content or any panchangam check that could not be read (`part2-festival-dates-check.md` section 7); release creation was refused with HTTP 403 (Rule L), so
   `video/hosting/part2-direct-download/release-workflow.yml` is the owner's one-tap route.
 

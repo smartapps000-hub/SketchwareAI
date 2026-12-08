@@ -39,7 +39,7 @@ session proxy, not the token (CLAUDE.md Rule L: one attempt, then stop; no other
 name it `.github/workflows/publish-calendar-releases.yml` → paste the file → Commit. Then Actions → *Publish 2027 calendar releases* → Run workflow → `both`.
 It downloads each ZIP from its commit-pinned URL, stops unless size and sha256 match, creates the Release (tags `2027-part1`, `2027-part2`) under the clean name, and
 downloads the public link again to compare. It uses the workflow's own token (no personal token, no password). The Part 2 commit must be pushed first
-(`904b6da48f41621c076f9c7be24c7d9d661ec826`, branch `ccr-02355d3d-3bedst`). Afterwards the session checks both URLs with `direct-link-check.sh`.
+(`be91a56a4052268a3a9f66ee08d45dab19074515`, branch `ccr-02355d3d-3bedst`; the first Part 2 pack of commit `904b6da` is superseded and must never be used or linked). Afterwards the session checks both URLs with `direct-link-check.sh`.
 
 **3b. By hand (the original steps):**
 
@@ -56,8 +56,8 @@ downloads the public link again to compare. It uses the workflow's own token (no
    note; never the password.
 4. Tell the session it is published. It runs `scripts/direct-link-check.sh` on the final URL (size, sha256, one hop, no HTML) and reports.
 
-**Part 2** (the ZIP exists since 8 Dec 2026: 63,747,631 bytes, sha256 `28fde69999f12913c64a11eaa83ec7e0afab73352ed4a7b42ae3e7b247ae24b0`, commit-pinned link
-`https://github.com/smartapps000-hub/SketchwareAI/raw/904b6da48f41621c076f9c7be24c7d9d661ec826/assets/calendars-2027-plp/part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip`; originally the session builds it as `2027-Telugu-Calendar-Part2-Jul-Dec.zip` with `plp-print-pack.py --zip-name ...` and hands over the commit-pinned
+**Part 2** (the ZIP exists since 8 Dec 2026, rebuilt the same day with the English AP / TS tags: 63,734,972 bytes, sha256 `664e410d63413a7d0eaf35b93eb312d6b47e386d5929160e2f2d9df053ae154b`, commit-pinned link
+`https://github.com/smartapps000-hub/SketchwareAI/raw/be91a56a4052268a3a9f66ee08d45dab19074515/assets/calendars-2027-plp/part2-jul-dec/2027-Telugu-Calendar-Part2-Jul-Dec.zip`; originally the session builds it as `2027-Telugu-Calendar-Part2-Jul-Dec.zip` with `plp-print-pack.py --zip-name ...` and hands over the commit-pinned
 link, size and sha256 the same way): same steps with tag `2027-part2`.
 
 Command-line alternative for a computer: `gh release create 2027-part1 2027-Telugu-Calendar-Part1-Jan-Jun.zip --repo smartapps000-hub/aitechapp-calendars --title "..." --notes "..."`.
