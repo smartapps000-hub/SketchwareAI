@@ -1,0 +1,50 @@
+{
+ "version": 1,
+ "updated": "2026-12-09",
+ "note": "Reusable brand clips. First-party footage only: the channel owner's own on-camera material from his own public videos. No third-party media in this folder.",
+ "clips": [
+  {
+   "id": "face-intro-welcome",
+   "file": "face-intro-welcome.mp4",
+   "role": "Standard human-face welcome clip (full-screen face-cam). Splice it at the welcome beat of every video, e.g. p2-welcome at 0:16 in Part 2.",
+   "spoken_line": "Hi everyone, welcome back to the AiTechApp",
+   "spoken_line_note": "YouTube's auto-captions read the last word as 'AiTechApps' (the speech recogniser is not reliable for this); listen once to confirm 'App' vs 'Apps' before the final cut. Written brand stays AiTechApp (Rule K3).",
+   "source": {
+    "platform": "YouTube",
+    "channel": "@aitechapp",
+    "video_id": "dyRD6po4Ckw",
+    "title": "Ai Tech Apps NEW Version Update | Pixellab Anu Fonts Update",
+    "source_in_s": 17.283,
+    "source_out_s": 20.62,
+    "face_cam_starts_s": 17.273,
+    "face_cam_note": "full-screen face-cam from 0:17 to 1:07; before 0:17 the picture is a phone screen recording with a small face circle"
+   },
+   "made_with": "vidIQ vidiq_edit_media trim_media 15-24 s of the source (1 credit), then ffmpeg: cut 2.2833-5.62 s of that window, Lanczos to 1920x1080, 60 fps, libx264 crf 16, volume -2.8 dB, 25 ms audio fade-in, 65 ms fade-out, AAC 192k 48 kHz stereo. yt-dlp could read this video's metadata but YouTube refused the video bytes (HTTP 403) to the session.",
+   "cut": {
+    "first_frame": "first face-cam frame (the hard cut from the screen recording is at 17.273 s of the source)",
+    "last_frame": "breath pause after the line, about -40 dB, speech finished"
+   },
+   "technical": {
+    "duration_s": 3.35,
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "video": "h264 high, yuv420p, crf 16",
+    "audio": "aac 192k, 48 kHz, stereo",
+    "loudness_lufs_integrated": -15.9,
+    "true_peak_dbfs": -5.3,
+    "bytes": 2795960,
+    "sha256": "aa1655a9cf154195257cf9b6146f4932856e5ef9cb2bda15ec8a4e20641e066c"
+   },
+   "rules": [
+    "16:9 only; never crop or zoom so the face is cut",
+    "audio is his own voice: do not pitch, EQ or denoise beyond the mix chain's high-pass",
+    "keep the cut as it is; do not add a fade on the picture",
+    "never replace it with a drawn avatar or a synthetic voice"
+   ],
+   "used_in": [
+    "Part 2 (Jul-Dec 2027) p2-welcome, 0:16 (draft preview of 9 Dec 2026)"
+   ]
+  }
+ ]
+}

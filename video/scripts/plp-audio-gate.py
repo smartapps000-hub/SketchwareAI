@@ -7,7 +7,7 @@
   PEAK       no sample above -0.5 dBFS
   CUT        every voice piece starts and ends in the source's own silence (10 ms envelope 27 dB below that source's speech level):
              a cut inside a syllable is a defect (checked on the original recording and on the AI voice)
-  PAUSE      the gap between two voice pieces stays <= 0.60 s (the intro, where the voice rests on purpose, is the one exception)
+  PAUSE      the gap between two voice pieces stays <= 0.60 s (the intro, and any window the plan lists in marks.rests such as a password card hold, are the exceptions)
   CUEGAP     no sound-effect gap of 4 s or more anywhere in the picture
   BGM        the background bed stays between 2 % and 5 % (linear peak <= 0.05, gain under speech <= 0.05) per the audio report
   SFXLEVEL   sound effects stay at least 6 dB under the voice (owner, 7 Dec 2026), from the stems in the audio report: whole video (stem LUFS),
@@ -66,11 +66,12 @@ for v in plan["voice"]:
         if lvl > thr: bad.append(f"CUT {v['id']} {kind} @ source {t:.2f}s: {lvl:.1f} dB, speech level - 27 dB = {thr:.1f} (the cut is inside a syllable)")
 print(f"{ncut} voice cuts checked against the source envelopes")
 voice = sorted(plan["voice"], key=lambda z: z["at"])
-intro = plan["marks"]["intro"] if isinstance(plan.get("marks"), dict) else None
+intro = plan["marks"].get("intro") if isinstance(plan.get("marks"), dict) else None
+rests = plan["marks"].get("rests", []) if isinstance(plan.get("marks"), dict) else []   # Part 2: windows where the voice rests on purpose (password card holds); absent in Part 1
 for a, b in zip(voice, voice[1:]):
     gap = b["at"] - (a["at"] + a["e"] - a["s"])
     mid = a["at"] + a["e"] - a["s"] + gap / 2
-    if gap > 0.60 and not (intro and intro[0] - 0.5 <= mid <= intro[1] + 0.5): bad.append(f"PAUSE {gap:.2f}s between {a['id']} and {b['id']} @ {mid:.1f}s")
+    if gap > 0.60 and not (intro and intro[0] - 0.5 <= mid <= intro[1] + 0.5) and not any(r[0] - 0.5 <= mid <= r[1] + 0.5 for r in rests): bad.append(f"PAUSE {gap:.2f}s between {a['id']} and {b['id']} @ {mid:.1f}s")
 ct = sorted([c["t"] for c in plan["cues"]] + [0.0, plan["total"]])
 for a, b in zip(ct, ct[1:]):
     if b - a >= 4.0: bad.append(f"CUEGAP {b - a:.1f}s without any sound effect at {a:.1f}s")

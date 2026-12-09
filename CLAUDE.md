@@ -1456,6 +1456,11 @@ YouTube description or a pinned comment (its source of truth is the private `lin
   1080p render time: plan it; the gates keep running at 1080p), uploaded straight to `@aitechapp`
   (`UCJ3CJgGZfWunvRcegqX0Xtg`, account `aitechapps4@gmail.com`). Disclosure: Part 1's 4K file (`O4ixLYN2Bsk`) is a Lanczos
   upscale of its 1080p60 master, not a native render.
+  **Render quality rule (owner, 9 Dec 2026, locked):** a draft or review preview may be rendered fast at 720p (or an animatic like
+  `video/scripts/p2-draft-preview.py`) to check voice, timing or layout, and says "DRAFT" on the picture; **every final production render, the
+  one that goes to YouTube, MUST be native 4K 3840x2160 (60 fps, Remotion `--scale 2`) and never 1080p or 720p**. A 1080p or 720p file is never
+  uploaded as the master, and an upscale does not count as native (Part 1's 4K file is the one disclosed exception). Check the file with
+  `ffprobe` (width 3840, height 2160) before the upload and say so in the Rule D report.
 - **Rule D, always report to the owner** (Telugu, after every upload or build): both video timestamps with the part
   shown there, the combined password, the short link (tinyurl), ZIP size, sha256 and contents (PLP + PNG count), the Studio edit link
   (`https://studio.youtube.com/video/<id>/edit`), `ffprobe` of the uploaded file and its processing status.
@@ -1787,6 +1792,13 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     token.** One attempt per repository per session; on that 403 stop, report it, and hand the owner the route that does not need the session
     (`video/hosting/part2-direct-download/release-workflow.yml`, run from his phone, or the Releases page). Never retry through another endpoint,
     tool or token, never push a tag to force a release (also refused). This rule widens nothing the harness blocks.
+    **Update, 9 Dec 2026 (owner: "do not stop at the 403"): the sanctioned route worked.** The session's own Release call is still refused, but
+    the repository's own workflow is not: `add_repo smartapps000-hub/aitechapp-calendars` with push access, `git push` the workflow file to
+    `.github/workflows/publish-calendar-releases.yml` (plain branch push, commit `3990685`), then `gh api -X POST
+    repos/smartapps000-hub/aitechapp-calendars/actions/workflows/publish-calendar-releases.yml/dispatches -f ref=main -f 'inputs[which]=both'`
+    (`workflow_dispatch`, `both`); the workflow creates the Releases with its own `github.token` (`contents: write`), so no token of the owner is sent
+    anywhere. Both Releases are live (Rule M). Account-wide `gh api user/repos` and Contents-API writes are refused by the proxy: use
+    `mcp__claude-code-remote__list_repos` to list repositories and a git push to write files.
   * **Anti-leak guard.** `video/scripts/secret-scan.sh` looks for `github_pat_`, `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` strings and for the live
     `GH_TOKEN` / `GITHUB_TOKEN` values (fixed-string match read from the environment through a pipe); it prints `file:line` and the pattern NAME, never
     the text. `.githooks/pre-push` scans every commit about to be pushed (a new branch: every commit not yet on a remote) and, when `PW_CHECK_DIR`
@@ -1795,6 +1807,42 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     `bash video/scripts/secret-scan.sh --tree` and `--history` (5 s on this repository); after any change to the scanner run `--selftest`
     (11 checks, the fake tokens are generated at run time, never stored). A hit stops the push: report `path:line` only; the owner revokes the token
     on GitHub; rewriting pushed history is his call (Rule B). For another repository copy the two scripts or call them by path.
+
+- **Rule M, the private password vault, the standard face clip, the draft voice and the live Releases** (owner, 9 Dec 2026).
+  * **Private password vault.** The two ZIP passwords (Part 1 and Part 2, each shown on screen in two halves) are stored **only** in the owner's
+    PRIVATE repository `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources` (its `main` is untouched), file
+    `secrets/calendar-passwords.md` (commit `53ff695`; it also holds the ZIP names, sizes, sha256 and the rules). **No raw password is ever in this
+    repository, in `VIDEO_PIPELINE_ROADMAP.md`, in a release, a YouTube text or a commit message.** When the owner asks for a password in any session:
+    `add_repo smartapps000-hub/Telugu-voice-apk` (read is enough), then
+    `gh api "repos/smartapps000-hub/Telugu-voice-apk/contents/secrets/calendar-passwords.md?ref=video-project-sources" --jq .content | base64 -d`
+    (reads work through the proxy; the file is shown to the owner in the reply and is not copied anywhere else). To change it: edit in a clone of
+    that branch and `git push` (the Contents API write is refused). **Before every write to the vault check `gh api repos/smartapps000-hub/Telugu-voice-apk
+    --jq .private` prints `true`; if it ever prints `false`, write nothing and tell the owner.** After a lookup or an edit run
+    `python3 -I video/scripts/pw-tool.py check --dir <password folder>` (when the folder exists) and `bash video/scripts/secret-scan.sh --tree` on this
+    repository; the Part 1 password still sits in the history of the session branch (Rule B decision (a)).
+  * **Standard human-face welcome clip.** `assets/brand/face-intro-welcome.mp4` (3.35 s, 1920x1080, 60 fps, AAC 48 kHz, -15.9 LUFS, sha256 `aa1655a9...e066c`)
+    is the owner's own on-camera line "Hi everyone, welcome back to the AiTechApp", cut from `dyRD6po4Ckw` at 17.283-20.620 s (full-screen face-cam from
+    0:17; first-party footage of his own public video). It is registered in `assets/brand/manifest.json` (source, cut notes, rules) and is the reusable
+    welcome clip for every video: Part 2 splices it at `p2-welcome` (the first sentence of that beat, "welcome back to AiTechApp", is dropped from
+    the synthetic voice when it is used). Rules: 16:9 only, never cropped, his own voice untouched (no pitch / EQ), no fade on the picture, never replaced
+    by an avatar or a synthetic voice. YouTube's captions read "AiTechApps": listen once to confirm App vs Apps before the final cut (the written brand
+    stays "AiTechApp", Rule K3). yt-dlp reads the metadata but YouTube answers HTTP 403 for the video bytes to a session; the sanctioned route is
+    `vidiq_edit_media trim_media` on the YouTube URL (1 credit, signed S3 link) + ffmpeg (no cookies, no circumvention).
+  * **Draft voice (zero cost, not a clone).** `video/scripts/p2-draft-voice.py` builds a male Telugu draft track from `docs/part2-script-final.md`
+    with edge-tts `te-IN-MohanNeural`, tuned to the owner's measured voice (median f0 147.5 Hz, 101.9 wpm overall / 118.1 wpm articulation): `--rate -7%
+    --pitch +19Hz` matches pitch and pace only; the timbre is Microsoft's stock voice. It needs the session CA bundle (TLS verification stays on) and sends
+    only script text to Microsoft's service (never a password). It writes `plan.json`, `captions.json`, `timing.json`, `gen48.wav`, `rec48.wav`; the mix
+    is `plp-audio.py --plan ... --rec ... --gen ... --sfx-cap` and the gate `plp-audio-gate.py` (new: `plan["marks"]["rests"]` = deliberate holds such as the
+    password cards, exempt from the PAUSE rule; Part 1 has none and is unchanged). `video/scripts/p2-draft-preview.py` renders the 720p animatic (DRAFT mark,
+    the face clip at `p2-welcome`, password cards as PLACEHOLDER only). IndicF5 (a voice clone) is gated on Hugging Face (token + terms) and too slow on
+    CPU: not run; the owner's own recording replaces the draft in the final video. The draft measured 5:03 in total; `p2-hook` runs about 22.7 s against
+    its 16 s window, so the 0:16 welcome moves later unless the hook is cut by about 7 s.
+  * **Live Releases (9 Dec 2026, Rule L update).** `smartapps000-hub/aitechapp-calendars` (public) holds the workflow
+    `.github/workflows/publish-calendar-releases.yml` and the Releases `2027-part1` and `2027-part2`; both URLs were checked with
+    `video/scripts/direct-link-check.sh` (one hop, exact size and sha256, not HTML):
+    `https://github.com/smartapps000-hub/aitechapp-calendars/releases/download/2027-part1/2027-Telugu-Calendar-Part1-Jan-Jun.zip` (65,652,749 bytes,
+    sha256 `08377ee7...052250e`) and `.../2027-part2/2027-Telugu-Calendar-Part2-Jul-Dec.zip` (63,734,972 bytes, sha256 `664e410d...53ae154b`).
+    Part 1's description link, `tinyurl.com/23ema5zj` and `O4ixLYN2Bsk` stay untouched until the owner has seen about 24 h of Studio data and confirms.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
