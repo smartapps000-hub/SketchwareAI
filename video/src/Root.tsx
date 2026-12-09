@@ -6,6 +6,7 @@ import { Thumbnail, THUMB_DEFAULT, THUMB_H, THUMB_W } from "./Thumbnails";
 import { PlpBoard } from "./scenes/PlpBoards";
 import { HOOK_FPS, HOOK_SECONDS, PlpHookScene } from "./scenes/PlpHook";
 import { P2HookPreview, P2_HOOK_DEFAULT, P2_HOOK_FPS, P2_HOOK_FRAMES } from "./scenes/P2HookPreview";
+import { MLCameraShadow, MLGrid, MLKinetic, MLPaperStack, MLPhoneWrap, MLPhoneWrapPre, MLScroll, ML_FPS } from "./scenes/MotionLab";
 import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
 import { useCurrentFrame } from "remotion";
 import { MASTER_FPS, MASTER_FRAMES, PlpTutorial } from "./scenes/PlpMaster";
@@ -54,6 +55,14 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="PlpSample" component={PlpSample} durationInFrames={Math.round(SAMPLE_SECONDS * SAMPLE_FPS)} fps={SAMPLE_FPS} width={1920} height={1080} />
     <Composition id="PlpTutorial" component={PlpTutorial} durationInFrames={MASTER_FRAMES} fps={MASTER_FPS} width={1920} height={1080} defaultProps={{ withAudio: false }} />
     <Composition id="PlpHook" component={PlpHook} durationInFrames={HOOK_SECONDS * HOOK_FPS} fps={HOOK_FPS} width={1920} height={1080} />
+    {/* Motion Lab (aitechapp-motion-master tests, 9 Dec 2026): targeted tests only, never a timeline */}
+    <Composition id="ML-Kinetic" component={MLKinetic} durationInFrames={300} fps={ML_FPS} width={1920} height={1080} />
+    <Composition id="ML-PhoneWrap" component={MLPhoneWrap} durationInFrames={270} fps={ML_FPS} width={1920} height={1080} defaultProps={{ bare: false }} />
+    <Composition id="ML-PhoneWrap-Pre" component={MLPhoneWrapPre} durationInFrames={270} fps={ML_FPS} width={1920} height={1080} />
+    <Composition id="ML-Scroll" component={MLScroll} durationInFrames={300} fps={ML_FPS} width={1920} height={1080} />
+    <Composition id="ML-PaperStack" component={MLPaperStack} durationInFrames={300} fps={ML_FPS} width={1920} height={1080} />
+    <Composition id="ML-Grid" component={MLGrid} durationInFrames={240} fps={ML_FPS} width={1920} height={1080} />
+    <Composition id="ML-CameraShadow" component={MLCameraShadow} durationInFrames={270} fps={ML_FPS} width={1920} height={1080} />
     <Composition id="P2HookPreview" component={P2HookPreview} durationInFrames={P2_HOOK_FRAMES} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
