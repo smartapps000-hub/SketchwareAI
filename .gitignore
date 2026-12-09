@@ -97,3 +97,7 @@ release-private.pass
 # Official Remotion agent skills: installed per session with `npx remotion skills add` (recorded in
 # skills-lock.json); their source repository states no licence, so the text is not redistributed here.
 /.claude/skills/remotion-*/
+
+# Voice / Gemini automation (owner, 9 Dec 2026): the key lives in ~/.config/aitechapp/secrets.env, never in the tree
+.cache/
+*.env

@@ -5,6 +5,7 @@ import { Storyboard, STORYBOARD_DEFAULT, storyboardSize } from "./Storyboard";
 import { Thumbnail, THUMB_DEFAULT, THUMB_H, THUMB_W } from "./Thumbnails";
 import { PlpBoard } from "./scenes/PlpBoards";
 import { HOOK_FPS, HOOK_SECONDS, PlpHookScene } from "./scenes/PlpHook";
+import { P2HookPreview, P2_HOOK_DEFAULT, P2_HOOK_FPS, P2_HOOK_SECONDS } from "./scenes/P2HookPreview";
 import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
 import { useCurrentFrame } from "remotion";
 import { MASTER_FPS, MASTER_FRAMES, PlpTutorial } from "./scenes/PlpMaster";
@@ -53,6 +54,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="PlpSample" component={PlpSample} durationInFrames={Math.round(SAMPLE_SECONDS * SAMPLE_FPS)} fps={SAMPLE_FPS} width={1920} height={1080} />
     <Composition id="PlpTutorial" component={PlpTutorial} durationInFrames={MASTER_FRAMES} fps={MASTER_FPS} width={1920} height={1080} defaultProps={{ withAudio: false }} />
     <Composition id="PlpHook" component={PlpHook} durationInFrames={HOOK_SECONDS * HOOK_FPS} fps={HOOK_FPS} width={1920} height={1080} />
+    <Composition id="P2HookPreview" component={P2HookPreview} durationInFrames={P2_HOOK_SECONDS * P2_HOOK_FPS} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
 );

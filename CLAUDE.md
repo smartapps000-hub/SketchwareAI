@@ -1835,8 +1835,10 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     `vidiq_edit_media trim_media` on the YouTube URL (1 credit, signed S3 link) + ffmpeg (no cookies, no circumvention).
   * **Draft voice: superseded on 9 Dec 2026.** The owner rejected the `edge-tts` voice as robotic; Part 2's voice is Google AI Studio **`Charon`**
     (Gemini TTS) with phonetic Telugu spellings: the paste-ready text is `video/docs/part2-tts-charon.md` (made from `part2-script-final.md`; no clock time, no
-    password, the outro stays his own recording). The environment has no `$GEMINI_API_KEY`, so no audio was made; with a key given through
-    `request_credential` (host `generativelanguage.googleapis.com`, network not yet tested) a session can make it. The paragraph below is the history of the
+    password, the outro stays his own recording). The owner pasted a Gemini key in chat (9 Dec): it is saved in `~/.config/aitechapp/secrets.env` (mode 600, outside Git, loaded by `~/.bashrc`; the container is
+    ephemeral, so a new session needs it again, best through `request_credential` for `generativelanguage.googleapis.com`; a key pasted in chat should be rotated). The host is reachable from the
+    session; the free tier allows `gemini-2.5-flash-preview-tts` (the pro TTS model answers limit 0). Audio: `p2-charon-tts.py` (streaming, one request per chunk) + `p2-charon-mix.py`, profile
+    `video/config/voice-profile.json` (measured by `voice-profile-build.py`); results in `HANDOFF.md`. The paragraph below is the history of the
     edge-tts draft (`p2-draft-voice.py`, `p2-draft-preview.py` stay as tools; its mixer / gate notes still apply).
   * **Draft voice, history (zero cost, not a clone).** `video/scripts/p2-draft-voice.py` builds a male Telugu draft track from `docs/part2-script-final.md`
     with edge-tts `te-IN-MohanNeural`, tuned to the owner's measured voice (median f0 147.5 Hz, 101.9 wpm overall / 118.1 wpm articulation): `--rate -7%
@@ -1865,6 +1867,7 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     (a script edit, one clip cut, a sample under a minute, a few vidIQ reads the task needs) just runs.
   * **Review order for a new video:** voice → clips → script → his approval → picture. The report ends with what waits for his approval, and the session stops.
   Recorded in `VIDEO_PIPELINE_ROADMAP.md` section 1d.
+  Visual / SFX / mute-test / community-theme rules for every channel video: `.claude/skills/aitechapp-video-style/SKILL.md` (roadmap section 1e). The Part 2 voice is `video/scripts/p2-charon-tts.py` + `p2-charon-mix.py` with the profile `video/config/voice-profile.json`; the Gemini key is read from `~/.config/aitechapp/secrets.env` (outside Git, never committed, scanned by `secret-scan.sh`).
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D

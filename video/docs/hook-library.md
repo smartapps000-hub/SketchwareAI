@@ -138,3 +138,4 @@ Dual-ring "mic pulse" around a callout chip (`100% FREE FILES`, `మొబైల
 ## 7. Change log
 
 - 9 Dec 2026: created; two English hooks scored with `hookscore.py`; research notes above; owner's two hook lines used in `part2-script-final.md` (third revision).
+- 9 Dec 2026 (evening): the owner's finalized `p2-hook` (one 30-word line: no designers, your name and logo, 2027 premium universal calendar on the phone, 100 % free files) replaced the two-line O1 + O2 version in `part2-script-final.md` (4th revision); O1-O7 stay as the bank.

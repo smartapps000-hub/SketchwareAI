@@ -9,7 +9,7 @@
 #
 # What it looks for:
 #   github_pat_<20+ chars>   fine-grained personal access token      gh[pousr]_<20+ chars>   classic PAT / OAuth / user / server / refresh token
-#   the LIVE value of $GH_TOKEN / $GITHUB_TOKEN (fixed-string match, read from the environment through a pipe: it is never in argv, a file or the output)
+#   the LIVE value of $GH_TOKEN / $GITHUB_TOKEN / $GEMINI_API_KEY / $GOOGLE_API_KEY (fixed-string match, read from the environment through a pipe: it is never in argv, a file or the output)
 #   Authorization / token= assignments that carry a literal 30+ character secret next to a gh / github_pat prefix
 # Exit status: 0 clean, 1 a hit, 2 usage / environment error.  The same script works in any repository: copy it, or call it by path.
 set -u
@@ -21,7 +21,7 @@ NAMES_RE_PAT='github_pat_[A-Za-z0-9_]{20,}'
 NAMES_RE_GH='gh[pousr]_[A-Za-z0-9]{20,}'
 
 live_values() {  # one line per live token value, only to a pipe
-  for v in GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN; do
+  for v in GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN GEMINI_API_KEY GOOGLE_API_KEY; do
     val="${!v:-}"
     [ "${#val}" -ge 12 ] && printf '%s\n' "$val"
   done

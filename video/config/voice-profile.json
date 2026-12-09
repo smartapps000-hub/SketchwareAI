@@ -1,0 +1,378 @@
+{
+ "version": 1,
+ "voice": {
+  "engine": "Google AI Studio / Gemini TTS",
+  "voice_name": "Charon",
+  "default_model": "gemini-2.5-flash-preview-tts"
+ },
+ "style_prompt": "Speak in natural, colloquial Telugu like a calm, friendly man recording a phone-tutorial voiceover for his own viewers. Relaxed, grounded chest voice, a little lower and warmer than an announcer. Keep the pitch steady and conversational with only small natural movement, never sing-song and never an excited announcer. Unhurried pace, about 105 words per minute. A short breath at commas and a slightly longer pause between sentences, a gentle falling tone at the end of statements. Keep exactly the same voice, pitch and speed from start to end. Say every word exactly as written.",
+ "measured": {
+  "measured_on": "2026-12-09",
+  "owner_pooled_5_videos": {
+   "median_f0_hz": 143.3,
+   "range_p10_p90_st": 5.7,
+   "semitone_std": 2.71,
+   "syllables_per_second_articulation": 5.01,
+   "syllables_per_second_total": 2.96,
+   "comma_pause_median_ms": 105.0,
+   "breath_pause_median_ms": 530.0,
+   "low_mid_120_250_db": -4.4,
+   "presence_2200_3500_db": -16.0,
+   "sibilance_4000_8000_db": -22.3,
+   "integrated_lufs": -16.8,
+   "lra_lu": 5.6
+  },
+  "owner_per_video": [
+   {
+    "file": "30a4rihca4I.wav",
+    "seconds": 120.0,
+    "pitch": {
+     "median_hz": 143.3,
+     "p10_hz": 120.3,
+     "p90_hz": 168.2,
+     "semitone_std": 2.78,
+     "range_p10_p90_st": 5.8,
+     "voiced_frames": 4689
+    },
+    "rate": {
+     "syllables": 328,
+     "per_second_total": 2.74,
+     "per_second_articulation": 5.01,
+     "phonation_s": 65.5,
+     "window_s": 119.9
+    },
+    "pauses": {
+     "comma": {
+      "median_ms": 100,
+      "p25_ms": 90,
+      "p75_ms": 130,
+      "count": 35
+     },
+     "breath": {
+      "median_ms": 640,
+      "p25_ms": 462,
+      "p75_ms": 882,
+      "count": 34
+     }
+    },
+    "bands": {
+     "low_mid_120_250_db": -4.0,
+     "body_500_1000_db": 0.0,
+     "presence_2200_3500_db": -16.0,
+     "sibilance_4000_8000_db": -21.2
+    },
+    "loudness": {
+     "integrated_lufs": -16.8,
+     "lra_lu": 5.0,
+     "true_peak_dbfs": 1.5
+    }
+   },
+   {
+    "file": "7OtsTbBdlss.wav",
+    "seconds": 120.0,
+    "pitch": {
+     "median_hz": 142.4,
+     "p10_hz": 125.2,
+     "p90_hz": 163.9,
+     "semitone_std": 2.06,
+     "range_p10_p90_st": 4.7,
+     "voiced_frames": 4734
+    },
+    "rate": {
+     "syllables": 412,
+     "per_second_total": 3.44,
+     "per_second_articulation": 5.77,
+     "phonation_s": 71.4,
+     "window_s": 119.9
+    },
+    "pauses": {
+     "comma": {
+      "median_ms": 100,
+      "p25_ms": 90,
+      "p75_ms": 140,
+      "count": 64
+     },
+     "breath": {
+      "median_ms": 530,
+      "p25_ms": 395,
+      "p75_ms": 630,
+      "count": 39
+     }
+    },
+    "bands": {
+     "low_mid_120_250_db": -5.7,
+     "body_500_1000_db": 0.0,
+     "presence_2200_3500_db": -24.7,
+     "sibilance_4000_8000_db": -37.1
+    },
+    "loudness": {
+     "integrated_lufs": -20.1,
+     "lra_lu": 5.8,
+     "true_peak_dbfs": -7.1
+    }
+   },
+   {
+    "file": "KO2bKLXQ394.wav",
+    "seconds": 120.0,
+    "pitch": {
+     "median_hz": 152.3,
+     "p10_hz": 131.2,
+     "p90_hz": 181.9,
+     "semitone_std": 2.73,
+     "range_p10_p90_st": 5.7,
+     "voiced_frames": 4596
+    },
+    "rate": {
+     "syllables": 355,
+     "per_second_total": 2.96,
+     "per_second_articulation": 5.01,
+     "phonation_s": 70.8,
+     "window_s": 119.9
+    },
+    "pauses": {
+     "comma": {
+      "median_ms": 105,
+      "p25_ms": 97,
+      "p75_ms": 170,
+      "count": 16
+     },
+     "breath": {
+      "median_ms": 640,
+      "p25_ms": 460,
+      "p75_ms": 840,
+      "count": 30
+     }
+    },
+    "bands": {
+     "low_mid_120_250_db": 0.8,
+     "body_500_1000_db": 0.0,
+     "presence_2200_3500_db": -12.3,
+     "sibilance_4000_8000_db": -22.3
+    },
+    "loudness": {
+     "integrated_lufs": -12.4,
+     "lra_lu": 5.6,
+     "true_peak_dbfs": 0.3
+    }
+   },
+   {
+    "file": "Y3NJx1-KIaY.wav",
+    "seconds": 120.0,
+    "pitch": {
+     "median_hz": 166.9,
+     "p10_hz": 144.2,
+     "p90_hz": 192.9,
+     "semitone_std": 2.11,
+     "range_p10_p90_st": 5.0,
+     "voiced_frames": 4755
+    },
+    "rate": {
+     "syllables": 449,
+     "per_second_total": 3.74,
+     "per_second_articulation": 5.82,
+     "phonation_s": 77.2,
+     "window_s": 119.9
+    },
+    "pauses": {
+     "comma": {
+      "median_ms": 105,
+      "p25_ms": 90,
+      "p75_ms": 120,
+      "count": 50
+     },
+     "breath": {
+      "median_ms": 520,
+      "p25_ms": 420,
+      "p75_ms": 650,
+      "count": 41
+     }
+    },
+    "bands": {
+     "low_mid_120_250_db": -5.4,
+     "body_500_1000_db": 0.0,
+     "presence_2200_3500_db": -22.1,
+     "sibilance_4000_8000_db": -35.6
+    },
+    "loudness": {
+     "integrated_lufs": -15.8,
+     "lra_lu": 2.7,
+     "true_peak_dbfs": -0.7
+    }
+   },
+   {
+    "file": "lCM8dSZgyhk.wav",
+    "seconds": 120.0,
+    "pitch": {
+     "median_hz": 135.0,
+     "p10_hz": 115.4,
+     "p90_hz": 163.4,
+     "semitone_std": 2.71,
+     "range_p10_p90_st": 6.0,
+     "voiced_frames": 3793
+    },
+    "rate": {
+     "syllables": 288,
+     "per_second_total": 2.4,
+     "per_second_articulation": 4.99,
+     "phonation_s": 57.7,
+     "window_s": 119.9
+    },
+    "pauses": {
+     "comma": {
+      "median_ms": 125,
+      "p25_ms": 82,
+      "p75_ms": 165,
+      "count": 22
+     },
+     "breath": {
+      "median_ms": 480,
+      "p25_ms": 390,
+      "p75_ms": 805,
+      "count": 40
+     }
+    },
+    "bands": {
+     "low_mid_120_250_db": -4.4,
+     "body_500_1000_db": 0.0,
+     "presence_2200_3500_db": -4.7,
+     "sibilance_4000_8000_db": -7.6
+    },
+    "loudness": {
+     "integrated_lufs": -30.4,
+     "lra_lu": 13.1,
+     "true_peak_dbfs": -0.9
+    }
+   }
+  ],
+  "owner_face_clip": {
+   "file": "face-intro-welcome-plain.mp4",
+   "seconds": 3.5,
+   "pitch": {
+    "median_hz": 180.1,
+    "p10_hz": 137.1,
+    "p90_hz": 245.3,
+    "semitone_std": 4.22,
+    "range_p10_p90_st": 10.1,
+    "voiced_frames": 115
+   },
+   "rate": {
+    "syllables": 8,
+    "per_second_total": 2.35,
+    "per_second_articulation": 3.45,
+    "phonation_s": 2.3,
+    "window_s": 3.4
+   },
+   "pauses": {
+    "comma": null,
+    "breath": null
+   },
+   "bands": {
+    "low_mid_120_250_db": -6.6,
+    "body_500_1000_db": 0.0,
+    "presence_2200_3500_db": -11.5,
+    "sibilance_4000_8000_db": -30.4
+   },
+   "loudness": {
+    "integrated_lufs": -15.5,
+    "lra_lu": 1.4,
+    "true_peak_dbfs": -2.5
+   },
+   "room_tone_quietest_0p5s_dbfs": -43.0
+  },
+  "charon_samples": [
+   {
+    "file": "hook_gemini-2.5-flash-preview-tts.wav",
+    "seconds": 15.8,
+    "pitch": {
+     "median_hz": 125.5,
+     "p10_hz": 98.0,
+     "p90_hz": 170.2,
+     "semitone_std": 3.64,
+     "range_p10_p90_st": 9.6,
+     "voiced_frames": 610
+    },
+    "rate": {
+     "syllables": 70,
+     "per_second_total": 4.45,
+     "per_second_articulation": 5.8,
+     "phonation_s": 12.1,
+     "window_s": 15.7
+    },
+    "pauses": {
+     "comma": {
+      "median_ms": 105,
+      "p25_ms": 97,
+      "p75_ms": 115,
+      "count": 4
+     },
+     "breath": {
+      "median_ms": 290,
+      "p25_ms": 275,
+      "p75_ms": 315,
+      "count": 7
+     }
+    },
+    "bands": {
+     "low_mid_120_250_db": 2.2,
+     "body_500_1000_db": 0.0,
+     "presence_2200_3500_db": -15.4,
+     "sibilance_4000_8000_db": -23.7
+    },
+    "loudness": {
+     "integrated_lufs": -16.4,
+     "lra_lu": 2.7,
+     "true_peak_dbfs": -1.3
+    }
+   }
+  ],
+  "charon_pooled": {
+   "median_f0_hz": 125.5,
+   "range_p10_p90_st": 9.6,
+   "semitone_std": 3.64,
+   "syllables_per_second_articulation": 5.8,
+   "comma_pause_median_ms": 105.0,
+   "breath_pause_median_ms": 290.0,
+   "low_mid_120_250_db": 2.2,
+   "presence_2200_3500_db": -15.4,
+   "sibilance_4000_8000_db": -23.7
+  }
+ },
+ "method_notes": [
+  "reference windows: 2:00-4:00 of five @aitechapp videos (vidIQ extract_audio; yt-dlp is refused by YouTube for this session), background music and screen sounds may be present",
+  "F0: Praat autocorrelation, 70-350 Hz, frames in the loudest 40 % only; syllables: intensity peaks 25 dB under the 99th percentile, 2 dB prominence, voiced only",
+  "pauses: runs under (95th percentile - 32 dB); comma 80-250 ms, breath 250-1200 ms; room-tone floors from reference windows are upper bounds",
+  "no listening test was possible in the session: every number is a measurement, none is a judgement of how natural a result sounds"
+ ],
+ "style_prompt_hook": "Say the following opening hook of a YouTube phone-tutorial in natural, colloquial Telugu, in the warm, confident, engaging voice of a friendly Telugu tech creator talking straight to his viewers: lively but grounded, no news-announcer sing-song, steady chest voice, a brisk natural pace of about 125 words per minute, short breaths at the commas, a little extra energy on the words free and mobile, a clean confident finish. Say every word exactly as written.",
+ "processing": {
+  "pitch_lift_semitones": 1.0,
+  "max_pitch_shift_semitones": 1.5,
+  "low_mid_cut_db": -2.5,
+  "hook_tempo": 1.015,
+  "room_tone_db": -52.0,
+  "target_lufs": -16.0,
+  "sample_rate_hz": 48000,
+  "stage_effect_on_free": {
+   "side_widen_delay_ms": 18,
+   "reverb_tail_db": -14,
+   "scope": "both occurrences of ఫ్రీ in p2-hook only"
+  }
+ },
+ "parameters_15": {
+  "1_natural_median_pitch": "measured in measured.owner_pooled_5_videos.median_f0_hz; applied as one common target for all chunks, each moved at most processing.max_pitch_shift_semitones (rubberband, formants preserved)",
+  "2_steady_pitch_range": "style prompt asks for steady conversational pitch; his p10-p90 range is in measured.owner_pooled; no DSP flattening is applied",
+  "3_chest_resonance_presence_eq": "measured band levels in measured.*.bands; one gentle low-mid cut (Charon measured above his), no boosts",
+  "4_speaking_rate": "measured syllables/second in measured.*.rate; narration style prompt asks for about 105 wpm (matched his articulation rate in the test), hook about 125 wpm",
+  "5_pauses": "measured comma / breath medians in measured.*.pauses; Charon's own pauses are kept (no chopping)",
+  "6_ending_inflection": "requested in the style prompt (gentle falling tone); not measured, not edited",
+  "7_style_prompt": "style_prompt / style_prompt_hook (Gemini TTS natural-language prefix); the Part 1 'Prompt / Promote' text from AI Studio was not available to the session",
+  "8_consonant_crispness": "sibilance band measured; no processing",
+  "9_dynamics": "gain-only leveling per beat (no compression); loudness range measured in measured.*.loudness",
+  "10_room_tone": "his quietest 0.5 s of the face-cam window looped under the track at processing.room_tone_db",
+  "11_phonetic_respelling": "video/docs/part2-tts-charon.md (map in video/docs/hook-library.md section 6)",
+  "12_free_stage_effect": "processing.stage_effect_on_free, both ఫ్రీ in p2-hook only",
+  "13_hook_tempo": "processing.hook_tempo (rubberband phase-vocoder tempo, pitch preserved)",
+  "14_loudness": "processing.target_lufs for the face clip, every beat and the outro recording",
+  "15_reuse": "this file; rerun video/scripts/voice-profile-build.py and p2-charon-mix.py for a new video"
+ }
+}
