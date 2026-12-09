@@ -1,68 +1,33 @@
-# p2-hook (0:00-0:14) visual audit, rebuild of 9 Dec 2026
+# p2-hook (0:00-0:14.1) visual audit, second rebuild of 9 Dec 2026
 
 DRAFT, silent, 720p. Files: `src/scenes/P2HookPreview.tsx`, `src/data/p2HookTimes.ts` (timing + SFX cues, pure data),
-`src/engine/Phone3D.tsx`, `src/engine/HandDrawn.tsx`, `scripts/p2-hook-cues.mjs`. Output: `out/p2hook-preview/`
-(`p2-hook_preview_720p_DRAFT_silent.mp4`, `contact.png`, `cues.json`, `stills/`). Nothing committed.
+`src/engine/Phone3D.tsx`, `src/engine/HandDrawn.tsx`, `src/Root.tsx` (846 frames), `scripts/p2-hook-cues.mjs`.
+Output (not tracked): `out/p2hook-preview/` (`p2-hook_preview_720p_DRAFT_silent.mp4`, `contact.png`, `cues.json`, `stills/`).
 
-## Step 0: root cause (why Part 1's look was missing)
+## Step 0: root cause of the owner's warning
 
-The first preview did read Part 1's code, but it reused only two pieces: `StudioCanvas` and `RefCaption`. It
-called them differently from Part 1 and did not use the rest of Part 1's kit:
+The first rebuild fixed the background but broke four of his rules:
 
-- **Grid.** Part 1 (`PlpMaster.tsx`, `Bg`) calls `StudioCanvas` with `gridBoost={1.9}`. The first hook left
-  `gridBoost` at its default of 1 (dots at 20 % opacity, 2.1 px), and its second focus area had a strength of 0.5.
-  Rendered at 720p, the dots fell below what the eye can see, so the background read as blank white.
-- **Live grid point.** Part 1 wraps its scenes in `LivePointContext` (one Kumkuma / Pasupu crosshair that glides with
-  the content). The first hook had none.
-- **Corner marks.** Part 1 hides them (`marks={{ sketch: 0, aitech: 0 }}`). The first hook used `{ sketch: 1, aitech: 1 }`,
-  so `CornerMarks` drew `brand/aitechapp_logo.png`, which has the "AI TECH APPS" lettering, in the bottom-left corner.
-- **Phone.** Part 1 has `ThinPhone` (Glide.tsx) and `AppPhone` (PlpApp.tsx). The first hook used neither. It drew its own
-  16 px black border round the sheet (`PhoneFrame`) and an SVG outline icon (`PhoneChip`), so the result was flat.
-- **Motion kit.** `LogoGlide`, `DashedArrow`, `Cursor` and `bezier` from Glide.tsx and the hit-stop from springs.ts
-  were not used. Nothing flew onto the sheet. The "logo" was a separate gold strip card on the left, with a dashed arrow
-  pointing at the sheet.
-- **Captions.** These followed design-skill rule 0b and showed the Telugu in Latin letters (`w.phon`), which is
-  Hinglish-looking text. The owner wants an English translation for this video.
-- **Contrast.** The labels "DESIGNER FEE · INVOICE" (#8E8E93) and "WAIT · PAY" (#C7C7CC) sat on white. That is
-  about 3.2:1 and 1.6:1.
+- **Phone.** `Phone3D` drew a 10 px black bezel plus a punch-hole camera, and the old `PhoneScreen` painted its own status bar
+  and a 64 px bottom bar, which read as a notch and a thick chin. Nobody checked the phone against "bezel-less, no cutout".
+- **Screen.** The phone showed an invented editor (title bar, SAVE pill, "Text / Shape / Image / Layers" tiles, a green
+  "Saved · 4K PNG" toast) round a calendar JPG. None of that is PixelLab. The owner's real screenshots were never used.
+- **Captions.** English subtitles from a hand-made word map, although the owner wants his own Tanglish line. The props had also
+  moved to 33 Tanglish words while the code still indexed the old 30-word list, so beats and captions were off by up to 3 words.
+- **Contrast.** `RefCaption` starts each word grey (#7C7C80) and small, so a word spoken on the frame (e.g. at 7.6 s) was faint.
 
-**What changed.** The background is now `StudioCanvas` with `gridBoost={1.9}`, marks off, focus strengths 1 and 0.75,
-and a gliding `LivePointContext` point. On top of that the hook has:
+## Requirement table (times on this render)
 
-- a new CSS-3D phone (`Phone3D`) and new hand-drawn marks (`LoopOval`, `ScribbleCross`, `PointerArrow`);
-- the name and logo chips flying onto the real shop strip, with a camera push and 2-frame `hitStop`s;
-- a riffle of the Jul-Dec sheets;
-- English subtitles built from a word map: each English word is tied to a spoken word index;
-- a clean "AiTechApp" lockup in the bottom-left;
-- every phase driven by `hookTimes(props)`, which reads word indices, not fixed times.
-
-The base sheet now uses the full-resolution August art, so it stays sharp when the camera pushes in.
-
-## Requirement table (times are on this render; they shift with the word times)
-
-| # | Owner requirement | Result | Where to see it |
+| Owner requirement | Where in the code | How verified | Result |
 |---|---|---|---|
-| 1 | Part 1 studio background with a visible grid | PASS | every frame, e.g. 0.6 s, 3.3 s, 8.9 s (looked at full 720p and 1080p stills) |
-| 2 | Photorealistic 3D phone: chamfered rail, punch hole, keys, glass sheen, shadows; visible 0:07-0:13 | PASS, with limits (see below) | 7.24 s spin-in to 14 s; back plate at about 10.3 s (360° flip) |
-| 3 | English subtitles, line for line, revealed on the word times | PASS | all six lines; e.g. 1.6 s "No more running around **designers**" |
-| 4 | No "AI TECH APPS" anywhere; "AiTechApp" lockup bottom-left | PASS | lockup every frame. The calendar art's own tiny footer badge also had "AI TECH APPS" lettering; it is now covered with the clean emblem on every sheet (e.g. 3.3 s) |
-| 5 | Shop name + logo morph onto the sheet's shop strip at 0:02-0:04 | PASS | name lands at 2.94 s, logo at 4.04 s; still at 3.33 s shows "SRI LAKSHMI DIGITAL STUDIO" in the strip and "SL" in the shape22 frame |
-| 6 | High-contrast "DESIGNER FEE • INVOICE" and "WAIT • PAY" | PASS | 0.6 s: white on #111114 chips (18.9:1) |
-| 7a | Edge-spin entrance (rotateY 270→0, rotateZ -25→0, scale 0.6→1.05→1, from top-right, ease 0.16,1,0.3,1) | PASS | 7.24-8.24 s |
-| 7b | 3D flip transitions | PASS | invoice flip-out 1.97-2.27 s; sheet stack flips out 6.94-7.34 s; phone 360° flip 9.98-10.63 s |
-| 7c | Hand-drawn loop oval round key text | PASS | 2.99-3.79 s, round the printed shop name |
-| 7d | Curved white pointer arrow draws on, then a tap press | PASS | arrow 11.52-12.22 s to SAVE; tap 12.35 s (scale 1→0.85→1, ripple, fingertip); toast 12.49 s |
-| 7e | SFX cue list aligned with each motion | PASS (list only, nothing mixed) | `out/p2hook-preview/cues.json`, 35 cues |
-| — | Riffle card-shuffle (Part 2 sheets only) | PASS | 5.33-6.19 s: Jul, Sep, Oct, Nov, Dec land on the August sheet |
-| — | 3D emboss + gold / silver light-sweep | PASS | gold at 0.35 s and 4.52 s; silver at 6.07 s |
-| — | 100% FREE badge pulses on each `free` window | PASS | 8.67 s, 9.51 s |
-| — | Download → Edit → 4K Print flow | PASS | lit at 11.92, 12.35 and 12.59 s |
-| — | Pure function of the frame; nothing static | PASS | `random()` seeds only; drift on every layer; ffmpeg freezedetect over 1 s finds nothing |
-| — | 1280x720, 60 fps, 14.0 s, DRAFT mark | PASS | ffprobe: 1280x720, 60/1, 840 frames, 14.000 s |
-
-**Contrast.** Most labels are #111114 on white, gold or #F5F5F7 (about 11-19:1), or white on #111114 (18.9:1).
-The "SAVE" label is ink on an orange-gold gradient (#111114 on #FF7900 is 7.1:1). The toast is white on #16A34A (3.3:1);
-that is allowed only because it is a large bold label on a shape.
+| Bezel-less flagship phone: no notch, no island, no chin, uniform micro-bezel, titanium frame, keys L (action, vol) + R (power), glass sheen, layered shadows, no logo | `Phone3D.tsx` (`PHONE_FRAME` 3 + `PHONE_BEZEL` 6 px on all four sides, no cutout element) | stills 7.6 / 8.4 / 12.5 / 13.6 s and contact sheet | met; coded CSS-3D render, not a photograph |
+| Real PixelLab screen, undistorted | `PhoneScreen` + `SHOTS` (02 layers panel, then 03 save menu after the "ela" flip, then 06 export png/ultra after the tap) | screen box = 404 x 754.1 px = exactly 1080 : 2016, `objectFit: cover` | full-bleed, no crop, no stretch; only the rounded screen corners clip a few corner pixels |
+| PixelLab icon in the tool badge; "AiTechApp" bottom-left; no Sketchware icon | `ToolBadge` (pixellab_original_logo.png, top-right), `Lockup` (aitechapp_emblem_clean.png + "AiTechApp"), `StudioCanvas marks={{sketch:0, aitech:0}}` | grep: no `sketchware_ai_icon`, `aitechapp_logo`, `AppIcon`, `OrangeTile` in the scene / engine files used; stills | met |
+| Only the owner's Tanglish words, 2 lines max, safe margins, not over phone / sheet | `capFor` reads `props.words[i].w` per `PHASES`; width limit 770 px while the sheet is on screen, 900 px with the phone | contact sheet (12 frames) | met; words 0-32 shown verbatim; F line is 2 lines at 42-46 px |
+| Every caption word dark, >= 7:1, no ghosting | `CapWord`: hidden until spoken, then #111114 at opacity 1 from its first frame, scale pop 0.84 -> 1 | pixel luminance in the 720p frames | 7.6 s: 17.9:1 (#111114 on the light plate); 0.5 s and 12.5 s: 18.1:1 |
+| "DESIGNER FEE · INVOICE", "WAIT · PAY" >= 7:1 | `darkChip` (white on #111114) | 0.5 s and 1.5 s frames | 19.1:1 and 19.2:1 |
+| Keep grid, live point, name/logo morph onto the strip, edge-spin, flips, loop oval, white arrow, riffle, hit-stops, SFX list, free pulses | unchanged code paths; timing re-mapped to the 33 words in `hookTimes` | contact sheet; `cues.json` (35 cues) | name lands 2.52 s, logo 3.74 s, riffle 5.23-5.87 s, spin 7.40 s, flip 10.40 s, arrow 12.10 s, tap on "save as image" 12.99 s, free pulses 9.01 / 9.70 s |
+| Length covers the audio | `P2_HOOK_FRAMES = 846` | ffprobe | 1280x720, 60/1, 846 frames, 14.100 s |
 
 ## Render command
 
@@ -73,24 +38,14 @@ npx remotion render src/index.ts P2HookPreview out/p2hook-preview/p2-hook_previe
   --props=props/p2-hook-preview.json --scale=0.6666666666666666 --concurrency=2 --crf=18 --muted
 node scripts/p2-hook-cues.mjs props/p2-hook-preview.json > out/p2hook-preview/cues.json
 ```
-The render took about 67 s on 4 CPUs. The month images are 960 x 1280 copies of `public/assets/calendars/07-12_*.jpg`,
-made with PIL Lanczos into `public/assets/p2hook/months/` (a gitignored folder, like its source). Re-make them in a
-fresh checkout.
+About 75 s on this machine. `npm run typecheck` and `npm run check:text` pass. The month images in `public/assets/p2hook/months/`
+are gitignored copies (960 x 1280, PIL Lanczos of `public/assets/calendars/07-12_*.jpg`).
 
-## Limits, and what was not done
+## Known limits
 
-- **The 3D phone is CSS 3D, not a raytraced model.** The rail is a stack of 22 rounded slices with a chamfer
-  gradient whose highlight sweeps with the turn. The keys are small chrome blocks. Edge-on there are no true curved
-  normals and no environment reflection. It is a code-drawn phone and should not be called photographic.
-- **The fingertip is a white dot, not a hand.**
-- **The emboss filter softens small text** on the zoomed strip at 3-4 s (the sub-line "DIGITAL PRINTING · FLEX · DTP").
-- **Not checked:** the shop name's real fit in PixelLab's `text14` (40 pt) was not tested. The size of the name on
-  the sheet was chosen to match the template's lettering on the 960 px render.
-- **Not run:** the audio mix (the cue list only); plp-gate.py / plp-audio-gate.py; a separate Opus reviewer pass; any
-  4K render (Rule N: waiting for the owner's yes).
-- **Design-skill 0b** (phonetic Telugu on screen) is overridden here by the owner's English-subtitle instruction.
-  Whether that override applies to the rest of Part 2 is his call.
-- **Dummy content.** The shop "Sri Lakshmi Digital Studio" and the "SL" monogram are made up. The invoice amounts
-  (₹ 1,500 / 2,000 / 900 / 4,400) are illustrative, not quoted prices; the owner may want "₹ ????" instead.
-- **Timing source.** The word times are syllable-mapped (±0.2 s). Every beat follows the `words` array by index, so a
-  regenerated voice only needs new props and a rerun of the cue script.
+- The phone is a coded CSS-3D render (stacked rounded slices for the rail), not a photograph or a raytraced model.
+- Word times are syllable-nucleus estimates, about +-0.2 s per word, not forced alignment.
+- Nobody has listened to the picture with the voice: the render is silent and the SFX are a cue list only.
+- The real screenshots carry the owner's own PixelLab sticker "AI Tech Apps YOUTUBE" (top-left of the app bar) and show the
+  June 2027 sheet (Part 1). Both are left as they are (no repainting); whether to use them in a Part 2 hook is his call.
+- The fingertip is a white dot, not a hand. Shop "Sri Lakshmi Digital Studio", "SL" and the invoice amounts are illustrative.

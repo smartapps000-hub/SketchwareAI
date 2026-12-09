@@ -9,7 +9,7 @@
 * Level: each cue is scaled so that its loudest 200 ms RMS sits `gain_db_under_voice` dB under the voice's speech RMS (voiced 20 ms frames), at least
   --min-under dB (default 9). A cue never starts before its time `t` (sound never before its visual).
 * The voice is not touched (no EQ, no ducking filter, no limiter on it). If the sum would clip, voice and stem are scaled together by one gain.
-* --mux: copies the picture bit for bit and adds the mix as AAC 192k, padded with silence to the picture's length (never `-shortest`: that once cut the picture).
+* --mux: copies the picture bit for bit and adds the mix as stereo (dual-mono) AAC 192k, padded with silence to the picture's length (never `-shortest`: that once cut the picture).
 Prints every cue's measured margin and the final LUFS / peak, so nothing is taken on faith. Requires numpy scipy soundfile pyloudnorm ffmpeg.
 """
 import argparse, json, os, subprocess, tempfile
@@ -134,7 +134,7 @@ def main():
     if a.video and a.mux:
         vd = float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "format=duration", "-of", "csv=p=0", a.video]).decode().strip())
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.video, "-i", a.out, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                        "-af", "apad", "-t", "%.3f" % vd, a.mux], check=True)
+                        "-af", "pan=stereo|c0=c0|c1=c0,apad", "-t", "%.3f" % vd, a.mux], check=True)
         print("muxed ->", a.mux, "(picture copied, audio padded to %.3f s)" % vd)
 
 
