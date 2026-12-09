@@ -227,7 +227,7 @@ Run `plp-gate.py --every 0.7` once on the final bundle after the five-second gat
 
 ## 16. Motion Master (M19; the owner's upgraded skill of 9 Dec 2026, `.claude/skills/aitechapp-motion-master/`)
 
-Vendored unchanged (never edit its files; adjust here). It was built from three studied vertical shorts (131 visual peaks and
+Vendored unchanged except for the owner's colour add-on of 9 Dec 2026 (two files in `references/` copied byte-identical, plus a new section 14 appended to its SKILL.md; nothing was removed): otherwise never edit its files, adjust here. It was built from three studied vertical shorts (131 visual peaks and
 645 UNLABELLED audio transients in its CSVs: review aids, not an SFX library). It teaches editing mechanics. The exact font, camera,
 editing app and sound effects of the originals cannot be recovered from a flattened MP4 and are never claimed. The three originals
 are third-party: private sources repo only. Where the skill and this guide differ, the table decides (project rules win unless the
@@ -259,8 +259,9 @@ Profiles are chosen per scene: A type-first (words, pill, pivot, phone wrap), B 
 checklist), C material + product (warm page in a fixed crop with inner scroll, staggered cards, paper). Pacing alternates a neutral
 text-only shot with a richer object shot; leave readable holds (0.4-2.5 s); never animate every object all the time.
 
-Open decisions for the owner (not silently changed): (1) 1080p60 for this task versus Rule C's native 4K for YouTube uploads;
-(2) whether the gold / silver sheet sweep stays on calendar sheets now that the new skill says "no metallic bevels";
+Decisions (owner, 9 Dec 2026, later the same day): (1) **1080p60 = draft previews, native 4K (Rule C) = the final YouTube master**; both stay;
+(2) **the gold / silver sweep stays on the calendar sheets AND a subtle, organic, background-merged silver specular sheen is added on the PixelLab logo and on the
+3D phone's transitions** (zero-notch screen kept, a sleek curved edge shine, no heavy boxy bezel); the minor squared-off pill edge at frame 543 is fixed;
 (3) word reveal: DECIDED by the motion-lab renders: captions use an OPAQUE rise (no opacity fade, no blur) because the skill's opacity + blur
 reveal breaks the 7:1 caption contrast at every frame; the 2-4 px blur is allowed only on non-caption display text.
 
@@ -271,3 +272,65 @@ enough opacity to read at full frame); `KineticText` fades in (opaque rise inste
 pill must hug the words revealed so far (`pillHug`): a reserved empty tail before the next word is a defect. Import from `../engine/motion/index`.
 First application: `P2HookMaster` (Part 2 hook, 14.1 s, native 1920x1080 60 fps, `docs/p2-hook-master-plan.md`): per phrase ONE mechanic beyond the
 captions; PhoneWrap, ExternalCard and CameraStage were deliberately not used where the meaning did not call for them.
+
+## 17. Source colour audit and colour roles (owner, 9 Dec 2026; `video/config/color-roles.json`, gate `video/scripts/color-gate.py`)
+
+Source: the owner's audit of the three ORIGINAL reference MP4s (`.claude/skills/aitechapp-motion-master/references/three-video-color-audit.md` + the per-second CSV, copied
+unchanged). It is merged into the Motion Master skill (its new section 14) without removing a motion rule or the Roman Telugu (Tanglish) caption standard.
+
+**1. The sample "Light Steel" palette is banned as a reference.** Reference-mode colours are only the ones decoded from the three MP4s (table below and `color-roles.json`
+`reference`). A palette that was not decoded from them may never stand in for them.
+
+**2. Two separate layers of colour; never mixed in one table.**
+- *Reference colours* (measured, composite pixels): stage `#F4F4F4` (V1, V3) / `#F6F6F6` (V2) / `#ECECEC` (late book and brand sequence); terracotta `#D77656` (V1, V3) / `#DB7455` (V2),
+  folder fill `#E38057`; paper `#E6DEC9` / `#EAE2CD`; dark cards and pills `#0B0E17` / `#1B1B1B` / `#262626` (+ `#242424`); grid intersections `#D2D2D2`-`#DCDCDC`; V3 card shadow
+  ramp `#878787 -> #A4A4A4 -> #C2C2C2 -> #E5E5E5`; round-logo material `#FFFFFF` / `#E3E3E3`, dark curved edge `#52524F`, cast shadow `#C3C3C3 -> #EAEAEA`; phone bezel `#2B2A2D`,
+  screen `#F4F4F4`; selection edge `#B60B15`, scan highlight `#FFDAC5`; defocus greys `#DDDDDD` / `#C2C2C2` / `#E4E4E4` / `#D3D3D3`.
+- *AiTechApp overrides* (approved, separate): studio stage `#F5F5F7`, ink `#111114`, saffron `#FF7900` -> Pasupu `#FFC247`, Kumkuma `#DF142A` (impact pulses only), green `#16A34A`, the
+  AiTechApp emblem (no trailing s), PixelLab icons, the calendar gold / silver aesthetic and silver sheen, and **deep turmeric (ముదురు పసుపు) `#E5A500` / `#D99B00`**.
+  The reference supplies timing and role behaviour, never our branding. Where a scene is AiTechApp-branded the override wins.
+
+**3. Reconstruct each colour by its role and timing (13 roles in `color-roles.json`, none graded together).** Background and neutral transitions; regular and emphasized type;
+dot grid and crosshairs (subtle, may vanish on text-only and UI scenes, never forced); round-logo material and lighting; mascot and radial graphics (terracotta only in corner motifs and
+the radial chapter, never a tint on the white scene); phone bezel and zero-notch screen mask; paper cards (inside their clipped mask, independent of the outer stage); internal scrolling
+content (real UI colours, never re-graded); contact / directional / ambient shadows; UI selection highlights; logo entry, exit and masking; defocus transitions; closing background and
+brand reveal. Every layer stays independently configurable: there is no single global grade.
+
+**4. Shadows are transparent dark layers** (black / near-black at low alpha, blurred, drawn outside the clip) fitted so the render reproduces the composite ramp; the sampled composite
+colour is never painted as an opaque shadow. Fitted opacity / blur / offset are labelled recommended, never presented as the original's values.
+
+**5. Composite is not source.** All reference numbers are decoded composite RGB from flattened MP4s (8-level cluster medians, single-pixel samples at about n+0.3 s). Source-layer opacity,
+lighting, LUT and blend mode are never claimed. Anti-aliased edge pixels and fade-in text are not tokens. UI, imagery and brand colours inside screenshots are local content colours.
+
+**6. PixelLab screen-recording scenes (owner, 9 Dec 2026).**
+- Terracotta (`#D77656` / `#DB7455`) only in its proper localized spots: motifs, pointers, callout accents. Never a recolour of the screen; never text (2.89:1 on `#F4F4F4`).
+- **Deep turmeric `#E5A500` (ring / pressed shade `#D99B00`) is locked here as an AiTechApp override** (it is not in the three reference MP4s and is never presented as source-derived). It marks
+  ACTIVE highlights only: tap rings (Show Taps), active-tool focus boxes, key value callouts (`40`, `25`, `130x84`, `PNG`, `Ultra`). One active highlight at a time.
+- **Measured contrast (WCAG, computed 9 Dec 2026):** turmeric on dark PixelLab panels 7.97-8.92:1 (passes); turmeric on white 2.16:1, on `#F4F4F4` 1.97:1, on the cream sheet 1.96:1 (FAILS 3:1).
+  So on a light surface a turmeric ring or box gets a 2 px ink `#111114` keyline outside the stroke, or sits on a dark scrim; it is never turmeric alone. A label on turmeric is ink
+  (8.72:1), never white (2.16:1).
+
+**7. Mandatory colour quality gate (permanent, before ANY final render is approved).** Run `python3 video/scripts/color-gate.py --video <render.mp4> --manifest <scene manifest>` (or
+`--frames <dir>`): it samples exported frames against the intended scene palette and prints MEASURED numbers for background (edge median vs the stage token), typography contrast (WCAG
+>= 7:1 for captions), card surface, shadow falloff (monotonic, transparent-dark, no coloured halo), logo integration (material range), turmeric highlight keyline on light surfaces, whole-frame
+orange share (no global orange tint), and off-palette dominant clusters. A FAIL blocks the render approval; a WARN is reported to the owner. The gate never states an exact original grade, LUT, light or
+layer alpha. Run it in addition to sections 12 and 14.
+
+**8. Context-aware accent roles (owner, 9 Dec 2026 night; tokens `color-roles.json` `aitechapp_overrides.kumkum_leather_red` + `context_roles`).** Three accents, each with its own job, chosen by
+timing and meaning, never a flood of a frame, kept apart from the three reference MP4 palettes and tuned to the neutral stage (`#F4F4F4` / `#F6F6F6` reference, `#F5F5F7` studio override).
+
+| Accent | Hex | Where | Never |
+|---|---|---|---|
+| **Kumkum / leather red** (కుంకుమ ఎరుపు / లెదర్ రెడ్) | `#B60B15` (strokes and shapes on the stage), `#C81D25` (the same on a dark surface, larger fills), `#A60913` (the 7:1 shade: red text, or a badge that carries a white label) | high-priority heading accents (one word or a rule), crossing-out / rejection marks (X strokes), rule and warning badges (copyright, no resale, no re-upload), auspicious Telugu / calendar highlights | a background, a caption or body colour, a tint, a glow |
+| **Deep turmeric** (ముదురు పసుపు) | `#E5A500` / `#D99B00` | ACTIVE UI in PixelLab screen recordings: tap rings (Show Taps), active-tool focus frames, key value badges (`40`, `25`, `130x84`, `PNG`, `Ultra`); ink keyline on light surfaces | text, a background, two at once |
+| **Terracotta orange** | `#D77656` / `#DB7455` | its reference-aligned localized spots: motifs, pointers, callout accents | a screen recolour, text |
+
+- **Measured contrast (WCAG, computed 9 Dec 2026).** The owner's two reds are below 7:1 on the stage: `#B60B15` 6.26:1 on `#F4F4F4` (6.38 on `#F6F6F6`, 6.33 on `#F5F5F7`, 6.89 on white), `#C81D25` 5.22:1; on dark
+  panels `#C81D25` is 3.28:1 on `#111114` and 3.00:1 on `#1B1B1B` (non-text shapes pass 3:1). So red is a SHAPE colour. Any red **text** or any fill under a **white label** uses `#A60913` (7.15:1 on `#F4F4F4`,
+  7.28 on `#F6F6F6`, 7.87 white-on-red): the owner's own rule "keep the label, deepen the surface". Red text only at display size (a heading accent word, 40 px or more at 1080p); captions stay ink `#111114`.
+  This is a deviation from the two exact hexes for text only, stated here so the 7:1 rule holds on every frame.
+- **Background harmony.** A highlight takes the light of the scene: full strength only on small shapes and strokes; on the stage it sits in the same soft light and the same transparent-dark contact shadow as the
+  objects around it (section 4), never a red or yellow glow, halo or drop colour; on a dark panel it uses the dark-surface shade and no glow. One accent family per element and one active highlight at a time;
+  red and turmeric never share a callout (3.19:1 between them). Content colours inside a calendar sheet or a PixelLab screen are never re-graded to these tokens.
+- **Gate.** `color-gate.py` carries the checks: `stage`, `contrast` (min 7), `keyline`, `palette` and, new, `accent_share` (red or turmeric at most 6 % of an overlay layer or box; run it on the overlay
+  or a box outside the screen content, because a sheet carries its own reds and yellows). Selftest 22 / 22. A FAIL blocks the render approval. Rule N stays active: no full-length render.

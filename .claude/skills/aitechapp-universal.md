@@ -61,3 +61,36 @@ media never in the public repository, own motion graphics only (no film clips, n
 
 ## Motion Master (9 Dec 2026)
 For kinetic type, phone wrap, scrolling cards, paper stacks and grid interaction also load `.claude/skills/aitechapp-motion-master/SKILL.md`; the merge table and our overrides (zero-notch phone, Tanglish only, 56 px grid, one crosshair, owner colours) are in `video/docs/styleguide.md` section 16. Opus builds and renders it; short tests are inspected before anything enters a timeline.
+
+## 8. [KEY: VOICE]: the Original Voice Tuning Profile (locked by the owner, 9 Dec 2026; VERSION 3 since the night of 9 Dec 2026)
+Reference tag: **`gemini-2.5-flash-preview-tts` + voice `Charon` + dry** (the whole block is `KEY_VOICE` in `video/config/voice-profile.json`; load it for EVERY @aitechapp voiceover).
+**[KEY: VOICE] v3 (owner, 9 Dec 2026 night, supersedes the chunking / pitch / humanize bullets below):** **native Telugu script (+ English terms in English letters) in 1-2 large takes + `gemini-2.5-flash-preview-tts` + `Charon` + a clean AI Studio
+"Promote" style prompt + zero heavy DSP filters.** Why: his own AI Studio take sounded natural because it was exactly that; the 10-chunk, Telugu-letter-respelled, DSP-processed pipeline sounded stiff.
+- TTS input = native Telugu Unicode with the English technical terms kept in English letters (`PLP`, `PixelLab`, `PNG`, `Ultra`, `4K`, `AiTechApp`, `Universal Calendar`). **Never Roman Telugu / Tanglish, and never a Telugu-letter respelling of an English word, in the TTS input.**
+- ONE request per take: Part A (beats 1, 3, 4, 5, 6) and Part B (beats 7, 8, 9, 10); beats 2 (face clip) and 11 (outro) are his own recordings. No 10-way split. Text: `video/docs/part2-tts-native.md` (his words), tool: `video/scripts/p2-charon-takes.py gen | post | assemble`.
+- Post = mono, loudness normalisation to -14 LUFS = one gain plus, only where a peak would pass -1.5 dBFS, a transparent look-ahead peak limiter (never a compressor, EQ or filter), at most a +-1 % gain / pitch trim if a take needs it. **No** pitch shifting beyond that, humanize / inhale / lip sounds, low-mid cut, silence chopping, tempo change, stereo widening, reverb or stage layer.
+- On-screen captions = his locked Roman Telugu / Tanglish lines (`video/docs/part2-tanglish-captions.md`; beat 1 updated on 9 Dec night), timed to the generated audio's word times.
+- The 6-key failover stays (below). The v3 numbers are in `KEY_VOICE.v3` of `video/config/voice-profile.json`.
+
+- **Dry only**: no stereo widening, chorus, reverb, stage / trailer effect, room tone or anything under the voice; every beat is dual-mono. Zero fan noise: never inject raw room tone from the old
+  mobile videos; the real face intro and outro are used as their cleaned copies (gentle spectral denoise only where clarity is preserved).
+- *(superseded by v3)* **Chunks of 2-4 sentences** per request (at most about 62 words), up to 3 takes per part, the kept take closest to 110 Hz at 95-175 wpm; the owner's upbeat Telugu tech-creator style prompts are
+  `style_prompt` / `style_prompt_hook` in the profile (if his AI Studio "Prompt / Promote" text differs, his text replaces them word for word).
+- *(humanize items superseded by v3: no synthesized inhales or lip sounds)* **Matched to his five reference videos and `face-intro-welcome.mp4`**: warm chest register (his words: about 112-115 Hz; build target measured 114.2 Hz on 9 Dec), colloquial inflection from the
+  script text (ఉంటది, చేసుకోవచ్చు, చూద్దాం), a gentle falling end, natural close-mic inhales, 150-350 ms pauses (narrowed to 220-320), a rare micro-hesitation (+60 ms), and ultra-subtle synthesized
+  lip-parting sounds at -30 dB +-2 (his -28 to -32 dB window). These are implemented in `p2-charon-mix.py humanize()`; they are synthesized, so fan-free.
+- **Keys**: `GEMINI_API_KEYS` (comma list) in `~/.config/aitechapp/secrets.env` (mode 600, never in Git, never in chat or a command line); `p2-charon-tts.py` fails over automatically (a per-day 429
+  marks the key spent until the next midnight Pacific and the next key takes over; `python3 video/scripts/p2-charon-tts.py keys` shows their health). Free tier: about 10 TTS requests per key per day.
+  `video/scripts/secret-scan.sh` refuses any Gemini key shape and every live key value. Pasted keys should be rotated after the work; rotating several keys to widen a free quota may count as
+  quota circumvention in Google's terms: the owner decides how long to run it that way.
+- No listening test is possible in the session: numbers are measurements, the owner's ear decides.
+
+## 9. Colour (owner, 9 Dec 2026): source-derived palette, AiTechApp overrides, deep turmeric
+Full rules: `video/docs/styleguide.md` section 17, tokens `video/config/color-roles.json`, gate `video/scripts/color-gate.py` (mandatory before any final render is approved).
+- The sample "Light Steel" palette is banned as a reference; only colours decoded from the three original MP4s count, one layer per role, never one global grade; composite pixels are never claimed as source layer values.
+- AiTechApp overrides stay separate: studio `#F5F5F7`, ink `#111114`, the AiTechApp emblem (no trailing s), PixelLab icons, calendar gold / silver and silver sheen.
+- **Deep turmeric (ముదురు పసుపు) `#E5A500` / `#D99B00`**: active highlights inside PixelLab screen-recording scenes (tap rings, active-tool focus boxes, value callouts 40, 25, 130x84, PNG, Ultra). On a light
+  surface add a 2 px ink keyline (turmeric alone is 1.97-2.2:1); a label on turmeric is ink, never white. Terracotta `#D77656` / `#DB7455` only in localized spots, never a screen recolour, never text.
+- **Kumkum / leather red (కుంకుమ ఎరుపు) `#B60B15` / `#C81D25`** (9 Dec 2026 night): selective emphasis only: heading accents, X / rejection strokes, rule and warning badges (copyright, no resale), auspicious calendar highlights. The two hexes measure
+  6.26:1 and 5.22:1 on the `#F4F4F4` stage, so red is a shape colour; red text or a badge under a white label uses `#A60913` (7.15:1). Never a background, caption colour, glow or tint; never in one callout with turmeric.
+  Tone and intensity follow the neutral stage and the scene light (small shapes, the same transparent-dark contact shadow). Gate: `accent_share`, `contrast` >= 7. Rule N stays active.

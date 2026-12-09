@@ -14,7 +14,7 @@ Rules (video/config/voice-profile.json `processing`), all gentle on purpose (the
   * human touch (`humanize`): pauses between sentences shortened to 220-320 ms, one micro-hesitation (+60 ms) now and then, a synthesized close-mic inhale before long phrases and a very soft lip-parting
     sound (-28 ... -32 dB under the voiced speech level), sparse, deterministic per beat, fan-free because synthesized
   * loudness: every beat, his cleaned face clip and the outro recording are leveled to -16 LUFS integrated by gain only (stereo BS.1770), 48 kHz
-The API key comes from $GEMINI_API_KEY or ~/.config/aitechapp/secrets.env (see p2-charon-tts.py); it is never printed.
+The keys come from $GEMINI_API_KEYS (comma list) / $GEMINI_API_KEY or ~/.config/aitechapp/secrets.env (see p2-charon-tts.py: automatic key failover); a key is never printed.
 """
 import argparse, glob, importlib.util, json, os, re, subprocess, sys, tempfile, time, zlib
 import numpy as np
@@ -605,12 +605,13 @@ def main():
     ap.add_argument("--tries", type=int, default=3)
     ap.add_argument("--beats", default="")
     ap.add_argument("--ref-hz", type=float, default=110.0)
+    ap.add_argument("--pace", type=float, default=22.0, help="seconds slept before every genparts request (a per-minute-limit guard; the key pool also switches keys on a 429)")
     ap.add_argument("--outro", nargs="*", default=[])
     a = ap.parse_args()
     if a.cmd == "gen":
         gen(a.workdir, a.model, a.redo, a.tries)
     elif a.cmd == "genparts":
-        genparts(a.workdir, [b for b in a.beats.split(",") if b], a.model, a.tries, a.ref_hz, redo=bool(a.redo))
+        genparts(a.workdir, [b for b in a.beats.split(",") if b], a.model, a.tries, a.ref_hz, redo=bool(a.redo), pace=a.pace)
     elif a.cmd == "build":
         build(a.workdir)
     else:

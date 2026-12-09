@@ -1,0 +1,561 @@
+{
+ "version": 1,
+ "locked_on": "2026-12-09",
+ "owner_directive": "PERMANENTLY MERGE THREE-VIDEO COLOR AUDIT SKILL (9 Dec 2026): source-derived colour-grading rules, plus the localized terracotta rule and the AiTechApp deep turmeric override for PixelLab screen-recording scenes",
+ "source_files": [
+  ".claude/skills/aitechapp-motion-master/references/three-video-color-audit.md",
+  ".claude/skills/aitechapp-motion-master/references/three-video-per-second-color-map.csv"
+ ],
+ "banned": "The sample 'Light Steel' palette (the swatch image of the first upload) is NOT a reference. Reference-mode colours come only from the `reference` block below, which is the owner's audit of the three original MP4s. Nothing in this file may be replaced by a palette that was not decoded from those MP4s.",
+ "honesty": {
+  "composite_vs_source": "Every `measured` value is a decoded COMPOSITE pixel colour of a flattened MP4 (8-level cluster medians and single-pixel samples). Source-layer opacity, blend mode, lighting setup, LUT and shadow parameters cannot be recovered from it and are never claimed. Opacity / blur / offset of our own layers are fitted to our target render and labelled `recommended`.",
+  "not_global": "UI, imagery and brand colours inside screenshots (Gemini blue, file-icon colours, book prints) are local content colours, not palette tokens.",
+  "antialiasing": "Do not mistake anti-aliased edge pixels for design tokens.",
+  "layer_independence": "Never one global grade for a whole scene: stage, grid, type, card surface, shadow, logo material, phone, highlight and defocus layers are configured independently.",
+  "sample_timing": "Source samples are at about n+0.3 s of the nominal timestamp; scene windows are visual estimates rounded to seconds."
+ },
+ "reference": {
+  "stage": {
+   "v1": {
+    "hex": "#F4F4F4",
+    "source": "V1 whole-frame cluster, 00:00-01:23",
+    "kind": "measured"
+   },
+   "v1_alt": {
+    "hex": "#F5F5F5",
+    "source": "V1 00:04-00:06 title",
+    "kind": "measured"
+   },
+   "v2": {
+    "hex": "#F6F6F6",
+    "source": "V2 whole-frame cluster",
+    "kind": "measured"
+   },
+   "v3": {
+    "hex": "#F4F4F4",
+    "source": "V3 whole-frame cluster",
+    "kind": "measured"
+   },
+   "v3_late": {
+    "hex": "#ECECEC",
+    "source": "V3 01:01-01:14 book / brand sequence, also V1 late ECECEC steps",
+    "kind": "measured",
+    "note": "use only when matching that late sequence"
+   }
+  },
+  "motif": {
+   "terracotta_v1_v3": {
+    "hex": "#D77656",
+    "source": "V1/V3 corner motifs, radial chapter, mascot",
+    "kind": "measured"
+   },
+   "terracotta_v2": {
+    "hex": "#DB7455",
+    "source": "V2 motifs and mascot orange",
+    "kind": "measured"
+   },
+   "folder_fill": {
+    "hex": "#E38057",
+    "source": "V2 00:00-00:02 orange folder card",
+    "kind": "measured"
+   },
+   "warm_edge": {
+    "hex": "#D37A5B",
+    "source": "V1 00:02-00:03 token pill edge",
+    "kind": "measured"
+   },
+   "scan_highlight": {
+    "hex": "#FFDAC5",
+    "source": "V1 00:16-00:20 orange scan highlight",
+    "kind": "measured"
+   },
+   "selection_edge_red": {
+    "hex": "#B60B15",
+    "source": "V2 00:18.3 red selection edge, pixel 111,580",
+    "kind": "measured"
+   },
+   "coral_button": {
+    "hex": "#E36A60",
+    "source": "V3 00:04-00:07 coral buttons",
+    "kind": "measured"
+   }
+  },
+  "paper": {
+   "card_a": {
+    "hex": "#E6DEC9",
+    "source": "V3 beige webpage card",
+    "kind": "measured"
+   },
+   "card_b": {
+    "hex": "#EAE2CD",
+    "source": "V3 00:08-00:11 beige scroll",
+    "kind": "measured"
+   },
+   "gallery": {
+    "hexes": [
+     "#E6DDCB",
+     "#ECE3D3",
+     "#F3EADB"
+    ],
+    "source": "V3 00:26-00:31 warm-paper gallery",
+    "kind": "measured"
+   },
+   "rule": "keep the paper tone inside its clipped mask, independent of the outer stage"
+  },
+  "dark": {
+   "pill_card_262626": {
+    "hex": "#262626",
+    "source": "V1 charcoal pill / V3 titles",
+    "kind": "measured"
+   },
+   "card_1b1b1b": {
+    "hex": "#1B1B1B",
+    "source": "V1 dark UI card",
+    "kind": "measured"
+   },
+   "card_242424": {
+    "hex": "#242424",
+    "source": "V2/V3 text and pills",
+    "kind": "measured"
+   },
+   "panel_navy": {
+    "hex": "#0B0E17",
+    "source": "V2 dark file panel, pixel 550,330",
+    "kind": "measured"
+   },
+   "divider": {
+    "hex": "#2C2F38",
+    "source": "V2 file row divider, pixel 520,364",
+    "kind": "measured"
+   },
+   "warm_dark": {
+    "hex": "#181612",
+    "source": "V3 warm dark UI section",
+    "kind": "measured"
+   },
+   "memory_ui": {
+    "hexes": [
+     "#0D0C0F",
+     "#0D152F"
+    ],
+    "source": "V1 00:26-00:31 dark memory interface",
+    "kind": "measured"
+   },
+   "type_131313": {
+    "hex": "#131313",
+    "source": "V1 typography-only emphasis",
+    "kind": "measured"
+   },
+   "type_1a1a1a": {
+    "hex": "#1A1A1A",
+    "source": "V1 typography-only emphasis",
+    "kind": "measured"
+   }
+  },
+  "grid": {
+   "intersection_dark": {
+    "hex": "#D2D2D2",
+    "source": "V3 00:03.3 grid intersection, pixel 275,360",
+    "kind": "measured"
+   },
+   "intersection_light": {
+    "hex": "#DCDCDC",
+    "source": "V3 00:03.3 grid intersection (lighter), pixel 105,360",
+    "kind": "measured"
+   },
+   "v2_grid": {
+    "hex": "#D2D2D2",
+    "source": "V2 00:10-00:12 neutral grid and text",
+    "kind": "measured"
+   },
+   "rule": "keep it subtle; the grid may disappear on text-only and UI scenes; never force it everywhere"
+  },
+  "round_logo_material": {
+   "highlight": {
+    "hex": "#FFFFFF",
+    "source": "V3 00:03.3, pixel 140,105",
+    "kind": "measured"
+   },
+   "midtone": {
+    "hex": "#E3E3E3",
+    "source": "V3 00:03.3, pixel 110,130",
+    "kind": "measured"
+   },
+   "dark_curved_edge": {
+    "hex": "#52524F",
+    "source": "V3 00:03.3, pixel 285,215",
+    "kind": "measured"
+   },
+   "cast_shadow": {
+    "hex": "#C3C3C3",
+    "source": "V3 00:03.3, pixel 335,235",
+    "kind": "measured"
+   },
+   "far_shadow": {
+    "hex": "#EAEAEA",
+    "source": "V3 00:03.3, pixel 390,260",
+    "kind": "measured"
+   },
+   "v1_base": {
+    "hex": "#EBE8E5",
+    "source": "V1 00:38.3 circular logo base, pixel 139,220",
+    "kind": "measured"
+   },
+   "v1_cast": {
+    "hex": "#D7D7D7",
+    "source": "V1 00:38.3 circular logo cast shadow, pixel 150,269",
+    "kind": "measured"
+   },
+   "rule": "neutral white / grey material with a darker curved edge and a soft cast shadow; keep the original coloured marks; material, lighting and mask are separate layers"
+  },
+  "phone": {
+   "bezel": {
+    "hex": "#2B2A2D",
+    "source": "V1 00:38.3 phone bezel, pixel 66,410",
+    "kind": "measured"
+   },
+   "screen_mask": {
+    "hex": "#F4F4F4",
+    "source": "V1 00:38.3 phone screen, pixel 90,315",
+    "kind": "measured"
+   },
+   "rule": "zero notch, zero cutout, zero chin (AiTechApp rule, never overridden)"
+  },
+  "shadow_ramp_v3_card": {
+   "near_contact": {
+    "hex": "#878787",
+    "source": "V3 00:05.3, pixel 520,1015",
+    "kind": "measured"
+   },
+   "directional": {
+    "hex": "#A4A4A4",
+    "source": "V3 00:05.3, pixel 550,1035",
+    "kind": "measured"
+   },
+   "diffuse": {
+    "hex": "#C2C2C2",
+    "source": "V3 00:05.3, pixel 550,1065",
+    "kind": "measured"
+   },
+   "far": {
+    "hex": "#E5E5E5",
+    "source": "V3 00:05.3, pixel 550,1120",
+    "kind": "measured"
+   },
+   "v2_near": {
+    "hex": "#D6D6D6",
+    "source": "V2 00:18.3 card near shadow, pixel 85,410",
+    "kind": "measured"
+   },
+   "v2_lower": {
+    "hex": "#CECECE",
+    "source": "V2 00:18.3 card lower shadow, pixel 520,893",
+    "kind": "measured"
+   },
+   "v2_falloff": {
+    "hex": "#DFDFDF",
+    "source": "V2 00:18.3 card lower falloff, pixel 520,907",
+    "kind": "measured"
+   },
+   "rule": "these are COMPOSITE colours on the neutral stage. Draw the shadow as a transparent dark layer (black or near-black at low alpha, blurred) over the canvas and fit alpha / blur / offset until the render reproduces the ramp; never paint the sampled colour as an opaque shadow"
+  },
+  "defocus_transition": {
+   "hexes": [
+    "#DDDDDD",
+    "#C2C2C2",
+    "#E4E4E4",
+    "#D3D3D3"
+   ],
+   "source": "V3 00:32-00:33 defocus grey transition / white card",
+   "kind": "measured"
+  },
+  "closing": {
+   "v1_logo": {
+    "hex": "#010101",
+    "source": "V1 01:24-01:27.9 black brand logo",
+    "kind": "measured"
+   },
+   "v1_grid_shadow": {
+    "hexes": [
+     "#EDEDED",
+     "#E4E4E4"
+    ],
+    "source": "V1 closing grid and shadow",
+    "kind": "measured"
+   },
+   "v2_logo": {
+    "hex": "#000000",
+    "source": "V2 01:13-01:16.7 brand logo",
+    "kind": "measured"
+   },
+   "v2_neutral": {
+    "hexes": [
+     "#242424",
+     "#FAFAFA"
+    ],
+    "source": "V2 closing",
+    "kind": "measured"
+   },
+   "v3_logo": {
+    "hex": "#000000",
+    "source": "V3 01:09-01:14 black brand logo on the darker background",
+    "kind": "measured"
+   },
+   "v3_neutral": {
+    "hexes": [
+     "#E6E6E6",
+     "#DCDCDC"
+    ],
+    "source": "V3 closing",
+    "kind": "measured"
+   },
+   "book_paper": {
+    "hexes": [
+     "#EDEDED",
+     "#E5E4E5",
+     "#1D1D1D"
+    ],
+    "source": "V1 01:15-01:23 book / paper",
+    "kind": "measured"
+   }
+  }
+ },
+ "aitechapp_overrides": {
+  "note": "Separate from the reference block (owner, 9 Dec 2026). They win wherever the video is AiTechApp-branded; the reference block only supplies timing and role behaviour.",
+  "studio_stage": {
+   "hex": "#F5F5F7",
+   "source": "approved AiTechApp studio canvas (design-skill / styleguide section 1)",
+   "kind": "approved"
+  },
+  "ink": {
+   "hex": "#111114",
+   "source": "caption and heading ink; at least 7:1 on the stage (17.3:1 on #F5F5F7)",
+   "kind": "approved"
+  },
+  "saffron": {
+   "hex": "#FF7900",
+   "source": "video accent / glow start",
+   "kind": "approved"
+  },
+  "pasupu_gold": {
+   "hex": "#FFC247",
+   "source": "video accent end, calendar gold sweep",
+   "kind": "approved"
+  },
+  "kumkuma": {
+   "hex": "#DF142A",
+   "source": "impact pulses only",
+   "kind": "approved"
+  },
+  "confirm_green": {
+   "hex": "#16A34A",
+   "source": "confirmation shapes and large type only",
+   "kind": "approved"
+  },
+  "silver_sheen": {
+   "hex_range": [
+    "#FFFFFF",
+    "#E3E3E3",
+    "#C2C2C2"
+   ],
+   "kind": "approved",
+   "note": "organic, background-merged specular silver on the PixelLab icon, the phone chassis and the calendar sheets (owner, 9 Dec 2026); tied to the key light, never a detached sticker; reference round-logo material (#FFFFFF / #E3E3E3 / #52524F) is the starting point for the material layer"
+  },
+  "deep_turmeric": {
+   "hex": "#E5A500",
+   "pressed_or_ring_shade": "#D99B00",
+   "telugu": "ముదురు పసుపు",
+   "kind": "approved",
+   "locked_on": "2026-12-09",
+   "use": "ACTIVE HIGHLIGHTS inside PixelLab screen-recording scenes only: tap rings (Show Taps), active-tool focus boxes, key value callouts (40, 25, 130x84, PNG, Ultra). Not a background, not a caption colour, never the whole screen.",
+   "not_in_reference": "deep turmeric is not in the three reference MP4s; it is an AiTechApp branding override and is never presented as a source-derived colour",
+   "contrast": {
+    "on_dark_ui_#111114": 8.72,
+    "on_dark_ui_#1B1B1B": 7.97,
+    "on_dark_ui_#0B0E17": 8.92,
+    "on_white_#FFFFFF": 2.16,
+    "on_stage_#F4F4F4": 1.97,
+    "on_cream_sheet_#FBF3E4": 1.96,
+    "ink_label_on_turmeric": 8.72,
+    "white_label_on_turmeric": 2.16
+   },
+   "rules": [
+    "on a dark surface a plain 3-4 px turmeric ring or box passes (>= 7.9:1)",
+    "on a light surface (cream sheet, white panel, #F4F4F4 stage) turmeric alone is only 1.97-2.21:1: add a 2 px ink (#111114) keyline outside the turmeric stroke, or sit the highlight on a dark scrim; never rely on turmeric alone",
+    "a label ON turmeric is ink #111114 (8.72:1), never white (2.16:1)",
+    "one active highlight at a time; terracotta never replaces it"
+   ]
+  },
+  "terracotta_local": {
+   "hex": "#D77656",
+   "alt": "#DB7455",
+   "kind": "reference-derived, localized",
+   "use": "pointers, motifs, corner accents and callout accents inside PixelLab screen-recording scenes, in their proper localized spots (V1/V3 #D77656, V2 #DB7455); never a recolour of the whole screen, never body text (2.89:1 on #F4F4F4; ink on terracotta 5.94:1 for a label)"
+  },
+  "brand_marks": "AiTechApp emblem (text 'AiTechApp', no trailing s), PixelLab icons (never the Sketchware AI tile in a PixelLab video), calendar sheet gold / silver aesthetic: separate from every reference value",
+  "kumkum_leather_red": {
+   "hex": "#B60B15",
+   "alt": "#C81D25",
+   "telugu": "కుంకుమ ఎరుపు / లెదర్ రెడ్",
+   "kind": "approved",
+   "locked_on": "2026-12-09 (night)",
+   "roles": {
+    "#B60B15": "the stroke / shape red on the light stage and the cream sheet",
+    "#C81D25": "the same role on a dark surface (PixelLab panels, dark cards) and for a larger filled shape that would read black at #B60B15 (the owner gave both hexes; this split is the engine's assumption)",
+    "#A60913": "the 7:1 shade: the ONLY red for text or for a fill that carries a white label (see contrast)"
+   },
+   "use": "selectively, where timing and meaning call for strong emphasis: high-priority heading accents (one word or a rule), crossing-out / rejection marks (X strokes), rule / warning badges (copyright, no-resale, re-upload), auspicious Telugu / calendar highlights. Never a background, never a caption colour, never a global tint.",
+   "not_in_reference": "#B60B15 equals the selection edge decoded in the reference MP4s (a composite pixel), but this role is an AiTechApp branding use, kept apart from the reference palette; #C81D25 and #A60913 are not in the references. The pulse red Kumkuma #DF142A (living-grid crosshair arms, impact pulses) is unchanged and separate.",
+   "text_safe_shade": "#A60913",
+   "contrast": {
+    "#B60B15_on_#F4F4F4": 6.26,
+    "#B60B15_on_#F6F6F6": 6.38,
+    "#B60B15_on_#F5F5F7": 6.33,
+    "#B60B15_on_white": 6.89,
+    "#B60B15_on_cream_sheet_#FBF3E4": 6.25,
+    "#C81D25_on_#F4F4F4": 5.22,
+    "#C81D25_on_white": 5.74,
+    "#C81D25_on_dark_#111114": 3.28,
+    "#C81D25_on_dark_#1B1B1B": 3.0,
+    "#A60913_on_#F4F4F4": 7.15,
+    "#A60913_on_#F6F6F6": 7.28,
+    "#A60913_on_#F5F5F7": 7.22,
+    "#A60913_on_white": 7.87,
+    "white_label_on_#B60B15": 6.89,
+    "white_label_on_#A60913": 7.87,
+    "#B60B15_vs_deep_turmeric_#E5A500": 3.19
+   },
+   "rules": [
+    "the owner's two tokens measure 6.26:1 (#B60B15) and 5.22:1 (#C81D25) on the #F4F4F4 stage, i.e. below 7:1: so red is a SHAPE colour (strokes, X marks, badge fills, rules) and any red TEXT or any badge that carries a white label uses the deepened #A60913 (7.15-7.28:1 on the stage, 7.87:1 white label); keep the label, deepen the surface",
+    "red text only at display size (a heading accent word, 40 px or more at 1080p), never in a caption or body line; captions stay ink #111114 on the stage",
+    "a red shape on the stage gets the same transparent-dark contact shadow as every other object, never a red glow or halo; on a dark panel use #C81D25 with no glow",
+    "red and deep turmeric never share one callout (3.19:1 between them); one accent family per element, one active highlight at a time",
+    "a red share of at most 6 % of any overlay layer or box (gate check accent_share); never flood a frame",
+    "calendar sheets and PixelLab screens carry their own reds: content colours are never re-graded to this token"
+   ]
+  }
+ },
+ "roles": {
+  "background_and_neutral_transitions": {
+   "reference": [
+    "stage.*"
+   ],
+   "override": "studio_stage",
+   "rule": "flat neutral stage; the stage may step to #ECECEC only for a late book / brand sequence; transitions are neutral defocus resets, not colour flashes"
+  },
+  "typography_regular_and_emphasis": {
+   "reference": [
+    "dark.type_131313",
+    "dark.type_1a1a1a",
+    "dark.pill_card_262626",
+    "dark.card_242424"
+   ],
+   "override": "ink",
+   "rule": "sampled dark type and pill colours; softer transient text is allowed while words fade in (antialiasing and fade are not tokens); Telugu phonetic captions stay ink on light, >= 7:1 at every frame"
+  },
+  "dot_grid_and_crosshairs": {
+   "reference": [
+    "grid.intersection_dark",
+    "grid.intersection_light"
+   ],
+   "rule": "subtle; allowed to vanish on text-only and UI scenes; one active crosshair; never forced"
+  },
+  "round_logo_material_and_lighting": {
+   "reference": [
+    "round_logo_material.*"
+   ],
+   "override": "silver_sheen",
+   "rule": "white / grey material + dark curved edge + soft cast shadow, original coloured marks kept, separate material / lighting / mask layers"
+  },
+  "mascot_and_radial_graphics": {
+   "reference": [
+    "motif.terracotta_v1_v3",
+    "motif.terracotta_v2"
+   ],
+   "override": "Chitti keeps his own artwork colours",
+   "rule": "terracotta only in corner motifs and the radial chapter; Chitti is the owner's artwork and is not recoloured"
+  },
+  "phone_bezel_and_screen_mask": {
+   "reference": [
+    "phone.bezel",
+    "phone.screen_mask"
+   ],
+   "override": "zero notch / cutout / chin; titanium + silver edge shine",
+   "rule": "bezel #2B2A2D reading, screen mask matches the stage; never a notch"
+  },
+  "paper_tone_cards": {
+   "reference": [
+    "paper.card_a",
+    "paper.card_b",
+    "paper.gallery"
+   ],
+   "rule": "paper tone only inside the clipped card, independent of the outer stage"
+  },
+  "internal_scrolling_content": {
+   "reference": [],
+   "rule": "real UI / artwork colours stay as they are (local content colours); nothing in the scroll is re-graded to the palette"
+  },
+  "shadows_contact_directional_ambient": {
+   "reference": [
+    "shadow_ramp_v3_card.*"
+   ],
+   "rule": "transparent dark layers over the canvas, fitted to reproduce the composite ramp #878787 -> #A4A4A4 -> #C2C2C2 -> #E5E5E5; drawn outside the clip"
+  },
+  "ui_selection_highlights": {
+   "reference": [
+    "motif.selection_edge_red",
+    "motif.scan_highlight"
+   ],
+   "override": "deep_turmeric inside PixelLab scenes",
+   "rule": "source scenes use a red selection edge #B60B15 and a #FFDAC5 scan highlight; PixelLab scenes use deep turmeric (with the light-surface keyline rule); terracotta stays localized"
+  },
+  "logo_entry_exit_masking": {
+   "reference": [
+    "round_logo_material.*"
+   ],
+   "rule": "logo enters and exits through its own mask layer; the stage behind it is never recoloured"
+  },
+  "defocus_transitions": {
+   "reference": [
+    "defocus_transition"
+   ],
+   "rule": "#DDDDDD / #C2C2C2 / #E4E4E4 / #D3D3D3 neutral greys; a brief reset, not a tint"
+  },
+  "closing_background_and_brand_reveals": {
+   "reference": [
+    "closing.*"
+   ],
+   "override": "AiTechApp emblem + Jai Hind sting",
+   "rule": "neutral closing stage with a black brand mark in the reference; ours reveals the AiTechApp emblem (no trailing s) and ends with the sting"
+  }
+ },
+ "quality_gate": {
+  "script": "video/scripts/color-gate.py",
+  "rule": "before ANY final render is approved, sample exported frames against the intended scene palette and inspect background, typography contrast, card surfaces, shadow falloff, logo integration and colour behaviour; the gate prints measured numbers, never a claim of an exact original grade, LUT, light or layer alpha",
+  "checks": [
+   "stage",
+   "swatch",
+   "contrast (>= 7:1 for text)",
+   "ramp",
+   "orange_share",
+   "accent_share",
+   "keyline",
+   "palette"
+  ]
+ },
+ "context_roles": {
+  "locked_on": "2026-12-09 (night)",
+  "owner_directive": "ADD CONTEXT-AWARE TERRACOTTA ORANGE, DEEP TURMERIC YELLOW (ముదురు పసుపు) & KUMKUM / LEATHER RED (కుంకుమ ఎరుపు) HIGHLIGHTS TO PIXELLAB & MOTION SCENES, 9 Dec 2026 night",
+  "principle": "never flood an entire frame: one family per role and per element, chosen by timing and meaning, matched in tone and intensity to the scene's light and the neutral stage (#F4F4F4 / #F6F6F6 reference, #F5F5F7 studio override)",
+  "roles": {
+   "kumkum_leather_red": "emphasis: heading accent, X / rejection strokes, rule and warning badges, auspicious calendar highlights",
+   "deep_turmeric": "ACTIVE UI in PixelLab recordings: tap rings, active-tool focus frames, key value badges (40, 25, 130x84, PNG, Ultra)",
+   "terracotta_local": "reference-aligned localized spots: motifs, pointers, callout accents"
+  },
+  "harmony": [
+   "tone and intensity follow the surface: full strength only on small shapes and strokes; on the stage a highlight sits in the same soft light and the same transparent-dark contact shadow as the objects around it, so it reads colour-graded and not pasted on",
+   "text is ink #111114 or white on a dark / deepened surface and stays at 7:1 or more on every frame; no accent colour is a text colour except the 7:1 red shade at display size",
+   "the gate checks run on frames: stage, contrast >= 7, keyline (turmeric on light), accent_share (red, turmeric) and palette"
+  ]
+ }
+}

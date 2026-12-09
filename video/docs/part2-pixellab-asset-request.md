@@ -4,6 +4,11 @@ Why this exists: the owner's rule "never improvise, fake or paste a placeholder 
 app waits for a real picture of it. Nothing below is built until the file arrives; until then the scene uses only the real screenshots already
 in the repository and is marked as such. Nothing here is rendered yet (Rule N).
 
+> **STATUS, 9 Dec 2026 (evening): the owner's two Drive recordings arrived, so the two-take plan in section C is superseded.**
+> Catalogue: `p2-recording-segments.md` (and `config/p2-recording-segments.json`). They cover opening a `.plp`, the August sheet, the layers
+> panel, typing Telugu, and the font selector. Christian / Muslim edits are animated in Remotion from the real `.plp` layers (no recording needed),
+> and Save as image / PNG / Ultra comes from the Part 1 stills in section A. **Only two small steps are still missing: section F.**
+
 ## A. What we already have (real, do not re-record)
 
 `video/public/assets/tutorial/ui/` (the owner's Part 1 screenshots of PixelLab and ZArchiver):
@@ -28,7 +33,7 @@ Brand pictures already present: PixelLab original blue icon and green icon (`pub
 - Slow and deliberate: one action, hold the result for 1 second, then the next. No pinch-zoom, no scrolling back and forth. Keep 2 seconds of stillness at the start and end of each clip.
 - File name: `P2_<take>_<what>.mp4` as in the table. Send it in this chat (or tell me the Drive file name). I will not crop away the status bar: the screen is shown whole inside the phone.
 
-## C. Two takes cover everything (about 2 minutes in all)
+## C. (SUPERSEDED 9 Dec 2026 by his two recordings and section F) Two takes cover everything (about 2 minutes in all)
 
 ### Take 1, `P2_T1_base-edit.mp4` (beat 6, `p2-edit-base`; 70-80 s)
 Do these in order; the right column is the spoken Tanglish phrase it matches (from `part2-tanglish-captions.md`).
@@ -63,3 +68,23 @@ Beat 1 hook (uses screenshot 02), beat 3 and 4 (the sheets are rendered from the
 1. The sample shop name and the logo to show in Take 1 (a neutral sample, or the AiTechApp emblem): I will not invent either.
 2. Whether the festival-row edits in Take 2 use the exact sample text you want on screen (Christmas / Advent Sundays / John 3:16; Milad un Nabi / Jummah): tell me if your wording differs.
 3. If PixelLab's screen differs from screenshot 02 after an update (new layout), record Take 1 anyway: the new recording replaces screenshot 02 in the hook phone.
+
+## F. What is still missing after the two recordings: ONE short clip (about 40 s)
+
+Checked first, as the owner asked: Part 1's six UI stills, and the auto-captions of `lCM8dSZgyhk` and `Y3NJx1-KIaY` (text check only). None shows the
+size field, Center align, or the logo-layer unhide. These steps belong to the Part 2 calendar sheets, so only a new clip can show them.
+
+Name: `P2_T3_size-align-logo.mp4` (portrait, silent, **Show taps ON**, Do Not Disturb ON so no notification or call slides in).
+Use sample text only ("Sri Sai Stores", a dummy number and address). No ZIP password, no personal data, and do not open Emboss or 3D text.
+
+| # | On the phone | Hold for 1 second on | Matches the spoken phrase |
+|---|---|---|---|
+| 1 | Open the July `.plp` (the same way as in your recordings). Tap the layers icon, tap the **header (shop name) text layer** so its bottom tool row shows | the tool row with the Size tool | `header name layer select chesi ...` |
+| 2 | Tap **Size**, set the number to **40**, close the panel | the number **40** in the size field, then the strip | `... 40 font size lo mee peru type cheyandi` |
+| 3 | Tap the **sub-header (phone / address) layer**. Tap **Size**, set **25**. Then tap **Align** and choose **Center** | the number **25**, then the centred lines | `sub-header lo phone number mariyu address ni 25 size lo center align cheyandi` |
+| 4 | In the layers panel scroll to the **hidden logo layer** (its eye icon is crossed out). Tap the **eye** to unhide it. Tap the layer, pick your background-less logo image, then set the size to **width 130, height 84** | the eye changing, then **130** and **84** in the two fields, then the logo in the strip | `logo layer thumbnail meeda tap chesi unhide chesi ... 130x84 size lo vesukondi` |
+
+One slow action at a time, no pinch-zoom or scrolling back and forth, 2 seconds of stillness at the start and the end. If the layer list has several
+logo rows, take the one named like the shop-strip logo (the sheet's placeholder says "YOUR COMPANY / SHOP NAME HERE"). Until this clip arrives
+those four steps are shown only by the real layer panel stills and the tool row that flashes in recording A (A10); nothing is drawn as an app screen.
+Rule N: this request is the only thing waiting on the owner for the picture; nothing is rendered in the meantime.

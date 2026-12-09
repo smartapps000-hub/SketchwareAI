@@ -40,3 +40,9 @@ Spoken text: `video/docs/part2-script-final.md`; voice: `video/docs/part2-tts-ch
 - The real Part 2 `.plp` files hold shop name `text14` = size **40**, second line / phone `text15` = **25**, festival rows = **25**; the callouts `60` / `38` / `28` are the owner's larger choices, not the file values (fit in the strip untested).
 - The logo frame `shape22` is **130 x 84 px**, not 1:1. There is no layer named "custom festivals"; the festival list is the unlocked date + name text layers.
 - A download or a next video offered "for likes" (100 / 50 likes) must be honoured, and can read as engagement bait; no unlocked ZIP exists yet.
+
+## Pointers added 9 Dec 2026 (owner)
+- **[KEY: VOICE]**: every voiceover loads the locked Original Voice Tuning Profile (`gemini-2.5-flash-preview-tts` + `Charon` + dry): `.claude/skills/aitechapp-universal.md` section 8 and `video/config/voice-profile.json` `KEY_VOICE`. Keys come from `GEMINI_API_KEYS` in `~/.config/aitechapp/secrets.env` with automatic failover.
+- **Silver sheen** (decision of 9 Dec 2026): besides the gold / silver sweep on calendar sheets, a subtle, organic, background-merged silver specular sheen on the PixelLab logo and on the 3D phone's transitions (zero-notch screen, sleek curved edge shine, no heavy boxy bezel); never a detached sticker.
+- **Colour**: source-derived reference palette + AiTechApp overrides + deep turmeric for PixelLab highlights: `video/docs/styleguide.md` section 17; run `video/scripts/color-gate.py` before approving any final render.
+- **Renders**: 1080p60 for draft previews, native 4K (Rule C) for the final YouTube master.

@@ -1,0 +1,377 @@
+{
+ "version": 1,
+ "made_on": "2026-12-09",
+ "owner_files_from": "the owner's Google Drive (his own recordings, downloaded on 9 Dec 2026)",
+ "files": {
+  "A": {
+   "file": "screen-20261209-221241.mp4",
+   "bytes": 59224037,
+   "sha256_16": "b0df6971bf6ed3ea",
+   "duration_s": 391.4,
+   "size": "576x1280",
+   "video": "h264, variable frame rate (about 28.5 fps average, 11,147 frames), no audio track"
+  },
+  "B": {
+   "file": "screen-20261209-222020.mp4",
+   "bytes": 55097873,
+   "sha256_16": "fcd0db1a32470c0c",
+   "duration_s": 405.4,
+   "size": "576x1280",
+   "video": "h264, variable frame rate (about 27.5 fps average, 11,157 frames), no audio track"
+  }
+ },
+ "frame": {
+  "native": "576x1280 portrait",
+  "content_rect": {
+   "x": 0,
+   "y": 72,
+   "w": 576,
+   "h": 1076,
+   "note": "measured on frames: a black band above the toolbar (about 72 px) and Android's 3-button navigation bar below the tool row (about 1148 px); crop or letterbox to this rectangle, never stretch"
+  },
+  "show_taps": "native Show Taps circles are visible but faint (translucent grey rings); the deep-turmeric ring overlay (styleguide section 17) is drawn on top at the tap time, with an ink keyline on light surfaces",
+  "variable_frame_rate": "about 28 fps average: do not slow a segment down (it would stutter); speed ramps only go faster",
+  "scale": "at a 1080p master a phone screen about 950-1000 px tall is at or below the source height (1280); at the 4K master it is about 1.5x, so Lanczos + a light unsharp, and the soft look of a 576 px-wide capture is a physical limit"
+ },
+ "hard_scene_changes_s": {
+  "A": [
+   8.3,
+   10.6,
+   18.3,
+   24.2,
+   294.1,
+   299.1,
+   389.8
+  ],
+  "B": [
+   69.6,
+   337.2,
+   352.2,
+   370.9,
+   400.7
+  ]
+ },
+ "segments": [
+  {
+   "id": "A01",
+   "source": "A",
+   "start_s": 2.0,
+   "end_s": 8.0,
+   "status": "usable",
+   "what": "PixelLab start screen, menu open with 'open .plp file'",
+   "speed": "1x",
+   "note": "first 2 s skipped (first frame shows the device's rounded corners)"
+  },
+  {
+   "id": "A02",
+   "source": "A",
+   "start_s": 8.5,
+   "end_s": 18.0,
+   "status": "usable",
+   "what": "file picker listing AiTechApp_2027_*.plp in /Download",
+   "speed": "1x-1.5x",
+   "note": "hard UI change at 8.3 s and 10.6 s"
+  },
+  {
+   "id": "A03",
+   "source": "A",
+   "start_s": 18.5,
+   "end_s": 23.8,
+   "status": "usable",
+   "what": "dialog 'opening project AiTechApp_2027_August_A...: OPEN ONLY / OPEN AND ADD'",
+   "speed": "1x",
+   "note": "hard UI change at 18.3 s"
+  },
+  {
+   "id": "A04",
+   "source": "A",
+   "start_s": 24.2,
+   "end_s": 30.0,
+   "status": "set-aside",
+   "what": "the file picker is shown again, scrolling a list with personal folder names (RAKHI-Festive-Color, Telugu Voice Studio, Telegram, my video ...)",
+   "speed": "1x",
+   "note": "repeat / hesitation between the dialog and the sheet opening; private-ish folder names. In the edit cut from A03 straight to A05 (hard cut or a 6-frame crossfade)"
+  },
+  {
+   "id": "A05",
+   "source": "A",
+   "start_s": 30.5,
+   "end_s": 55.0,
+   "status": "usable",
+   "what": "August sheet opens, zoom 100% -> 301% -> 500% to the 'YOUR COMPANY / SHOP NAME HERE' strip",
+   "speed": "1x",
+   "note": "the strip text is still the placeholder"
+  },
+  {
+   "id": "A06",
+   "source": "A",
+   "start_s": 55.0,
+   "end_s": 110.0,
+   "status": "usable",
+   "what": "layers panel scrolling through the shop-strip layers: OFFICIAL CHANNEL, AiTechApp, LOGO BADGE 9.76 x 1.35 cm, a YouTube icon layer",
+   "speed": "3x-4x",
+   "note": "logo layers are visible by name and thumbnail only; their size fields are not shown"
+  },
+  {
+   "id": "A07",
+   "source": "A",
+   "start_s": 110.0,
+   "end_s": 140.0,
+   "status": "usable",
+   "what": "100% view, layers panel scroll through locked grid-row layers (SAT, FRI, coloured squares)",
+   "speed": "3x"
+  },
+  {
+   "id": "A08",
+   "source": "A",
+   "start_s": 140.0,
+   "end_s": 235.0,
+   "status": "usable",
+   "what": "layers panel scroll through festival and date rows at 210% zoom (long and slow)",
+   "speed": "5x-6x"
+  },
+  {
+   "id": "A09",
+   "source": "A",
+   "start_s": 235.0,
+   "end_s": 285.0,
+   "status": "usable",
+   "what": "zoom to 354-500% into the festival cells (Telugu festival rows), layers scrolling",
+   "speed": "3x"
+  },
+  {
+   "id": "A10",
+   "source": "A",
+   "start_s": 285.0,
+   "end_s": 299.0,
+   "status": "usable",
+   "what": "text edit dialog with the Telugu keyboard: the row text 'స్వాతంత్ర్య దినోత్సవం' is typed",
+   "speed": "1x",
+   "note": "hard UI change at 294.1 s and 299.1 s; bottom toolbar then shows relative position / size / padding / colour (5:05)"
+  },
+  {
+   "id": "A11",
+   "source": "A",
+   "start_s": 300.0,
+   "end_s": 355.0,
+   "status": "usable",
+   "what": "font selector: FONTS / MY FONTS / RECENT, 85+Anu-fonts, Anu_DINBIT_FONTS, Anu_6_Avs_Fonts_Telugu, Telugu-Fonts-150+, AnekTelugu",
+   "speed": "1x-1.5x",
+   "note": "contains a font-folder label 'Mod_AiTechApps_YouTube Channel' (his own folder name)"
+  },
+  {
+   "id": "A12",
+   "source": "A",
+   "start_s": 355.0,
+   "end_s": 389.0,
+   "status": "usable",
+   "what": "font applied, zoom 305% on the August festival column, then zoom out to the full sheet",
+   "speed": "2x",
+   "note": "hard UI change at 389.8 s (zoom out)"
+  },
+  {
+   "id": "B01",
+   "source": "B",
+   "start_s": 2.0,
+   "end_s": 35.0,
+   "status": "usable",
+   "what": "zoom 222% -> 433% into the August festival column, the layers panel opens (artwork rows '4K: 2784x880 px', '1392x440 px', 'ARTWORK / REPLAC...')",
+   "speed": "1x",
+   "note": "a native Show-Taps circle is visible near the zoom control at about 12 s"
+  },
+  {
+   "id": "B02",
+   "source": "B",
+   "start_s": 35.0,
+   "end_s": 60.0,
+   "status": "usable",
+   "what": "layers panel scroll: coloured-square rows, WED / TUE / SUN grid rows, artwork thumbnails",
+   "speed": "3x"
+  },
+  {
+   "id": "B03",
+   "source": "B",
+   "start_s": 60.0,
+   "end_s": 69.0,
+   "status": "usable",
+   "what": "text edit dialog with the Telugu keyboard: 'స్వాతంత్ర్య దినోత్సవం' typed",
+   "speed": "1x"
+  },
+  {
+   "id": "B04",
+   "source": "B",
+   "start_s": 69.6,
+   "end_s": 95.0,
+   "status": "usable",
+   "what": "font selector: Anu fonts, Anu_6_Avs_Fonts_Telugu, Telugu-Fonts-150+, AnekTelugu list",
+   "speed": "1x-1.5x",
+   "note": "hard UI change at 69.6 s"
+  },
+  {
+   "id": "B05",
+   "source": "B",
+   "start_s": 95.0,
+   "end_s": 135.0,
+   "status": "usable",
+   "what": "text tools: rotate, mask, font, style, curve; edit / delete / copy / to front; text / quotes toolbar",
+   "speed": "1x"
+  },
+  {
+   "id": "B06",
+   "source": "B",
+   "start_s": 135.0,
+   "end_s": 170.0,
+   "status": "set-aside",
+   "what": "text-effects toolbar: background, align, spacing, line shadow, Emboss, perspective, 3D rotate, 3D text, light-angle slider",
+   "speed": "1x",
+   "note": "the phone later reported 'Pixellab Emboss crashed' (notification at 6:40): never present Emboss / 3D text as a working feature; the app crash itself is not on screen"
+  },
+  {
+   "id": "B07",
+   "source": "B",
+   "start_s": 170.0,
+   "end_s": 185.0,
+   "status": "usable",
+   "what": "layers panel at 100% with the artwork rows",
+   "speed": "2x"
+  },
+  {
+   "id": "B08",
+   "source": "B",
+   "start_s": 185.0,
+   "end_s": 210.0,
+   "status": "set-aside",
+   "what": "effects row (inner shadow, Emboss, stroke, shadow) on the sheet",
+   "speed": "1x",
+   "note": "same Emboss caveat as B06"
+  },
+  {
+   "id": "B09",
+   "source": "B",
+   "start_s": 210.0,
+   "end_s": 320.0,
+   "status": "usable",
+   "what": "500% zoom into the 29 / 30 / 31 festival cells under the kalasam header, layers panel scrolling (long and slow)",
+   "speed": "4x-5x"
+  },
+  {
+   "id": "B10",
+   "source": "B",
+   "start_s": 320.0,
+   "end_s": 370.0,
+   "status": "usable",
+   "what": "typing Telugu values into festival-row cells with the keyboard ('ద్వాదశి ఉ. 9:36', 'పునర్వసు ఉ. 6:18', 'రాహు: సా. 4:40 - సా. 6:14')",
+   "speed": "1x",
+   "note": "hard UI change at 337.2 s (dialog opens), 352.2 s (closes), 370.9 s (keyboard)"
+  },
+  {
+   "id": "B11",
+   "source": "B",
+   "start_s": 370.0,
+   "end_s": 399.5,
+   "status": "usable",
+   "what": "result view at 305-500%, the edited cells in place",
+   "speed": "2x"
+  },
+  {
+   "id": "B12",
+   "source": "B",
+   "start_s": 400.7,
+   "end_s": 405.4,
+   "status": "set-aside",
+   "what": "notification shade: an incoming phone call with a contact's name and photo, the screen-recorder bar, a PixelLab notice and 'Pixellab Emboss crashed java.lang.UnsupportedOper...'",
+   "speed": "1x",
+   "note": "PRIVATE (a contact's name and photo) and an app-crash notice: never used anywhere, never shown; hard UI change at 400.7 s"
+  }
+ ],
+ "coverage": [
+  {
+   "step": "open a .plp file (menu, picker, 'open only / open and add')",
+   "status": "covered",
+   "segments": [
+    "A01",
+    "A02",
+    "A03"
+   ]
+  },
+  {
+   "step": "the August sheet loads, zoom to the shop-name strip",
+   "status": "covered",
+   "segments": [
+    "A05",
+    "B01"
+   ]
+  },
+  {
+   "step": "layers panel: locked grid layers and unlocked festival rows",
+   "status": "covered",
+   "segments": [
+    "A06",
+    "A07",
+    "A08",
+    "B02",
+    "B07",
+    "B09"
+   ],
+   "note": "the lock icons are visible on the rows; no tap on a lock is shown"
+  },
+  {
+   "step": "Position / Relative position tools",
+   "status": "partly",
+   "segments": [
+    "A10"
+   ],
+   "note": "the tool row (relative position, size, padding, colour) is visible only briefly at 5:05 of recording A"
+  },
+  {
+   "step": "type text into a layer with the Telugu keyboard",
+   "status": "covered",
+   "segments": [
+    "A10",
+    "B03",
+    "B10"
+   ]
+  },
+  {
+   "step": "font selector with Anu fonts and Telugu fonts",
+   "status": "covered",
+   "segments": [
+    "A11",
+    "B04"
+   ]
+  },
+  {
+   "step": "size field 40 (shop name) and 25 (sub-header), Center align",
+   "status": "MISSING",
+   "note": "no size field or align button is shown in either recording; text edits are festival rows only"
+  },
+  {
+   "step": "logo layer: unhide, pick the logo, size 130 x 84",
+   "status": "MISSING",
+   "note": "the logo rows are visible in the layers list (A06) but no unhide / size panel appears"
+  },
+  {
+   "step": "Save as image, Format PNG, Dimensions Ultra",
+   "status": "covered by Part 1 stills",
+   "assets": [
+    "video/public/assets/tutorial/ui/03_pixellab_save_as_image_menu.png",
+    "05_pixellab_dimensions_ultra_dropdown.png",
+    "06_pixellab_export_png_ultra_ready.png",
+    "06b_pixellab_export_png_ultra_checked.png"
+   ],
+   "note": "real screenshots from Part 1, not footage"
+  },
+  {
+   "step": "Christian (December) and Muslim (August) text edits",
+   "status": "to be animated in Remotion from the .plp layers",
+   "note": "the August sheet already holds 'స్వాతంత్ర్య దినోత్సవం' and 'మిలాద్ ఉన్ నబీ*' rows; the edits are drawn from the real layers, never an invented app screen"
+  }
+ ],
+ "usable_seconds": 715.2,
+ "all_segment_seconds": 785.7,
+ "caveats": [
+  "segment boundaries are +-1-2 s except the hard scene changes above: refine to the frame when a scene is built",
+  "the old 'AI Tech Apps YOUTUBE' lettering appears inside the PixelLab toolbar chip at some times (his own project cover); it is his real UI and is not edited, but the written brand in captions stays AiTechApp",
+  "nothing in a recording is ever stretched, recoloured or re-typed: edits shown beyond what he recorded are drawn from the real .plp layers"
+ ]
+}

@@ -1,9 +1,56 @@
 {
- "version": 1,
+ "version": 3,
  "voice": {
   "engine": "Google AI Studio / Gemini TTS",
   "voice_name": "Charon",
   "default_model": "gemini-2.5-flash-preview-tts"
+ },
+ "KEY_VOICE": {
+  "tag": "[KEY: VOICE]",
+  "title": "Original Voice Tuning Profile (version 3: native Telugu script, large takes, no DSP)",
+  "locked_on": "2026-12-09",
+  "locked_by": "owner's directive 'TEST & SAVE ALL 6 GEMINI API KEYS FOR AUTO-FAILOVER + LOCK CUSTOM VOICE TUNING PERMANENTLY IN UNIVERSAL SKILL ([KEY: VOICE])', 9 Dec 2026",
+  "reference_tag": "gemini-2.5-flash-preview-tts + Charon + dry",
+  "engine": {
+   "model": "gemini-2.5-flash-preview-tts",
+   "voice": "Charon",
+   "transport": "streamGenerateContent (SSE), one request per chunk, 24 kHz mono 16-bit, key only in the x-goog-api-key header",
+   "keys": "GEMINI_API_KEYS (comma list) from ~/.config/aitechapp/secrets.env (mode 600, outside Git; every session loads it from there, never from chat or the repository); automatic failover in video/scripts/p2-charon-tts.py (KeyPool): a per-day 429 marks the key spent until the next midnight Pacific (~/.config/aitechapp/key-state.json, fingerprints only) and the next key takes over, a per-minute 429 cools the key down, an invalid key is dropped for the session",
+   "free_tier_measured": "about 10 TTS requests per key per day (9 Dec 2026: keys #1 and #2 each stopped at about 10), so six keys give about 60 requests a day; the quota resets at midnight Pacific (08:00 UTC in winter)"
+  },
+  "dry_only": "no stereo widening, no chorus, no reverb, no stage / trailer effect, no room tone, nothing added under the voice; every beat is dual-mono (owner, 9 Dec 2026)",
+  "chunking": "SUPERSEDED by v3 (owner, 9 Dec 2026 night): 2-4 sentences per request (p2-charon-mix.py sentence_parts, at most about 62 words), up to 3 takes per part, the kept take is the one closest to ref_hz (110 Hz) with 95-175 words per minute",
+  "style_prompts": "style_prompt (narration) and style_prompt_hook (hook, the upbeat Telugu tech-creator wording) in this file are the locked prompts. The owner's own AI Studio 'Prompt / Promote' text was never available to the session: if it differs, his text replaces these two, word for word",
+  "pitch": "SUPERSEDED by v3 (owner, 9 Dec 2026 night): Charon's own chest register is kept (takes are picked near 110 Hz; the owner describes his warm chest resonance as about 112-115 Hz). build() then moves every beat toward ONE common median: the beats' geometric mean lifted by processing.pitch_lift_semitones (+1.0), never above the owner's measured pooled median (143.3 Hz over his five videos; his 3.5 s face clip measured 180 Hz, excited) and never more than processing.max_pitch_shift_semitones (1.5) per beat, Praat PSOLA with formants preserved",
+  "human_touch": {
+   "status": "RETIRED by v3 (owner, 9 Dec 2026 night: 'no heavy synthetic DSP filters'); implemented in p2-charon-mix.py humanize() and kept only as history",
+   "inhale": "synthesized close-mic inhale before a long phrase (segment >= 1.8 s, >= 6.5 s since the last one, 85 % chance), level -30 dB +-1.5 under the voiced speech RMS",
+   "lip_parting": "very soft synthesized lip-parting / mouth-moisture sound at sentence transitions, level -30 dB +-2 (inside the owner's -28 to -32 dB window)",
+   "pauses": "gaps between sentences 220-320 ms (his 150-350 ms window, narrowed)",
+   "micro_hesitation": "+60 ms inside a phrase, now and then (30 % chance on 0.10-0.18 s gaps, never in the hook)",
+   "colloquial_inflection": "comes from the script text (docs/part2-tts-charon.md carries forms such as ఉంటది, చేసుకోవచ్చు, చూద్దాం) and from the style prompt's gentle falling end; nothing is edited in post",
+   "all_deterministic_per_beat_and_fan_free": true
+  },
+  "noise": "zero fan noise: never inject raw room tone from the old mobile videos (the earlier room-tone bed was rejected), the realism sounds above are synthesized; the real face intro / outro are used as their cleaned copies (assets/brand/face-intro-welcome-clean.mp4, assets/channel-brand/audio/cuts/outro_line_clean.wav), gentle spectral denoise only and only where clarity is preserved",
+  "loudness": "SUPERSEDED by v3 (owner, 9 Dec 2026 night): gain-only leveling to -16 LUFS integrated per beat, no compression (processing.target_lufs); final mixes are -14 LUFS / -1 dBTP with the SFX at least 9-10 dB under the voice | v3: one gain to -14 LUFS (+ transparent peak limiter above -1.5 dBFS only), mono",
+  "limits": "no listening test is possible in the session: every number is a measurement and the realism items are synthesized or requested, not recorded; the owner's ear decides",
+  "reuse": "load this block for every @aitechapp voiceover: python3 video/scripts/p2-charon-tts.py keys (key health), p2-charon-mix.py genparts / build / assemble (needs the audio venv); never paste a key into chat, a command line, a file in the repository or a commit",
+  "v3": {
+   "tag": "[KEY: VOICE] v3",
+   "locked_on": "2026-12-09 (night)",
+   "locked_by": "owner's directive 'STOP OVER-COMPLICATING TTS - USE PURE TELUGU SCRIPT (+ ENGLISH TERMS) IN 1 OR 2 LARGE TAKES WITH CLEAN AI STUDIO PROMOTE STYLE + CHARON (NO 10-CHUNK SPLITTING, NO HEAVY DSP FILTERS)', 9 Dec 2026 night",
+   "why": "his own Google AI Studio take sounded natural because it was native Telugu Unicode with the English words as English, in one or two continuous blocks, Charon, a short Promote-style prompt and no post filters; the 10-chunk, respelled-Telugu, DSP-processed pipeline sounded stiff next to it",
+   "rule": "native Telugu script (+ English terms in English letters) in 1-2 large takes + gemini-2.5-flash-preview-tts + Charon + a clean AI Studio Promote-style prompt + zero heavy DSP filters",
+   "tts_input": "native Telugu script with English technical terms kept in English letters (PLP, PixelLab, PNG, Ultra, 4K, AiTechApp, Universal Calendar); NEVER Roman Telugu / Tanglish and never Telugu-letter respelling of English words in the TTS input (Tanglish is the on-screen caption text only)",
+   "takes": "ONE request per take: Part A (beats 1, 3, 4, 5, 6) and Part B (beats 7, 8, 9, 10); beats 2 (face clip) and 11 (outro) are his own recordings; no 10-way split; the '...' marks of his script stay in the text as pause markers; text = video/docs/part2-tts-native.md (his wording, word for word)",
+   "style_prompt": "Say this in Telugu, in a warm, confident, friendly YouTube creator promote style: natural conversational pace, real breaths between sentences, gentle emphasis on the key words, upbeat but never shouting. Keep the English words (PLP, PixelLab, PNG, Ultra, 4K, AiTechApp) clear, in an Indian-English accent. Say every word exactly as written.",
+   "style_prompt_note": "his own AI Studio 'Promote' preset text was never available to the session; if it differs, his text replaces this one word for word",
+   "post": "mono; loudness normalisation to -14 LUFS = ONE gain, plus (only where a peak would pass -1.5 dBFS) a transparent look-ahead peak limiter, never a compressor, EQ or filter (take A needed it: 2 dB deepest at a few peaks; take B none); an optional subtle gain / pitch trim of at most +-1 % only if a take needs it; NO pitch shifting beyond that, NO humanize / inhale / lip sounds, NO low-mid cut, NO silence chopping, NO tempo change, NO stereo widening, NO reverb or stage layer",
+   "engine": "the 6-key failover pool of video/scripts/p2-charon-tts.py is kept (keys only in ~/.config/aitechapp/secrets.env, never printed, never on a command line); free tier about 10 requests per key per day, so two takes need two requests",
+   "captions": "display subtitles = the owner's locked Roman Telugu / Tanglish lines in video/docs/part2-tanglish-captions.md, timed to the generated audio's word times; beat 1 reads: Meeku freega calendar designing PLP file kavala? Ayithe ee video ni purthiga chudandi! Mee peru, mee branding logo tho 2027 Premium Universal Calendar ni mee mobile lone ela create chesukovalo ee simple shortcut steps lo chuddam.",
+   "tool": "python3 video/scripts/p2-charon-takes.py gen | post | assemble --out <dir> (audio venv)",
+   "limits": "the session cannot listen: durations, words per minute, loudness and pauses are measurements, the owner's ear decides; a very long take can drift or drop words, so a take is checked against the text before it is sent"
+  }
  },
  "style_prompt": "Speak in natural, colloquial Telugu like a calm, friendly man recording a phone-tutorial voiceover for his own viewers. Relaxed, grounded chest voice, a little lower and warmer than an announcer. Keep the pitch steady and conversational with only small natural movement, never sing-song and never an excited announcer. Unhurried pace, about 105 words per minute. A short breath at commas and a slightly longer pause between sentences, a gentle falling tone at the end of statements. Keep exactly the same voice, pitch and speed from start to end. Say every word exactly as written.",
  "measured": {
@@ -374,9 +421,9 @@
   "7_style_prompt": "style_prompt / style_prompt_hook (Gemini TTS natural-language prefix); the Part 1 'Prompt / Promote' text from AI Studio was not available to the session",
   "8_consonant_crispness": "sibilance band measured; no processing",
   "9_dynamics": "gain-only leveling per beat (no compression); loudness range measured in measured.*.loudness",
-  "10_room_tone": "his quietest 0.5 s of the face-cam window looped under the track at processing.room_tone_db",
+  "10_room_tone": "RETIRED (owner, 9 Dec 2026): no room tone under the track; the earlier looped room-tone bed was rejected. See KEY_VOICE.noise",
   "11_phonetic_respelling": "video/docs/part2-tts-charon.md (map in video/docs/hook-library.md section 6)",
-  "12_free_stage_effect": "processing.stage_effect_on_free, both ఫ్రీ in p2-hook only",
+  "12_free_stage_effect": "RETIRED (owner, 9 Dec 2026): no stage effect on ఫ్రీ; the voice stays dry. See KEY_VOICE.dry_only",
   "13_hook_tempo": "processing.hook_tempo (rubberband phase-vocoder tempo, pitch preserved)",
   "14_loudness": "processing.target_lufs for the face clip, every beat and the outro recording",
   "15_reuse": "this file; rerun video/scripts/voice-profile-build.py and p2-charon-mix.py for a new video"
