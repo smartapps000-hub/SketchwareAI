@@ -56,7 +56,7 @@
 
 Full text: `.claude/skills/aitechapp-video-style/SKILL.md` (load it for any video plan, storyboard, preview or render). In short: **Mute-Test** (every beat understandable with the sound off: kinetic Telugu
 phonetic subtitles, word-synced B-rolls, cursor taps, UI click SFX); visuals above Part 1 (**3D emboss + metallic gold / silver diagonal light-sweep** on the sheets and headings); the **riffle card-shuffle layer cascade** with
-paper SFX (never omitted) and the Alight Motion paper-pull / pointer-arrow reference (the two promo videos are still to be identified); authentic **shop / Hindu temple / Christian (Dec 25, Advent, John 3:16) / Islamic (Milad-un-Nabi, Hijri,
+paper SFX (never omitted) and the Alight Motion paper-pull / pointer-arrow reference (the owner has to name the two promo videos: the two shorts that looked like them, `8yVcl_CYK5o` and `RL8N81M3qRg`, are static posters); authentic **shop / Hindu temple / Christian (Dec 25, Advent, John 3:16) / Islamic (Milad-un-Nabi, Hijri,
 Jummah)** themes on the same sheet; `ANU FONTS` / `TELUGU FONTS` chips; and the signature story arc. Voice: Google AI Studio `Charon`, profile in `video/config/voice-profile.json`, built by
 `video/scripts/p2-charon-tts.py` + `p2-charon-mix.py` (measured by `voice-profile-build.py`); the Gemini key lives only in `~/.config/aitechapp/secrets.env` (outside Git; the container is ephemeral, so a new session needs it again).
 Rule N applies to all of it: no full render without his yes.
