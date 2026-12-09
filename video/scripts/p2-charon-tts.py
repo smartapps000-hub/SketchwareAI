@@ -43,7 +43,7 @@ def style_from(path=None):
         return ""
 
 
-def synth(text, model=DEFAULT_MODEL, voice=VOICE, style="", key=None, tries=4):
+def synth(text, model=DEFAULT_MODEL, voice=VOICE, style="", key=None, tries=7):
     """returns (pcm bytes, sample rate). Retries 429 / 5xx with a growing wait; any other error stops."""
     key = key or load_key()
     prompt = ("%s\n\n%s" % (style, text)) if style else text
@@ -77,7 +77,8 @@ def synth(text, model=DEFAULT_MODEL, voice=VOICE, style="", key=None, tries=4):
             msg = re.sub(r"(AQ\.|AIza)[A-Za-z0-9_.-]+", "[REDACTED]", msg)
             last = "HTTP %d %s" % (e.code, msg)
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(4 * (n + 1) ** 2)
+                # free-tier TTS is limited per minute (measured 9 Dec 2026: two long requests in a row, then 429; a tiny one passed minutes later): wait it out
+                time.sleep(30 * (n + 1) if e.code == 429 else 4 * (n + 1) ** 2)
                 continue
             break
         except (urllib.error.URLError, http.client.HTTPException, OSError, KeyError, StopIteration, ValueError) as e:

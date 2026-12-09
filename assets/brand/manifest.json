@@ -41,24 +41,42 @@
      "face-intro-welcome-plain.mp4": {
       "bytes": 2898541,
       "sha256": "0cb6f37af77af131705749af7fe39f170d74deccce00cc80b15381d926dbc52c"
+     },
+     "face-intro-welcome-clean.mp4": {
+      "bytes": 3158611,
+      "sha256": "2245108cc11795f85ab185c9ef922dab8e40c725a7f7eea9a2c3de00afc1a543"
+     },
+     "face-intro-welcome-plain-clean.mp4": {
+      "bytes": 2877311,
+      "sha256": "240313809399c574c4a977e3976206967b8df2eacb5af0c9967512e94f9b0b15"
      }
     }
    },
    "rules": [
     "16:9 only; never crop or zoom so the face is cut",
-    "audio is his own voice, whole sentence, zero synthetic voiceover, no micro-cuts: do not pitch, EQ, denoise or re-time it",
+    "audio is his own voice, whole sentence, zero synthetic voiceover, no micro-cuts: no pitch, EQ or re-timing. The ORIGINAL files stay unprocessed; since 9 Dec 2026 the '-clean' variants (gentle fan-noise removal + trailing 's' trimmed, by his direction) are the default for new builds",
     "the only picture treatment allowed is the soft low-opacity vignette of the default file; existing background logos stay visible",
     "never replace it with a drawn avatar or a synthetic voice",
     "before using it in a render, check the dB envelope and a transcript of the muxed audio: the sentence must end near 3.1 s"
    ],
    "used_in": [
-    "Part 2 (Jul-Dec 2027) p2-welcome, 0:16 (planned; no render until the owner approves the script and voice)"
+    "Part 2 (Jul-Dec 2027) p2-welcome, 0:16 (planned; the '-clean' variant; no render until the owner approves the script and voice)"
    ],
    "variants": {
     "face-intro-welcome.mp4": "DEFAULT: the original picture with one very soft radial vignette (corners about 38 % darker, centre untouched) so he stands out",
-    "face-intro-welcome-plain.mp4": "same cut, no vignette at all (use when a scene supplies its own backdrop or logos)"
+    "face-intro-welcome-plain.mp4": "same cut, no vignette at all (use when a scene supplies its own backdrop or logos)",
+    "face-intro-welcome-clean.mp4": "DEFAULT FOR NEW BUILDS (owner, 9 Dec 2026): the vignette picture with the fan noise gently removed and the trailing 's' of 'Apps' cut, so the line ends on 'AiTechApp'; picture stream copied bit for bit from face-intro-welcome.mp4",
+    "face-intro-welcome-plain-clean.mp4": "same as face-intro-welcome-clean.mp4 on the plain picture (no vignette)"
    },
-   "history": "v1 (commit 1bfcca0) cut the line after 'Hi everyone': my encode used an output-side -ss with a fade-out timed in clip seconds, so the fade ran on source time and silenced everything after 1.2 s. Fixed 9 Dec 2026: the audio is cut with an input-side -ss and the fades are verified (dB envelope speech 0.0-3.14 s, whisper hears the whole sentence)."
+   "history": "v1 (commit 1bfcca0) cut the line after 'Hi everyone': my encode used an output-side -ss with a fade-out timed in clip seconds, so the fade ran on source time and silenced everything after 1.2 s. Fixed 9 Dec 2026: the audio is cut with an input-side -ss and the fades are verified (dB envelope speech 0.0-3.14 s, whisper hears the whole sentence). 9 Dec 2026: '-clean' variants added (denoise + 's' trim) on his direction; originals untouched.",
+   "clean": {
+    "decided": "9 Dec 2026, owner: gentle denoise on the real 0:16 intro and the real outro, zero fan noise, the voice itself untouched otherwise; the 's' of 'Apps' trimmed so it ends on AiTechApp",
+    "tool": "video/scripts/p2-face-clean.py (audio / mux)",
+    "face_denoise": "stationary spectral gate, noise profile from the clip's own pauses (0.88-1.00 s, 1.72-1.86 s, 2.22-2.42 s), strength 0.65, 300 Hz / 40 ms mask smoothing; no EQ, pitch, reverb or room tone; integrated loudness kept",
+    "face_cut": "audio cut at 3.075 s with a 10 ms fade: the 'p' release, aspiration and voiced tail are kept, the separate 's' after about 100 ms of silence is gone; picture length unchanged (3.498 s)",
+    "outro": "assets/channel-brand/audio/cuts/outro_line_clean.wav (3.2 s, mono 48 kHz, sha256 bf8a40bcb6b9586fb698faf9b0203f1670bdccad163b695f53c723c0e14b6b49) from outro_line.wav with the same denoise, loudness kept; the original stays",
+    "not_verified": "nobody has listened yet: a transcript of the trimmed clip cannot tell 'App' from 'Apps' by ear; the owner listens once"
+   }
   }
  ]
 }

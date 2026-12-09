@@ -5,6 +5,8 @@ description: Permanent visual, SFX, mute-test and community-theme rules for ever
 
 # AiTechApp video style (owner's cumulative rules, 9 Dec 2026)
 
+**Read `.claude/skills/aitechapp-universal.md` first (owner's governance order of 9 Dec 2026): Opus does all Remotion visuals, Sonnet only plain tasks; never guess an app screen (ask for the recording with a checklist); captions are the owner's Tanglish lines only (`video/docs/part2-tanglish-captions.md`), never an English translation; bezel-less zero-notch phone; PixelLab icon (never the Sketchware AI tile) in PixelLab videos; bottom-left "AiTechApp" with no trailing s. Where section 1 below says "phonetic subtitles", it means exactly his Tanglish lines.**
+
 These rules are applied automatically to every future `@aitechapp` tutorial. They sit **under** CLAUDE.md Rule N (no render without his yes; ask one line before heavy runs), Rule C (draft 720p, final native 4K 60 fps),
 design-skill rule 00 (the Jai Hind sting is the last beat), rule 0b (Telugu phonetic on-screen text), the 18 editing modules and the video colours (`#FF7900` → `#FFC247`, ink `#111114`, green `#16A34A`; `#F4511E` only inside the app icon / UI).
 Owner's own names and numbers stay as he wrote them; where the files say something else, the record below says so (nothing is silently changed).

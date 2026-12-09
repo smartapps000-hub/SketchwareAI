@@ -349,14 +349,20 @@
   "max_pitch_shift_semitones": 1.5,
   "low_mid_cut_db": -2.5,
   "hook_tempo": 1.015,
-  "room_tone_db": -52.0,
   "target_lufs": -16.0,
   "sample_rate_hz": 48000,
-  "stage_effect_on_free": {
-   "side_widen_delay_ms": 18,
-   "reverb_tail_db": -14,
-   "scope": "both occurrences of ఫ్రీ in p2-hook only"
-  }
+  "ltas_max_db": 2.0,
+  "humanize": {
+   "gap_target_ms": [
+    220,
+    320
+   ],
+   "hesitation_ms": 60,
+   "breath_db": -30.0,
+   "lip_db": -30.0,
+   "note": "levels are relative to the voiced speech RMS of each beat; breaths and lip sounds are synthesized (no fan noise), sparse, deterministic per beat"
+  },
+  "dry_voice": "no stereo widening, no reverb, no stage layer, no room tone (owner, 9 Dec 2026 evening)"
  },
  "parameters_15": {
   "1_natural_median_pitch": "measured in measured.owner_pooled_5_videos.median_f0_hz; applied as one common target for all chunks, each moved at most processing.max_pitch_shift_semitones (rubberband, formants preserved)",

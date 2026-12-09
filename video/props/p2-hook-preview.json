@@ -1,194 +1,217 @@
 {
  "words": [
   {
-   "w": "డిజైనర్ల",
-   "phon": "dijainarla",
-   "s": 0.189,
-   "e": 0.859
+   "w": "Designerla",
+   "phon": "Designerla",
+   "s": 0.099,
+   "e": 0.729
   },
   {
-   "w": "చుట్టూ",
-   "phon": "chuttoo",
-   "s": 0.789,
-   "e": 1.019
+   "w": "chuttu",
+   "phon": "chuttu",
+   "s": 0.639,
+   "e": 0.869
   },
   {
-   "w": "తిరిగే",
+   "w": "tirige",
    "phon": "tirige",
-   "s": 0.939,
-   "e": 1.359
+   "s": 0.779,
+   "e": 1.279
   },
   {
-   "w": "పనిలేకుండా,",
-   "phon": "panilekunda,",
-   "s": 1.229,
-   "e": 2.049
+   "w": "pani",
+   "phon": "pani",
+   "s": 1.119,
+   "e": 1.524
   },
   {
-   "w": "మీ",
+   "w": "lekunda,",
+   "phon": "lekunda,",
+   "s": 1.524,
+   "e": 1.929
+  },
+  {
+   "w": "mee",
    "phon": "mee",
-   "s": 2.269,
-   "e": 2.499
+   "s": 1.829,
+   "e": 2.059
   },
   {
-   "w": "పేరు,",
+   "w": "peru,",
    "phon": "peru,",
-   "s": 2.529,
-   "e": 2.939
+   "s": 2.289,
+   "e": 2.519
   },
   {
-   "w": "మీ",
+   "w": "mee",
    "phon": "mee",
-   "s": 3.099,
-   "e": 3.329
+   "s": 2.519,
+   "e": 2.749
   },
   {
-   "w": "బ్రాండింగ్",
+   "w": "branding",
    "phon": "branding",
-   "s": 3.099,
-   "e": 3.779
+   "s": 2.779,
+   "e": 3.569
   },
   {
-   "w": "లోగోతో",
-   "phon": "logoto",
-   "s": 3.739,
-   "e": 4.279
+   "w": "logo",
+   "phon": "logo",
+   "s": 3.469,
+   "e": 3.744
+  },
+  {
+   "w": "tho",
+   "phon": "tho",
+   "s": 3.744,
+   "e": 4.019
   },
   {
    "w": "2027",
    "phon": "2027",
-   "s": 4.469,
-   "e": 5.459
+   "s": 3.939,
+   "e": 5.369
   },
   {
-   "w": "ప్రీమియం",
-   "phon": "preemiyam",
-   "s": 5.329,
-   "e": 6.039
+   "w": "Premium",
+   "phon": "Premium",
+   "s": 5.229,
+   "e": 5.619
   },
   {
-   "w": "యూనివర్సల్",
-   "phon": "yoonivarsal",
-   "s": 6.019,
-   "e": 6.589
+   "w": "Universal",
+   "phon": "Universal",
+   "s": 5.509,
+   "e": 6.579
   },
   {
-   "w": "క్యాలెండర్ని",
-   "phon": "kyalendarni",
-   "s": 6.539,
-   "e": 7.179
+   "w": "Calendar",
+   "phon": "Calendar",
+   "s": 6.489,
+   "e": 6.904
   },
   {
-   "w": "మీ",
+   "w": "ni",
+   "phon": "ni",
+   "s": 6.904,
+   "e": 7.319
+  },
+  {
+   "w": "mee",
    "phon": "mee",
-   "s": 7.389,
-   "e": 7.619
+   "s": 7.549,
+   "e": 7.779
   },
   {
-   "w": "మొబైల్లోనే",
-   "phon": "mobaillone",
-   "s": 7.589,
-   "e": 8.239
+   "w": "mobile",
+   "phon": "mobile",
+   "s": 7.769,
+   "e": 8.054
   },
   {
-   "w": "వంద",
-   "phon": "vanda",
-   "s": 8.239,
-   "e": 8.639
+   "w": "lone",
+   "phon": "lone",
+   "s": 8.054,
+   "e": 8.339
   },
   {
-   "w": "శాతం",
-   "phon": "shatam",
-   "s": 8.549,
-   "e": 8.779
+   "w": "100%",
+   "phon": "100%",
+   "s": 8.259,
+   "e": 9.129
   },
   {
-   "w": "ఫ్రీ",
-   "phon": "phree",
-   "s": 8.709,
-   "e": 8.939
+   "w": "free",
+   "phon": "free",
+   "s": 9.049,
+   "e": 9.279
   },
   {
-   "w": "ఫైల్స్",
-   "phon": "phails",
-   "s": 8.989,
-   "e": 9.529
+   "w": "files",
+   "phon": "files",
+   "s": 9.349,
+   "e": 9.579
   },
   {
-   "w": "తో",
-   "phon": "to",
-   "s": 9.409,
-   "e": 9.639
+   "w": "tho",
+   "phon": "tho",
+   "s": 9.569,
+   "e": 9.799
   },
   {
-   "w": "ఫ్రీగా",
-   "phon": "phreega",
-   "s": 9.549,
-   "e": 10.069
+   "w": "freega",
+   "phon": "freega",
+   "s": 9.739,
+   "e": 10.129
   },
   {
-   "w": "ఎలా",
+   "w": "ela",
    "phon": "ela",
-   "s": 9.979,
-   "e": 10.359
+   "s": 10.399,
+   "e": 10.789
   },
   {
-   "w": "క్రియేట్",
-   "phon": "kriyet",
-   "s": 10.209,
-   "e": 10.719
+   "w": "create",
+   "phon": "create",
+   "s": 10.789,
+   "e": 11.519
   },
   {
-   "w": "చేసుకోవాలో",
+   "w": "chesukovalo",
    "phon": "chesukovalo",
-   "s": 10.639,
-   "e": 11.909
+   "s": 11.359,
+   "e": 12.309
   },
   {
-   "w": "ఈ",
+   "w": "ee",
    "phon": "ee",
-   "s": 11.739,
-   "e": 11.969
+   "s": 12.339,
+   "e": 12.569
   },
   {
-   "w": "సింపుల్",
-   "phon": "simpul",
-   "s": 11.919,
-   "e": 12.389
+   "w": "simple",
+   "phon": "simple",
+   "s": 12.499,
+   "e": 13.129
   },
   {
-   "w": "షార్ట్కట్",
-   "phon": "shartkat",
-   "s": 12.349,
-   "e": 12.699
+   "w": "shortcut",
+   "phon": "shortcut",
+   "s": 12.989,
+   "e": 13.329
   },
   {
-   "w": "స్టెప్స్",
+   "w": "steps",
    "phon": "steps",
-   "s": 12.589,
-   "e": 12.919
+   "s": 13.209,
+   "e": 13.539
   },
   {
-   "w": "లో",
+   "w": "lo",
    "phon": "lo",
-   "s": 12.789,
-   "e": 13.019
+   "s": 13.409,
+   "e": 13.639
   },
   {
-   "w": "చూద్దాం!",
-   "phon": "chooddam!",
-   "s": 12.939,
-   "e": 13.309
+   "w": "chuddam.",
+   "phon": "chuddam.",
+   "s": 13.489,
+   "e": 13.849
   }
  ],
  "free": [
   [
-   8.67,
-   9.01
+   9.01,
+   9.35
   ],
   [
-   9.51,
-   10.14
+   9.7,
+   10.2
   ]
- ]
+ ],
+ "nuclei": 74,
+ "written_syllables": 82,
+ "audio_s": 14.07,
+ "caption_text": "Designerla chuttu tirige pani lekunda, mee peru, mee branding logo tho 2027 Premium Universal Calendar ni mee mobile lone 100% free files tho freega ela create chesukovalo ee simple shortcut steps lo chuddam.",
+ "method": "syllable-nucleus mapping, about +-0.2 s per word, not forced alignment; caption words are the owner's Tanglish line verbatim"
 }

@@ -1,0 +1,118 @@
+// Timing of the Part 2 `p2-hook` (pure data, no React): every picture beat is derived from the voice's word times by word
+// index, so the scene (scenes/P2HookPreview.tsx) and the SFX cue list (scripts/p2-hook-cues.mjs -> out/p2hook-preview/cues.json)
+// come from the same function and both follow a regenerated voice.
+import defaults from "../../props/p2-hook-preview.json";
+
+export type HookWord = { w: string; phon: string; s: number; e: number };
+export type P2HookProps = { words: HookWord[]; free: Array<[number, number]> };
+
+/** The only hard-coded times: the 9 Dec word times, used when a prop is missing. */
+export const P2_HOOK_DEFAULT: P2HookProps = defaults as unknown as P2HookProps;
+
+// ------------------------------------------------------------------------------------------------ timing (by word index)
+// phrase -> inclusive word index range of the 33 caption words (the owner's Tanglish line; index map = GROUPS in
+// video/scripts/p2-hook-props.py):
+//  0 Designerla 1 chuttu 2 tirige 3 pani 4 lekunda, | 5 mee 6 peru, 7 mee 8 branding 9 logo 10 tho | 11 2027 12 Premium
+// 13 Universal 14 Calendar 15 ni | 16 mee 17 mobile 18 lone | 19 100% 20 free 21 files 22 tho 23 freega | 24 ela 25 create
+// 26 chesukovalo 27 ee 28 simple 29 shortcut 30 steps 31 lo 32 chuddam.
+export const PHASES = [
+  { id: "A", from: 0, to: 4 }, // Designerla chuttu tirige pani lekunda,
+  { id: "B", from: 5, to: 10 }, // mee peru, mee branding logo tho
+  { id: "C", from: 11, to: 15 }, // 2027 Premium Universal Calendar ni
+  { id: "D", from: 16, to: 18 }, // mee mobile lone
+  { id: "E", from: 19, to: 23 }, // 100% free files tho freega
+  { id: "F", from: 24, to: 32 }, // ela create chesukovalo ee simple shortcut steps lo chuddam.
+] as const;
+
+export const HOOK_WORDS = 33;
+
+/** Every picture beat, derived from the word times. cues.json is generated from the same function
+ *  (scripts/p2-hook-cues.mjs), so the cue list can be recomputed whenever the voice changes. */
+export const hookTimes = (props: P2HookProps) => {
+  const W = props.words.length >= HOOK_WORDS ? props.words : P2_HOOK_DEFAULT.words;
+  const s = (i: number) => W[i].s;
+  const e = (i: number) => W[i].e;
+  const free = props.free.length ? props.free : P2_HOOK_DEFAULT.free;
+  const ph = PHASES.map((p) => s(p.from));
+  const [, B0, C0, D0, E0, F0] = ph;
+  const logoLand = e(9); // end of "logo"
+  const tap = s(29); // "shortcut"
+  const T = {
+    phaseStart: ph.map((x, k) => (k === 0 ? 0 : x)),
+    cardIn: 0.05, // A: invoice card blur-in
+    clockIn: 0.45,
+    cross1: s(3), // "pani (lekunda)": first scribble stroke
+    cross2: s(3) + 0.2,
+    flipA: B0 - 0.3, // A -> B 3D flip of the invoice card (0.3 s)
+    nameChip: B0, // shop-name chip pops in on "mee"
+    nameFly: s(6) - 0.05, // "peru": flies onto the strip
+    nameLand: e(6), // lands on the strip (hit-stop 2 frames)
+    oval: e(6) + 0.05, // loop oval draws round the printed name (0.8 s)
+    logoChip: s(8), // logo chip pops in on "branding"
+    logoFly: s(9) - 0.2, // "logo"
+    logoLand,
+    camIn: B0, // camera push onto the strip (0.65 s)
+    camOut: Math.max(C0 - 0.3, logoLand + 0.12), // pull back (0.6 s), never before the logo has landed
+    yearIn: C0,
+    sweepGold: C0 + 0.05,
+    riffle: [0, 1, 2, 3, 4].map((i) => s(12) + i * 0.16), // "Premium": tak-tak-tak, 5 cards
+    sweepSilver: s(14) + 0.05, // "Calendar"
+    sheetOut: D0 - 0.45, // the sheet stack flips out left (0.4 s), gone before the phone lands
+    spin: D0 - 0.15, // phone edge-spin entrance (1.0 s)
+    phoneLand: D0 + 0.35,
+    badge: E0, // 100% FREE badge pops
+    free,
+    flipF: F0, // "ela": phone 360 flip, screen swaps (layers panel -> save menu) at the half (0.65 s)
+    steps: F0 + 0.15,
+    stepLit: [s(28), s(29), s(30)], // simple, shortcut, steps
+    arrow: s(28) - 0.4, // white pointer arrow draws on toward "save as image" (0.7 s)
+    tap, // finger tap on "save as image"
+    exportIn: tap + 0.25, // real export dialog screenshot (06) replaces the menu (0.12 s cut)
+    end: e(32),
+  };
+  return T;
+};
+
+
+// ------------------------------------------------------------------------------------------------ SFX cue list
+// One cue per motion, at the frame the motion starts (sound never leads its visual). Files: public/assets/p2hook/sfx/
+// (the owner's own pack, gitignored). `formula` names the word time each cue is derived from, so the list can be
+// recomputed after the voice is regenerated: node scripts/p2-hook-cues.mjs [props.json] > out/p2hook-preview/cues.json
+export type HookCue = { t: number; kind: "whoosh" | "paper_flip" | "riffle" | "chalk_scribble" | "click" | "pop" | "spin"; what: string; file: string; gain_db_under_voice: number; formula: string };
+
+export const hookCues = (props: P2HookProps): HookCue[] => {
+  const T = hookTimes(props);
+  const r3 = (x: number) => Math.round(x * 1000) / 1000;
+  const c = (t: number, kind: HookCue["kind"], what: string, file: string, gain: number, formula: string): HookCue => ({ t: r3(t), kind, what, file, gain_db_under_voice: gain, formula });
+  const cues: HookCue[] = [
+    c(T.cardIn, "paper_flip", "A: invoice card slides in (blur-in)", "paper_slide.mp3", 14, "0.05"),
+    c(T.clockIn, "pop", "A: WAIT • PAY clock chip pops", "pop_up_1.wav", 15, "0.45"),
+    c(T.cross1, "chalk_scribble", "A: strike-through stroke 1 on 'pani'", "chalk_slide.mp3", 10, "words[3].s"),
+    c(T.cross2, "chalk_scribble", "A: strike-through stroke 2", "chalk_slide.mp3", 11, "words[3].s + 0.2"),
+    c(T.flipA, "paper_flip", "A->B: 3D flip of the invoice card (0.3 s)", "flip.wav", 12, "words[5].s - 0.3"),
+    c(T.nameChip, "pop", "B: shop-name chip pops; camera push onto the strip starts", "pop_up_1.wav", 14, "words[5].s"),
+    c(T.camIn, "whoosh", "B: camera push-in on the shop strip (0.65 s)", "whoosh_deep_5.wav", 16, "words[5].s"),
+    c(T.nameFly, "whoosh", "B: name chip flies onto the strip", "swipe_1.wav", 12, "words[6].s - 0.05"),
+    c(T.nameLand, "click", "B: name lands on the strip (2-frame hit-stop)", "click_mech_5.wav", 10, "words[6].e"),
+    c(T.oval, "chalk_scribble", "B: hand-drawn loop oval round the name (0.8 s)", "chalk_slide.mp3", 12, "words[6].e + 0.05"),
+    c(T.logoChip, "pop", "B: logo chip pops", "pop_up_1.wav", 14, "words[8].s"),
+    c(T.logoFly, "whoosh", "B: logo chip flies into the shape22 frame", "swipe_1.wav", 12, "words[9].s - 0.2"),
+    c(T.logoLand, "click", "B: logo lands (2-frame hit-stop)", "click_mech_5.wav", 10, "words[9].e"),
+    c(T.camOut, "whoosh", "B->C: camera pulls back (0.6 s)", "swipe_1.wav", 15, "max(words[11].s - 0.3, words[9].e + 0.12)"),
+    c(T.yearIn, "pop", "C: 2027 hero rises", "pop_up_1.wav", 14, "words[11].s"),
+    ...T.riffle.map((r, i) => c(r, "riffle", `C: riffle card ${i + 1} of 5 (${["Jul", "Sep", "Oct", "Nov", "Dec"][i]}) snaps onto the stack`, i % 2 ? "paper_flip_2.wav" : "paper_page_flip.mp3", 11, `words[12].s + ${i} * 0.16`)),
+    c(T.sheetOut, "paper_flip", "C->D: sheet stack flips out left (0.4 s)", "paper_flip_1.wav", 12, "words[16].s - 0.45"),
+    c(T.spin, "spin", "D: phone edge-spin entrance (1.0 s)", "spin_flip_1.wav", 10, "words[16].s - 0.15"),
+    c(T.spin, "whoosh", "D: deep whoosh under the spin", "whoosh_deep_5.wav", 14, "words[16].s - 0.15"),
+    c(T.phoneLand, "click", "D: phone settles (2-frame hit-stop)", "click_mouse_3.wav", 15, "words[16].s + 0.35"),
+    c(T.badge, "pop", "E: 100% FREE badge pops (spring 0 -> 1.1 -> 1)", "pop_up_1.wav", 11, "words[19].s"),
+    ...T.free.map(([f0], i) => c(f0, "pop", `E: dual-ring pulse ${i + 1} on 'free'`, "pop_up_1.wav", 16, `free[${i}][0]`)),
+    c(T.flipF, "spin", "F: phone 360 flip, screen swaps to PixelLab's real save menu (0.65 s)", "spin_flip_2.wav", 11, "words[24].s"),
+    c(T.steps, "pop", "F: Download -> Edit -> 4K Print tiles pop", "pop_up_1.wav", 15, "words[24].s + 0.15"),
+    ...T.stepLit.map((s0, i) => c(s0, "click", `F: step ${i + 1} lights (${["DOWNLOAD", "EDIT", "4K PRINT"][i]})`, "click_mouse_3.wav", 14, `words[${28 + i}].s`)),
+    c(T.arrow, "chalk_scribble", "F: white pointer arrow draws on toward 'save as image' (0.7 s)", "chalk_slide.mp3", 12, "words[28].s - 0.4"),
+    c(T.tap, "click", "F: finger tap on 'save as image' (ripple)", "click_mouse_1.wav", 9, "words[29].s"),
+    c(T.exportIn, "pop", "F: PixelLab's real export dialog (png, ultra) appears", "pop_up_1.wav", 15, "words[29].s + 0.25"),
+  ];
+  return cues.sort((a, b) => a.t - b.t);
+};

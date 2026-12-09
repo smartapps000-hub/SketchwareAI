@@ -1869,6 +1869,15 @@ report. Stop only for what the session cannot do: the YouTube verification link,
   Recorded in `VIDEO_PIPELINE_ROADMAP.md` section 1d.
   Visual / SFX / mute-test / community-theme rules for every channel video: `.claude/skills/aitechapp-video-style/SKILL.md` (roadmap section 1e). The Part 2 voice is `video/scripts/p2-charon-tts.py` + `p2-charon-mix.py` with the profile `video/config/voice-profile.json`; the Gemini key is read from `~/.config/aitechapp/secrets.env` (outside Git, never committed, scanned by `secret-scan.sh`).
 
+- **Rule O, video governance: answer first, Opus for visuals, never guess an app screen, Tanglish captions only** (owner, 9 Dec 2026, strong warning; full text
+  `.claude/skills/aitechapp-universal.md`, read it before any `@aitechapp` video task). (1) A direct question from the owner gets the plain answer in sentence 1, then the work.
+  (2) Sonnet only does plain tasks (read files, check paths, run existing scripts, mux, write checklists); **Opus (Agent `model: "opus"`) does 100 % of Remotion visuals**: scenes, phone,
+  motion graphics, caption layout, timing maps, the render. (3) No app screen is ever improvised: only the real screenshots in `video/public/assets/tutorial/ui/` and his uploads; a missing
+  screen is first asked for with a scene-by-scene request list (`video/docs/part2-pixellab-asset-request.md`). (4) Captions are his exact Telugu Phonetic (Tanglish) lines
+  (`video/docs/part2-tanglish-captions.md`), never an English translation or the session's own transliteration; dark, at least 7:1 at every frame. (5) Part 2 phone = bezel-less flagship,
+  zero notch, zero cutout, zero chin; PixelLab videos show the PixelLab icon (never the Sketchware AI tile); bottom-left "AiTechApp" with no trailing s.
+  (6) Gemini TTS free tier: **GenerateRequestsPerDayPerProjectPerModel** is a daily cap (it ran out on 9 Dec after about 10 parts); plan the parts, do not burn requests on retries.
+
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
 typography, bevel, extrusion, metallic lettering, stroke and glow instruction; Part 1's legacy 3D prompt (appendix of

@@ -1,0 +1,21 @@
+// Prints the SFX cue list of the Part 2 hook as JSON, from the same timing function the picture uses
+// (src/data/p2HookTimes.ts). Usage: node scripts/p2-hook-cues.mjs [props/p2-hook-preview.json] > out/p2hook-preview/cues.json
+import { build } from "esbuild";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const propsPath = resolve(process.argv[2] ?? "props/p2-hook-preview.json");
+const dir = mkdtempSync(join(tmpdir(), "p2cues-"));
+const out = join(dir, "t.mjs");
+await build({ entryPoints: [resolve("src/data/p2HookTimes.ts")], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "error" });
+const m = await import(pathToFileURL(out).href);
+rmSync(dir, { recursive: true, force: true });
+const props = JSON.parse(readFileSync(propsPath, "utf8"));
+const cues = m.hookCues(props);
+console.log(JSON.stringify({
+  source: "src/data/p2HookTimes.ts hookCues(); t = seconds on the picture clock, from the word times in " + propsPath.replace(/.*\/video\//, "video/"),
+  note: "each cue starts on the frame its motion starts (sound never leads its visual); `formula` names the word time it follows; gains are dB under the voice (>= 9); files in public/assets/p2hook/sfx/ (owner's pack, gitignored)",
+  cues,
+}, null, 1));
