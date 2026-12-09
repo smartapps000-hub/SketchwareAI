@@ -58,3 +58,6 @@ When the owner asks a direct question ("do you know how to ...", "why did this h
 CLAUDE.md Rule N (no full render, ask one line before heavy runs; review order voice, clips, script, his approval, picture),
 Rule C (720p is DRAFT, finals native 4K 60 fps), Rule B (no password anywhere), the Jai Hind sting as the last beat, third-party
 media never in the public repository, own motion graphics only (no film clips, no memes).
+
+## Motion Master (9 Dec 2026)
+For kinetic type, phone wrap, scrolling cards, paper stacks and grid interaction also load `.claude/skills/aitechapp-motion-master/SKILL.md`; the merge table and our overrides (zero-notch phone, Tanglish only, 56 px grid, one crosshair, owner colours) are in `video/docs/styleguide.md` section 16. Opus builds and renders it; short tests are inspected before anything enters a timeline.

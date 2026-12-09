@@ -224,3 +224,42 @@ Run `plp-gate.py --every 0.7` once on the final bundle after the five-second gat
 - l1 is gone from its place between h5 and h6a: its 50-likes / A4-printer / calendar-at-home callout (cards, odometer, paper loop) plays at the end of l2 under "Print it. Publish it. Sell it.", with three parallax calendar layers behind; its voice is the clean ranges 317.0-330.0 and 335.3-340.5 (no double "already", no clipped "oka i but").
 - h6a: the shop-name line is scrolled to, then read in two chained zooms ("YOUR COMPANY", "SHOP NAME HERE"), the way the customer logo is.
 - Typography: `Key` on "ZIP", "add", "projects", "4K", "layer", "Sell it.", "MAKE IT AT HOME"; grounded logos in w17 and h1.
+
+## 16. Motion Master (M19; the owner's upgraded skill of 9 Dec 2026, `.claude/skills/aitechapp-motion-master/`)
+
+Vendored unchanged (never edit its files; adjust here). It was built from three studied vertical shorts (131 visual peaks and
+645 UNLABELLED audio transients in its CSVs: review aids, not an SFX library). It teaches editing mechanics. The exact font, camera,
+editing app and sound effects of the originals cannot be recovered from a flattened MP4 and are never claimed. The three originals
+are third-party: private sources repo only. Where the skill and this guide differ, the table decides (project rules win unless the
+owner's latest word says otherwise).
+
+| Topic | Motion Master | AiTechApp decision |
+|---|---|---|
+| Output | native 60 fps, 1080p landscape for tutorials | his 9 Dec message asks a native 1080p60 master: used for that deliverable. Rule C (YouTube upload master native 4K) is NOT repealed: asked once (Open decisions) |
+| Stage and colour | neutral #F4F4F4, muted terracotta accent | keep #F5F5F7, ink #111114, #FF7900 -> #FFC247, green #16A34A; Kumkuma #DF142A only for impact pulses; warm UI colour stays inside the UI card |
+| Word reveal | reserved glyph layout (no reflow), 6-12 f, 6-14 px rise, 2-4 px blur | adopted for every explanation line; the hero slam keeps `textRise` (0.4-0.6 em out of 8-22 px blur) and kinetic captions keep `wordSnap` |
+| Weight and slant | semantic (bold = number / topic / action / result, italic = instruction / contrast), chosen at layout time | adopted; only weights and italics really loaded in `fonts.ts`; never a synthetic slant; box and baseline stay fixed across weights |
+| Black pill | one payoff, white text, mask reveal | adopted, at most one per scene |
+| Grid | 56 px pitch, dot r 1-2 px at 1080, opacity ramps 8-18 f at scene boundaries, none behind pure text | same as section 1 + the ramp; ONE active crosshair; native-size lit dots only in a one-shot converge / impact / reverse at constant per-edge speed; never a wave in text-only shots |
+| Chapter pivot | radial arc: anchor 0.50 W / 1.03 H, rotate 18-45 deg -> 0, settle 18-32 f | new, for major topic shifts only; designed match cuts stay the default |
+| Phone wrap | the SAME scene at the SAME local time becomes the phone screen; screen + bezel share one transform | adopted. **Zero notch, zero cutout, zero chin: the skill's `PhoneWrap` example draws a notch and is not used as written** |
+| Scroll | fixed outer card, unclipped shadow, clipped inner viewport, offset clamped to content - viewport, target-anchored highlights | adopted; never CSS autoplay or wall-clock scroll; only real screens or real long artwork (never an invented screen) |
+| External evidence card | own clip, shadow, scroll clock, entry side; only after the phone action it explains | adopted; never collides with the phone or a caption |
+| Paper stack | 3-6 f arrival stagger, 1-3 deg flex, contact shadow tightens on landing, a small rebound only where justified | adopted inside the riffle cascade of `aitechapp-video-style` section 3; dates and artwork never distorted |
+| Metal / bevel | "no fake metallic bevels, no gratuitous flares" | the owner's 9 Dec rule (3D emboss + gold / silver sweep on calendar sheets) stays on the sheets only, subtle, tied to the key light; nowhere else |
+| Shadows | contact 2-4 px .12-.20; directional 8-18 right / 12-28 down, blur 18-28, .12-.22; ambient 50-80 px .05-.12 (at 1080 width) | the three grounding shadows use these as starting ranges; tighten on landing, spread on lift; always drawn outside the clip |
+| Camera | perspective 1200 px; background z -300, hero 0, foreground +120; UI tilt 0-4 deg; no filters or overflow on a preserve-3d ancestor | adopted for the 2.5D stage; real 3D (`Stage3D`) only for hero objects; a lens name is never claimed |
+| BGM | 2 % under speech, 4-5 % in pauses, max 5 % (6 % only approved) | identical to section 11 (0.02-0.03 floor, 0.05 ceiling) |
+| SFX | material map (text soft accent, card thud, whoosh, paper rustle, click, scroll tick, count ticks), >= 6 dB under the voice, onset within 1-2 f, never the same pop per word | same as the SFXLEVEL gate; the map is new; only own or licensed sounds, never source audio |
+| Captions | phonetic or Telugu script by project | phonetic Tanglish only (rule 0b), the owner's exact lines |
+| HyperFrames | optional if verified | not installed, no verified gain: Remotion stays the only timeline |
+| QA | cue manifest, mute / audio-only / full, collisions in projected space, loudness, tail | adds to the gates of sections 12 and 14; mute test stays mandatory |
+
+Profiles are chosen per scene: A type-first (words, pill, pivot, phone wrap), B UI + mascot (counts, anchored selection, cursor,
+checklist), C material + product (warm page in a fixed crop with inner scroll, staggered cards, paper). Pacing alternates a neutral
+text-only shot with a richer object shot; leave readable holds (0.4-2.5 s); never animate every object all the time.
+
+Open decisions for the owner (not silently changed): (1) 1080p60 for this task versus Rule C's native 4K for YouTube uploads;
+(2) whether the gold / silver sheet sweep stays on calendar sheets now that the new skill says "no metallic bevels";
+(3) word-reveal blur 2-4 px (skill) versus 8-22 px (house `textRise`) for ordinary lines, decided by the motion-lab renders
+(`docs/motion-lab-checkpoint.md`).
