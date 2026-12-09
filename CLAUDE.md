@@ -1820,15 +1820,25 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     --jq .private` prints `true`; if it ever prints `false`, write nothing and tell the owner.** After a lookup or an edit run
     `python3 -I video/scripts/pw-tool.py check --dir <password folder>` (when the folder exists) and `bash video/scripts/secret-scan.sh --tree` on this
     repository; the Part 1 password still sits in the history of the session branch (Rule B decision (a)).
-  * **Standard human-face welcome clip.** `assets/brand/face-intro-welcome.mp4` (3.35 s, 1920x1080, 60 fps, AAC 48 kHz, -15.9 LUFS, sha256 `aa1655a9...e066c`)
-    is the owner's own on-camera line "Hi everyone, welcome back to the AiTechApp", cut from `dyRD6po4Ckw` at 17.283-20.620 s (full-screen face-cam from
-    0:17; first-party footage of his own public video). It is registered in `assets/brand/manifest.json` (source, cut notes, rules) and is the reusable
+  * **Standard human-face welcome clip.** `assets/brand/face-intro-welcome.mp4` (3.48 s, 1920x1080, 60 fps, AAC 48 kHz, -15.5 LUFS, sha256 `9dbb5c3e...d7552236`,
+    with one very soft radial vignette; `face-intro-welcome-plain.mp4` is the same cut without it, sha256 `0cb6f37a...26dbc52c`)
+    is the owner's own on-camera sentence "Hi everyone, welcome back to the AiTechApp", **uncut** (speech 0.0-3.14 s, then a breath), cut from `dyRD6po4Ckw`
+    at 17.27-20.75 s (full-screen face-cam from 0:17; first-party footage of his own public video). **Correction of 9 Dec 2026: the first version (commit
+    `1bfcca0`, 3.35 s) kept only "Hi everyone" and then fell silent: my encode used an output-side `-ss` with a fade-out timed in clip seconds, so the fade ran on
+    source time. Fixed and verified with the dB envelope and a transcript; check both before every use of a re-cut.** It is registered in
+    `assets/brand/manifest.json` (source, cut notes, rules, history) and is the reusable
     welcome clip for every video: Part 2 splices it at `p2-welcome` (the first sentence of that beat, "welcome back to AiTechApp", is dropped from
     the synthetic voice when it is used). Rules: 16:9 only, never cropped, his own voice untouched (no pitch / EQ), no fade on the picture, never replaced
-    by an avatar or a synthetic voice. YouTube's captions read "AiTechApps": listen once to confirm App vs Apps before the final cut (the written brand
-    stays "AiTechApp", Rule K3). yt-dlp reads the metadata but YouTube answers HTTP 403 for the video bytes to a session; the sanctioned route is
+    by an avatar or a synthetic voice; the only picture treatment allowed is the soft low-opacity vignette (there are no logos in this face-cam frame, so
+    nothing is masked). Whisper and YouTube's captions both write the last word "Apps": the spectrum shows no clear final "s", so listen once to confirm App vs
+    Apps before the final cut (the written brand stays "AiTechApp", Rule K3). yt-dlp reads the metadata but YouTube answers HTTP 403 for the video bytes to a session; the sanctioned route is
     `vidiq_edit_media trim_media` on the YouTube URL (1 credit, signed S3 link) + ffmpeg (no cookies, no circumvention).
-  * **Draft voice (zero cost, not a clone).** `video/scripts/p2-draft-voice.py` builds a male Telugu draft track from `docs/part2-script-final.md`
+  * **Draft voice: superseded on 9 Dec 2026.** The owner rejected the `edge-tts` voice as robotic; Part 2's voice is Google AI Studio **`Charon`**
+    (Gemini TTS) with phonetic Telugu spellings: the paste-ready text is `video/docs/part2-tts-charon.md` (made from `part2-script-final.md`; no clock time, no
+    password, the outro stays his own recording). The environment has no `$GEMINI_API_KEY`, so no audio was made; with a key given through
+    `request_credential` (host `generativelanguage.googleapis.com`, network not yet tested) a session can make it. The paragraph below is the history of the
+    edge-tts draft (`p2-draft-voice.py`, `p2-draft-preview.py` stay as tools; its mixer / gate notes still apply).
+  * **Draft voice, history (zero cost, not a clone).** `video/scripts/p2-draft-voice.py` builds a male Telugu draft track from `docs/part2-script-final.md`
     with edge-tts `te-IN-MohanNeural`, tuned to the owner's measured voice (median f0 147.5 Hz, 101.9 wpm overall / 118.1 wpm articulation): `--rate -7%
     --pitch +19Hz` matches pitch and pace only; the timbre is Microsoft's stock voice. It needs the session CA bundle (TLS verification stays on) and sends
     only script text to Microsoft's service (never a password). It writes `plan.json`, `captions.json`, `timing.json`, `gen48.wav`, `rec48.wav`; the mix
@@ -1843,6 +1853,18 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     `https://github.com/smartapps000-hub/aitechapp-calendars/releases/download/2027-part1/2027-Telugu-Calendar-Part1-Jan-Jun.zip` (65,652,749 bytes,
     sha256 `08377ee7...052250e`) and `.../2027-part2/2027-Telugu-Calendar-Part2-Jul-Dec.zip` (63,734,972 bytes, sha256 `664e410d...53ae154b`).
     Part 1's description link, `tinyurl.com/23ema5zj` and `O4ixLYN2Bsk` stay untouched until the owner has seen about 24 h of Studio data and confirms.
+
+- **Rule N, token saving: "Generate Only What Is Requested" and "Ask Before Heavy Runs"** (owner, 9 Dec 2026; permanent, every session, every video).
+  It supersedes the "runs end to end without asking" wording of Part 2 above for renders and other heavy steps: those wait for a yes.
+  * **Generate Only What Is Requested.** Never auto-render a full preview video and never start a heavy multi-minute pipeline (a full Remotion render at
+    any resolution, an animatic of the whole video, a batch of long downloads) unless the owner explicitly says so. Produce only the asset the current review
+    step needs: script only, audio only, intro clip only, one sample, one still. An unrequested render is a defect, not initiative (the 720p animatic of
+    9 Dec was one). Rule C says how a render is made after he has asked for it (720p DRAFT, native 4K final); it never asks for one.
+  * **Ask Before Heavy Runs.** Before a step that needs heavy tokens or compute (a full render, large multi-video downloads, many paid vidIQ calls beyond what
+    the task named, a model download, a long agent run), ask ONE short line ("Render the 720p preview now? yes / no") and wait for the answer. Light work
+    (a script edit, one clip cut, a sample under a minute, a few vidIQ reads the task needs) just runs.
+  * **Review order for a new video:** voice → clips → script → his approval → picture. The report ends with what waits for his approval, and the session stops.
+  Recorded in `VIDEO_PIPELINE_ROADMAP.md` section 1d.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D

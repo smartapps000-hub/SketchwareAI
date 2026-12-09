@@ -1,9 +1,17 @@
-# Part 2 (July-December 2027): final Telugu voiceover script, second revision 8 Dec 2026 (owner's MASTER EXECUTION PROMPT)
+# Part 2 (July-December 2027): final Telugu voiceover script, third revision 9 Dec 2026 (owner's hook upgrade)
 
-Replaces the first final draft of the same day (his eight decisions stay in). **No password is in this file** (Rule B): the voice never says a character,
+Replaces the second revision of 8 Dec 2026 (his eight decisions stay in). **No password is in this file** (Rule B): the voice never says a character,
 a length or a character class; the halves come from `pw-tool.py gen` and render-time props. Nothing is rendered or uploaded. `O4ixLYN2Bsk` and `main` are untouched.
 
-What changed in this revision (his points A-G):
+What changed in the third revision (owner's 9 Dec 2026 directive "rebuild hooks using top Indian calendar video benchmarks"; research and templates in `hook-library.md`):
+* **`p2-hook` is replaced.** The old pain hook ("don't know how to print without redesigning?") is gone. The new one is his two lines: **A** "మీ పేరు మీద, మీ బ్రాండింగ్ లోగోతో 2027 కస్టమ్ క్యాలెండర్ క్రియేట్ చేసుకోవాలనుకుంటున్నారా? అయితే ఈ వీడియో మీకోసమే!" and **B** the "do you know how" question about editing a premium PLP file in PixelLab and printing it. Two truthful edits to B, for him to accept or reverse: **"100% ఫ్రీ" now sits on the file** (his wording "100% ఉచితంగా ప్రింట్" would promise free printing, which costs paper and ink), and it says **PLP only** (the Part 2 ZIP holds 6 PLP + 6 4K PNG, no PSD). The first sound is the finished December sheet on screen, and the shop-name strip swaps to a sample name inside the first 8 s.
+* **Three short retention hooks** in the beats where the voice is most likely to dip: `p2-time` (M1), `p2-layers` (M2), `p2-fourk` (M3); each is paid inside the same beat (`hook-library.md` section 3).
+* **`p2-welcome` plays his real face clip** (`assets/brand/face-intro-welcome.mp4`, 3.48 s, his own voice and picture) at 0:16; the synthetic "welcome back to AiTechApp" sentence is dropped, the other two lines stay.
+* **On-screen pulse rings** (dual-ring, spec in `hook-library.md` section 5, not built) on three callouts: `100% FREE FILES`, `మొబైల్‌లోనే ఎడిట్ & ప్రింట్`, `మీ బ్రాండింగ్ లోగోతో`. The first says "files" because the free part is the files.
+* The closing (`p2-more`, `p2-cta`, `p2-outro`), the credit wording, the passwords' cards and every date line are unchanged.
+* The paste-ready phonetic script for Google AI Studio `Charon` is `part2-tts-charon.md`; it is made from this file's Telugu lines.
+
+What changed in the second revision of 8 Dec 2026 (his points A-G):
 * **Sheets**: August now shows Krishnashtami as three rows, **24 (AP) · 25 · 26 (TS)**, in date order with no overlap; December adds **26 Dec (TS)**; optional
   holidays are not added (`plp-part2-festivals.py`, rendered and checked at 100 %). **Only these three corrected rows carry an English tag** ("(AP)" / "(TS)", a separate bold-Latin layer after the name: the Telugu font has no Latin letters); no other row was given a tag by this work, and the owner's own row marks are untouched. The ZIP is built with these sheets.
 * **p2-time, p2-layers, p2-commercial** say the sheets are "100 % print-ready" and carry the bonus: every layer can be changed for shops and businesses, **temples (దేవాలయాలు)** and
@@ -24,17 +32,17 @@ On-screen text = the phonetic line under each Telugu line (design-skill 0b). **T
 **No verify-first mark is left in any line**: the owner asked for both to be removed on 8 Dec 2026 (the logo-layer tap steps in PixelLab, and the direct-download wording). What the session itself did and did not test: the commit-pinned raw link was measured (HTTP 302 to 200, `application/zip`, exact size and sha256, `direct-link-check.sh`); the PixelLab tap steps cannot be run from a session (phone only); the Release links do not exist yet. Before recording, run `direct-link-check.sh` on the final Release URL and tap through the logo steps once on the phone; if either behaves differently, the line is changed, not recorded.
 Windows are a plan; the runtime comes from the measured voice track (Rule H).
 
-### p2-hook (0:00-0:16)
-[ON SCREEN: December sheet full frame, slow push-in; at 0:10 the shop-name strip text swaps from "YOUR COMPANY / SHOP NAME HERE" to a marked sample name]
-- తె: 2027 సెకండ్ హాఫ్ క్యాలెండర్, జులై నుంచి డిసెంబర్ వరకు, మళ్ళీ మొదటి నుంచి డిజైన్ చేయకుండా ఎలా ప్రింట్ చేసుకోవాలో తెలియట్లేదా? అయితే ఈ వీడియోని పూర్తిగా చూడండి.
-  `2027 second half calendar, July nunchi December varaku, malli modati nunchi design cheyakunda ela print chesukovalo teliyatleda? Ayithe ee videoni purthiga chudandi.`
-- తె: ఇదిగోండి డిసెంబర్ షీట్. ఇక్కడ చూడండి, షాప్ పేరు ఇలా మారిపోతది, చూసారా? అది కూడా ఫోన్ లోనే.
-  `Idigondi December sheet. Ikkada chudandi, shop peru ila maripotadi, chusara? Adi kooda phone lone.`
+### p2-hook (0:00-0:16): the owner's two hook lines (hook-library O6 + O1 + O2)
+[ON SCREEN: the finished December sheet fills the frame from the first frame (no title card, no sound before the voice, the sheet is the proof). 0:02 the shop-name strip text swaps from "YOUR COMPANY / SHOP NAME HERE" to a marked sample name and the logo layer turns on with a sample logo. Callouts, each with the dual-ring pulse on its stressed word: `మీ బ్రాండింగ్ లోగోతో` on "బ్రాండింగ్" (about 0:04), `మొబైల్‌లోనే ఎడిట్ & ప్రింట్` on "మొబైల్‌లోనే" (about 0:09), `100% FREE FILES` on "100%" (about 0:10). Times are the plan: the measured voice track decides]
+- తె: మీ పేరు మీద, మీ బ్రాండింగ్ లోగోతో 2027 కస్టమ్ క్యాలెండర్ క్రియేట్ చేసుకోవాలనుకుంటున్నారా? అయితే ఈ వీడియో మీకోసమే!
+  `Mee peru meeda, mee branding logotho 2027 custom calendar create chesukovalanukuntunnara? Ayithe ee video meekosame!`
+- తె: మొబైల్‌లోనే 100% ఫ్రీ ప్రీమియం PLP ఫైల్ ని పిక్సెల్ ల్యాబ్ లో ఎడిట్ చేసి ప్రింట్ తీసుకోవడం ఎలాగో తెలుసా?
+  `Mobilelone 100% free premium PLP file ni pixel lab lo edit chesi print teesukovadam elago telusa?`
 
 ### p2-welcome (0:16-0:38)
-[ON SCREEN: six sheets fly into a 3 x 2 grid, badge "Part 2 · Jul-Dec"; a card to Part 1 appears at about 0:30 (YouTube card, set in Studio)]
-- తె: వెల్కమ్ బ్యాక్ టు ది ఏఐటెక్ యాప్. ఇది 2027 తెలుగు క్యాలెండర్ రెండో భాగం, జులై నుంచి డిసెంబర్ వరకు ఆరు నెలలు.
-  `Welcome back to the AiTechApp. Idi 2027 Telugu calendar rendo bhagam, July nunchi December varaku aaru nelalu.`
+[FACE CLIP first: `assets/brand/face-intro-welcome.mp4` (3.48 s, 0:16.0-0:19.5), his own picture and voice, "Hi everyone, welcome back to the AiTechApp", no synthetic voice and no cut inside it, the soft vignette only; the voice below starts at 0:19.5. ON SCREEN after it: six sheets fly into a 3 x 2 grid, badge "Part 2 · Jul-Dec"; a card to Part 1 appears at about 0:30 (YouTube card, set in Studio)]
+- తె: ఇది 2027 తెలుగు క్యాలెండర్ రెండో భాగం, జులై నుంచి డిసెంబర్ వరకు ఆరు నెలలు.
+  `Idi 2027 Telugu calendar rendo bhagam, July nunchi December varaku aaru nelalu.`
 - తె: జనవరి నుంచి జూన్ వరకు మొదటి భాగంలో చూపించాం, ఆ వీడియో ఇక్కడ కార్డ్ లో ఉంటది.
   `January nunchi June varaku modati bhagamlo chupincham, aa video ikkada card lo untadi.`
 - తె: డౌన్లోడ్ లింక్ ఈ వీడియో డిస్క్రిప్షన్ లో ఉంటది. దానికి లైక్స్ తో సంబంధం లేదు, ఇప్పుడే డౌన్లోడ్ చేసుకోవచ్చు.
@@ -50,7 +58,9 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
   `Krishnashtamiki AP, TS rojulu rendu chupincham.`
 
 ### p2-time (1:16-1:36 (plan))
-[ON SCREEN: one sheet fills the frame and a coded "100% PRINT READY" badge lands on it (ink #111114 on #FFC247). The footer legend "విశాఖపట్నం • స్థానిక సమయం" zooms for 2 s. Then the BONUS CALLOUT: three example strips replace the shop strip of the same sheet, one after the other, each with a coded icon and an invented name (no real shop, temple or church): 1 SHOP "శ్రీ లక్ష్మి జనరల్ స్టోర్ · ఫోన్ నంబర్" + shop-bag icon; 2 TEMPLE "శ్రీ వేంకటేశ్వర స్వామి ఆలయం · పూజా సమయాలు" + gopuram icon; 3 CHURCH "మీ సంఘం పేరు · యోహాను 3:16" + plain cross, dove outline and open-book outline (all drawn in code; the Bible line is a reference label, no Telugu verse text is quoted, no copied logo). Caption: "Layer by layer: shops · temples · churches"]
+[ON SCREEN: one sheet fills the frame and a coded "100% PRINT READY" badge lands on it (ink #111114 on #FFC247). The footer legend "విశాఖపట్నం • స్థానిక సమయం" zooms for 2 s. Then the BONUS CALLOUT: three example strips replace the shop strip of the same sheet, one after the other, each with a coded icon and an invented name (no real shop, temple or church): 1 SHOP "శ్రీ లక్ష్మి జనరల్ స్టోర్ · ఫోన్ నంబర్" + shop-bag icon; 2 TEMPLE "శ్రీ వేంకటేశ్వర స్వామి ఆలయం · పూజా సమయాలు" + gopuram icon; 3 CHURCH "మీ సంఘం పేరు · యోహాను 3:16" + plain cross, dove outline and open-book outline (all drawn in code; the Bible line is a reference label, no Telugu verse text is quoted, no copied logo). Caption: "Layer by layer: shops · temples · churches". The retention hook M1 (first line) is paid by these three strips inside the same beat]
+- తె: ఈ ఒక్క షీట్ షాప్ కి, గుడికి, చర్చికి ముగ్గురికీ ఎలా సరిపోతుందో చూడండి.
+  `Ee okka sheet shop ki, gudiki, churchki mugguriki ela saripotundo chudandi.`
 - తె: ఈ షీట్లు 100% ప్రింట్ కి రెడీ. తిథి, నక్షత్రం సమయాలు విశాఖపట్నం లోకల్ టైమ్ ప్రకారం ఇచ్చాం.
   `Ee sheetlu 100% print ki ready. Tithi, nakshatram samayalu Visakhapatnam local time prakaram ichcham.`
 - తె: ఇంకో బోనస్ ఏంటంటే, ప్రతి లేయర్ మీరే మార్చుకోవచ్చు, షాపులు, బిజినెస్‌లు, దేవాలయాలు, క్రైస్తవ సంఘాలు ఎవరైనా వాడుకోవచ్చు.
@@ -62,7 +72,9 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
   `Ippudu screen meeda kanipistunnadi ee ZIP file modati password bhagam. Pause chesi note chesukondi, screen meeda ela undo alage rasukondi.`
 
 ### p2-layers (1:51-2:11 (plan): the 10-20 second layer guide)
-[ON SCREEN: July sheet; PixelLab's layer list scrolls fast with a counter "about 300 layers"; four chips light up on the shop strip and footer: 1 shop name · 2 phone number · 3 footer line · 4 logo layer (hidden, "turn on"). The three callout strips from p2-time flash back with their own words: TEMPLE = name + puja timings, CHURCH = Bible verse + your feast days in the festival list. The gold frames and the grid frames show a small lock icon; the grid's date texts get a "don't touch" tag]
+[ON SCREEN: July sheet; PixelLab's layer list scrolls fast with a counter "about 300 layers"; four chips light up on the shop strip and footer: 1 shop name · 2 phone number · 3 footer line · 4 logo layer (hidden, "turn on"). The three callout strips from p2-time flash back with their own words: TEMPLE = name + puja timings, CHURCH = Bible verse + your feast days in the festival list. The gold frames and the grid frames show a small lock icon; the grid's date texts get a "don't touch" tag. The retention hook M2 (first line) is paid by the next line]
+- తె: లేయర్స్ చూసి భయపడకండి!
+  `Layers chusi bhayapadakandi!`
 - తె: ఒక్కో షీట్ లో దాదాపు 300 లేయర్స్, కానీ నాలుగే కావాలి: పేరు, ఫోన్ నంబర్, ఫుటర్ లైన్, లోగో.
   `Okko sheet lo dadapu 300 layers, kani naalge kavali: peru, phone number, footer line, logo.`
 - తె: గుడి అయితే ఆలయం పేరు, పూజా సమయాలు. చర్చి అయితే బైబిల్ వచనం, మీ పండుగ రోజులు.
@@ -76,7 +88,9 @@ Windows are a plan; the runtime comes from the measured voice track (Rule H).
   `Meeku nachchina font veyalante fonts install videos vere unnayi, description lo links untayi.`
 
 ### p2-fourk (2:19-2:37 (plan))
-[ON SCREEN: a PLP and its 4K PNG side by side, the line "2880 x 3840"]
+[ON SCREEN: a PLP and its 4K PNG side by side, the line "2880 x 3840". The retention hook M3 (first line) is paid by the next line; the callout `మొబైల్‌లోనే ఎడిట్ & ప్రింట్` returns once with the dual-ring pulse]
+- తె: ఎడిట్ చేసే టైమ్ కూడా లేదా? అయితే ఇది చూడండి.
+  `Edit chese time kooda leda? Ayithe idi chudandi.`
 - తె: ZIP లో ప్రతి నెలకు PLP ఫైల్ తో పాటు ప్రింట్ కి రెడీగా ఉన్న 4K PNG కూడా ఉంటది. ఎడిట్ చేయకుండానే నేరుగా ప్రింట్ తీసుకోవచ్చు.
   `ZIP lo prati nelaku PLP file tho patu print ki ready ga unna 4K PNG kooda untadi. Edit cheyakundane neruga print teesukovachu.`
 
@@ -139,22 +153,25 @@ His own recording, as in Part 1, then the sting as the last beat (design-skill r
 - తె: మీ అందరి ప్రేమాభిమానాలతో మీ ఏఐటెక్ యాప్, జై హింద్, జై భారత్.
   `Mee andari premabhimanalatho mee AiTechApp, Jai Hind, Jai Bharat.`
 
-## Runtime check (8 Dec 2026, computed by counting, not rendered)
+## Runtime check (9 Dec 2026, computed by counting, not rendered)
 
-Spoken Telugu words per beat (whitespace tokens of the Telugu lines; bracket tags removed): p2-hook 36, p2-welcome 46, p2-fest 38, p2-time 28, p2-pw2a 20, p2-layers 36, p2-fonts 13, p2-fourk 21, p2-pw2b 9, p2-slots 29, p2-download 31, p2-app 73, p2-commercial 88, p2-more 13, p2-cta 9, p2-outro 10.
-**Core total 500 words** (first final draft of the same day: 524).
-The layer guide `p2-layers` is 36 words = about 19 s at 112 wpm (his rule: 10-20 s).
-His own measured pace (YouTube's approximate captions of three non-Part-1 videos, whole video incl. pauses and music): `ahw40OWwAUY` 112 wpm, `66st2ex0R9k` 109 wpm, `bJINWrq5MU0` 79 wpm (a screen demo with long live pauses).
+Spoken Telugu words per beat (whitespace tokens of the Telugu lines; bracket tags removed): p2-hook 31, p2-welcome 40, p2-fest 38, p2-time 39, p2-pw2a 20, p2-layers 39, p2-fonts 13, p2-fourk 29, p2-pw2b 9, p2-slots 29, p2-download 31, p2-app 73, p2-commercial 88, p2-more 13, p2-cta 9, p2-outro 10.
+**Core total 511 words** (second revision of 8 Dec: 500; +11 = the two hook lines instead of the old four-line hook (-5), the dropped synthetic welcome sentence (-6), and the three retention hooks (+22)).
+His own measured pace (YouTube's approximate captions of three non-Part-1 videos, whole video incl. pauses and music): `ahw40OWwAUY` 112 wpm, `66st2ex0R9k` 109 wpm, `bJINWrq5MU0` 79 wpm (a screen demo with long live pauses); his articulation-only pace 118 wpm.
 
-| Pace | voice alone |
+| Pace | voice alone (511 words, outro included) |
 |---|---|
-| 112 wpm | 4:28 |
-| 109 wpm | 4:35 |
+| 118 wpm (articulation only) | 4:20 |
+| 112 wpm | 4:34 |
+| 109 wpm | 4:41 |
 
-Beat windows above add up to **5:38** (plan; the first two beats keep the owner's 0:00 and 0:16 marks).
+**The hook window.** `p2-hook` is 31 words: about 15.8 s at 118 wpm and 16.6 s at 112 wpm, so it ends at or a little after the 0:16 mark where the face clip starts. If the measured voice runs over, the first cut
+is the last four words of line one ("అయితే ఈ వీడియో మీకోసమే!"): line two already says what the video is, which leaves 27 words (about 13.7 s at 118 wpm). That is his line, so the cut is his call.
+The face clip replaces the synthetic "welcome back" sentence (6 words, about 3 s) with 3.48 s of his own voice: net effect on the timeline about +0.5 s.
 
-**Honest runtime.** At his normal pace the voice alone is 4:28-4:35. The two password cards (held at least 8 s, silence before them), the hook push-in, the sheet grid, the layer lift, the callout strips, the card to Part 1 and the 2 s Jai Hind sting add roughly 45-60 s of picture time (an estimate), so the cut is about **5:13-5:35**, not 5:00. The real length is the measured voice track (Rule H).
+**Honest runtime.** At his normal pace the voice alone is 4:34-4:41 (the outro is his own recording). The two password cards (held at least 8 s, silence before them), the hook push-in, the sheet grid, the layer lift,
+the callout strips, the pulse rings, the card to Part 1 and the 2 s Jai Hind sting add roughly 45-60 s of picture time (an estimate), so the cut is about **5:19-5:41**, not 5:00. The real length is the measured voice track (Rule H).
+Beat windows above add up to **5:38** (plan).
 
-Net effect of this revision: **500 words against 524** in the first final draft of the same day. Removed: the ZArchiver line (19 words) and the "Only open / Open and add" line (21) he named, the unverified fonts line (14), the festival intro (8), the zoom-and-look line (5) and a few words in the bonus lines. Added: the 100% print-ready and bonus lines for shops, temples and Christian congregations, the short AP / TS Krishnashtami line, the exact ZIP size and the logo-tap sentence. Everything he said to keep is kept.
-
-If he wants it nearer 5:00, these are the next cuts, in this order (none is made; his call), with what each saves at 112 wpm: the two `p2-fest` month lines (32 words), `p2-fourk` (21, `p2-time` already says print-ready), the second `p2-welcome` line (13, once the card to Part 1 is on screen) and `p2-slots` line 2 (15, if the on-screen card says the ZIPs are separate). Together 81 words = about 43 s, which puts the cut at about **4:30-4:52**.
+If he wants it nearer 5:00, these are the next cuts, in this order (none is made; his call), with what each saves at 112 wpm: the two `p2-fest` month lines (32 words), `p2-fourk` line two (about 21,
+`p2-time` already says print-ready), the second `p2-welcome` line (13, once the card to Part 1 is on screen) and `p2-slots` line 2 (15, if the on-screen card says the ZIPs are separate). Together 81 words = about 43 s.

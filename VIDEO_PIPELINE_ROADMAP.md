@@ -33,11 +33,24 @@
 
 ## 1c. Standard assets and render quality
 
-* **Face welcome clip:** `assets/brand/face-intro-welcome.mp4` (registry `assets/brand/manifest.json`): the owner's own "Hi everyone, welcome back to the
-  AiTechApp", from `dyRD6po4Ckw` 17.283-20.620 s. The standard human-face welcome for every video (Part 2: `p2-welcome`). 16:9, never cropped,
-  his voice untouched, never replaced by an avatar. Listen once to confirm "App" vs "Apps" (the captions say "Apps").
+* **Face welcome clip:** `assets/brand/face-intro-welcome.mp4` (registry `assets/brand/manifest.json`): the owner's own, **uncut** "Hi everyone, welcome back to the
+  AiTechApp" (3.48 s, speech 0.0-3.14 s), from `dyRD6po4Ckw` 17.27-20.75 s, with a very soft vignette (`face-intro-welcome-plain.mp4` = no vignette). The
+  standard human-face welcome for every video (Part 2: `p2-welcome`). 16:9, never cropped, his voice untouched, never replaced by an avatar. The first version
+  lost its audio after "Hi everyone" (my fade bug), fixed 9 Dec 2026: check the dB envelope and a transcript after any re-cut. Listen once to confirm "App" vs
+  "Apps" (the captions say "Apps").
 * **Render quality rule (9 Dec 2026):** draft previews may be fast 720p; **every final production render must be native 4K 3840x2160 (60 fps)
-  before it goes to YouTube, never 1080p or 720p** (CLAUDE.md Rule C). Part 2's draft: `video/scripts/p2-draft-voice.py` + `p2-draft-preview.py`.
+  before it goes to YouTube, never 1080p or 720p** (CLAUDE.md Rule C). Part 2's draft: `video/scripts/p2-draft-voice.py` + `p2-draft-preview.py`
+  (history: the voice is now Google AI Studio `Charon`, section 1d / `video/docs/part2-tts-charon.md`).
+
+## 1d. Token saving: "Generate Only What Is Requested" and "Ask Before Heavy Runs" (owner, 9 Dec 2026, permanent)
+
+* **Generate Only What Is Requested.** Never auto-render full preview videos or run heavy multi-minute pipelines unless explicitly instructed. Produce only
+  the asset the current review step needs (script only, audio only, intro clip only). A render nobody asked for is a defect.
+* **Ask Before Heavy Runs.** Before a step that needs heavy tokens or compute (a full Remotion render, large multi-video downloads, many paid vidIQ calls,
+  a model download), ask one short line first and wait. Light work just runs.
+* **Review order:** voice → clips → script → his approval → picture; the session stops at the approval point (CLAUDE.md Rule N).
+* **Hook bank:** `video/docs/hook-library.md` (opening / mid-roll / closing hooks with `[TOPIC]`, `[FILE_TYPE: PLP/PSD/Font]`, `[YEAR]`; the research behind them;
+  the dual-ring callout spec; the Telugu pronunciation map). Read it before writing any new video's first 15 s; the Part 2 script (third revision) uses it.
 
 ## 2. Release train
 
@@ -47,7 +60,7 @@
 | Part 1 clean-named ZIP `2027-Telugu-Calendar-Part1-Jan-Jun.zip` | same bytes as the published ZIP (65,652,749 bytes, sha256 `08377ee7...052250e`); **live as Release `2027-part1` (9 Dec), link checked** | none | none |
 | Part 2 (Jul-Dec) sheets | logo frame `shape22` unlocked in all six; August shows Krishnashtami 24 (AP) / 25 / 26 (TS); December adds 26 Dec (TS); English tags only on those three rows; optional holidays skipped | none | TTD's Plavanga Panchangam does not exist yet (the published one ends 6 Apr 2027): re-check the dates when it appears |
 | Part 2 ZIP `2027-Telugu-Calendar-Part2-Jul-Dec.zip` | built with a fresh password (private vault, section 1b), credit note inside; **live as Release `2027-part2` (9 Dec), link checked** | none | none |
-| Part 2 video | script final; draft voice + 720p animatic made 9 Dec (5:03, face clip at `p2-welcome`) | cut `p2-hook` by about 7 s or move the welcome later; then render native 4K 60 fps with `--sfx-cap` audio and the password cards once his voice exists | his voice recording |
+| Part 2 video | script third revision 9 Dec (new `p2-hook` = his two hook lines, three retention hooks, face clip at `p2-welcome`); phonetic `Charon` text ready (`part2-tts-charon.md`); **no audio and no render until he approves the voice and script** (Rule N) | his approval of the script and the `Charon` voice; then, only on his yes, a 720p DRAFT / native 4K 60 fps render with `--sfx-cap` audio and the password cards | his approval, his voice recording |
 | Next video `p2-more` | promised in Part 2: A4 print at home + a calendar from scratch | script after Part 2 is public | none |
 | 2028 parts | no measurable search volume yet | re-check vidIQ mid 2027 | none |
 | Channel funnel (playlist, cards, end screen, pinned comment, About text) | Studio-only steps, texts in `video/docs/youtube-studio-handover.md` | owner does them | yes |

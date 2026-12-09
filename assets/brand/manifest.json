@@ -6,45 +6,59 @@
   {
    "id": "face-intro-welcome",
    "file": "face-intro-welcome.mp4",
-   "role": "Standard human-face welcome clip (full-screen face-cam). Splice it at the welcome beat of every video, e.g. p2-welcome at 0:16 in Part 2.",
+   "role": "Standard human-face welcome clip (full-screen face-cam, his own voice, uncut sentence). Splice it at the welcome beat of every video, e.g. p2-welcome at 0:16 in Part 2.",
    "spoken_line": "Hi everyone, welcome back to the AiTechApp",
-   "spoken_line_note": "YouTube's auto-captions read the last word as 'AiTechApps' (the speech recogniser is not reliable for this); listen once to confirm 'App' vs 'Apps' before the final cut. Written brand stays AiTechApp (Rule K3).",
+   "spoken_line_note": "Whisper (small) and YouTube's captions both write the last word as 'Apps' (AI Tech Apps); the spectrum shows no clear final 's' burst, so listen once to confirm 'App' vs 'Apps'. The audio is his own and is never edited. Written brand stays AiTechApp (Rule K3).",
    "source": {
     "platform": "YouTube",
     "channel": "@aitechapp",
     "video_id": "dyRD6po4Ckw",
     "title": "Ai Tech Apps NEW Version Update | Pixellab Anu Fonts Update",
-    "source_in_s": 17.283,
-    "source_out_s": 20.62,
+    "source_in_s": 17.27,
+    "source_out_s": 20.75,
     "face_cam_starts_s": 17.273,
-    "face_cam_note": "full-screen face-cam from 0:17 to 1:07; before 0:17 the picture is a phone screen recording with a small face circle"
+    "face_cam_note": "full-screen face-cam from 0:17 to 1:07; before 0:17 the picture is a phone screen recording with a small face circle. The speech starts 0.03 s into this cut, the sentence ends at about 3.14 s, a breath pause follows to 3.48 s"
    },
-   "made_with": "vidIQ vidiq_edit_media trim_media 15-24 s of the source (1 credit), then ffmpeg: cut 2.2833-5.62 s of that window, Lanczos to 1920x1080, 60 fps, libx264 crf 16, volume -2.8 dB, 25 ms audio fade-in, 65 ms fade-out, AAC 192k 48 kHz stereo. yt-dlp could read this video's metadata but YouTube refused the video bytes (HTTP 403) to the session.",
+   "made_with": "vidIQ vidiq_edit_media trim_media 15-24 s of the source (1 credit), then ffmpeg: video cut at 2.27 s of that window, 3.48 s long, Lanczos to 1920x1080, 60 fps, libx264 crf 16; audio cut separately from the same window (input-side -ss 2.27 -t 3.48, 48 kHz stereo, 5 ms fade-in, 60 ms fade-out) and muxed as AAC 192k. yt-dlp could read this video's metadata but YouTube refused the video bytes (HTTP 403) to the session.",
    "cut": {
-    "first_frame": "first face-cam frame (the hard cut from the screen recording is at 17.273 s of the source)",
-    "last_frame": "breath pause after the line, about -40 dB, speech finished"
+    "first_frame": "first face-cam frame, hands together in a namaste (Hi everyone)",
+    "last_frame": "breath pause after the line, about -38 dB, speech finished"
    },
    "technical": {
-    "duration_s": 3.35,
+    "duration_s": 3.48,
     "width": 1920,
     "height": 1080,
     "fps": 60,
     "video": "h264 high, yuv420p, crf 16",
     "audio": "aac 192k, 48 kHz, stereo",
-    "loudness_lufs_integrated": -15.9,
-    "true_peak_dbfs": -5.3,
-    "bytes": 2795960,
-    "sha256": "aa1655a9cf154195257cf9b6146f4932856e5ef9cb2bda15ec8a4e20641e066c"
+    "loudness_lufs_integrated": -15.5,
+    "true_peak_dbfs": -2.5,
+    "files": {
+     "face-intro-welcome.mp4": {
+      "bytes": 3179841,
+      "sha256": "9dbb5c3eabcc9e872205562bbbb76f2c0e3d48630495236f92ed10e9d7552236"
+     },
+     "face-intro-welcome-plain.mp4": {
+      "bytes": 2898541,
+      "sha256": "0cb6f37af77af131705749af7fe39f170d74deccce00cc80b15381d926dbc52c"
+     }
+    }
    },
    "rules": [
     "16:9 only; never crop or zoom so the face is cut",
-    "audio is his own voice: do not pitch, EQ or denoise beyond the mix chain's high-pass",
-    "keep the cut as it is; do not add a fade on the picture",
-    "never replace it with a drawn avatar or a synthetic voice"
+    "audio is his own voice, whole sentence, zero synthetic voiceover, no micro-cuts: do not pitch, EQ, denoise or re-time it",
+    "the only picture treatment allowed is the soft low-opacity vignette of the default file; existing background logos stay visible",
+    "never replace it with a drawn avatar or a synthetic voice",
+    "before using it in a render, check the dB envelope and a transcript of the muxed audio: the sentence must end near 3.1 s"
    ],
    "used_in": [
-    "Part 2 (Jul-Dec 2027) p2-welcome, 0:16 (draft preview of 9 Dec 2026)"
-   ]
+    "Part 2 (Jul-Dec 2027) p2-welcome, 0:16 (planned; no render until the owner approves the script and voice)"
+   ],
+   "variants": {
+    "face-intro-welcome.mp4": "DEFAULT: the original picture with one very soft radial vignette (corners about 38 % darker, centre untouched) so he stands out",
+    "face-intro-welcome-plain.mp4": "same cut, no vignette at all (use when a scene supplies its own backdrop or logos)"
+   },
+   "history": "v1 (commit 1bfcca0) cut the line after 'Hi everyone': my encode used an output-side -ss with a fade-out timed in clip seconds, so the fade ran on source time and silenced everything after 1.2 s. Fixed 9 Dec 2026: the audio is cut with an input-side -ss and the fades are verified (dB envelope speech 0.0-3.14 s, whisper hears the whole sentence)."
   }
  ]
 }
