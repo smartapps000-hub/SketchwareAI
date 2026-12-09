@@ -78,7 +78,7 @@ export const hookTimes = (props: P2HookProps) => {
 // One cue per motion, at the frame the motion starts (sound never leads its visual). Files: public/assets/p2hook/sfx/
 // (the owner's own pack, gitignored). `formula` names the word time each cue is derived from, so the list can be
 // recomputed after the voice is regenerated: node scripts/p2-hook-cues.mjs [props.json] > out/p2hook-preview/cues.json
-export type HookCue = { t: number; kind: "whoosh" | "paper_flip" | "riffle" | "chalk_scribble" | "click" | "pop" | "spin"; what: string; file: string; gain_db_under_voice: number; formula: string };
+export type HookCue = { t: number; kind: "whoosh" | "paper_flip" | "riffle" | "paper_land" | "chalk_scribble" | "click" | "pop" | "spin" | "grid_impact" | "pill"; what: string; file: string; gain_db_under_voice: number; formula: string };
 
 export const hookCues = (props: P2HookProps): HookCue[] => {
   const T = hookTimes(props);
@@ -115,4 +115,46 @@ export const hookCues = (props: P2HookProps): HookCue[] => {
     c(T.exportIn, "pop", "F: PixelLab's real export dialog (png, ultra) appears", "pop_up_1.wav", 15, "words[29].s + 0.25"),
   ];
   return cues.sort((a, b) => a.t - b.t);
+};
+
+
+// ------------------------------------------------------------------------------------------------ P2HookMaster (Motion Master)
+// Extra beats of the 1080p60 master (scenes/P2HookMaster.tsx), still derived from the same word times. Frames at 60 fps.
+export const MASTER_FPS = 60;
+export const masterTimes = (props: P2HookProps) => {
+  const T = hookTimes(props);
+  const W = props.words.length >= HOOK_WORDS ? props.words : P2_HOOK_DEFAULT.words;
+  const fr = (sec: number) => Math.round(sec * MASTER_FPS);
+  const flight = 22; // PaperStack flight frames
+  const stagger = 5; // 3-6 f at 60 fps
+  const riffleArrive = fr(W[12].s) - flight; // the first sheet lands on "Premium"
+  const landings = [0, 1, 2, 3, 4].map((i) => riffleArrive + i * stagger + flight);
+  return {
+    T,
+    flight,
+    stagger,
+    riffleArrive,
+    landings, // frame each month sheet lands (contact shadow tight)
+    gridImpact: fr(T.phoneLand), // grid heads reach the phone's border on the phone's landing frame
+    gridStep: 3,
+    gridHold: 8,
+    pillAt: fr(W[19].s), // black pill behind "100% free" opens with the word "100%"
+  };
+};
+
+/** Cue list of the master: the preview's cues with the riffle replaced by the PaperStack landings, plus the grid impact
+ *  and the caption pill. Same schema as hookCues; every t is >= the frame its picture event starts. */
+export const masterCues = (props: P2HookProps): HookCue[] => {
+  const M = masterTimes(props);
+  const f2s = (f: number) => Math.round((f / MASTER_FPS) * 1000) / 1000;
+  const base = hookCues(props).filter((c) => c.kind !== "riffle");
+  const files = ["paper_page_flip.mp3", "paper_flip_2.wav", "paper_slide.mp3", "paper_flip_2.wav", "paper_page_flip.mp3"];
+  const gains = [12, 14, 13, 15, 11];
+  const extra: HookCue[] = [
+    { t: f2s(M.riffleArrive), kind: "riffle", what: "C: month stack starts flying in from the right (5 sheets, 5 f stagger)", file: "paper_slide.mp3", gain_db_under_voice: 15, formula: `words[12].s*60 - ${M.flight} f` },
+    ...M.landings.map((f, i) => ({ t: f2s(f), kind: "paper_land" as const, what: `C: ${["Jul", "Sep", "Oct", "Nov", "Dec"][i]} sheet lands (contact shadow tightens)`, file: files[i], gain_db_under_voice: gains[i], formula: `words[12].s*60 + ${i * M.stagger} f` })),
+    { t: f2s(M.gridImpact), kind: "grid_impact", what: "D: grid heads (R, U, D) reach the phone border on its landing (one-shot, then reverse)", file: "whoosh_deep_5.wav", gain_db_under_voice: 16, formula: "words[16].s + 0.35" },
+    { t: f2s(M.pillAt), kind: "pill", what: "E: black pill opens left -> right behind the caption '100% free'", file: "swipe_1.wav", gain_db_under_voice: 17, formula: "words[19].s" },
+  ];
+  return [...base, ...extra].sort((a, b) => a.t - b.t);
 };

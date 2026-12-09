@@ -6,6 +6,7 @@ import { Thumbnail, THUMB_DEFAULT, THUMB_H, THUMB_W } from "./Thumbnails";
 import { PlpBoard } from "./scenes/PlpBoards";
 import { HOOK_FPS, HOOK_SECONDS, PlpHookScene } from "./scenes/PlpHook";
 import { P2HookPreview, P2_HOOK_DEFAULT, P2_HOOK_FPS, P2_HOOK_FRAMES } from "./scenes/P2HookPreview";
+import { P2HookMaster } from "./scenes/P2HookMaster";
 import { MLCameraShadow, MLGrid, MLKinetic, MLPaperStack, MLPhoneWrap, MLPhoneWrapPre, MLScroll, ML_FPS } from "./scenes/MotionLab";
 import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
 import { useCurrentFrame } from "remotion";
@@ -64,6 +65,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ML-Grid" component={MLGrid} durationInFrames={240} fps={ML_FPS} width={1920} height={1080} />
     <Composition id="ML-CameraShadow" component={MLCameraShadow} durationInFrames={270} fps={ML_FPS} width={1920} height={1080} />
     <Composition id="P2HookPreview" component={P2HookPreview} durationInFrames={P2_HOOK_FRAMES} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
+    <Composition id="P2HookMaster" component={P2HookMaster} durationInFrames={P2_HOOK_FRAMES} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
 );
