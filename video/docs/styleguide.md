@@ -261,5 +261,13 @@ text-only shot with a richer object shot; leave readable holds (0.4-2.5 s); neve
 
 Open decisions for the owner (not silently changed): (1) 1080p60 for this task versus Rule C's native 4K for YouTube uploads;
 (2) whether the gold / silver sheet sweep stays on calendar sheets now that the new skill says "no metallic bevels";
-(3) word-reveal blur 2-4 px (skill) versus 8-22 px (house `textRise`) for ordinary lines, decided by the motion-lab renders
-(`docs/motion-lab-checkpoint.md`).
+(3) word reveal: DECIDED by the motion-lab renders: captions use an OPAQUE rise (no opacity fade, no blur) because the skill's opacity + blur
+reveal breaks the 7:1 caption contrast at every frame; the 2-4 px blur is allowed only on non-caption display text.
+
+Corrections to the skill's untested `MotionPrimitives.tsx` (fixed in `src/engine/motion/`, `docs/motion-lab-checkpoint.md`): `PhoneWrap` draws a notch
+(removed); `MaskedViewport` never clamps the scroll and keeps drawing highlights that scrolled off (clamped, hidden off-screen); `GridStage` pulses by
+distance and draws crosshair lines (all trails now arrive on one frame at constant per-edge speed, lit dots keep the native diameter; they need
+enough opacity to read at full frame); `KineticText` fades in (opaque rise instead); the pill shadow was clipped (own unclipped layer). A black
+pill must hug the words revealed so far (`pillHug`): a reserved empty tail before the next word is a defect. Import from `../engine/motion/index`.
+First application: `P2HookMaster` (Part 2 hook, 14.1 s, native 1920x1080 60 fps, `docs/p2-hook-master-plan.md`): per phrase ONE mechanic beyond the
+captions; PhoneWrap, ExternalCard and CameraStage were deliberately not used where the meaning did not call for them.

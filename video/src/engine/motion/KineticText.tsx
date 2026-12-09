@@ -54,7 +54,11 @@ export const KineticText: React.FC<{
   lineHeight?: number;
   wordGap?: number; // em
   frame?: number;
-}> = ({ lines, mode = "solid", align = "left", color = C.ink, rise = 10, dur = 9, lineHeight = 1.2, wordGap = 0.28, frame }) => {
+  // pill background hugs the words revealed so far (per-word tiles, each clip-revealed over `hugDur` frames as its word
+  // arrives); default false keeps the stage-1 behaviour (one pill clip-revealed from its first word)
+  pillHug?: boolean;
+  hugDur?: number;
+}> = ({ lines, mode = "solid", align = "left", color = C.ink, rise = 10, dur = 9, lineHeight = 1.2, wordGap = 0.28, frame, pillHug = false, hugDur = 9 }) => {
   const seq = useCurrentFrame();
   const f = frame ?? seq;
   return (
@@ -71,7 +75,7 @@ export const KineticText: React.FC<{
           <div key={li} style={{ fontSize: line.size, lineHeight, whiteSpace: "nowrap" }}>
             {groups.map((g, gi) => {
               const gap = gi > 0 ? <span style={{ display: "inline-block", width: `${wordGap}em` }} /> : null;
-              const word = (w: KWord, wi: number, onPill: boolean) => {
+              const word = (w: KWord, wi: number, onPill: boolean, first = true, last = true, nextAt = Infinity) => {
                 const p = ramp(f, w.at, w.at + dur);
                 const shown = f >= w.at;
                 const face = FACES[w.face ?? "regular"];
@@ -87,6 +91,37 @@ export const KineticText: React.FC<{
                   color: onPill ? "#FFFFFF" : undefined,
                   position: "relative",
                 };
+                if (onPill && pillHug) {
+                  // one tile of the pill: from the pill's left padding (first word) or the middle of the gap before this
+                  // word, to the right padding (last word) or the middle of the gap after it. Tiles abut (1 px overlap, no
+                  // seam), so the finished union is the single rounded pill. Tile AND white text share one clip whose right
+                  // edge eases across the tile over hugDur frames: white glyphs are never shown off the ink.
+                  const r = unit(ramp(f, w.at, w.at + hugDur));
+                  const L = first ? 0.34 : wordGap / 2; // em the tile reaches left of the word box
+                  const R = last ? 0.34 : wordGap / 2;
+                  const geo: React.CSSProperties = {
+                    position: "absolute", top: "-0.1em", bottom: "-0.14em", left: first ? `-${L}em` : `calc(-${L}em - 1px)`, right: `-${R}em`,
+                    borderTopLeftRadius: first ? "0.32em" : 0, borderBottomLeftRadius: first ? "0.32em" : 0,
+                    // the newest tile is the pill's end until the next word arrives: rounded until then, square after (covered)
+                    borderTopRightRadius: last || f < nextAt ? "0.32em" : 0, borderBottomRightRadius: last || f < nextAt ? "0.32em" : 0,
+                  };
+                  const clip = `inset(-0.3em calc(${(1 - r).toFixed(4)} * (100% + ${L + R}em) - ${R}em) -0.4em calc(-${L}em - 2px))`;
+                  return (
+                    <React.Fragment key={wi}>
+                      {wi > 0 ? <span style={{ display: "inline-block", width: `${wordGap}em` }} /> : null}
+                      <span style={{ display: "inline-block", position: "relative" }}>
+                        {shown ? (
+                          <span style={{ ...geo, zIndex: -2, transformOrigin: "0 50%", transform: `scaleX(${Math.max(0.001, r).toFixed(4)})`,
+                            boxShadow: "0 2px 4px rgba(17,17,20,.16), 10px 16px 24px rgba(17,17,20,.18)" }} />
+                        ) : null}
+                        <span style={{ ...style, clipPath: clip }}>
+                          {shown ? <span style={{ ...geo, zIndex: -1, background: C.ink, transform: `translateY(${(-(1 - p) * rise).toFixed(2)}px)` }} /> : null}
+                          {w.text}
+                        </span>
+                      </span>
+                    </React.Fragment>
+                  );
+                }
                 return (
                   <React.Fragment key={wi}>
                     {wi > 0 ? <span style={{ display: "inline-block", width: `${wordGap}em` }} /> : null}
@@ -105,6 +140,17 @@ export const KineticText: React.FC<{
               // pill: snug dark rounded rect, revealed left -> right by a clip that also masks its text
               const at = g[0].at;
               const pr = ramp(f, at, at + 16);
+              if (pillHug)
+                return (
+                  <React.Fragment key={gi}>
+                    {gap}
+                    <span style={{ display: "inline-block", position: "relative", margin: "0 -0.05em", verticalAlign: "baseline", isolation: "isolate" }}>
+                      <span style={{ display: "inline-block", position: "relative", padding: "0.1em 0.34em 0.14em" }}>
+                        {g.map((w, wi) => word({ ...w, at: Math.max(w.at, at) }, wi, true, wi === 0, wi === g.length - 1, wi < g.length - 1 ? Math.max(g[wi + 1].at, at) : Infinity))}
+                      </span>
+                    </span>
+                  </React.Fragment>
+                );
               const sc = 0.96 + 0.04 * pr;
               return (
                 <React.Fragment key={gi}>

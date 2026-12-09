@@ -584,7 +584,7 @@ export const P2HookMaster: React.FC<P2HookProps> = (props) => {
             <div key={k} style={{ position: "absolute", left: 112, top: 930 - cl.lines.length * lh - 18, opacity: o, padding: "14px 22px 10px 18px", borderRadius: 26,
               background: "rgba(250,250,252,0.94)", boxShadow: "0 0 34px 18px rgba(250,250,252,0.9)" }}>
               {/* solid mode: a word is full ink (or white on the pill) from its first frame and only rises 8 px (7:1 at every frame) */}
-              <KineticText lines={lines} mode="solid" rise={8} dur={9} lineHeight={1.28} wordGap={0.26} frame={frame} />
+              <KineticText lines={lines} mode="solid" rise={8} dur={9} lineHeight={1.28} wordGap={0.26} frame={frame} pillHug hugDur={10} />
             </div>
           );
         })}

@@ -135,7 +135,9 @@ export const masterTimes = (props: P2HookProps) => {
     stagger,
     riffleArrive,
     landings, // frame each month sheet lands (contact shadow tight)
-    gridImpact: fr(T.phoneLand), // grid heads reach the phone's border on the phone's landing frame
+    // grid heads reach the phone's border on its TRUE landing: the edge-spin (1.0 s from T.spin, ease 0.16,1,0.3,1) has
+    // < 2 deg of turn and < 4 px of travel left 0.65 s in (f483 on the 9 Dec voice), 0.15 s after the preview's hit-stop
+    gridImpact: fr(T.spin + 0.65),
     gridStep: 3,
     gridHold: 8,
     pillAt: fr(W[19].s), // black pill behind "100% free" opens with the word "100%"
@@ -153,7 +155,7 @@ export const masterCues = (props: P2HookProps): HookCue[] => {
   const extra: HookCue[] = [
     { t: f2s(M.riffleArrive), kind: "riffle", what: "C: month stack starts flying in from the right (5 sheets, 5 f stagger)", file: "paper_slide.mp3", gain_db_under_voice: 15, formula: `words[12].s*60 - ${M.flight} f` },
     ...M.landings.map((f, i) => ({ t: f2s(f), kind: "paper_land" as const, what: `C: ${["Jul", "Sep", "Oct", "Nov", "Dec"][i]} sheet lands (contact shadow tightens)`, file: files[i], gain_db_under_voice: gains[i], formula: `words[12].s*60 + ${i * M.stagger} f` })),
-    { t: f2s(M.gridImpact), kind: "grid_impact", what: "D: grid heads (R, U, D) reach the phone border on its landing (one-shot, then reverse)", file: "whoosh_deep_5.wav", gain_db_under_voice: 16, formula: "words[16].s + 0.35" },
+    { t: f2s(M.gridImpact), kind: "grid_impact", what: "D: grid heads (R, U, D) reach the phone border on its landing (one-shot, then reverse)", file: "whoosh_deep_5.wav", gain_db_under_voice: 16, formula: "words[16].s - 0.15 + 0.65 (spin settled)" },
     { t: f2s(M.pillAt), kind: "pill", what: "E: black pill opens left -> right behind the caption '100% free'", file: "swipe_1.wav", gain_db_under_voice: 17, formula: "words[19].s" },
   ];
   return [...base, ...extra].sort((a, b) => a.t - b.t);
