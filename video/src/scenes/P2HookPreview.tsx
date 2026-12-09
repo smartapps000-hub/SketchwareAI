@@ -398,13 +398,14 @@ export const P2HookPreview: React.FC<P2HookProps> = (props) => {
   const tapD = tp - T.tap;
   const press = tapD >= 0 && tapD < 0.3 ? 1 - 0.15 * Math.sin((Math.PI * tapD) / 0.3) : 1;
 
-  // ---- captions: the owner's Tanglish words of each phrase, at most two lines, inside x 130..1030 (left of the phone)
+  // ---- captions: the owner's Tanglish words of each phrase, at most two lines, left of the sheet / phone
   const capFor = (k: number) => {
     const ws: Array<{ w: string; at: number; em: boolean }> = [];
     for (let i = PHASES[k].from; i <= PHASES[k].to; i++) ws.push({ w: W[i].w, at: W[i].s, em: EMPH.has(i) });
-    const MAXW = 900;
+    // right limit: the sheet stack starts at x ~945 in phases A-C, the phone at x ~1090 in D-F
+    const MAXW = k <= 2 ? 770 : 900;
     const est = (row: typeof ws, size: number) => row.reduce((a, x) => a + x.w.length * 0.55 * size * (x.em ? 1.15 : 1) + 0.26 * size, 0);
-    for (const size of [66, 58, 52, 46]) {
+    for (const size of [66, 58, 52, 46, 42]) {
       const lines: Array<typeof ws> = [];
       let row: typeof ws = [];
       for (const x of ws) {
@@ -415,9 +416,9 @@ export const P2HookPreview: React.FC<P2HookProps> = (props) => {
         row.push(x);
       }
       if (row.length) lines.push(row);
-      if (lines.length <= 2 || size === 46) return { lines, size };
+      if (lines.length <= 2 || size === 42) return { lines, size };
     }
-    return { lines: [ws], size: 46 };
+    return { lines: [ws], size: 42 };
   };
 
   // ---- the one living grid point (Part 1's LivePointContext), gliding per phase
