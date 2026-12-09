@@ -78,7 +78,7 @@ export const hookTimes = (props: P2HookProps) => {
 // One cue per motion, at the frame the motion starts (sound never leads its visual). Files: public/assets/p2hook/sfx/
 // (the owner's own pack, gitignored). `formula` names the word time each cue is derived from, so the list can be
 // recomputed after the voice is regenerated: node scripts/p2-hook-cues.mjs [props.json] > out/p2hook-preview/cues.json
-export type HookCue = { t: number; kind: "whoosh" | "paper_flip" | "riffle" | "paper_land" | "chalk_scribble" | "click" | "pop" | "spin" | "grid_impact" | "pill"; what: string; file: string; gain_db_under_voice: number; formula: string };
+export type HookCue = { t: number; kind: "whoosh" | "paper_flip" | "riffle" | "paper_land" | "chalk_scribble" | "click" | "pop" | "spin" | "grid_impact" | "pill" | "shimmer" | "edge_shine"; what: string; file: string; gain_db_under_voice: number; formula: string };
 
 export const hookCues = (props: P2HookProps): HookCue[] => {
   const T = hookTimes(props);
@@ -141,6 +141,41 @@ export const masterTimes = (props: P2HookProps) => {
     gridStep: 3,
     gridHold: 8,
     pillAt: fr(W[19].s), // black pill behind "100% free" opens with the word "100%"
+    v2: masterV2(T, W, fr, fr(T.spin + 0.65)),
+  };
+};
+
+// ------------------------------------------------------------------------------------------------ v2 (owner's list, 9 Dec 2026)
+// Every new visual event of P2HookMaster v2, in frames at 60 fps, from the same word times. Recordings: the owner's own
+// PixelLab screen recordings (public/assets/p2rec/, gitignored), SAFE windows only (221241 0:30-0:50, 222020 0:05-0:35).
+// Ripple x / y are in recording pixels (576 x 1280) or, for the save menu, screenshot pixels (1080 x 2016).
+export type V2Ripple = { f: number; kind: "tap" | "drag"; on: "rec2" | "shot"; x: number; y: number; to?: [number, number]; until?: number; light: boolean; what: string };
+const masterV2 = (T: ReturnType<typeof hookTimes>, W: HookWord[], fr: (s: number) => number, gridImpact: number) => {
+  const rec1 = { at: fr(T.spin), file: "assets/p2rec/screen-20261209-221241.mp4", fromSec: 42.3, rate: 4 }; // Aug sheet zooming to the SHOP NAME strip
+  const rec2 = { at: fr(W[21].s), file: "assets/p2rec/screen-20261209-222020.mp4", fromSec: 24.0, rate: 4 }; // layers panel scrolling
+  const flipHalf = fr(T.flipF + 0.65 / 2);
+  const ripples: V2Ripple[] = [
+    { f: rec2.at + 2, kind: "tap", on: "rec2", x: 510, y: 170, light: false, what: "tap on PixelLab's layers icon (dark toolbar)" },
+    { f: rec2.at + 18, kind: "drag", on: "rec2", x: 150, y: 820, to: [150, 520], until: fr(T.flipF) - 4, light: true, what: "touch-down + drag up the layers panel (light rows)" },
+    { f: fr(T.tap), kind: "tap", on: "shot", x: 500, y: 296, light: true, what: "tap on 'save as image' (light menu)" },
+  ];
+  return {
+    rec1,
+    rec2,
+    flipHalf,
+    ripples,
+    logoSheen: [fr(0.3), fr(T.yearIn), fr(T.badge), fr(T.flipF + 0.8)], // silver sheen passes over the PixelLab logo (0.9 s)
+    bezelShine: [fr(T.spin + 0.15), gridImpact, fr(T.flipF + 0.05)], // specular edge shine across the silver rail (0.75 s)
+    invoiceIn: fr(T.cardIn),
+    invoiceOut: fr(T.flipA),
+    cIn: [fr(T.yearIn), fr(T.yearIn) + 8], // 2027 callout, JULY-DECEMBER callout
+    monthChips: fr(T.yearIn) + 18, // the month chip row (AUG lit at once, the others on their sheet landings)
+    cOut: fr(T.badge) - 10,
+    eIn: [fr(T.badge), fr(W[21].s), fr(W[23].s)], // PLP FILES, 4K PNG, Rs 0
+    eOut: fr(T.flipF) - 8,
+    fIn: fr(T.steps),
+    arrowDraw: fr(T.arrow),
+    arrowDur: 44,
   };
 };
 
@@ -149,7 +184,9 @@ export const masterTimes = (props: P2HookProps) => {
 export const masterCues = (props: P2HookProps): HookCue[] => {
   const M = masterTimes(props);
   const f2s = (f: number) => Math.round((f / MASTER_FPS) * 1000) / 1000;
-  const base = hookCues(props).filter((c) => c.kind !== "riffle");
+  // v2 drops the cues of the replaced visuals (hero 2027, 100% FREE badge + its ring pulses, step tiles, straight arrow, old tap)
+  const dropped = ["C: 2027 hero", "E: 100% FREE badge", "E: dual-ring pulse", "F: Download", "F: white pointer arrow", "F: finger tap"];
+  const base = hookCues(props).filter((c) => c.kind !== "riffle" && !dropped.some((d) => c.what.startsWith(d)));
   const files = ["paper_page_flip.mp3", "paper_flip_2.wav", "paper_slide.mp3", "paper_flip_2.wav", "paper_page_flip.mp3"];
   const gains = [12, 14, 13, 15, 11];
   const extra: HookCue[] = [
@@ -158,5 +195,24 @@ export const masterCues = (props: P2HookProps): HookCue[] => {
     { t: f2s(M.gridImpact), kind: "grid_impact", what: "D: grid heads (R, U, D) reach the phone border on its landing (one-shot, then reverse)", file: "whoosh_deep_5.wav", gain_db_under_voice: 16, formula: "words[16].s - 0.15 + 0.65 (spin settled)" },
     { t: f2s(M.pillAt), kind: "pill", what: "E: black pill opens left -> right behind the caption '100% free'", file: "swipe_1.wav", gain_db_under_voice: 17, formula: "words[19].s" },
   ];
-  return [...base, ...extra].sort((a, b) => a.t - b.t);
+  const V = M.v2;
+  const k = (f: number, kind: HookCue["kind"], what: string, file: string, gain: number, formula: string): HookCue => ({ t: f2s(f), kind, what, file, gain_db_under_voice: gain, formula });
+  const v2: HookCue[] = [
+    ...V.logoSheen.map((f, i) => k(f, "shimmer", `v2: silver sheen pass ${i + 1} over the PixelLab logo (0.9 s)`, "swipe_1.wav", 22, ["0.3 s", "words[11].s", "words[19].s", "words[24].s + 0.8"][i])),
+    ...V.bezelShine.map((f, i) => k(f, "edge_shine", `v2: specular edge shine sweeps the silver phone rail (${["spin", "landing", "360 flip"][i]})`, "swipe_1.wav", 21, ["words[16].s - 0", "grid impact", "words[24].s + 0.05"][i])),
+    k(V.invoiceIn, "pop", "v2 A: slim glass invoice callouts float in (prices shown as Rs ????)", "pop_up_1.wav", 16, "0.05 s"),
+    k(V.invoiceOut, "whoosh", "v2 A->B: invoice callouts flip out", "swipe_1.wav", 16, "words[5].s - 0.3"),
+    ...V.cIn.map((f, i) => k(f, "pop", `v2 C: slim callout ${["'2027 · Premium Universal'", "'July - December · Part 2'"][i]} in`, "pop_up_1.wav", 16, `words[11].s${i ? " + 8 f" : ""}`)),
+    k(V.monthChips, "pop", "v2 C: month chip row JUL-DEC appears (AUG lit)", "pop_up_1.wav", 18, "words[11].s + 18 f"),
+    k(V.cOut, "whoosh", "v2 C/D->E: C callouts slide out", "swipe_1.wav", 17, "words[19].s - 10 f"),
+    ...V.eIn.map((f, i) => k(f, "pop", `v2 E: slim callout ${["'PLP files'", "'4K PNG'", "'Rs 0'"][i]} in`, "pop_up_1.wav", 16, ["words[19].s", "words[21].s", "words[23].s"][i])),
+    k(V.eOut, "whoosh", "v2 E->F: E callouts slide out", "swipe_1.wav", 17, "words[24].s - 8 f"),
+    k(V.fIn, "pop", "v2 F: slim step callouts 1 Download / 2 Edit / 3 4K Print in", "pop_up_1.wav", 15, "words[24].s + 0.15"),
+    k(V.arrowDraw, "chalk_scribble", "v2 F: dashed loop arrow draws on (stroke-dashoffset, 44 f) toward 'save as image'", "chalk_slide.mp3", 13, "words[28].s - 0.4"),
+    k(V.rec1.at, "whoosh", "v2 D: real PixelLab recording 221241 (0:42.3, 4x) starts on the phone screen", "swipe_1.wav", 20, "words[16].s - 0.15"),
+    k(V.rec2.at, "whoosh", "v2 E: real PixelLab recording 222020 (0:24.0, 4x, layers panel) cuts in", "swipe_1.wav", 19, "words[21].s"),
+    k(V.flipHalf, "click", "v2 F: screen swaps to PixelLab's real save menu at the flip's half", "click_mouse_3.wav", 18, "words[24].s + 0.325"),
+    ...V.ripples.map((r) => k(r.f, "click", `v2 ripple: ${r.what}`, r.kind === "drag" ? "click_mouse_3.wav" : "click_mouse_1.wav", r.on === "shot" ? 9 : 14, r.on === "shot" ? "words[29].s" : `words[21].s + ${r.f - V.rec2.at} f`)),
+  ];
+  return [...base, ...extra, ...v2].sort((a, b) => a.t - b.t);
 };

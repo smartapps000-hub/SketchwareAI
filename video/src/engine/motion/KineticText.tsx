@@ -99,23 +99,32 @@ export const KineticText: React.FC<{
                   const r = unit(ramp(f, w.at, w.at + hugDur));
                   const L = first ? 0.34 : wordGap / 2; // em the tile reaches left of the word box
                   const R = last ? 0.34 : wordGap / 2;
+                  // v2 (9 Dec 2026, owner: "fully rounded ends on every frame"): the tile's width grows (no scaleX, which
+                  // squashed its radius to a square sliver) and every later tile starts OV em inside the previous tile, so on
+                  // the very frame the previous tile's right end turns square the new tile's rounded end already covers it.
+                  const OV = first ? 0 : 0.34;
+                  const rightInset = `calc(${(1 - r).toFixed(4)} * (100% + ${L + R}em) - ${R}em)`;
                   const geo: React.CSSProperties = {
-                    position: "absolute", top: "-0.1em", bottom: "-0.14em", left: first ? `-${L}em` : `calc(-${L}em - 1px)`, right: `-${R}em`,
+                    position: "absolute", top: "-0.1em", bottom: "-0.14em", left: `-${L + OV}em`, right: rightInset,
                     borderTopLeftRadius: first ? "0.32em" : 0, borderBottomLeftRadius: first ? "0.32em" : 0,
-                    // the newest tile is the pill's end until the next word arrives: rounded until then, square after (covered)
-                    borderTopRightRadius: last || f < nextAt ? "0.32em" : 0, borderBottomRightRadius: last || f < nextAt ? "0.32em" : 0,
+                    // right ends stay rounded on every tile: once the next tile exists it starts OV (>= the radius) inside this
+                    // one with square left corners and full height, so it fills this tile's rounded notch at the seam; the union
+                    // is one pill whose right end is the newest tile's rounded end on every frame (v1 squared it, f543)
+                    borderTopRightRadius: "0.32em", borderBottomRightRadius: "0.32em",
                   };
-                  const clip = `inset(-0.3em calc(${(1 - r).toFixed(4)} * (100% + ${L + R}em) - ${R}em) -0.4em calc(-${L}em - 2px))`;
+                  const clip = `inset(-0.3em ${rightInset} -0.4em calc(-${L + OV}em - 2px))`;
                   return (
                     <React.Fragment key={wi}>
                       {wi > 0 ? <span style={{ display: "inline-block", width: `${wordGap}em` }} /> : null}
                       <span style={{ display: "inline-block", position: "relative" }}>
                         {shown ? (
-                          <span style={{ ...geo, zIndex: -2, transformOrigin: "0 50%", transform: `scaleX(${Math.max(0.001, r).toFixed(4)})`,
+                          <span style={{ ...geo, left: first ? geo.left : `calc(-${L}em - 1px)`, zIndex: -2,
                             boxShadow: "0 2px 4px rgba(17,17,20,.16), 10px 16px 24px rgba(17,17,20,.18)" }} />
                         ) : null}
+                        {/* the ink tile is a sibling of the clipped text (not inside it): the clip-path makes a stacking context,
+                            and a tile inside it would paint over the previous word's glyphs where it overlaps (OV) */}
+                        {shown ? <span style={{ ...geo, zIndex: -1, background: C.ink }} /> : null}
                         <span style={{ ...style, clipPath: clip }}>
-                          {shown ? <span style={{ ...geo, zIndex: -1, background: C.ink, transform: `translateY(${(-(1 - p) * rise).toFixed(2)}px)` }} /> : null}
                           {w.text}
                         </span>
                       </span>
@@ -146,7 +155,7 @@ export const KineticText: React.FC<{
                     {gap}
                     <span style={{ display: "inline-block", position: "relative", margin: "0 -0.05em", verticalAlign: "baseline", isolation: "isolate" }}>
                       <span style={{ display: "inline-block", position: "relative", padding: "0.1em 0.34em 0.14em" }}>
-                        {g.map((w, wi) => word({ ...w, at: Math.max(w.at, at) }, wi, true, wi === 0, wi === g.length - 1, wi < g.length - 1 ? Math.max(g[wi + 1].at, at) : Infinity))}
+                        {g.map((w, wi) => word({ ...w, at: Math.max(w.at, at) }, wi, true, wi === 0, wi === g.length - 1))}
                       </span>
                     </span>
                   </React.Fragment>

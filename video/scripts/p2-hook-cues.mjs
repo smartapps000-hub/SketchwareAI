@@ -1,5 +1,5 @@
 // Prints the SFX cue list of the Part 2 hook as JSON, from the same timing function the picture uses
-// (src/data/p2HookTimes.ts). Master: node scripts/p2-hook-cues.mjs --master [props] -> out/p2hook-master/cues.json. Usage: node scripts/p2-hook-cues.mjs [props/p2-hook-preview.json] > out/p2hook-preview/cues.json
+// (src/data/p2HookTimes.ts). Master: node scripts/p2-hook-cues.mjs --master [props] [--out=path] -> out/p2hook-master/cues_v2.json (v1 list cues.json kept). Usage: node scripts/p2-hook-cues.mjs [props/p2-hook-preview.json] > out/p2hook-preview/cues.json
 import { build } from "esbuild";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -24,6 +24,8 @@ const text = JSON.stringify({
 if (master) {
   const { mkdirSync, writeFileSync } = await import("node:fs");
   mkdirSync("out/p2hook-master", { recursive: true });
-  writeFileSync("out/p2hook-master/cues.json", text + "\n");
-  console.error(`wrote out/p2hook-master/cues.json (${cues.length} cues)`);
+  // v2 (9 Dec 2026): writes cues_v2.json; the v1 list out/p2hook-master/cues.json is kept as it was. --out=<path> overrides.
+  const outPath = (args.find((a) => a.startsWith("--out=")) ?? "--out=out/p2hook-master/cues_v2.json").slice(6);
+  writeFileSync(outPath, text + "\n");
+  console.error(`wrote ${outPath} (${cues.length} cues)`);
 } else console.log(text);

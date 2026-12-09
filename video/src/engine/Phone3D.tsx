@@ -19,6 +19,11 @@ export type Phone3DProps = {
   opacity?: number;
   screen: React.ReactNode; // laid out in (w - 2 * PHONE_INSET) x (h - 2 * PHONE_INSET)
   shadow?: number; // 0..1 strength of the floor shadow
+  // v2 (9 Dec 2026, P2HookMaster): "silver" = curved, polished silver-titanium side rail (Pro Max / Ultra style) lit by
+  // one key light; `shine` (0..1, undefined = none) sweeps one extra specular edge highlight across the curved rail.
+  // Default "titanium" keeps the earlier look for every other caller.
+  finish?: "titanium" | "silver";
+  shine?: number;
 };
 
 /** titanium frame seen from the front (px) */
@@ -44,9 +49,29 @@ const railColour = (u: number, light: number) => {
   return rgb(c);
 };
 
-export const Phone3D: React.FC<Phone3DProps> = ({ x, y, w, h, depth = 26, rx = 0, ry = 0, rz = 0, scale = 1, opacity = 1, screen, shadow = 1 }) => {
+// silver: the rail is a half-cylinder (normal angle th = -90 deg at the back edge .. +90 at the front edge); diffuse +
+// a tight specular lobe from the key light (angle follows the body's turn) + an optional sweeping edge shine
+const S_LOW = [104, 106, 112];
+const S_MID = [196, 199, 205];
+const S_HI = [252, 252, 254];
+const silverColour = (u: number, light: number, shine: number | undefined) => {
+  const th = (u - 0.5) * Math.PI;
+  const ph = 0.95 * light;
+  const d = Math.max(0, Math.cos(th - ph));
+  let c = mix(S_LOW, S_MID, Math.pow(d, 0.8));
+  c = mix(c, S_HI, 0.85 * Math.pow(d, 28));
+  if (shine !== undefined && shine > 0 && shine < 1) {
+    const sh = (shine * 2 - 1) * (Math.PI / 2) * 1.15;
+    const k = Math.exp(-((th - sh) ** 2) / 0.03) * Math.sin(Math.PI * shine);
+    c = mix(c, S_HI, 0.9 * k);
+  }
+  return rgb(c);
+};
+
+export const Phone3D: React.FC<Phone3DProps> = ({ x, y, w, h, depth = 26, rx = 0, ry = 0, rz = 0, scale = 1, opacity = 1, screen, shadow = 1, finish = "titanium", shine }) => {
   const R = w * 0.135; // continuous corner radius
-  const N = 20;
+  const N = finish === "silver" ? 26 : 20;
+  const rail = (u: number) => (finish === "silver" ? silverColour(u, light, shine) : railColour(u, light));
   const rad = (ry * Math.PI) / 180;
   const light = Math.sin(rad * 1.0 + ((rz * Math.PI) / 180) * 0.6);
   const facing = Math.cos(rad); // > 0: front visible
@@ -55,7 +80,7 @@ export const Phone3D: React.FC<Phone3DProps> = ({ x, y, w, h, depth = 26, rx = 0
   for (let i = 0; i < N; i++) {
     const u = i / (N - 1);
     const z = -depth / 2 + depth * u;
-    slices.push(<div key={i} style={{ position: "absolute", inset: 0, borderRadius: R, background: railColour(u, light), transform: `translateZ(${z}px)` }} />);
+    slices.push(<div key={i} style={{ position: "absolute", inset: 0, borderRadius: R, background: rail(u), transform: `translateZ(${z}px)` }} />);
   }
   // keys: left rail = action button + volume up + volume down; right rail = power
   const keys = [
@@ -65,7 +90,7 @@ export const Phone3D: React.FC<Phone3DProps> = ({ x, y, w, h, depth = 26, rx = 0
     { side: "R", top: h * 0.27, len: h * 0.11 },
   ] as const;
   const keyLayers = [-5, -1.7, 1.7, 5];
-  const keyBg = `linear-gradient(90deg, ${railColour(0.3, light)}, ${rgb(HI)} 45%, ${railColour(0.6, light)})`;
+  const keyBg = `linear-gradient(90deg, ${rail(0.3)}, ${rgb(finish === "silver" ? S_HI : HI)} 45%, ${rail(0.6)})`;
   const shadowK = shadow * Math.max(0.25, Math.abs(facing));
   const sR = R - PHONE_INSET; // screen corner radius (concentric)
   return (
@@ -88,7 +113,7 @@ export const Phone3D: React.FC<Phone3DProps> = ({ x, y, w, h, depth = 26, rx = 0
         )}
         {/* back plate: frosted titanium glass, camera island, no logo */}
         <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `rotateY(180deg) translateZ(${depth / 2 + 0.6}px)`, backfaceVisibility: "hidden", overflow: "hidden",
-          background: "linear-gradient(135deg, #8F8B85 0%, #B9B5AE 38%, #8A867F 62%, #6E6B66 100%)", boxShadow: "inset 0 0 0 2px rgba(255,255,255,0.2)" }}>
+          background: finish === "silver" ? "linear-gradient(135deg, #C9CCD2 0%, #EEF0F3 38%, #BFC3CA 62%, #9DA1A8 100%)" : "linear-gradient(135deg, #8F8B85 0%, #B9B5AE 38%, #8A867F 62%, #6E6B66 100%)", boxShadow: "inset 0 0 0 2px rgba(255,255,255,0.2)" }}>
           <div style={{ position: "absolute", left: w * 0.07, top: w * 0.07, width: w * 0.42, height: w * 0.42, borderRadius: w * 0.11, background: "linear-gradient(135deg,#A4A09A,#7C7973)", boxShadow: "0 6px 14px rgba(0,0,0,0.35), inset 0 0 0 1.5px rgba(255,255,255,0.3)" }}>
             {[[0.27, 0.27], [0.73, 0.5], [0.27, 0.73]].map(([cx, cy], i) => (
               <div key={i} style={{ position: "absolute", left: `${cx * 100}%`, top: `${cy * 100}%`, width: w * 0.15, height: w * 0.15, marginLeft: -w * 0.075, marginTop: -w * 0.075, borderRadius: "50%",
