@@ -1,0 +1,332 @@
+[
+ {
+  "t": 0.05,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "A: slim glass invoice callouts float in (prices Rs ????)"
+ },
+ {
+  "t": 0.3,
+  "sfx": "swipe_1.wav",
+  "gain_db": -22,
+  "note": "silver sheen pass 1 over the PixelLab logo (0.9 s)"
+ },
+ {
+  "t": 0.45,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -15,
+  "note": "A: WAIT • PAY clock chip pops"
+ },
+ {
+  "t": 1.667,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -17,
+  "note": "A: PLP FILE chip lights"
+ },
+ {
+  "t": 2.25,
+  "sfx": "chalk_slide.mp3",
+  "gain_db": -10,
+  "note": "A: strike-through stroke 1 on 'kavala?'"
+ },
+ {
+  "t": 2.45,
+  "sfx": "chalk_slide.mp3",
+  "gain_db": -11,
+  "note": "A: strike-through stroke 2"
+ },
+ {
+  "t": 2.8,
+  "sfx": "swipe_1.wav",
+  "gain_db": -16,
+  "note": "A->B: invoice callouts flip out"
+ },
+ {
+  "t": 3.117,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -15,
+  "note": "B: 'watch it to the end' callout in"
+ },
+ {
+  "t": 3.533,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "B: progress line fills to 100 %"
+ },
+ {
+  "t": 5.133,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -14,
+  "note": "C: shop-name chip pops; camera push onto the strip"
+ },
+ {
+  "t": 5.133,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -16,
+  "note": "C: camera push-in on the shop strip (0.65 s)"
+ },
+ {
+  "t": 5.267,
+  "sfx": "swipe_1.wav",
+  "gain_db": -12,
+  "note": "C: name chip flies onto the strip"
+ },
+ {
+  "t": 5.633,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -10,
+  "note": "C: name lands on the strip (2-frame hit-stop)"
+ },
+ {
+  "t": 5.683,
+  "sfx": "chalk_slide.mp3",
+  "gain_db": -12,
+  "note": "C: loop oval round the printed name (0.8 s)"
+ },
+ {
+  "t": 6.1,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -14,
+  "note": "C: logo chip pops"
+ },
+ {
+  "t": 6.333,
+  "sfx": "swipe_1.wav",
+  "gain_db": -12,
+  "note": "C: logo chip flies into the shape22 frame"
+ },
+ {
+  "t": 6.633,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -10,
+  "note": "C: logo lands (2-frame hit-stop)"
+ },
+ {
+  "t": 6.7,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "D: slim callout '2027 · Premium Universal' in"
+ },
+ {
+  "t": 6.7,
+  "sfx": "swipe_1.wav",
+  "gain_db": -22,
+  "note": "silver sheen pass 2 over the PixelLab logo (0.9 s)"
+ },
+ {
+  "t": 6.75,
+  "sfx": "swipe_1.wav",
+  "gain_db": -15,
+  "note": "C->D: camera pulls back (0.6 s)"
+ },
+ {
+  "t": 6.833,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "D: slim callout 'July - December · Part 2' in"
+ },
+ {
+  "t": 7,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "D: month chip row JUL-DEC appears (AUG lit)"
+ },
+ {
+  "t": 7.817,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -15,
+  "note": "D: month stack starts flying in from the right (5 sheets, 5 f stagger)"
+ },
+ {
+  "t": 8.183,
+  "sfx": "paper_page_flip.mp3",
+  "gain_db": -12,
+  "note": "D: Jul sheet lands (contact shadow tightens)"
+ },
+ {
+  "t": 8.267,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -14,
+  "note": "D: Sep sheet lands (contact shadow tightens)"
+ },
+ {
+  "t": 8.35,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -13,
+  "note": "D: Oct sheet lands (contact shadow tightens)"
+ },
+ {
+  "t": 8.433,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -15,
+  "note": "D: Nov sheet lands (contact shadow tightens)"
+ },
+ {
+  "t": 8.517,
+  "sfx": "paper_page_flip.mp3",
+  "gain_db": -11,
+  "note": "D: Dec sheet lands (contact shadow tightens)"
+ },
+ {
+  "t": 9.3,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -12,
+  "note": "D->E: sheet stack flips out left (0.4 s)"
+ },
+ {
+  "t": 9.75,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -12,
+  "note": "E: 3D chassis rises in on 'mee mobile lone' (tilt settles, no flip)"
+ },
+ {
+  "t": 9.75,
+  "sfx": "swipe_1.wav",
+  "gain_db": -20,
+  "note": "E: real PixelLab recording A05 (221241 0:42.3, 4x) on the phone screen"
+ },
+ {
+  "t": 9.917,
+  "sfx": "sparkle",
+  "gain_db": -24,
+  "note": "specular sweep across the phone bezel"
+ },
+ {
+  "t": 10.417,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -15,
+  "note": "E: phone lands on the end of 'lone' (2-frame hit-stop)"
+ },
+ {
+  "t": 10.417,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -16,
+  "note": "E: grid heads reach the phone border on its landing"
+ },
+ {
+  "t": 10.583,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "F: slim callout 'PLP files' in"
+ },
+ {
+  "t": 10.583,
+  "sfx": "swipe_1.wav",
+  "gain_db": -22,
+  "note": "silver sheen pass 3 over the PixelLab logo (0.9 s)"
+ },
+ {
+  "t": 10.583,
+  "sfx": "ding",
+  "gain_db": -18,
+  "note": "F: turmeric highlight pill opens behind the caption '100% free'"
+ },
+ {
+  "t": 11.717,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "F: slim callout '4K PNG' in"
+ },
+ {
+  "t": 11.717,
+  "sfx": "swipe_1.wav",
+  "gain_db": -19,
+  "note": "F: real PixelLab recording B02 (222020 0:24.0, 4x, layers panel) cuts in"
+ },
+ {
+  "t": 11.75,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -14,
+  "note": "ripple: tap on PixelLab's layers icon (dark toolbar)"
+ },
+ {
+  "t": 12.017,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -14,
+  "note": "ripple: touch-down + drag up the layers panel (light rows)"
+ },
+ {
+  "t": 12.417,
+  "sfx": "sparkle",
+  "gain_db": -24,
+  "note": "specular sweep across the phone bezel"
+ },
+ {
+  "t": 12.517,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "F: slim callout 'Rs 0' in"
+ },
+ {
+  "t": 12.95,
+  "sfx": "swipe_1.wav",
+  "gain_db": -17,
+  "note": "F->G: F callouts slide out"
+ },
+ {
+  "t": 13.083,
+  "sfx": "swipe_1.wav",
+  "gain_db": -14,
+  "note": "G: phone tilt swing (+-14 deg, no flip)"
+ },
+ {
+  "t": 13.233,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -15,
+  "note": "G: slim step callouts 1 Download / 2 Edit / 3 4K Print in"
+ },
+ {
+  "t": 13.367,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -18,
+  "note": "G: screen cross-fades to PixelLab's real save menu (Part 2 August sheet)"
+ },
+ {
+  "t": 13.883,
+  "sfx": "swipe_1.wav",
+  "gain_db": -22,
+  "note": "silver sheen pass 4 over the PixelLab logo (0.9 s)"
+ },
+ {
+  "t": 13.95,
+  "sfx": "chalk_slide.mp3",
+  "gain_db": -13,
+  "note": "G: dashed loop arrow draws on toward 'save as image' (44 f)"
+ },
+ {
+  "t": 14.367,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -14,
+  "note": "G: step 1 lights (DOWNLOAD)"
+ },
+ {
+  "t": 14.867,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -9,
+  "note": "ripple: tap on 'save as image' (light menu)"
+ },
+ {
+  "t": 14.883,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -14,
+  "note": "G: step 2 lights (EDIT)"
+ },
+ {
+  "t": 14.917,
+  "sfx": "sparkle",
+  "gain_db": -24,
+  "note": "specular sweep across the phone bezel"
+ },
+ {
+  "t": 15.133,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -15,
+  "note": "G: PixelLab's real export dialog (png, ultra) appears"
+ },
+ {
+  "t": 15.283,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -14,
+  "note": "G: step 3 lights (4K PRINT)"
+ }
+]

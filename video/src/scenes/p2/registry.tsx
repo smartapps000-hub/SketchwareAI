@@ -6,13 +6,14 @@ import type { Segment, SegmentId } from "./clock";
 import { SegmentPlaceholder } from "./SegmentPlaceholder";
 import { HookSeg } from "./Hook";
 import { FaceSeg } from "./Face";
+import { Context } from "./Context";
 
 export type SegComponent = React.FC<{ seg: Segment }>;
 
 export const REGISTRY: Record<SegmentId, SegComponent> = {
   "p2-hook": HookSeg,
   "face-intro": FaceSeg,
-  "p2-context-hook": SegmentPlaceholder,
+  "p2-context-hook": Context,
   "p2-showcase": SegmentPlaceholder,
   "p2-tour": SegmentPlaceholder,
   "p2-pw1": SegmentPlaceholder,
