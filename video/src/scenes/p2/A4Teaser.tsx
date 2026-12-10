@@ -46,7 +46,7 @@ export const A4Teaser: React.FC<{ seg: Segment }> = ({ seg }) => {
   const subP = pop(t, A.sub, 2.0, 0.55);
   const pressed = t >= A.subPress && t < A.subPress + 0.14;
   const subDone = t >= A.subPress;
-  const printerFeed = { x: PR.x + PR.w / 2, y: PR.y + PR.w * 0.5 };
+  const printerFeed = { x: PR.x + PR.w / 2, y: PR.y + 40 }; // pages rise out of the top paper slot, from behind the printer body
 
   return (
     <div style={{ position: "absolute", inset: 0, opacity: out }}>

@@ -121,7 +121,7 @@ export const EditBase: React.FC<{ seg: Segment }> = ({ seg }) => {
       <Panel f={f} from={m(104.2)} to={S1[0]} kicker="BASE LAYERS · YOUR NAME" title="TAP THE LAYERS ICON">
         <PanelRow f={f} at={m(106.16)} active icon={<IconLayers />}>layers</PanelRow>
       </Panel>
-      <Panel f={f} from={S1[0]} to={S1[1]} kicker="SHOP STRIP · TEXT LAYERS" title="HEADER + SUB-HEADER">
+      <Panel f={f} from={S1[0]} to={S1[1]} kicker="SHOP STRIP · TEXT LAYERS" title="NAME + ADDRESS">
         <PanelRow f={f} at={m(107.3)} active={between(f, m(107.3), m(111.61))} done={f >= m(111.61)}>
           header name <ValueBadge f={f} at={m(109.1)}>40</ValueBadge>
         </PanelRow>
@@ -139,7 +139,7 @@ export const EditBase: React.FC<{ seg: Segment }> = ({ seg }) => {
           install videos: card + description
         </PanelRow>
       </Panel>
-      <Panel f={f} from={S2[0]} to={END + 1} kicker="SHOP STRIP · LOGO" title="UNHIDE THE LOGO LAYER">
+      <Panel f={f} from={S2[0]} to={END + 1} kicker="SHOP STRIP · LOGO" title="UNHIDE THE LOGO">
         <PanelRow f={f} at={m(125.12)} active={between(f, m(125.12), m(127.8))} done={f >= m(127.8)} icon={<IconLayers />}>hidden logo layer</PanelRow>
         <PanelRow f={f} at={m(127.8)} active={between(f, m(127.8), m(129.42))} done={f >= m(129.42)} icon={<IconEye />}>unhide</PanelRow>
         <PanelRow f={f} at={m(129.42)} active={f >= m(129.42)}>

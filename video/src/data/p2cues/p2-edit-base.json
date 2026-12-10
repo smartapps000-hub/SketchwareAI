@@ -1,0 +1,140 @@
+[
+ {
+  "t": 0.0,
+  "sfx": "swipe_1.wav",
+  "gain_db": -16,
+  "note": "phone + first panel enter"
+ },
+ {
+  "t": 2.2,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -14,
+  "note": "tap: open .plp file (his recording A 7.0 s)"
+ },
+ {
+  "t": 2.741,
+  "sfx": "swipe_1.wav",
+  "gain_db": -20,
+  "note": "cut to the file picker"
+ },
+ {
+  "t": 5.341,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -14,
+  "note": "tap: OPEN AND ADD (A 19.8 s)"
+ },
+ {
+  "t": 5.841,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "panel GRID SET-UP"
+ },
+ {
+  "t": 6.141,
+  "sfx": "sparkle",
+  "gain_db": -20,
+  "note": "7 day-row guides draw on the sheet"
+ },
+ {
+  "t": 8.541,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -20,
+  "note": "equal-spacing ticks"
+ },
+ {
+  "t": 11.291,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -14,
+  "note": "tap: relative position tool (B 74 s)"
+ },
+ {
+  "t": 13.351,
+  "sfx": "stamp",
+  "gain_db": -16,
+  "note": "grid locked row (word lock)"
+ },
+ {
+  "t": 14.291,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "panel PRINT MARGINS SAFE"
+ },
+ {
+  "t": 19.041,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "panel LAYERS ICON"
+ },
+ {
+  "t": 21.341,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -14,
+  "note": "tap: layers icon (A 54.5 s)"
+ },
+ {
+  "t": 22.041,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "Beat6Clip slot part 1 (replace with the clip's own taps when it arrives)"
+ },
+ {
+  "t": 23.941,
+  "sfx": "ding",
+  "gain_db": -16,
+  "note": "value badge 40"
+ },
+ {
+  "t": 29.231,
+  "sfx": "ding",
+  "gain_db": -16,
+  "note": "value badge 25"
+ },
+ {
+  "t": 30.331,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -18,
+  "note": "center align row"
+ },
+ {
+  "t": 31.441,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "cut to the font picker (B 77 s)"
+ },
+ {
+  "t": 32.651,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "chip ANU FONTS"
+ },
+ {
+  "t": 33.671,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "chip TELUGU FONTS"
+ },
+ {
+  "t": 35.711,
+  "sfx": "ding",
+  "gain_db": -20,
+  "note": "(i) install videos: card + description"
+ },
+ {
+  "t": 39.141,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "Beat6Clip slot part 2"
+ },
+ {
+  "t": 42.641,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -18,
+  "note": "unhide row (eye)"
+ },
+ {
+  "t": 45.261,
+  "sfx": "ding",
+  "gain_db": -16,
+  "note": "value badge 130x84"
+ }
+]
