@@ -46,6 +46,14 @@ The master plan comes first and is written by **Opus**: it evaluates every subta
   physical side buttons, soft multi-layer studio shadows over Part 1's studio grid. No Apple logo or other brand mark on it.
   It is a coded render (CSS 3D / SVG), and reports say so. Part 1's `ThinPhone` stays as Part 1 shipped it.
 - The screen shows a real PixelLab picture (section 3), full bleed, never stretched.
+- **3D brushed-metal chassis (owner, 10 Dec 2026; replaces the flat white border, keeps zero notch / cutout / chin).** Built in code
+  (`video/src/engine/PhoneChassis.tsx`), never pasted from a mockup: outer body **440 x 900 px, corner radius 58 px**; inner screen **412 x 872 px**
+  behind a **14 px black glass bezel**, inner radius **46 px**; **+-18 degree 3D perspective tilt, and NO 90-degree edge-on flip, ever**; a **16 px thick
+  brushed stainless / titanium side rail** with the gradient `#F5F7FA -> #9AA3AD -> #E2E7EC -> #6E7781`, machined side buttons, and a Dark Titanium
+  variant `#4A4F55 -> #23262B -> #6C737C` for contrast scenes; an animated diagonal metallic **specular sweep across the bezel about every 2.5 s**; the real
+  Android status bar (battery, signal, clock) stays inside the screen; the phone enters in sync with the voice. The references (PrimePsd iPhone 14 Pro
+  mockups, Nothing Phone renders) are third-party, stored ONLY in the private repository `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources`,
+  `sources/references/phone-frames/` (README there); they show a Dynamic Island, which stays out (zero cutout).
 
 ## 6. Logos and icons
 - A PixelLab tutorial shows the **PixelLab icon** (`public/assets/brands/pixellab_original_logo.png`, or the green

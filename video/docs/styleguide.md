@@ -334,3 +334,13 @@ timing and meaning, never a flood of a frame, kept apart from the three referenc
   red and turmeric never share a callout (3.19:1 between them). Content colours inside a calendar sheet or a PixelLab screen are never re-graded to these tokens.
 - **Gate.** `color-gate.py` carries the checks: `stage`, `contrast` (min 7), `keyline`, `palette` and, new, `accent_share` (red or turmeric at most 6 % of an overlay layer or box; run it on the overlay
   or a box outside the screen content, because a sheet carries its own reds and yellows). Selftest 22 / 22. A FAIL blocks the render approval. Rule N stays active: no full-length render.
+
+## 18. The 3D brushed-metal phone chassis, memes and master clock (owner, 10 Dec 2026)
+- **Chassis** (`src/engine/PhoneChassis.tsx`): outer body 440 x 900 px, corner radius 58 px; screen 412 x 872 px behind a 14 px black glass bezel (inner radius 46 px);
+  +-18 degree perspective tilt, **no 90-degree edge-on flip**; 16 px brushed stainless / titanium side rail `#F5F7FA -> #9AA3AD -> #E2E7EC -> #6E7781`, machined side buttons,
+  Dark Titanium variant `#4A4F55 -> #23262B -> #6C737C`; diagonal metallic specular sweep about every 2.5 s; zero notch, zero cutout, zero chin; real Android status bar inside.
+  References (private repository `Telugu-voice-apk`, `sources/references/phone-frames/`): PrimePsd iPhone 14 Pro mockups and Nothing Phone renders; their Dynamic Island is not copied.
+- **Reaction memes**: original motion graphics only (WOW!, WHAT A DESIGN!, 100 LIKES UNLOCK!, A4 BIG PRINT SECRET!), 0.9-1.4 s, turmeric / white sticker with a spring overshoot, tied to the
+  script's emotion, never over captions or calendar detail, each with a punchy synthesized cue; never a third-party film clip (Rule: memes OFF in released videos stays about third-party clips).
+- **Master clock**: `config/p2-master-edl.json` -> `scripts/p2-master-clock.py` -> `src/data/p2MasterClock.json` + `props/p2-captions-master.json`; non-speech "holds" (tour, password cards, montage,
+  likes unlock, A4 teaser) carry music + SFX only and no Tanglish captions. Brief for the builders: `docs/p2-full-master-brief.md`.
