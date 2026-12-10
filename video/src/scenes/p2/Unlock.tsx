@@ -1,15 +1,15 @@
 // p2-likes-unlock (hold, 6 s, no voice, no captions): "100 LIKES = WITHOUT PASSWORD ZIP LINK". Readable on mute:
-// the like counter climbs to 100, the padlock opens on 100, a ZIP card slides out of the open lock, reaction meme "100 LIKES UNLOCK!".
+// the like counter climbs to 100, the padlock opens on 100 (shockwave + shake), a ZIP card slides out of the open lock, reaction card "WOW!" (v2).
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import "../../engine/fonts";
 import { F } from "../../engine/tokens";
-import { P2Meme } from "../../engine/P2Meme";
+import { ReactionCard, Shockwave, ShakeWrap } from "./Reactions";
 import { clamp01, easeOutExpo } from "../../engine/motion";
 import type { Segment } from "./clock";
 import { Card, Heart, INK, LikeCounter, Padlock, TURMERIC, TurmericPill, ZipIcon, fade, pop } from "./EndKit";
 
-export const U = { title: 0.1, count: 0.5, full: 2.5, open: 2.6, zip: 3.0, meme: 3.5 };
+export const U = { title: 0.1, count: 0.5, full: 2.5, open: 2.6, zip: 3.0, meme: 3.0 };
 
 export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
   const f = useCurrentFrame();
@@ -24,6 +24,7 @@ export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
 
   return (
     <div style={{ position: "absolute", inset: 0, opacity: out }}>
+      <ShakeWrap at={[Math.round(U.open * 60)]} amp={7}>
       {/* title */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 96, textAlign: "center", opacity: fade(t, U.title, 0.3), transform: `translateY(${(1 - easeOutExpo(clamp01((t - U.title) / 0.4))) * 30}px)` }}>
         <div style={{ fontFamily: F.display, fontSize: 112, color: INK, lineHeight: 1 }}>100 LIKES =</div>
@@ -66,7 +67,9 @@ export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
         );
       })}
 
-      <P2Meme kind="likes" frame={Math.round(U.meme * 60)} x={430} y={560} dur={84} />
+      </ShakeWrap>
+      <Shockwave at={Math.round(U.open * 60)} x={960} y={520} maxR={1300} rings={3} />
+      <ReactionCard kind="wow" at={Math.round(U.meme * 60)} x={400} y={610} scale={0.82} dur={100} />
     </div>
   );
 };

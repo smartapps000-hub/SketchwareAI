@@ -6,6 +6,10 @@
 // - A diagonal metallic specular sweep crosses the bezel about every 2.5 s (150 frames at 60 fps).
 // - ZERO notch, ZERO cutout, ZERO chin (Rule O). A real-looking Android status bar (clock, signal, wifi, battery) and a
 //   gesture-handle strip are drawn in code inside the screen (`chrome`, default on); children fill the content box between them.
+// - v2 (10 Dec 2026, owner: "reads as flat black plastic"): the outer 6 px of the front face is a polished + brushed metal FRAME RING
+//   (silver: #FBFCFE -> #AEB6C0 -> #EEF1F5 -> #7C858F, dark titanium: #6C737C -> #2A2D32 -> #8A919A -> #33373C), so the phone is read as
+//   metal at any tilt; the black glass bezel inside it is 8 px. Total body 440 x 900 and screen 412 x 872 are unchanged. The sweep is
+//   limited to the frame ring + glass bezel and a 3 % trace on the glass: months and text are never washed out.
 // - Contact shadow + soft multi-layer studio shadows under the body. Everything is a pure function of the props and the frame.
 import React from "react";
 import { useCurrentFrame } from "remotion";
@@ -27,6 +31,7 @@ export const CHASSIS = {
   CONTENT_H: 816,
   MAX_TILT: 18,
   SWEEP_EVERY: 150, // frames (2.5 s at 60 fps)
+  FRAME: 6, // metal frame ring on the front face (px), inside the 14 px bezel
 } as const;
 
 export type ChassisVariant = "silver" | "titanium";
@@ -140,7 +145,7 @@ export const PhoneChassis: React.FC<PhoneChassisProps> = ({
 }) => {
   const seqFrame = useCurrentFrame();
   const f = frame ?? seqFrame;
-  const { W, H, R, BEZEL, SCR_R, DEPTH } = CHASSIS;
+  const { W, H, R, BEZEL, SCR_R, DEPTH, FRAME } = CHASSIS;
   // entry (rise + scale-up + tilt settle; a 3D swing inside the +-18 limit, never edge-on)
   const eu = entryFrame !== undefined ? clamp01((f - entryFrame) / Math.max(1, entryDur)) : clamp01(entry ?? 1);
   const es = settle(eu);
@@ -180,7 +185,12 @@ export const PhoneChassis: React.FC<PhoneChassisProps> = ({
   const bandPos = lerp(-45, 145, su); // % across the diagonal
   const facing = Math.cos(rad);
   const front = variant === "silver" ? "#050507" : "#060608";
-  const rimHi = variant === "silver" ? "rgba(255,255,255,0.55)" : "rgba(200,206,214,0.35)";
+  const rimHi = variant === "silver" ? "rgba(255,255,255,0.85)" : "rgba(214,220,228,0.5)";
+  // metal ring: a diagonal four-stop gradient whose position drifts a little with the light angle (metal turning under one key light)
+  const gp = 50 + 30 * Math.sin(rad * 1.6);
+  const frameGrad = variant === "silver"
+    ? `linear-gradient(${128 + 8 * Math.sin(rad)}deg, #FBFCFE 0%, #C9D0D8 ${gp - 25}%, #F2F5F8 ${gp}%, #98A1AB ${gp + 22}%, #E4E8EC 100%)`
+    : `linear-gradient(${128 + 8 * Math.sin(rad)}deg, #7B838C 0%, #3A3E44 ${gp - 25}%, #8F969F ${gp}%, #2A2D32 ${gp + 22}%, #5C636B 100%)`;
 
   return (
     <div style={{ position: "absolute", left: x - W / 2, top: y - H / 2, width: W, height: H, opacity: op, perspective: 2200, perspectiveOrigin: "50% 45%", pointerEvents: "none" }}>
@@ -209,32 +219,38 @@ export const PhoneChassis: React.FC<PhoneChassisProps> = ({
         <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `rotateY(180deg) translateZ(${DEPTH / 2 + 0.5}px)`, backfaceVisibility: "hidden",
           background: variant === "silver" ? "linear-gradient(135deg, #DDE1E6, #AEB5BE)" : "linear-gradient(135deg, #4A4F55, #23262B)" }} />
         {/* front: thin polished rim -> 14 px black glass bezel -> the screen (no notch, no island, no chin) */}
-        <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `translateZ(${DEPTH / 2 + 0.5}px)`, backfaceVisibility: "hidden", background: front, overflow: "hidden",
-          boxShadow: `inset 0 0 0 1.6px ${rimHi}, inset 0 0 0 3px rgba(0,0,0,0.85), inset 0 0 0 4px rgba(255,255,255,0.06)` }}>
-          <div style={{ position: "absolute", left: BEZEL, top: BEZEL, width: CHASSIS.SCR_W, height: CHASSIS.SCR_H, borderRadius: SCR_R, overflow: "hidden", background: "#000",
-            isolation: "isolate" }}>
-            {chrome ? (
-              <>
-                <div style={{ position: "absolute", left: 0, top: CHASSIS.STATUS_H, width: CHASSIS.CONTENT_W, height: CHASSIS.CONTENT_H, overflow: "hidden", background: "#000" }}>{children}</div>
-                <AndroidStatusBar time={statusTime} tone={statusTone} battery={battery} />
-                <GestureStrip tone={statusTone} />
-              </>
-            ) : (
-              children
-            )}
+        <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `translateZ(${DEPTH / 2 + 0.5}px)`, backfaceVisibility: "hidden", overflow: "hidden",
+          background: frameGrad }}>
+          {/* brushed grain on the metal ring */}
+          <div style={{ position: "absolute", inset: 0, borderRadius: R, background: "repeating-linear-gradient(0deg, rgba(255,255,255,0.10) 0px, rgba(255,255,255,0) 1px, rgba(0,0,0,0.05) 2px, rgba(255,255,255,0) 3px)", mixBlendMode: "overlay" }} />
+          {/* hairline: outer chamfer highlight and the dark gap between metal and glass */}
+          <div style={{ position: "absolute", inset: 0, borderRadius: R, boxShadow: `inset 0 0 0 1px ${rimHi}, inset 0 0 0 ${FRAME}px rgba(0,0,0,0)` }} />
+          <div style={{ position: "absolute", left: FRAME, top: FRAME, right: FRAME, bottom: FRAME, borderRadius: R - FRAME, background: front, overflow: "hidden",
+            boxShadow: "inset 0 0 0 1.5px rgba(0,0,0,0.9), inset 0 0 0 2.5px rgba(255,255,255,0.05)" }}>
+            <div style={{ position: "absolute", left: BEZEL - FRAME, top: BEZEL - FRAME, width: CHASSIS.SCR_W, height: CHASSIS.SCR_H, borderRadius: SCR_R, overflow: "hidden", background: "#000", isolation: "isolate" }}>
+              {chrome ? (
+                <>
+                  <div style={{ position: "absolute", left: 0, top: CHASSIS.STATUS_H, width: CHASSIS.CONTENT_W, height: CHASSIS.CONTENT_H, overflow: "hidden", background: "#000" }}>{children}</div>
+                  <AndroidStatusBar time={statusTime} tone={statusTone} battery={battery} />
+                  <GestureStrip tone={statusTone} />
+                </>
+              ) : (
+                children
+              )}
+            </div>
           </div>
           {/* faint static glass reflection over the whole front */}
-          <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen",
-            background: `linear-gradient(118deg, rgba(255,255,255,0) ${10 + 20 * Math.sin(rad)}%, rgba(255,255,255,0.08) ${22 + 20 * Math.sin(rad)}%, rgba(255,255,255,0) ${36 + 20 * Math.sin(rad)}%)` }} />
+          <div style={{ position: "absolute", left: FRAME, top: FRAME, right: FRAME, bottom: FRAME, borderRadius: R - FRAME, mixBlendMode: "screen", pointerEvents: "none",
+            background: `linear-gradient(118deg, rgba(255,255,255,0) ${10 + 20 * Math.sin(rad)}%, rgba(255,255,255,0.045) ${22 + 20 * Math.sin(rad)}%, rgba(255,255,255,0) ${36 + 20 * Math.sin(rad)}%)` }} />
           {/* the specular sweep: strong on the bezel ring (masked to it), a soft trace over the screen glass */}
           {sweepOn ? (
             <>
-              <div style={{ position: "absolute", inset: 0, borderRadius: R, padding: BEZEL, boxSizing: "border-box",
+              <div style={{ position: "absolute", inset: 0, borderRadius: R, padding: BEZEL, boxSizing: "border-box", pointerEvents: "none",
                 background: `linear-gradient(125deg, rgba(255,255,255,0) ${bandPos - 14}%, rgba(236,240,246,0.55) ${bandPos - 3}%, rgba(255,255,255,0.95) ${bandPos}%, rgba(200,208,218,0.5) ${bandPos + 3}%, rgba(255,255,255,0) ${bandPos + 14}%)`,
                 WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude",
                 opacity: Math.sin(Math.PI * su) }} />
-              <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen", opacity: 0.55 * Math.sin(Math.PI * su),
-                background: `linear-gradient(125deg, rgba(255,255,255,0) ${bandPos - 10}%, rgba(255,255,255,0.16) ${bandPos}%, rgba(255,255,255,0) ${bandPos + 10}%)` }} />
+              <div style={{ position: "absolute", left: BEZEL, top: BEZEL, width: CHASSIS.SCR_W, height: CHASSIS.SCR_H, borderRadius: SCR_R, mixBlendMode: "screen", pointerEvents: "none", opacity: 0.3 * Math.sin(Math.PI * su),
+                background: `linear-gradient(125deg, rgba(255,255,255,0) ${bandPos - 8}%, rgba(255,255,255,0.10) ${bandPos}%, rgba(255,255,255,0) ${bandPos + 8}%)` }} />
             </>
           ) : null}
         </div>

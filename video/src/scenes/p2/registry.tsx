@@ -5,6 +5,7 @@ import React from "react";
 import type { Segment, SegmentId } from "./clock";
 import { SegmentPlaceholder } from "./SegmentPlaceholder";
 import { HookSeg } from "./Hook";
+import { FreeSlam, Shockwave, ShakeWrap } from "./Reactions";
 import { FaceSeg } from "./Face";
 import { Context } from "./Context";
 import { Showcase } from "./Showcase";
@@ -21,8 +22,20 @@ import { Montage } from "./Montage";
 
 export type SegComponent = React.FC<{ seg: Segment }>;
 
+/** "100% free" lands at master 11.49 s (the owner's word "free"): angled FREE slab slams in (impact 8 f later = the word), ripples + shake */
+const FREE_WORD_F = Math.round(11.49 * 60);
+const HookWithFree: SegComponent = ({ seg }) => (
+  <>
+    <ShakeWrap at={[FREE_WORD_F]} amp={8}>
+      <HookSeg seg={seg} />
+    </ShakeWrap>
+    <Shockwave at={FREE_WORD_F} x={500} y={380} maxR={1350} rings={4} />
+    <FreeSlam at={FREE_WORD_F - 8} x={470} y={360} />
+  </>
+);
+
 export const REGISTRY: Record<SegmentId, SegComponent> = {
-  "p2-hook": HookSeg,
+  "p2-hook": HookWithFree,
   "face-intro": FaceSeg,
   "p2-context-hook": Context,
   "p2-showcase": Showcase,

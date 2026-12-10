@@ -3,9 +3,13 @@
 // screen-20261209-222020.mp4 = B; windows from config/p2-recording-segments.json, only 1x or faster) inside the 3D PhoneChassis,
 // tap rings at the real tap positions, and a left explanation panel per phrase (mute-test). Every action is timed to the
 // owner's caption words (clock.masterWords(6), master seconds -> segment frames with segFrame).
-// The size 40 / 25 + Center align and the logo-unhide (130 x 84) clips DO NOT EXIST yet (docs/part2-pixellab-asset-request.md
-// section F): those seconds show the clearly marked slot `Beat6Clip` (ink on silver, never a fake app screen) inside the
-// phone; when P2_T3_size-align-logo.mp4 arrives it replaces the slot body (BEAT6_SLOT gives the exact frames).
+// v2 (10 Dec 2026): the two former "CLIP DROPS HERE" slots are filled with his REAL footage. A frame-by-frame OCR scan of both
+// recordings (2 s steps over all 786 s, then 0.5 s steps over every window where the tool row shows size / align) found the tool
+// labels (size, align, relative position, font) and the LOGO layer rows, but never a size 40 / 25 entry, a Center choice or a
+// 130 x 84 entry (the CANCEL / OK dialogs are the font picker). So slot 1 = B 2:19-2:28 (header layer selected, tool row scrolling to
+// size / align), slot 2 = A 1:32-1:45 (layers panel, the logo layer and the logo sitting in the shop strip), each with turmeric
+// VALUE CALLOUTS (40 / 25 / Center / unhide / 130 x 84) laid over the real footage: annotations, never a fake app screen. A real
+// typing take (P2_T3_size-align-logo.mp4, docs/part2-pixellab-asset-request.md section F) can still replace both windows.
 // XRecorder_20261205_01.mp4 (his Part-1-era take) is not used: his face bubble sits over the layers panel and the canvas in
 // every usable window, and A / B already cover the same steps without it.
 import React from "react";
@@ -15,7 +19,7 @@ import { PhoneChassis } from "../../engine/PhoneChassis";
 import { F } from "../../engine/tokens";
 import { segFrame, type Segment } from "./clock";
 import {
-  Chip, INK, IconAlign, IconEye, IconInfo, IconLayers, IconLock, Panel, PanelRow, RecScreen, SILVER, TapRing, ValueBadge,
+  Chip, INK, IconAlign, IconEye, IconInfo, IconLayers, IconLock, Panel, PanelRow, RecScreen, TapRing, ValueBadge,
   between, clamp01, easeOut, prog, recPt, type RecClipSpec,
 } from "./EditKit";
 
@@ -36,27 +40,15 @@ const TAP = {
   layers: { x: 495, y: 168 }, // A 54.5 s layers icon
 };
 
-/** The slot for the missing clip: labelled, ink on silver, fills the phone content box */
-export const Beat6Clip: React.FC<{ f: number; part: 1 | 2; from: number; to: number }> = ({ f, part, from, to }) => {
+/** turmeric value callout laid over the real footage (ink text, ink keyline): pops in over 12 f, leaves over 8 f */
+const PhoneCallout: React.FC<{ f: number; from: number; to: number; label: string; value: string }> = ({ f, from, to, label, value }) => {
   if (f < from || f >= to) return null;
-  const pulse = 0.5 + 0.5 * Math.sin(((f - from) / 60) * Math.PI);
-  const [ms, me] = BEAT6_SLOT_MASTER[part - 1];
+  const u = easeOut(prog(f, from, 12));
+  const out = clamp01((to - f) / 8);
   return (
-    <div style={{ position: "absolute", inset: 0, background: `linear-gradient(160deg, #F4F5F8 0%, ${SILVER} 55%, #D4D6DD 100%)`, display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", color: INK, textAlign: "center", padding: 28, boxSizing: "border-box" }}>
-      <div style={{ position: "absolute", inset: 18, borderRadius: 26, border: `3px dashed ${INK}`, opacity: 0.55 + 0.25 * pulse }} />
-      <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 18, letterSpacing: 4, color: "#3A3A40" }}>BEAT6CLIP · PART {part} OF 2</div>
-      <div style={{ fontFamily: F.heroWide, fontSize: 44, lineHeight: 1.05, marginTop: 18 }}>CLIP<br />DROPS<br />HERE</div>
-      <div style={{ fontFamily: F.body, fontWeight: 700, fontSize: 24, lineHeight: 1.45, marginTop: 22 }}>
-        size 40 / 25 · center
-        <br />
-        logo 130x84
-      </div>
-      <div style={{ fontFamily: F.uiTech, fontWeight: 500, fontSize: 17, marginTop: 22, color: "#3A3A40" }}>
-        P2_T3_size-align-logo.mp4
-        <br />
-        master {ms.toFixed(2)}–{me.toFixed(2)} s
-      </div>
+    <div style={{ position: "absolute", left: 206, top: 92, transform: `translate(-50%, 0) scale(${0.72 + 0.28 * u})`, opacity: Math.min(1, u * 2) * out, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+      <div style={{ padding: "3px 14px", borderRadius: 999, background: "#FFFFFF", boxShadow: `0 0 0 2px ${INK}`, fontFamily: F.uiTech, fontWeight: 700, fontSize: 16, letterSpacing: 3, color: INK }}>{label}</div>
+      <div style={{ padding: "6px 26px 8px", borderRadius: 18, background: "#E5A500", boxShadow: `0 0 0 3px ${INK}, 4px 8px 14px rgba(17,17,20,0.28)`, fontFamily: F.display, fontSize: 52, lineHeight: 1.05, letterSpacing: 1, color: INK, whiteSpace: "nowrap" }}>{value}</div>
     </div>
   );
 };
@@ -76,6 +68,8 @@ export const EditBase: React.FC<{ seg: Segment }> = ({ seg }) => {
     { file: A, from: m(97.9), to: m(103.3), src: 112.0, rate: 3 }, // layers panel: locked grid rows (lock icons)
     { file: A, from: m(103.3), to: m(107.2), src: 49.38, rate: 1.6 }, // zoom to the shop strip, layers icon tap (54.5 s)
     { file: B, from: m(116.6), to: m(124.3), src: 77.0, rate: 2.5 }, // font picker: Anu fonts, then Telugu-Fonts-150+
+    { file: B, from: m(107.2), to: m(116.6), src: 139.0, rate: 1 }, // slot 1: header layer selected, tool row scrolls to size / align
+    { file: A, from: m(124.3), to: seg.frames, src: 92.0, rate: 1.6 }, // slot 2: layers panel + the logo layer sitting in the shop strip
   ];
   // tap times in segment frames (source tap second -> master second of that window)
   const tapAt = (c: RecClipSpec, srcSec: number) => c.from + Math.round(((srcSec - c.src) / c.rate) * 60);
@@ -151,8 +145,12 @@ export const EditBase: React.FC<{ seg: Segment }> = ({ seg }) => {
       <PhoneChassis x={1392} y={548} tiltDeg={-7} tiltX={2} entryFrame={0} entryDur={34} statusTone="dark" statusTime="10:24">
         <div style={{ position: "absolute", inset: 0, background: "#000" }}>
           {clips.map((c, i) => <RecScreen key={i} clip={c} />)}
-          <Beat6Clip f={f} part={1} from={S1[0]} to={S1[1]} />
-          <Beat6Clip f={f} part={2} from={S2[0]} to={S2[1] + 1} />
+          {/* value callouts over his real footage (annotations): header 40, sub-header 25 + Center, unhide, logo 130 x 84 */}
+          <PhoneCallout f={f} from={m(108.7)} to={m(111.4)} label="HEADER NAME" value="SIZE 40" />
+          <PhoneCallout f={f} from={m(113.9)} to={m(115.3)} label="SUB-HEADER" value="SIZE 25" />
+          <PhoneCallout f={f} from={m(115.49)} to={m(116.6)} label="ALIGN" value="CENTER" />
+          <PhoneCallout f={f} from={m(127.6)} to={m(130.0)} label="LOGO LAYER" value="UNHIDE" />
+          <PhoneCallout f={f} from={m(130.3)} to={END} label="LOGO SIZE" value="130 × 84" />
           {/* day-row guides + equal-spacing ticks on the real sheet */}
           {showGuides
             ? guides.map((g, i) => {

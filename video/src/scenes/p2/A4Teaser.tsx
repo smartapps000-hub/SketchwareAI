@@ -7,11 +7,12 @@ import { staticFile, useCurrentFrame } from "remotion";
 import "../../engine/fonts";
 import { F } from "../../engine/tokens";
 import { P2Meme } from "../../engine/P2Meme";
+import { ReactionCard, Shockwave, ShakeWrap } from "./Reactions";
 import { clamp01, easeInOutCubic, easeOutExpo, lerp } from "../../engine/motion";
 import type { Segment } from "./clock";
 import { INK, InkPill, LikeCounter, TurmericPill, fade, pop } from "./EndKit";
 
-export const A = { title: 0.1, tile0: 0.7, tileGap: 0.3, fly: 0.6, join: 4.0, stamp: 4.75, likes: 5.2, likesDone: 6.4, meme: 6.0, sub: 8.0, subPress: 8.9 };
+export const A = { title: 0.1, tile0: 0.7, tileGap: 0.3, fly: 0.6, join: 4.0, stamp: 4.75, likes: 5.2, likesDone: 6.4, meme: 6.9, blown: 4.75, sub: 9.4, subPress: 10.3 };
 
 const SRC = staticFile("assets/calendars/12_December_2880x3840.jpg");
 const SH = { x: 760, y: 350, w: 444, h: 592 }; // final sheet
@@ -50,6 +51,7 @@ export const A4Teaser: React.FC<{ seg: Segment }> = ({ seg }) => {
 
   return (
     <div style={{ position: "absolute", inset: 0, opacity: out }}>
+      <ShakeWrap at={[Math.round(A.stamp * 60)]} amp={6}>
       {/* title */}
       <div style={{ position: "absolute", left: 112, top: 70, opacity: fade(t, A.title, 0.3), transform: `translateY(${(1 - easeOutExpo(clamp01((t - A.title) / 0.4))) * 26}px)` }}>
         <InkPill size={30}>NEXT VIDEO</InkPill>
@@ -111,6 +113,9 @@ export const A4Teaser: React.FC<{ seg: Segment }> = ({ seg }) => {
       ) : null}
 
       <P2Meme kind="a4" frame={Math.round(A.meme * 60)} x={1560} y={640} dur={80} scale={0.92} />
+      </ShakeWrap>
+      <Shockwave at={Math.round(A.stamp * 60)} x={982} y={645} maxR={1300} rings={3} />
+      <ReactionCard kind="blown" at={Math.round(A.blown * 60)} x={1530} y={930} scale={0.7} dur={100} />
 
       {/* subscribe cue */}
       {t >= A.sub ? (

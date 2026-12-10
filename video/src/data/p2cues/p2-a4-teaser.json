@@ -72,10 +72,28 @@
   "note": "seams close (to 4.6 s)"
  },
  {
+  "t": 4.55,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -14,
+  "note": "MIND BLOWN card flies in (v2)"
+ },
+ {
   "t": 4.75,
   "sfx": "stamp",
   "gain_db": -10,
   "note": "4K BIG PRINT stamp"
+ },
+ {
+  "t": 4.75,
+  "sfx": "crash",
+  "gain_db": -10,
+  "note": "MIND BLOWN: crash + shockwave + shake (v2)"
+ },
+ {
+  "t": 4.8,
+  "sfx": "pop",
+  "gain_db": -14,
+  "note": "MIND BLOWN card crash-zoom (v2)"
  },
  {
   "t": 5.2,
@@ -84,31 +102,31 @@
   "note": "50-likes counter"
  },
  {
-  "t": 6.0,
+  "t": 6.9,
   "sfx": "wow",
   "gain_db": -14,
   "note": "meme A4 BIG PRINT SECRET!"
  },
  {
-  "t": 6.02,
+  "t": 6.92,
   "sfx": "sparkle",
   "gain_db": -20,
   "note": "meme sparkle"
  },
  {
-  "t": 6.4,
+  "t": 7.3,
   "sfx": "ding",
   "gain_db": -18,
   "note": "counter at 50 = RELEASE"
  },
  {
-  "t": 8.0,
+  "t": 9.4,
   "sfx": "pop_up_1.wav",
   "gain_db": -18,
   "note": "SUBSCRIBE cue slides in"
  },
  {
-  "t": 8.9,
+  "t": 10.3,
   "sfx": "click_mech_5.wav",
   "gain_db": -12,
   "note": "SUBSCRIBE pressed, bell rings"

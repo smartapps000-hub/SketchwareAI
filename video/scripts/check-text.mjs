@@ -14,6 +14,8 @@ const walk = (dir) => {
         .split("\n")
         .forEach((line, i) => {
           if (/[ఀ-౿]/.test(line)) bad.push(`${p}:${i + 1}: ${line.trim()}`);
+          // owner, 10 Dec 2026: the outro caption once read "AI Tech Eap": that misspelling must never reach a frame
+          if (/AI Tech E[ae]p/i.test(line)) bad.push(`${p}:${i + 1}: brand misspelling: ${line.trim()}`);
         });
     }
   }

@@ -222,6 +222,30 @@
   "note": "F: turmeric highlight pill opens behind the caption '100% free'"
  },
  {
+  "t": 11.357,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -10,
+  "note": "FREE slab slams in along the diagonal (v2)"
+ },
+ {
+  "t": 11.49,
+  "sfx": "boom",
+  "gain_db": -8,
+  "note": "FREE impact: heavy boom + shockwave ripples (v2, capped under the word 'free' by --sfx-cap)"
+ },
+ {
+  "t": 11.49,
+  "sfx": "impact",
+  "gain_db": -13,
+  "note": "FREE impact layer"
+ },
+ {
+  "t": 11.55,
+  "sfx": "pop",
+  "gain_db": -14,
+  "note": "FREE-GA pill pops"
+ },
+ {
   "t": 11.717,
   "sfx": "pop_up_1.wav",
   "gain_db": -16,

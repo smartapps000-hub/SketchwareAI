@@ -75,13 +75,25 @@
   "t": 22.041,
   "sfx": "swipe_1.wav",
   "gain_db": -18,
-  "note": "Beat6Clip slot part 1 (replace with the clip's own taps when it arrives)"
+  "note": "slot 1: real footage (header layer selected, tool row to size / align) fades in"
+ },
+ {
+  "t": 23.541,
+  "sfx": "pop",
+  "gain_db": -17,
+  "note": "value callout over the real footage: HEADER NAME · SIZE 40 (v2)"
  },
  {
   "t": 23.941,
   "sfx": "ding",
   "gain_db": -16,
   "note": "value badge 40"
+ },
+ {
+  "t": 28.741,
+  "sfx": "pop",
+  "gain_db": -17,
+  "note": "value callout over the real footage: SUB-HEADER · SIZE 25 (v2)"
  },
  {
   "t": 29.231,
@@ -94,6 +106,12 @@
   "sfx": "click_mech_5.wav",
   "gain_db": -18,
   "note": "center align row"
+ },
+ {
+  "t": 30.331,
+  "sfx": "pop",
+  "gain_db": -17,
+  "note": "value callout over the real footage: ALIGN · CENTER (v2)"
  },
  {
   "t": 31.441,
@@ -123,13 +141,25 @@
   "t": 39.141,
   "sfx": "swipe_1.wav",
   "gain_db": -18,
-  "note": "Beat6Clip slot part 2"
+  "note": "slot 2: real footage (layers panel + the logo in the shop strip) fades in"
+ },
+ {
+  "t": 42.441,
+  "sfx": "pop",
+  "gain_db": -17,
+  "note": "value callout over the real footage: LOGO LAYER · UNHIDE (v2)"
  },
  {
   "t": 42.641,
   "sfx": "click_mech_5.wav",
   "gain_db": -18,
   "note": "unhide row (eye)"
+ },
+ {
+  "t": 45.141,
+  "sfx": "pop",
+  "gain_db": -17,
+  "note": "value callout over the real footage: LOGO SIZE · 130 x 84 (v2)"
  },
  {
   "t": 45.261,

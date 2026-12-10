@@ -93,13 +93,13 @@ export const RealSheet: React.FC<{ n: string; w: number; t: number; print?: Comm
 };
 
 /** metallic gold emboss frame around a sheet (bevel + inner rim), with its own travelling highlight */
-export const GoldFrame: React.FC<{ w: number; h: number; t: number; u: number; pad?: number; children: React.ReactNode }> = ({ w, h, t, u, pad = 16, children }) => {
+export const GoldFrame: React.FC<{ w: number; h: number; t: number; u: number; pad?: number; children: React.ReactNode }> = ({ w, h, t, u, pad = 6, children }) => {
   const hx = ((t * 0.45) % 1) * 140 - 20;
   return (
     <div style={{ position: "relative", width: w + 2 * pad * u, height: h + 2 * pad * u, borderRadius: 14, padding: pad * u, boxSizing: "border-box",
       background: `linear-gradient(135deg, #7A5A12 0%, #E9C766 ${hx - 18}%, #FFF4CC ${hx}%, #C9962E ${hx + 16}%, #8E6716 ${hx + 40}%, #F2D47E 100%)`,
-      boxShadow: `inset 0 2px 1px rgba(255,248,220,${0.9 * u}), inset 0 -3px 4px rgba(70,46,0,${0.55 * u}), 0 0 0 1px rgba(90,62,0,${0.5 * u}), 0 22px 44px -12px rgba(17,17,20,0.35)` }}>
-      <div style={{ position: "relative", borderRadius: 4, boxShadow: `0 0 0 ${3 * u}px #FFF1C2, 0 0 0 ${5 * u}px #A47A1E` }}>{children}</div>
+      boxShadow: `inset 0 1px 1px rgba(255,248,220,${0.8 * u}), inset 0 -1px 2px rgba(70,46,0,${0.35 * u}), 0 2px 4px rgba(17,17,20,0.14), 18px 30px 38px -10px rgba(17,17,20,0.22), 0 60px 90px -30px rgba(17,17,20,0.16)` }}>
+      <div style={{ position: "relative", borderRadius: 3, boxShadow: `0 0 0 ${1.5 * u}px #FFF1C2` }}>{children}</div>
     </div>
   );
 };
@@ -202,7 +202,7 @@ const HeroAndVariants: React.FC<{ t: number; endS: number }> = ({ t, endS }) => 
       {heroGone < 1 ? (
         <div style={{ position: "absolute", left: sx, top: sy, zIndex: 10, opacity: 1 - heroGone,
           transform: `translate(-50%, -50%) rotateY(${tiltY}deg) scale(${1 - 0.1 * heroGone})` }}>
-          <GoldFrame w={ws} h={(ws * 4) / 3} t={t} u={frameU * (1 - toUni * 0.4)} pad={18}>
+          <GoldFrame w={ws} h={(ws * 4) / 3} t={t} u={frameU * (1 - toUni * 0.4)} pad={7}>
             <RealSheet n="07" w={ws} t={t} sweepAt={S.gold + 0.2} stripRing={ring} lift={0.9} />
             {/* second sweep on "high contrast" */}
             <div style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: 4 }}><Sweep t={t} at={S.high + 0.1} w={ws} h={(ws * 4) / 3} dur={1.0} /></div>

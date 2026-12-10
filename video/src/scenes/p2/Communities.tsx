@@ -13,6 +13,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import "../../engine/fonts";
 import { PhoneChassis } from "../../engine/PhoneChassis";
+import { ThemedSheet } from "./ThemeSheets";
 import { F } from "../../engine/tokens";
 import { segFrame, type Segment } from "./clock";
 import {
@@ -105,6 +106,22 @@ const ReadyTag: React.FC<{ f: number; at: number; label: string }> = ({ f, at, l
       boxShadow: "0 3px 6px rgba(17,17,20,0.2), 10px 18px 26px rgba(17,17,20,0.18)", display: "flex", alignItems: "center", gap: 14 }}>
       <svg width={30} height={30} viewBox="0 0 20 20"><circle cx={10} cy={10} r={10} fill="#16A34A" /><path d="M5 10.5 L8.6 14 L15 6.5" fill="none" stroke="#FFFFFF" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /></svg>
       {label}
+    </div>
+  );
+};
+
+/** the designed template wiped in over the edited sheet (same rect / opacity as the sheet card), left -> right, 18 px soft edge */
+const TemplateReveal: React.FC<{ rect: Rect; opacity: number; kind: "christian" | "muslim"; from: number; dur: number }> = ({ rect, opacity, kind, from, dur }) => {
+  const f = useCurrentFrame();
+  const u = easeInOut(prog(f, from, dur));
+  const edge = 100 * u;
+  return (
+    <div style={{ position: "absolute", left: rect.x, top: rect.y, width: rect.w, height: rect.h, opacity }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 18, overflow: "hidden", clipPath: `inset(0 ${100 - edge}% 0 0)`, background: "#FFFFFF" }}>
+        <ThemedSheet kind={kind} w={rect.w} />
+      </div>
+      {u > 0 && u < 1 ? <div style={{ position: "absolute", left: `${edge}%`, top: 0, width: 6, height: "100%", marginLeft: -3, background: "linear-gradient(180deg, rgba(255,255,255,0), #FFFFFF, rgba(255,255,255,0))", boxShadow: "0 0 24px 8px rgba(255,255,255,0.8)" }} /> : null}
+      <div style={{ position: "absolute", inset: 0, borderRadius: 18, boxShadow: "inset 0 0 0 1.5px rgba(201,154,46,0.45)", pointerEvents: "none" }} />
     </div>
   );
 };
@@ -229,6 +246,9 @@ export const Communities: React.FC<{ seg: Segment }> = ({ seg }) => {
           <SheetLabel x={augIntro.x + augIntro.w / 2} y={augIntro.y + augIntro.h + 26} f={f} at={m(154.44)} text="MUSLIM · AUG" />
         </>
       ) : null}
+      {/* v2: after the text edits the sheet is restyled into the FULL community template (own banner art, colours, grid) */}
+      {f >= m(183.6) && f < swap[1] ? <TemplateReveal rect={decRect} opacity={decOp} kind="christian" from={m(183.6)} dur={54} /> : null}
+      {f >= m(199.55) && f < saveIn + 32 ? <TemplateReveal rect={augRect} opacity={augOp} kind="muslim" from={m(199.55)} dur={42} /> : null}
       {between(f, m(183.13), swap[0] + 4) ? <ReadyTag f={f} at={m(183.13)} label="CHRISTIAN CALENDAR READY" /> : null}
       {between(f, m(199.37), saveIn + 6) ? <ReadyTag f={f} at={m(199.37)} label="MUSLIM CALENDAR READY" /> : null}
 

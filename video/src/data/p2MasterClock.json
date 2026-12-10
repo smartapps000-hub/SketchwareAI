@@ -1,7 +1,7 @@
 {
  "fps": 60,
- "total_s": 296.456,
- "total_frames": 17787,
+ "total_s": 299.996,
+ "total_frames": 18000,
  "face": {
   "file": "assets/brand/face-intro-welcome-clean.mp4",
   "start_s": 16.1,
@@ -41,7 +41,7 @@
   {
    "id": "p2-community-montage",
    "after_beat": 8,
-   "seconds": 5.0,
+   "seconds": 6.5,
    "label": "FOUR COMMUNITIES MONTAGE",
    "brief": "finished shop / temple / Christian / Islamic sheets side by side; reaction meme WOW",
    "voice_at": 184.064
@@ -49,7 +49,7 @@
   {
    "id": "p2-likes-unlock",
    "after_beat": 9,
-   "seconds": 6.0,
+   "seconds": 6.5,
    "label": "100 LIKES UNLOCK",
    "brief": "100 Likes = Without Password Zip Link unlock animation (lock opens, like counter to 100)",
    "voice_at": 212.21
@@ -57,7 +57,7 @@
   {
    "id": "p2-a4-teaser",
    "after_beat": 10,
-   "seconds": 10.0,
+   "seconds": 11.54,
    "label": "A4 PRINT TEASER",
    "brief": "end teaser for the next video: Print Large Calendar on a Normal Home A4 Printer; 50 likes release, top 3 comments credit",
    "voice_at": 242.08
@@ -209,11 +209,11 @@
    "id": "p2-community-montage",
    "kind": "hold",
    "start_s": 211.44,
-   "end_s": 216.44,
-   "seconds": 5.0,
+   "end_s": 217.94,
+   "seconds": 6.5,
    "start_f": 12686,
-   "end_f": 12986,
-   "frames": 300,
+   "end_f": 13076,
+   "frames": 390,
    "after_beat": 8,
    "label": "FOUR COMMUNITIES MONTAGE",
    "brief": "finished shop / temple / Christian / Islamic sheets side by side; reaction meme WOW"
@@ -221,11 +221,11 @@
   {
    "id": "p2-download-mid",
    "kind": "voice",
-   "start_s": 216.68,
-   "end_s": 244.286,
+   "start_s": 218.18,
+   "end_s": 245.786,
    "seconds": 27.606,
-   "start_f": 13001,
-   "end_f": 14657,
+   "start_f": 13091,
+   "end_f": 14747,
    "frames": 1656,
    "beat": 9,
    "voice_s": 184.304,
@@ -234,12 +234,12 @@
   {
    "id": "p2-likes-unlock",
    "kind": "hold",
-   "start_s": 244.586,
-   "end_s": 250.586,
-   "seconds": 6.0,
-   "start_f": 14675,
-   "end_f": 15035,
-   "frames": 360,
+   "start_s": 246.086,
+   "end_s": 252.586,
+   "seconds": 6.5,
+   "start_f": 14765,
+   "end_f": 15155,
+   "frames": 390,
    "after_beat": 9,
    "label": "100 LIKES UNLOCK",
    "brief": "100 Likes = Without Password Zip Link unlock animation (lock opens, like counter to 100)"
@@ -247,11 +247,11 @@
   {
    "id": "p2-ending",
    "kind": "voice",
-   "start_s": 250.886,
-   "end_s": 280.376,
+   "start_s": 252.886,
+   "end_s": 282.376,
    "seconds": 29.49,
-   "start_f": 15053,
-   "end_f": 16823,
+   "start_f": 15173,
+   "end_f": 16943,
    "frames": 1770,
    "beat": 10,
    "voice_s": 212.51,
@@ -260,12 +260,12 @@
   {
    "id": "p2-a4-teaser",
    "kind": "hold",
-   "start_s": 280.456,
-   "end_s": 290.456,
-   "seconds": 10.0,
-   "start_f": 16827,
-   "end_f": 17427,
-   "frames": 600,
+   "start_s": 282.456,
+   "end_s": 293.996,
+   "seconds": 11.54,
+   "start_f": 16947,
+   "end_f": 17640,
+   "frames": 693,
    "after_beat": 10,
    "label": "A4 PRINT TEASER",
    "brief": "end teaser for the next video: Print Large Calendar on a Normal Home A4 Printer; 50 likes release, top 3 comments credit"
@@ -273,11 +273,11 @@
   {
    "id": "p2-outro",
    "kind": "outro",
-   "start_s": 290.456,
-   "end_s": 296.456,
+   "start_s": 293.996,
+   "end_s": 299.996,
    "seconds": 6.0,
-   "start_f": 17427,
-   "end_f": 17787,
+   "start_f": 17640,
+   "end_f": 18000,
    "frames": 360,
    "line_at_s": 0.3,
    "sting_at_s": 3.6

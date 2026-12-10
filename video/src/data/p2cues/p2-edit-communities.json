@@ -120,6 +120,18 @@
   "note": "logo layer shown"
  },
  {
+  "t": 33.562,
+  "sfx": "swipe_1.wav",
+  "gain_db": -17,
+  "note": "Christian template wipes in (v2)"
+ },
+ {
+  "t": 34.162,
+  "sfx": "sparkle",
+  "gain_db": -21,
+  "note": "Christian template sheen (v2)"
+ },
+ {
   "t": 35.662,
   "sfx": "swipe_1.wav",
   "gain_db": -17,
@@ -238,6 +250,18 @@
   "sfx": "pop_up_1.wav",
   "gain_db": -18,
   "note": "logo layer shown"
+ },
+ {
+  "t": 49.512,
+  "sfx": "swipe_1.wav",
+  "gain_db": -17,
+  "note": "Muslim template wipes in (v2)"
+ },
+ {
+  "t": 49.962,
+  "sfx": "sparkle",
+  "gain_db": -21,
+  "note": "Muslim template sheen (v2)"
  },
  {
   "t": 50.312,

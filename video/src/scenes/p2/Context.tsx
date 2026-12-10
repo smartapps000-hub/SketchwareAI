@@ -18,7 +18,6 @@ import { C, F } from "../../engine/tokens";
 import { clamp01, drift, easeOutExpo, lerp, springHz } from "../../engine/motion";
 import { cubicBezier, elevatorDoor } from "../../utils/springs";
 import { shadowCss } from "../../engine/motion/index";
-import { P2Meme } from "../../engine/P2Meme";
 import { ctxTimes, type CtxT } from "../../data/p2Preview30Times";
 import { FPS, masterWords, type Segment } from "./clock";
 
@@ -383,7 +382,6 @@ export const Context: React.FC<{ seg: Segment }> = ({ seg }) => {
         <Continue frame={frame} t={t} segEnd={segEnd} />
 
         {/* WOW! on the PART 2 reveal: left column, between the title and the caption plate */}
-        <P2Meme kind="wow" frame={wowF} x={560} y={610} scale={0.72} />
       </AbsoluteFill>
     </LivePointContext.Provider>
   );

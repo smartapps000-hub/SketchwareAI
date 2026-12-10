@@ -30,21 +30,39 @@
   "note": "sheet 4 lands"
  },
  {
-  "t": 1.3,
-  "sfx": "wow",
-  "gain_db": -11,
-  "note": "WOW! meme pops"
- },
- {
   "t": 1.5,
   "sfx": "sparkle",
+  "gain_db": -20,
+  "note": "themed church + mosque sheets sweep in (v2)"
+ },
+ {
+  "t": 2.3,
+  "sfx": "pop",
+  "gain_db": -12,
+  "note": "Hi Darling reaction card crash-zooms in (v2)"
+ },
+ {
+  "t": 2.34,
+  "sfx": "ding",
   "gain_db": -16,
-  "note": "light sweeps start across the sheets"
+  "note": "Hi Darling chime (v2)"
+ },
+ {
+  "t": 2.5,
+  "sfx": "sparkle",
+  "gain_db": -20,
+  "note": "hearts rise (v2)"
  },
  {
   "t": 4.6,
   "sfx": "swipe_1.wav",
   "gain_db": -18,
   "note": "montage leaves"
+ },
+ {
+  "t": 5.2,
+  "sfx": "swipe_1.wav",
+  "gain_db": -20,
+  "note": "montage pushes out (v2)"
  }
 ]

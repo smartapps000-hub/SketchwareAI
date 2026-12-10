@@ -139,13 +139,33 @@ def synth(name):
     elif name == "bass_drop":
         tt = t(1.1)
         x = np.sin(2 * np.pi * np.cumsum(140 * (35 / 140) ** (tt / tt[-1])) / SR) * np.exp(-tt * 2.6)
+    elif name == "boom":
+        # heavy reaction boom: sub thump (90 -> 32 Hz) + low-passed noise burst + a 1.6 s ring-out, all original
+        tt = t(1.8)
+        f = 32 + 70 * np.exp(-tt * 9)
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 2.4)
+        n = int(0.09 * SR)
+        x[:n] += 0.9 * ss.lfilter(*ss.butter(2, 1800 / (SR / 2)), rng.standard_normal(n)) * np.exp(-np.arange(n) / (0.02 * SR))
+        x += 0.25 * np.sin(2 * np.pi * 61 * tt) * np.exp(-tt * 1.7)
+    elif name == "pop":
+        # comic pop: rising sine chirp + a tiny click, 0.18 s
+        tt = t(0.22)
+        x = np.sin(2 * np.pi * np.cumsum(420 + 1500 * np.minimum(1, tt / 0.05)) / SR) * np.exp(-tt * 22)
+        x[: int(0.004 * SR)] += np.linspace(0.6, 0, int(0.004 * SR))
+    elif name == "crash":
+        # mind-blown crash: filtered noise sweep up + sub impact + shimmering tail
+        tt = t(1.5)
+        nz = ss.lfilter(*ss.butter(2, [600 / (SR / 2), 9000 / (SR / 2)], "band"), rng.standard_normal(len(tt)))
+        x = 0.7 * nz * np.exp(-tt * 3.2) * np.minimum(1, tt / 0.01)
+        x += np.sin(2 * np.pi * (38 + 60 * np.exp(-tt * 12)) * tt) * np.exp(-tt * 3.5)
+        x += 0.12 * np.sin(2 * np.pi * 2093 * tt) * np.exp(-tt * 2.4)
     else:
         raise KeyError(name)
     x = x - x.mean()
     return x / (np.abs(x).max() + 1e-12) * 0.9
 
 
-SYNTH = {"riser", "impact", "ding", "unlock", "wow", "stamp", "sparkle", "bass_drop"}
+SYNTH = {"riser", "impact", "ding", "unlock", "wow", "stamp", "sparkle", "bass_drop", "boom", "pop", "crash"}
 
 
 def bgm(dur, bpm=96):

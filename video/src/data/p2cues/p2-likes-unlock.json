@@ -30,21 +30,33 @@
   "note": "padlock opens"
  },
  {
+  "t": 2.6,
+  "sfx": "boom",
+  "gain_db": -12,
+  "note": "lock opens: shockwave + shake (v2)"
+ },
+ {
   "t": 3.0,
   "sfx": "swipe_1.wav",
   "gain_db": -16,
   "note": "ZIP LINK card slides out of the lock"
  },
  {
-  "t": 3.5,
-  "sfx": "wow",
-  "gain_db": -14,
-  "note": "meme 100 LIKES UNLOCK! pops"
+  "t": 3.0,
+  "sfx": "pop",
+  "gain_db": -13,
+  "note": "WOW reaction card crash-zooms in (v2)"
  },
  {
-  "t": 3.52,
+  "t": 3.04,
+  "sfx": "wow",
+  "gain_db": -11,
+  "note": "WOW reaction chime (v2)"
+ },
+ {
+  "t": 3.1,
   "sfx": "sparkle",
-  "gain_db": -20,
-  "note": "meme sparkle"
+  "gain_db": -19,
+  "note": "WOW speed lines"
  }
 ]
