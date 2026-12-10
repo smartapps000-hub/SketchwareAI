@@ -1,0 +1,15 @@
+{
+  "_doc": "Part 2 master edit list (10 Dec 2026). Master time = voice time up to the face clip; after it master = voice + face shift + every hold inserted at or before that voice time. Holds are non-speech segments (music bed + SFX only, no voiceover, no Tanglish captions; their own on-screen labels are product labels). Built into seconds / frames by scripts/p2-master-clock.py -> src/data/p2MasterClock.json + props/p2-captions-master.json.",
+  "fps": 60,
+  "voice_duration_s": 242.08,
+  "face": {"file": "assets/brand/face-intro-welcome-clean.mp4", "start_s": 16.10, "duration_s": 3.45, "voice_cut_before_s": 16.10, "voice_resume_s": 16.174, "untrimmed": true, "gain_db": 3.0},
+  "holds": [
+    {"id": "p2-tour",           "after_beat": 4,  "seconds": 12.0, "label": "ZOOMED 4K DETAIL TOUR", "brief": "rich 3D multi-sheet Jul-Dec showcase, then a zoomed 4K tour of gold emboss, panchangam rows, festival bars on the real month sheets; music + SFX only"},
+    {"id": "p2-pw1-hold",       "after_beat": 5,  "seconds": 6.0,  "label": "PASSWORD CARD 2A HOLD", "brief": "card 2A stays on screen so the viewer can note the first half (halves only from --props at render time)"},
+    {"id": "p2-pw2-hold",       "after_beat": 7,  "seconds": 6.0,  "label": "PASSWORD CARD 2B HOLD", "brief": "card 2B stays on screen; joined-password hint line"},
+    {"id": "p2-community-montage", "after_beat": 8, "seconds": 5.0, "label": "FOUR COMMUNITIES MONTAGE", "brief": "finished shop / temple / Christian / Islamic sheets side by side; reaction meme WOW"},
+    {"id": "p2-likes-unlock",   "after_beat": 9,  "seconds": 6.0,  "label": "100 LIKES UNLOCK", "brief": "100 Likes = Without Password Zip Link unlock animation (lock opens, like counter to 100)"},
+    {"id": "p2-a4-teaser",      "after_beat": 10, "seconds": 10.0, "label": "A4 PRINT TEASER", "brief": "end teaser for the next video: Print Large Calendar on a Normal Home A4 Printer; 50 likes release, top 3 comments credit"}
+  ],
+  "outro": {"seconds": 6.0, "line_file": "assets/channel-brand/audio/cuts/outro_line_clean.wav", "line_s": 3.2, "line_at_s": 0.3, "sting_file": "assets/channel-brand/audio/cuts/jaihind_sting.wav", "sting_s": 1.77, "sting_at_s": 3.6}
+}
