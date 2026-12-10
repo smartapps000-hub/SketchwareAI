@@ -1,0 +1,26 @@
+[
+ {
+  "t": 0.0,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -14,
+  "note": "card 2A lands"
+ },
+ {
+  "t": 0.829,
+  "sfx": "typing.wav",
+  "gain_db": -16,
+  "note": "half types (placeholder without props)"
+ },
+ {
+  "t": 1.029,
+  "sfx": "ding",
+  "gain_db": -14,
+  "note": "ring on the card"
+ },
+ {
+  "t": 3.691,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "NOTE IT DOWN pill"
+ }
+]

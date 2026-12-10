@@ -37,7 +37,7 @@ const SLOT_X = [1150, 1405, 1660];
 const SLOT_Y = [322, 662];
 const PILE: [number, number] = [1405, 492];
 // owner's label "VIDEO CARD (i) lo undi": "lo" = U+0C32 U+0C4B, "undi" = U+0C09 U+0C02 U+0C26 U+0C3F
-const TE_LO_UNDI = "లో ఉంది";
+const TE_LO_UNDI = String.fromCharCode(0x0c32, 0x0c4b, 0x20, 0x0c09, 0x0c02, 0x0c26, 0x0c3f);
 
 const easeAway = cubicBezier(0.7, 0, 0.84, 0);
 

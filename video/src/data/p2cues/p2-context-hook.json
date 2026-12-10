@@ -1,0 +1,128 @@
+[
+ {
+  "t": 0.003,
+  "sfx": "swipe_1.wav",
+  "gain_db": -14,
+  "note": "PART 2 title callout"
+ },
+ {
+  "t": 2.354,
+  "sfx": "wow",
+  "gain_db": -10,
+  "note": "WOW! sticker"
+ },
+ {
+  "t": 2.733,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -14,
+  "note": "month sheet 7 lands"
+ },
+ {
+  "t": 2.867,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -14,
+  "note": "month sheet 8 lands"
+ },
+ {
+  "t": 3.0,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -14,
+  "note": "month sheet 9 lands"
+ },
+ {
+  "t": 3.133,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -14,
+  "note": "month sheet 10 lands"
+ },
+ {
+  "t": 3.267,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -14,
+  "note": "month sheet 11 lands"
+ },
+ {
+  "t": 3.4,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -14,
+  "note": "month sheet 12 lands"
+ },
+ {
+  "t": 4.266,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "6 MONTHS callout"
+ },
+ {
+  "t": 4.416,
+  "sfx": "sparkle",
+  "gain_db": -18,
+  "note": "gold sweep over the six sheets"
+ },
+ {
+  "t": 5.047,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -14,
+  "note": "PART 1 live card slides in"
+ },
+ {
+  "t": 6.812,
+  "sfx": "ding",
+  "gain_db": -12,
+  "note": "info card (i) pulse + VIDEO CARD label"
+ },
+ {
+  "t": 7.993,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -14,
+  "note": "comment bubble"
+ },
+ {
+  "t": 8.513,
+  "sfx": "stamp",
+  "gain_db": -14,
+  "note": "ink ! badge"
+ },
+ {
+  "t": 10.535,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "ANSWER AT THE END chip"
+ },
+ {
+  "t": 11.776,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -18,
+  "note": "ranked comment rows"
+ },
+ {
+  "t": 14.088,
+  "sfx": "impact",
+  "gain_db": -12,
+  "note": "TOP 3 COMMENTS card"
+ },
+ {
+  "t": 15.819,
+  "sfx": "sparkle",
+  "gain_db": -14,
+  "note": "CREDITS IN THE NEXT VIDEO"
+ },
+ {
+  "t": 16.84,
+  "sfx": "typing.wav",
+  "gain_db": -18,
+  "note": "typing in the comment field"
+ },
+ {
+  "t": 17.581,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -12,
+  "note": "COMMENT button press"
+ },
+ {
+  "t": 18.441,
+  "sfx": "swipe_1.wav",
+  "gain_db": -14,
+  "note": "IKA CONTINUE TO TOPIC"
+ }
+]

@@ -1,0 +1,86 @@
+[
+ {
+  "t": 0.25,
+  "sfx": "swipe_1.wav",
+  "gain_db": -16,
+  "note": "description card + Part 2 ZIP row slides in"
+ },
+ {
+  "t": 0.9,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "Part 1 ZIP row"
+ },
+ {
+  "t": 2.2,
+  "sfx": "ding",
+  "gain_db": -18,
+  "note": "LINKS IN THE DESCRIPTION pill"
+ },
+ {
+  "t": 3.3,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "like counter starts"
+ },
+ {
+  "t": 5.6,
+  "sfx": "unlock",
+  "gain_db": -16,
+  "note": "counter hits 100, small lock opens"
+ },
+ {
+  "t": 7.0,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -20,
+  "note": "phase change to the guess reminder"
+ },
+ {
+  "t": 8.0,
+  "sfx": "stamp",
+  "gain_db": -12,
+  "note": "IMPORTANT badge #1 (kumkum) on 'important'"
+ },
+ {
+  "t": 9.3,
+  "sfx": "typing.wav",
+  "gain_db": -22,
+  "note": "'My guess:' typed in the comment bubble"
+ },
+ {
+  "t": 11.2,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "COMMENT NOW pill"
+ },
+ {
+  "t": 12.2,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -16,
+  "note": "rule card slides up; badge travels to its header"
+ },
+ {
+  "t": 14.2,
+  "sfx": "ding",
+  "gain_db": -18,
+  "note": "rule row 1 check: print, publish, sell"
+ },
+ {
+  "t": 17.5,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -16,
+  "note": "rule row 2 cross: no re-upload / resale"
+ },
+ {
+  "t": 22.1,
+  "sfx": "sparkle",
+  "gain_db": -20,
+  "note": "rule row 3 heart: keep the credit"
+ },
+ {
+  "t": 24.6,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "rule row 4: creators link our video"
+ }
+]

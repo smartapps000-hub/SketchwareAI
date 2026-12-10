@@ -1,0 +1,128 @@
+[
+ {
+  "t": 1.0,
+  "sfx": "stamp",
+  "gain_db": -12,
+  "note": "IMPORTANT badge #2 (last) on 'important'"
+ },
+ {
+  "t": 2.3,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "home printer slides in"
+ },
+ {
+  "t": 3.8,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -14,
+  "note": "A4 page leaves the printer"
+ },
+ {
+  "t": 5.4,
+  "sfx": "bass_drop",
+  "gain_db": -16,
+  "note": "BIG 4K sheet grows"
+ },
+ {
+  "t": 6.1,
+  "sfx": "ding",
+  "gain_db": -20,
+  "note": "4K BIG SIZE pill"
+ },
+ {
+  "t": 8.0,
+  "sfx": "stamp",
+  "gain_db": -16,
+  "note": "NEXT VIDEO pill"
+ },
+ {
+  "t": 9.2,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "50-likes counter starts"
+ },
+ {
+  "t": 10.9,
+  "sfx": "ding",
+  "gain_db": -16,
+  "note": "RELEASE pill at 50"
+ },
+ {
+  "t": 12.0,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -20,
+  "note": "credits card"
+ },
+ {
+  "t": 15.3,
+  "sfx": "typing.wav",
+  "gain_db": -22,
+  "note": "'My answer:' typed"
+ },
+ {
+  "t": 18.0,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "crown #1"
+ },
+ {
+  "t": 18.35,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "crown #2"
+ },
+ {
+  "t": 18.7,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -22,
+  "note": "crown #3"
+ },
+ {
+  "t": 21.6,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "100-likes counter starts"
+ },
+ {
+  "t": 23.4,
+  "sfx": "unlock",
+  "gain_db": -14,
+  "note": "lock opens at 100"
+ },
+ {
+  "t": 24.5,
+  "sfx": "ding",
+  "gain_db": -18,
+  "note": "LINK UPDATED pill"
+ },
+ {
+  "t": 26.0,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "comment bubble 'Calendar'"
+ },
+ {
+  "t": 26.9,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "comment bubble 'Print'"
+ },
+ {
+  "t": 28.0,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -14,
+  "note": "LIKE pressed"
+ },
+ {
+  "t": 28.4,
+  "sfx": "click_mouse_3.wav",
+  "gain_db": -14,
+  "note": "SHARE pressed"
+ },
+ {
+  "t": 28.7,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -12,
+  "note": "SUBSCRIBE pressed"
+ }
+]

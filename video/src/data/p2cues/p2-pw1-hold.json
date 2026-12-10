@@ -1,0 +1,14 @@
+[
+ {
+  "t": 0.5,
+  "sfx": "ding",
+  "gain_db": -22,
+  "note": "calm hold, card 2A stays up"
+ },
+ {
+  "t": 3.5,
+  "sfx": "sparkle",
+  "gain_db": -24,
+  "note": "soft shimmer"
+ }
+]

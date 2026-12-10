@@ -109,12 +109,12 @@ export const Download: React.FC<{ seg: Segment }> = ({ seg }) => {
             {/* the promise: a password-free link once the video reaches 100 likes */}
             <div style={{ marginTop: 10, padding: "16px 18px", borderRadius: 18, border: "3px dashed rgba(17,17,20,0.35)", display: "flex", alignItems: "center", gap: 18, opacity: fade(t, T.likes - 0.1) }}>
               <div style={{ flex: "none", transform: "translateY(-4px)" }}><Padlock size={46} open={clamp01((t - T.likesDone) / 0.35)} /></div>
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, whiteSpace: "nowrap" }}>
                 <div style={{ fontFamily: F.ui, fontWeight: 800, fontSize: 25, color: INK }}>Without-password ZIP link</div>
                 <div style={{ fontFamily: F.body, fontWeight: 600, fontSize: 21, color: "#3A3A42", marginTop: 3 }}>added here too, after 100 likes</div>
               </div>
-              <div style={{ transform: "scale(0.62)", transformOrigin: "100% 50%" }}>
-                <LikeCounter t={t} a={T.likes} b={T.likesDone} to={100} size={64} />
+              <div style={{ flex: "none" }}>
+                <LikeCounter t={t} a={T.likes} b={T.likesDone} to={100} size={40} />
               </div>
             </div>
           </Card>

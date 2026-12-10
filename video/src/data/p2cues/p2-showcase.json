@@ -1,0 +1,164 @@
+[
+ {
+  "t": 0.067,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -14,
+  "note": "3D stack flies in"
+ },
+ {
+  "t": 0.467,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -16,
+  "note": "stack fans out"
+ },
+ {
+  "t": 3.9,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -12,
+  "note": "riffle flip 1/6"
+ },
+ {
+  "t": 4.3,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "riffle flip 2/6"
+ },
+ {
+  "t": 4.31,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "PANCHANGAM chip"
+ },
+ {
+  "t": 4.7,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -12,
+  "note": "riffle flip 3/6"
+ },
+ {
+  "t": 5.071,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "TITHI chip"
+ },
+ {
+  "t": 5.1,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "riffle flip 4/6"
+ },
+ {
+  "t": 5.5,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -12,
+  "note": "riffle flip 5/6"
+ },
+ {
+  "t": 5.591,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "NAKSHATRAM chip"
+ },
+ {
+  "t": 5.9,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "riffle flip 6/6"
+ },
+ {
+  "t": 6.415,
+  "sfx": "stamp",
+  "gain_db": -10,
+  "note": "100% PRINT READY pill"
+ },
+ {
+  "t": 8.047,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -16,
+  "note": "July sheet comes forward"
+ },
+ {
+  "t": 8.597,
+  "sfx": "sparkle",
+  "gain_db": -14,
+  "note": "gold emboss frame sweep"
+ },
+ {
+  "t": 9.738,
+  "sfx": "sparkle",
+  "gain_db": -18,
+  "note": "high-contrast sweep"
+ },
+ {
+  "t": 12.32,
+  "sfx": "wow",
+  "gain_db": -10,
+  "note": "WHAT A DESIGN! sticker"
+ },
+ {
+  "t": 12.78,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -14,
+  "note": "ONE CUSTOM LAYER"
+ },
+ {
+  "t": 13.38,
+  "sfx": "ding",
+  "gain_db": -16,
+  "note": "shop strip outlined"
+ },
+ {
+  "t": 14.902,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "shop sheet deals out"
+ },
+ {
+  "t": 15.202,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "shop label chip"
+ },
+ {
+  "t": 15.603,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "temple sheet deals out"
+ },
+ {
+  "t": 15.903,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "temple label chip"
+ },
+ {
+  "t": 16.684,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "church sheet deals out"
+ },
+ {
+  "t": 16.984,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "church label chip"
+ },
+ {
+  "t": 17.925,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -12,
+  "note": "mosque sheet deals out"
+ },
+ {
+  "t": 18.225,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "mosque label chip"
+ },
+ {
+  "t": 19.446,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -20,
+  "note": "ANYONE'S OWN CALENDAR"
+ }
+]

@@ -1,0 +1,32 @@
+[
+ {
+  "t": 0.0,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -14,
+  "note": "card 2B lands"
+ },
+ {
+  "t": 1.027,
+  "sfx": "typing.wav",
+  "gain_db": -16,
+  "note": "half types (placeholder without props)"
+ },
+ {
+  "t": 1.227,
+  "sfx": "ding",
+  "gain_db": -14,
+  "note": "ring on the card"
+ },
+ {
+  "t": 5.471,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -16,
+  "note": "TYPE BOTH PARTS TOGETHER hint"
+ },
+ {
+  "t": 6.031,
+  "sfx": "stamp",
+  "gain_db": -12,
+  "note": "NO SPACE pill"
+ }
+]

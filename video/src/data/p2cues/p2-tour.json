@@ -1,0 +1,68 @@
+[
+ {
+  "t": 0.25,
+  "sfx": "stamp",
+  "gain_db": -12,
+  "note": "4K PRINT READY badge"
+ },
+ {
+  "t": 1.2,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -14,
+  "note": "camera dives to the gold frame"
+ },
+ {
+  "t": 2.2,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "label GOLD EMBOSS FRAME"
+ },
+ {
+  "t": 3.7,
+  "sfx": "swipe_1.wav",
+  "gain_db": -20,
+  "note": "pan to the panchangam rows"
+ },
+ {
+  "t": 4.6,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "label PANCHANGAM"
+ },
+ {
+  "t": 6.5,
+  "sfx": "swipe_1.wav",
+  "gain_db": -20,
+  "note": "pan to the festival list"
+ },
+ {
+  "t": 7.4,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "label FESTIVAL LIST"
+ },
+ {
+  "t": 8.9,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "move to the shop strip"
+ },
+ {
+  "t": 9.8,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -20,
+  "note": "label YOUR SHOP NAME HERE"
+ },
+ {
+  "t": 10.8,
+  "sfx": "riser",
+  "gain_db": -16,
+  "note": "pull back"
+ },
+ {
+  "t": 11.75,
+  "sfx": "impact",
+  "gain_db": -16,
+  "note": "full sheet again"
+ }
+]

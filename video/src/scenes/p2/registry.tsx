@@ -7,6 +7,15 @@ import { SegmentPlaceholder } from "./SegmentPlaceholder";
 import { HookSeg } from "./Hook";
 import { FaceSeg } from "./Face";
 import { Context } from "./Context";
+import { Showcase } from "./Showcase";
+import { Tour } from "./Tour";
+import { Pw1, Pw1Hold, Pw2, Pw2Hold } from "./Password";
+import { Download } from "./Download";
+import { Unlock } from "./Unlock";
+import { Ending } from "./Ending";
+import { A4Teaser } from "./A4Teaser";
+import { Outro } from "./Outro";
+import { EditBase } from "./EditBase";
 
 export type SegComponent = React.FC<{ seg: Segment }>;
 
@@ -14,18 +23,18 @@ export const REGISTRY: Record<SegmentId, SegComponent> = {
   "p2-hook": HookSeg,
   "face-intro": FaceSeg,
   "p2-context-hook": Context,
-  "p2-showcase": SegmentPlaceholder,
-  "p2-tour": SegmentPlaceholder,
-  "p2-pw1": SegmentPlaceholder,
-  "p2-pw1-hold": SegmentPlaceholder,
-  "p2-edit-base": SegmentPlaceholder,
-  "p2-pw2": SegmentPlaceholder,
-  "p2-pw2-hold": SegmentPlaceholder,
+  "p2-showcase": Showcase,
+  "p2-tour": Tour,
+  "p2-pw1": Pw1,
+  "p2-pw1-hold": Pw1Hold,
+  "p2-edit-base": EditBase,
+  "p2-pw2": Pw2,
+  "p2-pw2-hold": Pw2Hold,
   "p2-edit-communities": SegmentPlaceholder,
   "p2-community-montage": SegmentPlaceholder,
-  "p2-download-mid": SegmentPlaceholder,
-  "p2-likes-unlock": SegmentPlaceholder,
-  "p2-ending": SegmentPlaceholder,
-  "p2-a4-teaser": SegmentPlaceholder,
-  "p2-outro": SegmentPlaceholder,
+  "p2-download-mid": Download,
+  "p2-likes-unlock": Unlock,
+  "p2-ending": Ending,
+  "p2-a4-teaser": A4Teaser,
+  "p2-outro": Outro,
 };

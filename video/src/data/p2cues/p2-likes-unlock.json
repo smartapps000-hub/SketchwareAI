@@ -1,0 +1,50 @@
+[
+ {
+  "t": 0.1,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -16,
+  "note": "title rises"
+ },
+ {
+  "t": 0.5,
+  "sfx": "riser",
+  "gain_db": -16,
+  "note": "like counter climbs 0 -> 100 (riser to 2.5 s)"
+ },
+ {
+  "t": 1.9,
+  "sfx": "click_mech_5.wav",
+  "gain_db": -18,
+  "note": "lock rattles before 100"
+ },
+ {
+  "t": 2.5,
+  "sfx": "ding",
+  "gain_db": -14,
+  "note": "counter reaches 100"
+ },
+ {
+  "t": 2.6,
+  "sfx": "unlock",
+  "gain_db": -10,
+  "note": "padlock opens"
+ },
+ {
+  "t": 3.0,
+  "sfx": "swipe_1.wav",
+  "gain_db": -16,
+  "note": "ZIP LINK card slides out of the lock"
+ },
+ {
+  "t": 3.5,
+  "sfx": "wow",
+  "gain_db": -14,
+  "note": "meme 100 LIKES UNLOCK! pops"
+ },
+ {
+  "t": 3.52,
+  "sfx": "sparkle",
+  "gain_db": -20,
+  "note": "meme sparkle"
+ }
+]
