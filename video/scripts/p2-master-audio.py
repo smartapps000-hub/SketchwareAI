@@ -1,0 +1,338 @@
+#!/usr/bin/env python3
+"""p2-master-audio.py - the whole Part 2 soundtrack on the master clock (voice + his face clip + holds with music / SFX + his outro), dual-mono stereo -14 LUFS.
+
+  python3 scripts/p2-master-audio.py --voice <voice_full_-14LUFS.wav> --out-dir out/p2master/audio [--video silent.mp4 --mux final.mp4]
+
+Inputs (all read from the repository except the voice file, which stays in the session scratchpad):
+  src/data/p2MasterClock.json        segments, face, holds (from config/p2-master-edl.json)
+  src/data/p2cues/<segment-id>.json  [{"t": seconds from the segment start, "sfx": "<file in public/assets/p2hook/sfx or a synth name>", "gain_db": dB re the voice's speech level}]
+  assets/brand/face-intro-welcome-clean.mp4 (his clip, UNTRIMMED, level-matched to the voice by one gain and the transparent limiter, no EQ / pitch)
+  assets/channel-brand/audio/cuts/outro_line_clean.wav and jaihind_sting.wav (his own outro line and the sting)
+
+What it does (nothing else): places the approved voice on the master clock (a 12 ms fade at each cut inside a pause), inserts silence for every hold, lays the face clip at
+face.start_s, fills the HOLDS and the first 3.6 s of the outro with an original synthesized music bed (no third-party music; none under speech), adds the cue SFX (real files from
+public/assets/p2hook/sfx, or the original synthesized hits riser / impact / ding / unlock / wow / stamp / sparkle / bass_drop), and levels the sum to --target-lufs as a STEREO
+(dual-mono) file with a light look-ahead limiter first. A cue that starts under speech stays at least 9 dB under the voice in the same 400 ms; a cue in a hold follows its gain_db.
+Reports LUFS (stereo and mono-meter), sample peak and ffmpeg's true peak, every cue's margin, and writes master_audio.wav + master_audio.json.
+Requires numpy scipy soundfile pyloudnorm ffmpeg.
+"""
+import argparse, importlib.util, json, os, subprocess, sys, tempfile
+from math import gcd
+import numpy as np
+import scipy.signal as ss
+import soundfile as sf
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+REPO = os.path.dirname(ROOT)
+SR = 48000
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name.replace("-", "_"), os.path.join(HERE, name + ".py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def decode(path):
+    with tempfile.TemporaryDirectory() as d:
+        w = os.path.join(d, "a.wav")
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-vn", "-ac", "1", "-ar", str(SR), "-c:a", "pcm_f32le", w], check=True)
+        x, _ = sf.read(w, dtype="float64")
+    return x
+
+
+def rms_db(x):
+    return 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+
+
+def speech_rms_db(x):
+    f = int(0.02 * SR)
+    n = len(x) // f
+    r = np.sqrt((x[: n * f].reshape(n, f) ** 2).mean(1))
+    db = 20 * np.log10(r + 1e-12)
+    return 20 * np.log10(np.sqrt((r[db > db.max() - 25] ** 2).mean()) + 1e-12)
+
+
+def loudest_rms_db(x, win=0.2):
+    w = int(win * SR)
+    if len(x) <= w:
+        return rms_db(x)
+    step = int(0.01 * SR)
+    return max(rms_db(x[s:s + w]) for s in range(0, len(x) - w + 1, step))
+
+
+def lufs_stereo(x):
+    import pyloudnorm as pyln
+    return float(pyln.Meter(SR).integrated_loudness(np.stack([x, x], axis=1)))
+
+
+def lufs_mono(x):
+    import pyloudnorm as pyln
+    return float(pyln.Meter(SR).integrated_loudness(x))
+
+
+def fade_edges(x, a=0.012, b=0.012):
+    x = x.copy()
+    na, nb = min(int(a * SR), len(x) // 2), min(int(b * SR), len(x) // 2)
+    if na:
+        x[:na] *= np.linspace(0, 1, na)
+    if nb:
+        x[-nb:] *= np.linspace(1, 0, nb)
+    return x
+
+
+# ---------------------------------------------------------------- original synthesized sound (no third-party material)
+def _env(n, a, d):
+    t = np.arange(n) / SR
+    return np.minimum(1, t / max(a, 1e-4)) * np.exp(-t / d)
+
+
+def synth(name):
+    rng = np.random.default_rng(20261210 + sum(map(ord, name)))
+    t = lambda s: np.arange(int(s * SR)) / SR
+    if name == "riser":
+        tt = t(1.3)
+        f = 180 * (2600 / 180) ** (tt / tt[-1])
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        nz = ss.lfilter(*ss.butter(2, [900 / (SR / 2), 7000 / (SR / 2)], "band"), rng.standard_normal(len(tt)))
+        x = (0.6 * np.sin(ph) + 0.35 * nz) * (tt / tt[-1]) ** 1.6
+        x[-int(0.03 * SR):] *= np.linspace(1, 0, int(0.03 * SR))
+    elif name == "impact":
+        tt = t(0.8)
+        x = np.sin(2 * np.pi * (45 + 70 * np.exp(-tt * 14)) * tt) * np.exp(-tt * 5.5)
+        x += 0.5 * ss.lfilter(*ss.butter(2, 900 / (SR / 2)), rng.standard_normal(len(tt))) * np.exp(-tt * 28)
+    elif name == "ding":
+        tt = t(1.3)
+        x = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt * d) for f, a, d in ((1318, 1.0, 3.2), (1976, 0.45, 4.5), (2637, 0.28, 6.0)))
+    elif name == "unlock":
+        x = np.zeros(int(0.9 * SR))
+        for s0 in (0.0, 0.16):
+            n = int(0.012 * SR)
+            c = ss.lfilter(*ss.butter(2, [1500 / (SR / 2), 6000 / (SR / 2)], "band"), rng.standard_normal(n)) * np.exp(-np.arange(n) / (0.003 * SR))
+            i = int(s0 * SR)
+            x[i:i + n] += c * 1.2
+        for s0, f in ((0.30, 880), (0.38, 1320)):
+            tt = t(0.5)
+            i = int(s0 * SR)
+            seg = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 6) * 0.6
+            x[i:i + len(seg)] += seg[: max(0, len(x) - i)]
+    elif name == "wow":
+        tt = t(1.0)
+        g = 1 + 0.06 * np.minimum(1, tt / 0.25)
+        x = sum(np.sin(2 * np.pi * f * g * tt) for f in (523.25, 659.25, 783.99)) / 3 * _env(len(tt), 0.01, 0.35)
+        x += 0.2 * ss.lfilter(*ss.butter(2, 4500 / (SR / 2), "high"), rng.standard_normal(len(tt))) * np.exp(-tt * 14)
+    elif name == "stamp":
+        tt = t(0.35)
+        x = np.sin(2 * np.pi * (60 + 90 * np.exp(-tt * 40)) * tt) * np.exp(-tt * 16)
+        n = int(0.01 * SR)
+        x[:n] += ss.lfilter(*ss.butter(2, 2500 / (SR / 2), "high"), rng.standard_normal(n)) * np.exp(-np.arange(n) / (0.002 * SR))
+    elif name == "sparkle":
+        x = np.zeros(int(1.0 * SR))
+        for i in range(14):
+            s0 = int(rng.uniform(0, 0.55) * SR)
+            f = rng.uniform(2200, 5200)
+            tt = t(0.3)
+            seg = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 18) * rng.uniform(0.3, 0.8)
+            x[s0:s0 + len(seg)] += seg[: len(x) - s0]
+    elif name == "bass_drop":
+        tt = t(1.1)
+        x = np.sin(2 * np.pi * np.cumsum(140 * (35 / 140) ** (tt / tt[-1])) / SR) * np.exp(-tt * 2.6)
+    else:
+        raise KeyError(name)
+    x = x - x.mean()
+    return x / (np.abs(x).max() + 1e-12) * 0.9
+
+
+SYNTH = {"riser", "impact", "ding", "unlock", "wow", "stamp", "sparkle", "bass_drop"}
+
+
+def bgm(dur, bpm=96):
+    """warm A-minor pad + soft plucks, original, loopable in 4-bar steps"""
+    chords = [(57, 60, 64), (53, 57, 60), (48, 52, 55), (55, 59, 62)]
+    beat = 60.0 / bpm
+    bar = 4 * beat
+    n_total = int(dur * SR)
+    out = np.zeros(n_total + int(2 * bar * SR))
+    lp = ss.butter(2, 1300 / (SR / 2))
+    for k in range(int(np.ceil(dur / bar)) + 1):
+        ch = chords[k % 4]
+        n = int(bar * SR * 1.04)
+        tt = np.arange(n) / SR
+        env = np.minimum(1, tt / 0.4) * np.minimum(1, (bar * 1.04 - tt) / 0.6)
+        pad = np.zeros(n)
+        for m in ch:
+            f = 440 * 2 ** ((m - 69) / 12)
+            for det in (-0.004, 0.0, 0.004):
+                pad += 2 * ((tt * f * (1 + det)) % 1) - 1
+        pad = ss.lfilter(*lp, pad) * env
+        s0 = int(k * bar * SR)
+        out[s0:s0 + n] += pad[: len(out) - s0] * 0.5
+        arp = [ch[0] + 12, ch[1] + 12, ch[2] + 12, ch[1] + 12, ch[2] + 24, ch[1] + 12, ch[0] + 12, ch[2] + 12]
+        for j, m in enumerate(arp):
+            f = 440 * 2 ** ((m - 69) / 12)
+            nn = int(0.5 * SR)
+            t2 = np.arange(nn) / SR
+            pl = (2 / np.pi) * np.arcsin(np.sin(2 * np.pi * f * t2)) * np.exp(-t2 * 7) * 0.5
+            i = s0 + int(j * beat / 2 * SR)
+            if i + nn < len(out):
+                out[i:i + nn] += pl
+    x = out[:n_total]
+    return x / (np.sqrt(np.mean(x ** 2)) + 1e-12)          # unit RMS: the caller sets the level
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--voice", required=True, help="the approved track already levelled (p2-preview-audio.py -> voice_full_-14LUFS.wav), mono 48 kHz")
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--target-lufs", type=float, default=-14.0, help="integrated loudness of the STEREO (dual-mono) file")
+    ap.add_argument("--bgm-under", type=float, default=9.0, help="dB under the voice's speech level for the hold music")
+    ap.add_argument("--min-under", type=float, default=9.0, help="a cue over speech stays this far under the voice")
+    ap.add_argument("--video")
+    ap.add_argument("--mux")
+    a = ap.parse_args()
+    os.makedirs(a.out_dir, exist_ok=True)
+    clock = json.load(open(os.path.join(ROOT, "src/data/p2MasterClock.json")))
+    tk = load("p2-charon-takes")
+    lim = lambda x: tk.limiter(x, SR)[0]
+    voice, vsr = sf.read(a.voice, dtype="float64")
+    voice = voice if voice.ndim == 1 else voice.mean(axis=1)
+    if vsr != SR:
+        g = gcd(vsr, SR)
+        voice = ss.resample_poly(voice, SR // g, vsr // g)
+    vdb = speech_rms_db(voice)
+    face, holds = clock["face"], clock["holds"]
+    shift0 = clock["shift_after_face_s"]
+    total = int(round(clock["total_s"] * SR))
+    dry = np.zeros(total + SR)
+
+    def master(v):
+        if v < face["voice_cut_before_s"]:
+            return v
+        m = v + shift0
+        for h in holds:
+            if h["voice_at"] <= v:
+                m += h["seconds"]
+        return m
+
+    # voice pieces: [0, cut_before) | [resume, hold1) | [hold1, hold2) | ...
+    bounds = [(0.0, face["voice_cut_before_s"])]
+    pts = [face["voice_resume_s"]] + [h["voice_at"] for h in sorted(holds, key=lambda h: h["voice_at"])]
+    end_v = len(voice) / SR
+    for i, p in enumerate(pts):
+        q = pts[i + 1] if i + 1 < len(pts) else end_v
+        if q > p:
+            bounds.append((p, min(q, end_v)))
+    pieces = []
+    for (p, q) in bounds:
+        seg = fade_edges(voice[int(p * SR):int(q * SR)])
+        m0 = master(p)
+        i0 = int(round(m0 * SR))
+        dry[i0:i0 + len(seg)] += seg[: len(dry) - i0]
+        pieces.append({"voice_s": round(p, 3), "voice_e": round(q, 3), "master_s": round(m0, 3)})
+
+    report = {"voice_speech_rms_dbfs": round(vdb, 2), "pieces": pieces}
+    # his face clip: one gain to the voice's speech level + the transparent limiter, nothing else
+    fx = decode(os.path.join(REPO, "assets/brand/face-intro-welcome-clean.mp4"))
+    fdb = speech_rms_db(fx)
+    fgain = vdb - fdb
+    fx = fx * 10 ** (fgain / 20)
+    fx = lim(fx)
+    i0 = int(round(face["start_s"] * SR))
+    dry[i0:i0 + len(fx)] += fade_edges(fx, 0.002, 0.004)[: len(dry) - i0]
+    report["face_clip"] = {"gain_db_to_match_voice": round(fgain, 2), "owner_asked_gain_db": 3.0, "samples": len(fx), "seconds": round(len(fx) / SR, 3)}
+
+    # his outro line and the sting
+    outro = next(s for s in clock["segments"] if s["id"] == "p2-outro")
+    o0 = outro["start_s"]
+    line = decode(os.path.join(REPO, "assets/channel-brand/audio/cuts/outro_line_clean.wav"))
+    line = line * 10 ** ((vdb - speech_rms_db(line)) / 20)
+    line = lim(line)
+    sting = decode(os.path.join(REPO, "assets/channel-brand/audio/cuts/jaihind_sting.wav"))
+    sting = sting * 10 ** ((vdb + 1.5 - loudest_rms_db(sting)) / 20)
+    sting = lim(sting)
+    for s0, x in ((o0 + 0.3, line), (o0 + 3.6, sting)):
+        i = int(round(s0 * SR))
+        dry[i:i + len(x)] += fade_edges(x, 0.003, 0.01)[: len(dry) - i]
+    report["outro"] = {"line_at_s": round(o0 + 0.3, 3), "sting_at_s": round(o0 + 3.6, 3)}
+
+    # music bed: holds + the first 3.6 s of the outro (under his line, 8 dB lower), none under speech
+    bed = np.zeros(len(dry))
+    spans = [(s["start_s"], s["end_s"], 0.0) for s in clock["segments"] if s["kind"] == "hold"] + [(o0, o0 + 3.6, -8.0)]
+    for (s0, s1, extra) in spans:
+        n = int((s1 - s0) * SR)
+        x = bgm(s1 - s0 + 0.2)[:n]
+        x = fade_edges(x, 0.3, 0.35) * 10 ** ((vdb - a.bgm_under + extra) / 20)
+        i = int(round(s0 * SR))
+        bed[i:i + n] += x[: len(bed) - i]
+
+    # cue SFX
+    sfx_dir = os.path.join(ROOT, "public/assets/p2hook/sfx")
+    cache, rep, stem = {}, [], np.zeros(len(dry))
+    w400 = int(0.4 * SR)
+    vpeak = float(np.abs(voice).max())
+    for seg in clock["segments"]:
+        cf = os.path.join(ROOT, "src/data/p2cues", seg["id"] + ".json")
+        if not os.path.exists(cf):
+            continue
+        for c in json.load(open(cf)):
+            name = c["sfx"]
+            if name not in cache:
+                cache[name] = synth(name) if name in SYNTH else decode(os.path.join(sfx_dir, name))
+            x = cache[name].copy()
+            if name not in SYNTH:
+                lead = np.where(np.abs(x) > np.abs(x).max() * 10 ** (-50 / 20))[0]
+                x = x[max(0, (lead[0] if len(lead) else 0) - int(0.005 * SR)):]
+                x = x[: int(1.6 * SR)]
+                fo = min(int(0.06 * SR), len(x) // 2)
+                x[-fo:] *= np.linspace(1, 0, fo)
+            t0 = seg["start_s"] + float(c["t"])
+            s0 = int(round(t0 * SR))
+            if s0 >= len(dry) - 10:
+                continue
+            nearby = dry[s0:s0 + w400]
+            local = rms_db(nearby) if len(nearby) > 1000 else -99.0
+            over_speech = local > -45.0
+            want = float(c.get("gain_db", -10.0))
+            under = max(-want, a.min_under) if over_speech else max(-want, 4.0)
+            cur = loudest_rms_db(x[: int(0.6 * SR)])
+            ref = min(vdb, local) if over_speech else vdb
+            gain = 10 ** ((ref - under - cur) / 20)
+            gain = min(gain, vpeak * 10 ** (-(under - 3) / 20) / (np.abs(x).max() + 1e-12))
+            x = x * gain
+            e0 = min(len(stem), s0 + len(x))
+            stem[s0:e0] += x[: e0 - s0]
+            rep.append({"segment": seg["id"], "t": c["t"], "sfx": name, "master_s": round(t0, 3), "over_speech": bool(over_speech),
+                        "margin_db_under_speech": round(local - rms_db(x[: w400]), 1) if over_speech else None})
+    mix = dry + bed + stem
+    mix = mix[: total + int(0.4 * SR)]
+    mix = lim(mix)                                               # light, transparent: only where a peak passes -1.5 dBFS
+    # level the STEREO (dual-mono) file to the target; the mono-meter reads 3 dB lower
+    cur = lufs_stereo(mix)
+    mix = mix * 10 ** ((a.target_lufs - cur) / 20)
+    pk = float(np.abs(mix).max())
+    if pk > 10 ** (-1.2 / 20):
+        mix = mix * (10 ** (-1.2 / 20) / pk)
+    out_wav = os.path.join(a.out_dir, "master_audio.wav")
+    sf.write(out_wav, np.stack([mix, mix], axis=1), SR, subtype="PCM_24")
+    ebu = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", out_wav, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
+    summary = ebu[ebu.rfind("Summary:"):]
+    report.update({"stereo_lufs": round(lufs_stereo(mix), 2), "mono_meter_lufs": round(lufs_mono(mix), 2), "sample_peak_dbfs": round(20 * np.log10(np.abs(mix).max()), 2),
+                   "ffmpeg_ebur128": " ".join(summary.split())[:400], "cues": rep, "seconds": round(len(mix) / SR, 3),
+                   "note": "dual-mono stereo at -14 LUFS integrated reads about -17 LUFS on a mono meter; YouTube normalises either way"})
+    json.dump(report, open(os.path.join(a.out_dir, "master_audio.json"), "w"), indent=1)
+    worst = [r["margin_db_under_speech"] for r in rep if r["margin_db_under_speech"] is not None]
+    print("stereo LUFS %.2f, mono-meter %.2f, sample peak %.2f dBFS, %d cues (%d over speech, worst margin %s dB)" % (
+        report["stereo_lufs"], report["mono_meter_lufs"], report["sample_peak_dbfs"], len(rep), len(worst), min(worst) if worst else "-"))
+    print(report["ffmpeg_ebur128"])
+    print("face clip gain %.2f dB to match the voice (owner asked +3.0)" % fgain)
+    if a.video and a.mux:
+        vd = float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "format=duration", "-of", "csv=p=0", a.video]).decode().strip())
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", a.video, "-i", out_wav, "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
+                        "-af", "apad", "-t", "%.3f" % vd, a.mux], check=True)
+        print("muxed ->", a.mux, "(picture copied, audio padded to %.3f s)" % vd)
+
+
+if __name__ == "__main__":
+    main()
