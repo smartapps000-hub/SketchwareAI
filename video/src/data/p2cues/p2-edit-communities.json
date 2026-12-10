@@ -1,0 +1,254 @@
+[
+ {
+  "t": 8.262,
+  "sfx": "swipe_1.wav",
+  "gain_db": -17,
+  "note": "December sheet slides in"
+ },
+ {
+  "t": 18.062,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 1"
+ },
+ {
+  "t": 18.312,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 1"
+ },
+ {
+  "t": 18.962,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 2"
+ },
+ {
+  "t": 19.212,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 2"
+ },
+ {
+  "t": 19.762,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 3"
+ },
+ {
+  "t": 20.012,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 3"
+ },
+ {
+  "t": 20.562,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 4"
+ },
+ {
+  "t": 20.812,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 4"
+ },
+ {
+  "t": 21.262,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 5"
+ },
+ {
+  "t": 21.512,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 5"
+ },
+ {
+  "t": 22.012,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 6"
+ },
+ {
+  "t": 22.262,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 6"
+ },
+ {
+  "t": 22.662,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap festival row 7"
+ },
+ {
+  "t": 22.912,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type festival row 7"
+ },
+ {
+  "t": 27.362,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "select header layer"
+ },
+ {
+  "t": 27.762,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type church name"
+ },
+ {
+  "t": 29.012,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "select sub-header layer"
+ },
+ {
+  "t": 29.362,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Bible verse"
+ },
+ {
+  "t": 31.412,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "logo layer shown"
+ },
+ {
+  "t": 35.662,
+  "sfx": "swipe_1.wav",
+  "gain_db": -17,
+  "note": "swap to the August sheet"
+ },
+ {
+  "t": 39.112,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 1"
+ },
+ {
+  "t": 39.362,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 1"
+ },
+ {
+  "t": 39.712,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 2"
+ },
+ {
+  "t": 39.962,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 2"
+ },
+ {
+  "t": 40.162,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 3"
+ },
+ {
+  "t": 40.412,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 3"
+ },
+ {
+  "t": 40.512,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 4"
+ },
+ {
+  "t": 40.762,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 4"
+ },
+ {
+  "t": 42.112,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 5"
+ },
+ {
+  "t": 42.362,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 5"
+ },
+ {
+  "t": 42.712,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 6"
+ },
+ {
+  "t": 42.962,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 6"
+ },
+ {
+  "t": 43.262,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "tap Islamic row 7"
+ },
+ {
+  "t": 43.512,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Islamic row 7"
+ },
+ {
+  "t": 46.262,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "select header layer"
+ },
+ {
+  "t": 46.562,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type masjid name"
+ },
+ {
+  "t": 47.412,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -19,
+  "note": "select sub-header layer"
+ },
+ {
+  "t": 47.612,
+  "sfx": "typing.wav",
+  "gain_db": -17,
+  "note": "type Jumma time line"
+ },
+ {
+  "t": 48.412,
+  "sfx": "pop_up_1.wav",
+  "gain_db": -18,
+  "note": "logo layer shown"
+ },
+ {
+  "t": 50.312,
+  "sfx": "paper_slide.mp3",
+  "gain_db": -17,
+  "note": "save as PNG: sheets slide away"
+ },
+ {
+  "t": 56.762,
+  "sfx": "stamp",
+  "gain_db": -14,
+  "note": "4K PNG in the ZIP card lands"
+ }
+]

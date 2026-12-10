@@ -56,7 +56,7 @@ def main():
             counts[l["area"]] = counts.get(l["area"], 0) + 1
         res[month] = {"canvas": [d.get("bgWidth", 1440), d.get("bgHeight", 1920)], "text_layers": len(layers), "by_area": counts, "layers": layers}
         print(month, len(layers), counts)
-    json.dump(res, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(res, open(out, "w", encoding="utf-8"), ensure_ascii=True, indent=1)
     print("wrote", out, os.path.getsize(out), "bytes")
 
 main()

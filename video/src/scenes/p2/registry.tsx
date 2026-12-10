@@ -16,6 +16,8 @@ import { Ending } from "./Ending";
 import { A4Teaser } from "./A4Teaser";
 import { Outro } from "./Outro";
 import { EditBase } from "./EditBase";
+import { Communities } from "./Communities";
+import { Montage } from "./Montage";
 
 export type SegComponent = React.FC<{ seg: Segment }>;
 
@@ -30,8 +32,8 @@ export const REGISTRY: Record<SegmentId, SegComponent> = {
   "p2-edit-base": EditBase,
   "p2-pw2": Pw2,
   "p2-pw2-hold": Pw2Hold,
-  "p2-edit-communities": SegmentPlaceholder,
-  "p2-community-montage": SegmentPlaceholder,
+  "p2-edit-communities": Communities,
+  "p2-community-montage": Montage,
   "p2-download-mid": Download,
   "p2-likes-unlock": Unlock,
   "p2-ending": Ending,

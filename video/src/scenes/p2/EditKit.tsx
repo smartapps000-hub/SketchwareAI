@@ -309,25 +309,25 @@ export const LogoMotif: React.FC<{ kind: "cross" | "crescent" | "shop" | "temple
 
 // ------------------------------------------------------------------------------------------------ community contents
 export const CHRISTIAN_ROWS: TypedRow[] = [
-  { num: "05", text: "Sunday Worship · Advent II" },
-  { num: "12", text: "Sunday Worship · Advent III" },
-  { num: "19", text: "Sunday Worship · Advent IV" },
-  { num: "24", text: "Christmas Eve Service" },
+  { num: "05", text: "Sunday Worship" },
+  { num: "12", text: "Sunday Worship" },
+  { num: "19", text: "Sunday Worship" },
+  { num: "24", text: "Christmas Eve" },
   { num: "25", numColor: "#AD1028", text: "Christmas Day" },
   { num: "26", text: "Sunday Worship" },
-  { num: "31", text: "Watch Night Service" },
+  { num: "31", text: "Watch Night" },
 ];
 export const CHRISTIAN_HEADER = "GRACE COMMUNITY CHURCH";
 export const CHRISTIAN_SUB = "“For God so loved the world” — John 3:16";
 
 export const MUSLIM_ROWS: TypedRow[] = [
-  { num: "", text: "Hijri: Safar / Rabi-ul-Awwal 1449*" },
+  { num: "", text: "Hijri 1449 · Rabi I*" },
   { num: "06", text: "Jumma Prayer 1:30 PM" },
   { num: "13", text: "Jumma Prayer 1:30 PM" },
   { num: "15", numColor: "#A51A2C", text: "Milad-un-Nabi*" },
   { num: "20", text: "Jumma Prayer 1:30 PM" },
   { num: "27", text: "Jumma Prayer 1:30 PM" },
-  { num: "", text: "* as per moon sighting · sample times" },
+  { num: "", text: "* as per moon sighting" },
 ];
 export const MUSLIM_HEADER = "AL-NOOR MASJID";
 export const MUSLIM_SUB = "Jumma Mubarak · Friday Prayer 1:30 PM";

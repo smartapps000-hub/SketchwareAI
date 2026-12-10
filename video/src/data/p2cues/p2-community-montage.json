@@ -1,0 +1,50 @@
+[
+ {
+  "t": 0.1,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -16,
+  "note": "title rises"
+ },
+ {
+  "t": 0.35,
+  "sfx": "paper_flip_1.wav",
+  "gain_db": -16,
+  "note": "sheet 1 lands"
+ },
+ {
+  "t": 0.52,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -17,
+  "note": "sheet 2 lands"
+ },
+ {
+  "t": 0.69,
+  "sfx": "paper_page_flip.mp3",
+  "gain_db": -17,
+  "note": "sheet 3 lands"
+ },
+ {
+  "t": 0.86,
+  "sfx": "paper_flip_2.wav",
+  "gain_db": -18,
+  "note": "sheet 4 lands"
+ },
+ {
+  "t": 1.3,
+  "sfx": "wow",
+  "gain_db": -11,
+  "note": "WOW! meme pops"
+ },
+ {
+  "t": 1.5,
+  "sfx": "sparkle",
+  "gain_db": -16,
+  "note": "light sweeps start across the sheets"
+ },
+ {
+  "t": 4.6,
+  "sfx": "swipe_1.wav",
+  "gain_db": -18,
+  "note": "montage leaves"
+ }
+]
