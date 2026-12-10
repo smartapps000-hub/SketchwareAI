@@ -6,9 +6,9 @@
    "id": "p2-hook",
    "voice_s": 0.02,
    "voice_e": 15.833,
-   "caption_words": 36,
+   "caption_words": 41,
    "spoken_words": 38,
-   "weak_matches": 2,
+   "weak_matches": 3,
    "words": [
     {
      "w": "Meeku",
@@ -279,6 +279,56 @@
      "align": 0.878,
      "ms": 10.201,
      "me": 10.409
+    },
+    {
+     "w": "100%",
+     "s": 10.589,
+     "e": 11.41,
+     "match": 0.0,
+     "spoken": "100%",
+     "align": 0.164,
+     "ms": 10.589,
+     "me": 11.41
+    },
+    {
+     "w": "free",
+     "s": 11.49,
+     "e": 11.67,
+     "match": 1.0,
+     "spoken": "free",
+     "align": 0.257,
+     "ms": 11.49,
+     "me": 11.67
+    },
+    {
+     "w": "files",
+     "s": 11.71,
+     "e": 11.95,
+     "match": 1.0,
+     "spoken": "files",
+     "align": 0.62,
+     "ms": 11.71,
+     "me": 11.95
+    },
+    {
+     "w": "tho",
+     "s": 11.99,
+     "e": 12.07,
+     "match": 1.0,
+     "spoken": "తో",
+     "align": 0.498,
+     "ms": 11.99,
+     "me": 12.07
+    },
+    {
+     "w": "freega",
+     "s": 12.51,
+     "e": 12.911,
+     "match": 1.0,
+     "spoken": "ఫ్రీగా",
+     "align": 0.71,
+     "ms": 12.51,
+     "me": 12.911
     },
     {
      "w": "ela",

@@ -24,7 +24,7 @@ Beat ids: the owner's names on the left, the ids used in `part2-tts-charon.md` /
 
 ## 1. p2-hook (0:00-0:14)
 ```text
-Meeku freega calendar designing PLP file kavala? Ayithe ee video ni purthiga chudandi! Mee peru, mee branding logo tho 2027 Premium Universal Calendar ni mee mobile lone ela create chesukovalo ee simple shortcut steps lo chuddam.
+Meeku freega calendar designing PLP file kavala? Ayithe ee video ni purthiga chudandi! Mee peru, mee branding logo tho 2027 Premium Universal Calendar ni mee mobile lone 100% free files tho freega ela create chesukovalo ee simple shortcut steps lo chuddam.
 ```
 
 ## 2. face-intro (0:16)
@@ -84,8 +84,7 @@ Mee andari prema abhimanalatho AiTechApp, Jai Hind, Jai Bharat.
 - Word counts checked against `part2-tts-charon.md` on 9 Dec 2026 (caption tokens vs spoken Telugu words): beat 3 56 vs 58, beat 4 45 vs 45, beat 5 14 vs 14, beat 6 122 vs 126, beat 7 24 vs 24, beat 8 141 vs 142, beat 9 71 vs 74 (two script beats), beat 10 78 vs 74. They line up within a few words, so a per-beat word map works; the exact map is still to be built and asserted per beat.
 - Beats 3-10 need the same kind of word map when their pictures are built; each map must assert the caption text equals the line above.
 - Where a line says a number the files do not show, the script's checks section names it (`part2-script-final.md`, section "Checks"): sizes 40 / 25 / 25 and 130x84 follow the real `.plp` values.
-- **Beat 1 replaced on 9 Dec 2026 (night) by the owner** (his new hook, spoken in `part2-tts-native.md` take A): the earlier line "Designerla chuttu tirige pani lekunda ... 100% free files tho freega ..." is superseded.
-  His new caption line has no "100% free files tho freega", while the spoken Telugu of take A still says "100% free files తో ఫ్రీగా": the caption is kept exactly as he wrote it and the difference is reported to him.
-  `props/p2-hook-preview.json` and `scripts/p2-hook-props.py` (which asserts caption words = line 1) belong to the OLD hook and must be rebuilt from the new voice's word times before any hook render (Rule N: nothing is rendered now).
+- **Beat 1 replaced on 9 Dec 2026 (night) by the owner, and completed on 10 Dec 2026** with "mobile lone **100% free files tho freega** ela create chesukovalo ...": this is what the approved voice (`Generated Audio December 10, 2026 - 6_23AM.wav`) says, so caption and speech now match (the earlier mismatch I reported is closed). The earlier line "Designerla chuttu tirige pani lekunda ... 100% free files tho freega ..." stays superseded.
+  `props/p2-captions-v4.json` (built by `scripts/p2-forced-align.py` + `scripts/p2-caption-sync.py`) holds every caption word of beats 1 and 3-10 on the approved voice's word times; `props/p2-hook-preview.json` and `scripts/p2-hook-props.py` belong to the OLD 14 s hook and are not used for Part 2 any more.
 - Voice source of lines 3-10: since 9 Dec 2026 (night) the spoken text is native Telugu + English terms in two large takes (`part2-tts-native.md`); Tanglish stays the on-screen text only, timed to that audio.
 - No phonetic text here contains a password character (Rule B).
