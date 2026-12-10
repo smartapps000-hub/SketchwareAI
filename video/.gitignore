@@ -27,3 +27,7 @@ out/p2hook-preview/
 # The owner's Part 2 PixelLab screen recordings (his own footage, large; downloaded from his Drive, never committed)
 public/assets/p2rec/
 out/p2rec/
+
+# Part 2 30 s preview: staged face clip copy (assets/brand is the source) and its outputs
+public/assets/p2prev/
+out/p2preview30/
