@@ -80,25 +80,28 @@ def limiter(x, rate, ceil_db=PEAK_CEIL_DB, look_ms=4.0):
 
 
 def level(x, rate, target=TARGET_LUFS):
-    """loudness to the target: one gain, then (only when a peak would pass PEAK_CEIL_DB) the transparent limiter above, with the gain re-aimed
-    so the integrated LUFS after limiting still lands on the target (3 passes). No EQ, no compression, no tempo / pitch change.
+    """loudness to the target: one gain, then (only where a peak would pass PEAK_CEIL_DB) the transparent limiter above.
+    The limiter costs a little loudness; the gain is raised ONCE to win part of it back (at most +0.4 dB), never in a loop, so the limiter never
+    has to work harder to chase the target (a 3-pass loop took 2 dB of reduction to 6 dB on the approved Part 2 track).
     Returns (y, gain_db, lufs_before, info)."""
     np, sf, pn = _np()
     meter = pn.Meter(rate)
     before = meter.integrated_loudness(x)
     g = target - before
+    ceil = 10 ** (PEAK_CEIL_DB / 20)
     info = {"limited_share": 0.0, "max_reduction_db": 0.0}
-    for _ in range(3):
-        y = x * 10 ** (g / 20)
-        if float(np.max(np.abs(y))) > 10 ** (PEAK_CEIL_DB / 20):
+    y = x * 10 ** (g / 20)
+    for k in range(2):
+        if float(np.max(np.abs(y))) > ceil:
             y, share, red = limiter(y, rate)
             info = {"limited_share": round(share, 5), "max_reduction_db": round(red, 2)}
         else:
             info = {"limited_share": 0.0, "max_reduction_db": 0.0}
         got = meter.integrated_loudness(y)
-        if abs(got - target) < 0.05:
+        if k == 1 or abs(got - target) < 0.15:
             break
-        g += target - got
+        g += min(0.4, max(0.0, target - got))
+        y = x * 10 ** (g / 20)
     return y, g, before, info
 
 

@@ -8,15 +8,16 @@ older line says so (design-skill rule 0c: corner marks; `aitechapp-video-style` 
 When the owner asks a direct question ("do you know how to ...", "why did this happen"), sentence 1 is the plain answer
 (YES / NO and the honest limit), then the reason, then the fix. No work starts before that answer.
 
-## 2. Model split (zero wasted time or tokens)
-- **Sonnet**: only small, plain tasks: reading short files, checking paths, updating lists and docs, running a script that
-  already exists, muxing audio, writing a checklist. Sonnet **never** writes or edits Remotion layouts, CSS / canvas
-  choreography, phone frames, motion graphics or scene composition, and never starts a video render.
-- **Opus** (Agent tool with `model: "opus"`): **100 %** of Remotion visual architecture: scenes, the phone frame, motion
-  graphics, caption layout, timing maps in `src/data/*`, and the render itself, done carefully in one pass with its own
-  stills checked by eye before the render.
-- Haiku / `quick-check` for JSON and type checks only. A session that is not Opus-led for visuals stops and hands the visual
-  part to Opus; it does not "try first".
+## 2. Model split: 3-tier capability routing (owner, 10 Dec 2026; zero rework, one take)
+The master plan comes first and is written by **Opus**: it evaluates every subtask against what each model can really do and names who does what, so that nothing is done twice.
+- **Opus (Agent tool with `model: "opus"`): master architect, visual choreography and rendering lead.** Owns the end-to-end plan, all Remotion scene choreography (scenes, the phone frame, motion
+  graphics, caption layout, timing maps in `src/data/*`), the 3D zero-notch metallic phone, the background-merged silver shimmer, the three-video colour quality gate and **every video render** (the 30 s preview
+  and the final master). If its plan hands a heavy module to Sonnet, Opus checks that output at once and finishes it itself when it falls short.
+- **Sonnet (extra / high effort): high-precision text, timestamps and modular sub-components.** Only work that cannot fail on the first try: syncing the Tanglish display captions word by word to the
+  audio's timestamps, wiring `.plp` text-animation data (the Christian December and Muslim August sheets), updating skill / styleguide / handoff docs, muxing and level checks with existing scripts. Sonnet
+  **never** writes or edits Remotion layouts, CSS / canvas choreography, phone frames, motion graphics or scene composition, and never starts a video render.
+- **Haiku (`quick-check` with `model: "haiku"`): deterministic micro-tasks, no visual judgment.** File paths and existence, `ffprobe` / LUFS readouts, JSON validation, `tsc`, secret and password scans.
+- A session that is not Opus-led for visuals stops and hands the visual part to Opus; it does not "try first". Heavy runs still wait for the owner's yes (CLAUDE.md Rule N): a render he asked for by name (for example "render the 30-second preview") is that yes, nothing else is.
 
 ## 3. Never guess an app screen
 - Nothing inside a phone, tablet or window is improvised, faked or filled with a placeholder. The only app pictures that may
