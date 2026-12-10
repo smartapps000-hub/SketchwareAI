@@ -1,0 +1,253 @@
+// Part 2 3D phone chassis (owner's spec of 10 Dec 2026, docs/p2-full-master-brief.md section 3). A coded CSS-3D render, not a photo.
+// - Outer body 440 x 900, corner radius 58; inner screen 412 x 872 behind a 14 px black glass bezel, inner radius 46.
+// - 16 px thick brushed stainless / titanium side rail (#F5F7FA -> #9AA3AD -> #E2E7EC -> #6E7781), machined side keys;
+//   variant "titanium" = dark titanium (#4A4F55 -> #23262B -> #6C737C) for contrast scenes.
+// - +-18 deg perspective tilt (tiltDeg is clamped to that range): NEVER a 90-degree edge-on flip.
+// - A diagonal metallic specular sweep crosses the bezel about every 2.5 s (150 frames at 60 fps).
+// - ZERO notch, ZERO cutout, ZERO chin (Rule O). A real-looking Android status bar (clock, signal, wifi, battery) and a
+//   gesture-handle strip are drawn in code inside the screen (`chrome`, default on); children fill the content box between them.
+// - Contact shadow + soft multi-layer studio shadows under the body. Everything is a pure function of the props and the frame.
+import React from "react";
+import { useCurrentFrame } from "remotion";
+import { F } from "./tokens";
+
+export const CHASSIS = {
+  W: 440,
+  H: 900,
+  R: 58,
+  BEZEL: 14,
+  SCR_W: 412,
+  SCR_H: 872,
+  SCR_R: 46,
+  DEPTH: 16,
+  STATUS_H: 32,
+  NAV_H: 24,
+  /** content box (inside the status bar and the gesture strip) when `chrome` is on */
+  CONTENT_W: 412,
+  CONTENT_H: 816,
+  MAX_TILT: 18,
+  SWEEP_EVERY: 150, // frames (2.5 s at 60 fps)
+} as const;
+
+export type ChassisVariant = "silver" | "titanium";
+
+export type PhoneChassisProps = {
+  x: number; // centre on the canvas (px, 1920 x 1080 stage)
+  y: number;
+  scale?: number;
+  /** rotateY in degrees, clamped to +-18 (owner's spec): positive turns the right edge away */
+  tiltDeg?: number;
+  /** small rotateX (degrees, clamped to +-10) */
+  tiltX?: number;
+  /** in-plane roll (degrees) */
+  rollDeg?: number;
+  variant?: ChassisVariant;
+  opacity?: number;
+  /** 0..1 entry progress (rise + scale + settle); default 1 = at rest. Ignored when entryFrame is given. */
+  entry?: number;
+  /** frame (same clock as `frame`) the standard entry starts on; its length is `entryDur` frames */
+  entryFrame?: number;
+  entryDur?: number;
+  /** frame used for the sweep / entry; default = useCurrentFrame() of the enclosing Sequence */
+  frame?: number;
+  /** first frame of the specular sweep cycle (default 0) */
+  sweepPhase?: number;
+  sweep?: boolean;
+  shadow?: number; // 0..1
+  /** draw the Android status bar + gesture strip (default true) */
+  chrome?: boolean;
+  statusTime?: string;
+  statusTone?: "dark" | "light"; // dark = dark bar, white icons (PixelLab's dark toolbar)
+  battery?: number; // 0..100
+  children?: React.ReactNode;
+};
+
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const clamp01 = (v: number) => clamp(v, 0, 1);
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
+const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mix = (a: number[], b: number[], u: number) => a.map((v, i) => Math.round(v + (b[i] - v) * u));
+const rgb = (c: number[]) => `rgb(${c.join(",")})`;
+
+/** the rail gradient stops of the spec, sampled across the 16 px thickness (u 0 = back edge, 1 = front edge) */
+const RAIL: Record<ChassisVariant, number[][]> = {
+  silver: ["#F5F7FA", "#9AA3AD", "#E2E7EC", "#6E7781"].map(hex),
+  titanium: ["#4A4F55", "#23262B", "#6C737C", "#3A3F45"].map(hex),
+};
+const railAt = (v: ChassisVariant, u: number, light: number) => {
+  const st = RAIL[v];
+  // the light angle slides the gradient a little so the rail reads as metal turning under one key light
+  const p = clamp01(u + 0.18 * light) * (st.length - 1);
+  const i = Math.min(st.length - 2, Math.floor(p));
+  return mix(st[i], st[i + 1], p - i);
+};
+
+/** a standard spring-ish settle, 0..1 -> 0..~1.04 -> 1 */
+const settle = (u: number) => {
+  const x = clamp01(u);
+  return 1 - Math.exp(-6 * x) * Math.cos(9 * x) * (1 - x * 0.2);
+};
+
+// ------------------------------------------------------------------------------------------------ Android status bar
+export const AndroidStatusBar: React.FC<{ time?: string; tone?: "dark" | "light"; battery?: number; height?: number; width?: number }> = ({
+  time = "10:24",
+  tone = "dark",
+  battery = 82,
+  height = CHASSIS.STATUS_H,
+  width = CHASSIS.SCR_W,
+}) => {
+  const fg = tone === "dark" ? "#FFFFFF" : "#111114";
+  const bg = tone === "dark" ? "#1C1C1E" : "#F2F2F4";
+  const b = clamp(battery, 0, 100);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width, height, background: bg, display: "flex", alignItems: "center", justifyContent: "space-between",
+      padding: "2px 26px 0 30px", boxSizing: "border-box", color: fg, fontFamily: F.ui, fontWeight: 600, fontSize: 14.5, letterSpacing: 0.2, lineHeight: 1 }}>
+      <span>{time}</span>
+      <span style={{ display: "flex", alignItems: "center", gap: 7 }}>
+        {/* wifi */}
+        <svg width={16} height={13} viewBox="0 0 24 20">
+          <path d="M12 19 L1 7.5 A16 16 0 0 1 23 7.5 Z" fill={fg} />
+        </svg>
+        {/* cellular signal: 4 bars (the last one dim) */}
+        <svg width={15} height={13} viewBox="0 0 20 18">
+          <path d="M19 1 L19 17 L1 17 Z" fill={fg} opacity={0.35} />
+          <path d="M14.5 5.5 L14.5 17 L1 17 Z" fill={fg} />
+        </svg>
+        {/* battery */}
+        <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <span style={{ position: "relative", width: 11, height: 18, borderRadius: 2.5, border: `1.6px solid ${fg}`, boxSizing: "border-box" }}>
+            <span style={{ position: "absolute", left: 2.5, right: 2.5, top: -3.6, height: 2, borderRadius: 1, background: fg }} />
+            <span style={{ position: "absolute", left: 1.4, right: 1.4, bottom: 1.4, height: `${(b / 100) * 12.4}px`, borderRadius: 1, background: fg }} />
+          </span>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>{Math.round(b)}%</span>
+        </span>
+      </span>
+    </div>
+  );
+};
+
+/** Android gesture-navigation strip with its handle */
+const GestureStrip: React.FC<{ tone: "dark" | "light" }> = ({ tone }) => (
+  <div style={{ position: "absolute", left: 0, bottom: 0, width: CHASSIS.SCR_W, height: CHASSIS.NAV_H, background: tone === "dark" ? "#1C1C1E" : "#F2F2F4" }}>
+    <div style={{ position: "absolute", left: CHASSIS.SCR_W / 2 - 54, top: CHASSIS.NAV_H / 2 - 2, width: 108, height: 4, borderRadius: 2, background: tone === "dark" ? "rgba(255,255,255,0.88)" : "rgba(17,17,20,0.8)" }} />
+  </div>
+);
+
+// ------------------------------------------------------------------------------------------------ the chassis
+export const PhoneChassis: React.FC<PhoneChassisProps> = ({
+  x, y, scale = 1, tiltDeg = -8, tiltX = 0, rollDeg = 0, variant = "silver", opacity = 1, entry, entryFrame, entryDur = 40, frame, sweepPhase = 0, sweep = true, shadow = 1,
+  chrome = true, statusTime = "10:24", statusTone = "dark", battery = 82, children,
+}) => {
+  const seqFrame = useCurrentFrame();
+  const f = frame ?? seqFrame;
+  const { W, H, R, BEZEL, SCR_R, DEPTH } = CHASSIS;
+  // entry (rise + scale-up + tilt settle; a 3D swing inside the +-18 limit, never edge-on)
+  const eu = entryFrame !== undefined ? clamp01((f - entryFrame) / Math.max(1, entryDur)) : clamp01(entry ?? 1);
+  const es = settle(eu);
+  const enterY = (1 - es) * 90;
+  const enterS = lerp(0.84, 1, es);
+  const enterTilt = (1 - es) * 14;
+  const op = opacity * clamp01(eu / 0.18);
+  const ry = clamp(tiltDeg + enterTilt, -CHASSIS.MAX_TILT, CHASSIS.MAX_TILT);
+  const rx = clamp(tiltX, -10, 10);
+  const rad = (ry * Math.PI) / 180;
+  const light = Math.sin(rad * 2.2 + (rollDeg * Math.PI) / 180 * 0.6);
+  const sc = scale * enterS;
+
+  // rail: stacked rounded slices across the thickness (true 3D edge when tilted)
+  const N = 18;
+  const slices: React.ReactNode[] = [];
+  for (let i = 0; i < N; i++) {
+    const u = i / (N - 1);
+    const z = -DEPTH / 2 + DEPTH * u;
+    slices.push(<div key={i} style={{ position: "absolute", inset: 0, borderRadius: R, background: rgb(railAt(variant, u, light)), transform: `translateZ(${z.toFixed(2)}px)` }} />);
+  }
+  // machined keys: volume up / down on the left rail, power on the right rail
+  const keys = [
+    { side: "L", top: H * 0.2, len: H * 0.075 },
+    { side: "L", top: H * 0.29, len: H * 0.075 },
+    { side: "R", top: H * 0.24, len: H * 0.11 },
+  ] as const;
+  const keyHi = variant === "silver" ? "#FBFCFE" : "#9AA1AA";
+  const keyLo = variant === "silver" ? "#7E8792" : "#1E2125";
+  const keyBg = `linear-gradient(90deg, ${keyLo} 0%, ${keyHi} 38%, ${keyHi} 52%, ${keyLo} 100%)`;
+  const keyLayers = [-4.5, -1.5, 1.5, 4.5];
+
+  // specular sweep across the bezel (every SWEEP_EVERY frames, 42-frame pass)
+  const cyc = ((f - sweepPhase) % CHASSIS.SWEEP_EVERY + CHASSIS.SWEEP_EVERY) % CHASSIS.SWEEP_EVERY;
+  const su = sweep ? clamp01(cyc / 42) : 1;
+  const sweepOn = sweep && su > 0 && su < 1;
+  const bandPos = lerp(-45, 145, su); // % across the diagonal
+  const facing = Math.cos(rad);
+  const front = variant === "silver" ? "#050507" : "#060608";
+  const rimHi = variant === "silver" ? "rgba(255,255,255,0.55)" : "rgba(200,206,214,0.35)";
+
+  return (
+    <div style={{ position: "absolute", left: x - W / 2, top: y - H / 2, width: W, height: H, opacity: op, perspective: 2200, perspectiveOrigin: "50% 45%", pointerEvents: "none" }}>
+      {/* contact shadow + studio shadows (2D, behind the body; light from the upper left: falls right and down) */}
+      {[
+        { o: 0.42, b: 8, dx: 4, dy: 12, sx: 0.98, sy: 0.99 },
+        { o: 0.24, b: 30, dx: 14, dy: 34, sx: 1, sy: 1 },
+        { o: 0.13, b: 70, dx: 24, dy: 74, sx: 1.06, sy: 0.94 },
+      ].map((s, i) => (
+        <div key={i} style={{ position: "absolute", inset: 0, borderRadius: R, background: "rgba(17,17,20,1)", opacity: s.o * shadow, filter: `blur(${s.b * sc}px)`,
+          transform: `translate(${s.dx * sc}px, ${(s.dy + enterY) * sc}px) rotate(${rollDeg}deg) scale(${sc * s.sx * Math.max(0.7, Math.abs(facing))}, ${sc * s.sy})` }} />
+      ))}
+      <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d",
+        transform: `translateY(${enterY}px) scale(${sc}) rotateZ(${rollDeg}deg) rotateX(${rx}deg) rotateY(${ry}deg)` }}>
+        {slices}
+        {/* brushed texture on the outermost rail slice (fine horizontal grain) */}
+        <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `translateZ(${(DEPTH / 2 - 0.4).toFixed(2)}px)`,
+          background: "repeating-linear-gradient(90deg, rgba(255,255,255,0.10) 0px, rgba(255,255,255,0) 1px, rgba(0,0,0,0.06) 2px, rgba(255,255,255,0) 3px)" }} />
+        {keys.map((k, i) =>
+          keyLayers.map((z) => (
+            <div key={`${i}_${z}`} style={{ position: "absolute", left: k.side === "R" ? W - 2.2 : -3.8, top: k.top, width: 6, height: k.len, borderRadius: 3, background: keyBg,
+              transform: `translateZ(${z}px)`, boxShadow: "inset 0 0 0 1px rgba(17,17,20,0.25), inset 0 2px 0 rgba(255,255,255,0.35)" }} />
+          )),
+        )}
+        {/* back plate (only seen if something turns it round; the tilt never does) */}
+        <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `rotateY(180deg) translateZ(${DEPTH / 2 + 0.5}px)`, backfaceVisibility: "hidden",
+          background: variant === "silver" ? "linear-gradient(135deg, #DDE1E6, #AEB5BE)" : "linear-gradient(135deg, #4A4F55, #23262B)" }} />
+        {/* front: thin polished rim -> 14 px black glass bezel -> the screen (no notch, no island, no chin) */}
+        <div style={{ position: "absolute", inset: 0, borderRadius: R, transform: `translateZ(${DEPTH / 2 + 0.5}px)`, backfaceVisibility: "hidden", background: front, overflow: "hidden",
+          boxShadow: `inset 0 0 0 1.6px ${rimHi}, inset 0 0 0 3px rgba(0,0,0,0.85), inset 0 0 0 4px rgba(255,255,255,0.06)` }}>
+          <div style={{ position: "absolute", left: BEZEL, top: BEZEL, width: CHASSIS.SCR_W, height: CHASSIS.SCR_H, borderRadius: SCR_R, overflow: "hidden", background: "#000",
+            isolation: "isolate" }}>
+            {chrome ? (
+              <>
+                <div style={{ position: "absolute", left: 0, top: CHASSIS.STATUS_H, width: CHASSIS.CONTENT_W, height: CHASSIS.CONTENT_H, overflow: "hidden", background: "#000" }}>{children}</div>
+                <AndroidStatusBar time={statusTime} tone={statusTone} battery={battery} />
+                <GestureStrip tone={statusTone} />
+              </>
+            ) : (
+              children
+            )}
+          </div>
+          {/* faint static glass reflection over the whole front */}
+          <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen",
+            background: `linear-gradient(118deg, rgba(255,255,255,0) ${10 + 20 * Math.sin(rad)}%, rgba(255,255,255,0.08) ${22 + 20 * Math.sin(rad)}%, rgba(255,255,255,0) ${36 + 20 * Math.sin(rad)}%)` }} />
+          {/* the specular sweep: strong on the bezel ring (masked to it), a soft trace over the screen glass */}
+          {sweepOn ? (
+            <>
+              <div style={{ position: "absolute", inset: 0, borderRadius: R, padding: BEZEL, boxSizing: "border-box",
+                background: `linear-gradient(125deg, rgba(255,255,255,0) ${bandPos - 14}%, rgba(236,240,246,0.55) ${bandPos - 3}%, rgba(255,255,255,0.95) ${bandPos}%, rgba(200,208,218,0.5) ${bandPos + 3}%, rgba(255,255,255,0) ${bandPos + 14}%)`,
+                WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)", WebkitMaskComposite: "xor", maskComposite: "exclude",
+                opacity: Math.sin(Math.PI * su) }} />
+              <div style={{ position: "absolute", inset: 0, mixBlendMode: "screen", opacity: 0.55 * Math.sin(Math.PI * su),
+                background: `linear-gradient(125deg, rgba(255,255,255,0) ${bandPos - 10}%, rgba(255,255,255,0.16) ${bandPos}%, rgba(255,255,255,0) ${bandPos + 10}%)` }} />
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/** screen-space rectangle of the content box for a chassis at rest (tilt ignored), for placing overlays aligned to the screen */
+export const chassisContentRect = (x: number, y: number, scale = 1, chrome = true) => {
+  const w = CHASSIS.CONTENT_W * scale;
+  const h = (chrome ? CHASSIS.CONTENT_H : CHASSIS.SCR_H) * scale;
+  const left = x - (CHASSIS.SCR_W / 2) * scale;
+  const top = y - (CHASSIS.SCR_H / 2) * scale + (chrome ? CHASSIS.STATUS_H * scale : 0);
+  return { x: left, y: top, w, h };
+};

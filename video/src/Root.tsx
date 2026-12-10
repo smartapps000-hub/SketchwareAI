@@ -8,6 +8,7 @@ import { HOOK_FPS, HOOK_SECONDS, PlpHookScene } from "./scenes/PlpHook";
 import { P2HookPreview, P2_HOOK_DEFAULT, P2_HOOK_FPS, P2_HOOK_FRAMES } from "./scenes/P2HookPreview";
 import { P2HookMaster } from "./scenes/P2HookMaster";
 import { P2Preview30, PV_FPS, PV_FRAMES } from "./scenes/P2Preview30";
+import { P2Master, P2M_FPS, P2M_FRAMES } from "./scenes/P2Master";
 import { MLCameraShadow, MLGrid, MLKinetic, MLPaperStack, MLPhoneWrap, MLPhoneWrapPre, MLScroll, ML_FPS } from "./scenes/MotionLab";
 import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
 import { useCurrentFrame } from "remotion";
@@ -68,6 +69,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="P2HookPreview" component={P2HookPreview} durationInFrames={P2_HOOK_FRAMES} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
     <Composition id="P2HookMaster" component={P2HookMaster} durationInFrames={P2_HOOK_FRAMES} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
     <Composition id="P2Preview30" component={P2Preview30} durationInFrames={PV_FRAMES} fps={PV_FPS} width={1920} height={1080} />
+    <Composition id="P2Master" component={P2Master} durationInFrames={P2M_FRAMES} fps={P2M_FPS} width={1920} height={1080} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
 );
