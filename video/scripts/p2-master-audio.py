@@ -251,6 +251,9 @@ def main():
     ap.add_argument("--sfx-rms-under", type=float, default=0.0, help="extra cap: a cue's loudest 200 ms RMS stays this many dB under the voice's speech RMS (the 30 s reference intro used 9-22 dB; the v3 default 0 = no extra cap)")
     ap.add_argument("--protect", action="append", default=[], help="start:end:pct (master seconds): cues that start inside the window are capped at pct %% of the voice peak so a sentence stays fully intelligible (owner, 11 Dec: the 00:52-01:01 sentence)")
     ap.add_argument("--duck-db", type=float, default=2.5, help="the voice dips this far for ~0.4 s under a loud cue that starts over speech (0 = off)")
+    ap.add_argument("--sfx-trim-db", type=float, default=0.0, help="v3.1 (owner 11 Dec): every cue SFX (not the voice, bed or meme voices) this many dB softer than the computed level (3.5 = about 7-8 %% less amplitude)")
+    ap.add_argument("--memes", help="v3.1: JSON list [{master_s, file, in_s, out_s, db_under_voice}] of real meme voice clips (files in public/assets/sfx/telugu-memes, git-ignored, never committed), placed on the master clock")
+    ap.add_argument("--tail-fade", help="v3.1: START:END master seconds; everything fades to digital silence between them and stays silent to the end (owner 11 Dec: the video ends clean after 'Jai Bharat!')")
     ap.add_argument("--video")
     ap.add_argument("--mux")
     a = ap.parse_args()
@@ -382,15 +385,45 @@ def main():
                 env[at:dn - rl] = 10 ** (-a.duck_db / 20)
                 env[dn - rl:] = np.linspace(10 ** (-a.duck_db / 20), 1, rl)
                 duck[s0:s0 + dn] = np.minimum(duck[s0:s0 + dn], env[: len(duck[s0:s0 + dn])])
-            x = x * gain
+            x = x * gain * 10 ** (-a.sfx_trim_db / 20)
             e0 = min(len(stem), s0 + len(x))
             stem[s0:e0] += x[: e0 - s0]
             rep.append({"segment": seg["id"], "t": c["t"], "sfx": name, "master_s": round(t0, 3), "over_speech": bool(over_speech), "hero": bool(hero),
                         "peak_pct_of_voice_peak": round(100 * float(np.abs(x).max()) / vpeak, 1),
                         "margin_db_under_speech": round(local - rms_db(x[: w400]), 1) if over_speech else None})
-    mix = dry * duck + bed + stem
+    # v3.1: real meme voice clips, placed on the master clock inside voice-free holds (they never cover a spoken word); level = the voice's speech RMS minus db_under_voice
+    memes_bus = np.zeros(len(dry))
+    report["memes"] = []
+    if a.memes:
+        for mm in json.load(open(a.memes)):
+            mx = decode(os.path.join(ROOT, "public/assets/sfx/telugu-memes", mm["file"]))
+            mx = mx[int(mm.get("in_s", 0.0) * SR): int(mm["out_s"] * SR)] if mm.get("out_s") else mx[int(mm.get("in_s", 0.0) * SR):]
+            fi, fo = int(0.012 * SR), int(0.06 * SR)
+            mx[:fi] *= np.linspace(0, 1, fi)
+            mx[-fo:] *= np.linspace(1, 0, fo)
+            mx = mx * 10 ** ((vdb - float(mm.get("db_under_voice", 3.0)) - loudest_rms_db(mx)) / 20)
+            i0 = int(round(mm["master_s"] * SR))
+            local = rms_db(dry[i0:i0 + len(mx)])
+            assert local < -45.0, "meme voice would land on speech (%s at %.2f s, local %.1f dB)" % (mm["file"], mm["master_s"], local)
+            memes_bus[i0:i0 + len(mx)] += mx[: len(memes_bus) - i0]
+            sd = float(mm.get("stem_duck_db", 6.0))                    # the cue SFX around the meme dip so the catchphrase is clearly heard (stem only: the voice is silent here)
+            if sd > 0:
+                w0, w1 = max(0, i0 - int(0.03 * SR)), min(len(stem), i0 + len(mx) + int(0.12 * SR))
+                ramp = int(0.04 * SR)
+                env = np.full(w1 - w0, 10 ** (-sd / 20))
+                env[:ramp] = np.linspace(1, 10 ** (-sd / 20), ramp)
+                env[-ramp:] = np.linspace(10 ** (-sd / 20), 1, ramp)
+                stem[w0:w1] *= env
+            report["memes"].append({"file": mm["file"], "master_s": mm["master_s"], "seconds": round(len(mx) / SR, 3), "loudest_rms_db_under_voice": mm.get("db_under_voice", 3.0), "peak_pct_of_voice_peak": round(100 * float(np.abs(mx).max()) / vpeak, 1)})
+    mix = dry * duck + bed + stem + memes_bus
     mix = mix[: total + int(0.4 * SR)]
-    mix = lim(mix)                                               # light, transparent: only where a peak passes -1.5 dBFS
+    if a.tail_fade:                                                  # v3.1: clean ending, fade to digital silence, nothing (speech residue, reverb, bed) after it
+        t0f, t1f = (float(v) for v in a.tail_fade.split(":"))
+        tt = np.arange(len(mix)) / SR
+        env = np.where(tt <= t0f, 1.0, np.where(tt >= t1f, 0.0, 0.5 * (1 + np.cos(np.pi * (tt - t0f) / (t1f - t0f)))))
+        mix = mix * env
+        report["tail_fade"] = {"start_s": t0f, "end_s": t1f}
+    mix = lim(mix)                                              # light, transparent: only where a peak passes -1.5 dBFS
     # level the STEREO (dual-mono) file to the target; the mono-meter reads 3 dB lower
     cur = lufs_stereo(mix)
     mix = mix * 10 ** ((a.target_lufs - cur) / 20)
