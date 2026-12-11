@@ -23,7 +23,7 @@ export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
   const glow = t >= U.open ? Math.exp(-(t - U.open) / 0.6) : 0;
 
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: out }}>
+    <div style={{ position: "absolute", inset: 0, opacity: out, transform: `scale(${1 + 0.035 * clamp01(t / end)})`, transformOrigin: "50% 50%" }}>
       <ShakeWrap at={[Math.round(U.open * 60)]} amp={7}>
       {/* title */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 96, textAlign: "center", opacity: fade(t, U.title, 0.3), transform: `translateY(${(1 - easeOutExpo(clamp01((t - U.title) / 0.4))) * 30}px)` }}>
@@ -32,7 +32,7 @@ export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
       </div>
 
       {/* the lock */}
-      <div style={{ position: "absolute", left: 960 - 150, top: 360, transform: `translate(${shake}px, ${(1 - lockIn) * 80}px) scale(${0.7 + 0.3 * lockIn})`, opacity: clamp01(lockIn * 2), transformOrigin: "50% 80%" }}>
+      <div style={{ position: "absolute", left: 960 - 150, top: 360, transform: `translate(${shake}px, ${(1 - lockIn) * 80 + 6 * Math.sin(t * 1.9)}px) rotate(${1.2 * Math.sin(t * 1.3)}deg) scale(${0.7 + 0.3 * lockIn})`, opacity: clamp01(lockIn * 2), transformOrigin: "50% 80%" }}>
         <div style={{ position: "absolute", left: -120, top: -40, width: 540, height: 540, borderRadius: "50%", background: `radial-gradient(circle, rgba(229,165,0,${0.55 * glow + 0.12}), rgba(229,165,0,0) 65%)` }} />
         <Padlock size={300} open={open} body={t >= U.open ? TURMERIC : undefined} />
         <div style={{ position: "absolute", left: 0, right: 0, top: 384, height: 26, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(17,17,20,0.22), rgba(17,17,20,0) 70%)" }} />
@@ -40,7 +40,7 @@ export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
 
       {/* ZIP card slides out of the opened lock */}
       {t >= U.zip ? (
-        <Card x={1230} y={470} w={520} style={{ padding: "22px 26px", display: "flex", alignItems: "center", gap: 20, opacity: clamp01(zipP * 2), transform: `translateX(${(1 - zipP) * -220}px) scale(${0.7 + 0.3 * zipP})` }}>
+        <Card x={1230} y={470} w={520} style={{ padding: "22px 26px", display: "flex", alignItems: "center", gap: 20, opacity: clamp01(zipP * 2), transform: `translate(${(1 - zipP) * -220}px, ${5 * Math.sin(t * 1.6 + 1)}px) rotate(${0.8 * Math.sin(t * 1.1)}deg) scale(${0.7 + 0.3 * zipP})` }}>
           <ZipIcon size={70} />
           <div>
             <div style={{ fontFamily: F.display, fontSize: 46, color: INK, lineHeight: 1 }}>ZIP LINK</div>
@@ -69,7 +69,8 @@ export const Unlock: React.FC<{ seg: Segment }> = ({ seg }) => {
 
       </ShakeWrap>
       <Shockwave at={Math.round(U.open * 60)} x={960} y={520} maxR={1300} rings={3} />
-      <ReactionCard kind="wow" at={Math.round(U.meme * 60)} x={400} y={610} scale={0.82} dur={100} />
+      {/* v3: center-stage WOW over the opened lock (x 280-1060), the ZIP LINK card (x >= 1230) and the title stay readable */}
+      <ReactionCard kind="wow" at={Math.round(U.meme * 60)} x={680} y={560} scale={1.1} dur={100} />
     </div>
   );
 };

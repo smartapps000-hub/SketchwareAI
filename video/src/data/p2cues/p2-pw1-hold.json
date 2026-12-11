@@ -1,14 +1,44 @@
 [
  {
-  "t": 0.5,
+  "t": 0.4,
   "sfx": "ding",
-  "gain_db": -22,
-  "note": "calm hold, card 2A stays up"
+  "gain_db": -6,
+  "note": "card 2A on screen (2.0 s)"
  },
  {
-  "t": 3.5,
-  "sfx": "sparkle",
-  "gain_db": -24,
-  "note": "soft shimmer"
+  "t": 2.0,
+  "sfx": "card_snap",
+  "gain_db": 0,
+  "note": "v3: card 2A -> real PixelLab recording in the phone (hero)"
+ },
+ {
+  "t": 2.05,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -3,
+  "note": "v3: phone rises in"
+ },
+ {
+  "t": 2.35,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: callout ZOOM 214%"
+ },
+ {
+  "t": 4.0,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: callout 4K DETAIL 500%"
+ },
+ {
+  "t": 4.05,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "v3: 500% zoom lands on the festival cells"
+ },
+ {
+  "t": 5.5,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: callout EVERY CELL A LAYER (layers panel)"
  }
 ]

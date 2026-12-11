@@ -73,7 +73,10 @@ export const Tour: React.FC<{ seg: Segment }> = ({ seg }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const tm = (seg.start_f + frame) / FPS;
-  const c = cam(t);
+  // v3: the elevator-door ease dwells at every key; a continuous slow push (about 4 % over the tour) and a gentle drift keep
+  // every 0.5 s window in motion (owner: no static moment in a voice-free span)
+  const c0 = cam(t);
+  const c = { ...c0, h: c0.h * (1 - 0.0035 * t), cx: c0.cx + 0.004 * Math.sin(t * 0.9), cy: c0.cy + 0.003 * Math.sin(t * 0.7 + 1) };
   const Hs = 1080 / c.h;
   const Ws = Hs * 0.75;
   const left = 960 - c.cx * Ws;

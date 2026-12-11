@@ -46,6 +46,8 @@ const CAM_S = 1.85;
 // phone: the new 3D chassis (440 x 900 body, 412 x 872 screen, Android status bar 32 px + gesture strip 24 px drawn in code):
 // the content box is 412 x 816; the owner's screenshots (1080 x 2016) and recordings (576 x 1076 content) COVER it (no stretch,
 // about 12 px cropped a side).
+/** v3: the chassis drops / yaws out over the last PHONE_EXIT_F frames of the hook (whoosh cue in p2-hook.json) */
+export const PHONE_EXIT_F = 20;
 const PX = 1300;
 const PY = 540;
 const PW = CHASSIS.W;
@@ -561,8 +563,8 @@ export const HookSeg: React.FC<{ seg: Segment }> = ({ seg }) => {
   const phoneOn = frame >= H.entryF;
   const settled = clamp01((tp - H.phoneLand - 0.1) / 0.6);
   const sw = clamp01((tp - H.swingAt) / H.swingDur);
-  const swing = 22 * Math.sin(Math.PI * easeInOutCubic(sw)); // -8 -> +14 -> -8
-  const tilt = -8 + swing + settled * 2.5 * Math.sin(tp * 0.7);
+  const swing = 26 * Math.sin(Math.PI * easeInOutCubic(sw)); // v3: -13 -> +13 -> -13 (inside the +-16 limit)
+  const tilt = -13 + swing + settled * 1.5 * Math.sin(tp * 0.7);
   const tiltX = settled * 2 * Math.sin(tp * 0.6 + 0.4);
   const roll = settled * 1.0 * Math.sin(tp * 0.5 + 1);
   const pdx = 260 * (1 - elevatorDoor(clamp01((frame - H.entryF) / H.entryDur)));
@@ -670,7 +672,7 @@ export const HookSeg: React.FC<{ seg: Segment }> = ({ seg }) => {
         {/* ---------------- E-G: the 3D chassis (entry on "mee mobile lone"; no flip) ---------------- */}
         {phoneOn ? (
           <PhoneChassis x={PX + pdx} y={PY + pdy} scale={imp.scale} tiltDeg={tilt} tiltX={tiltX} rollDeg={roll} frame={frame} entryFrame={H.entryF} entryDur={H.entryDur}
-            sweepPhase={H.sweepPhase} statusTime="10:24">
+            exitFrame={seg.end_f - PHONE_EXIT_F} exitDur={PHONE_EXIT_F} sweepPhase={H.sweepPhase} statusTime="10:24">
             <PhoneScreenP2 frame={frame} H={H} tp={tp} />
           </PhoneChassis>
         ) : null}

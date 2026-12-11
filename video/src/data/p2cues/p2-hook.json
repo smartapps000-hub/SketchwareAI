@@ -176,20 +176,14 @@
  {
   "t": 9.75,
   "sfx": "whoosh_deep_5.wav",
-  "gain_db": -12,
-  "note": "E: 3D chassis rises in on 'mee mobile lone' (tilt settles, no flip)"
+  "gain_db": 0,
+  "note": "E: 3D chassis rises in on 'mee mobile lone' (tilt settles, no flip) [v3 HERO: spring entry 0.6 -> 1]"
  },
  {
   "t": 9.75,
   "sfx": "swipe_1.wav",
   "gain_db": -20,
   "note": "E: real PixelLab recording A05 (221241 0:42.3, 4x) on the phone screen"
- },
- {
-  "t": 9.917,
-  "sfx": "sparkle",
-  "gain_db": -24,
-  "note": "specular sweep across the phone bezel"
  },
  {
   "t": 10.417,
@@ -202,6 +196,12 @@
   "sfx": "whoosh_deep_5.wav",
   "gain_db": -16,
   "note": "E: grid heads reach the phone border on its landing"
+ },
+ {
+  "t": 10.417,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "v3: diagonal brushed-metal shine sweep over the chassis ring, bezel and rails"
  },
  {
   "t": 10.583,
@@ -224,26 +224,26 @@
  {
   "t": 11.357,
   "sfx": "whoosh_deep_5.wav",
-  "gain_db": -10,
-  "note": "FREE slab slams in along the diagonal (v2)"
+  "gain_db": -3,
+  "note": "v3: Telugu 'phreega!' slab whips in along the diagonal"
  },
  {
-  "t": 11.49,
-  "sfx": "boom",
-  "gain_db": -8,
-  "note": "FREE impact: heavy boom + shockwave ripples (v2, capped under the word 'free' by --sfx-cap)"
- },
- {
-  "t": 11.49,
+  "t": 11.483,
   "sfx": "impact",
-  "gain_db": -13,
-  "note": "FREE impact layer"
+  "gain_db": 0,
+  "note": "v3 HERO: phreega! slab impact (2-frame hit-stop) on the word 'free'"
  },
  {
-  "t": 11.55,
-  "sfx": "pop",
-  "gain_db": -14,
-  "note": "FREE-GA pill pops"
+  "t": 11.483,
+  "sfx": "wave_thud",
+  "gain_db": 0,
+  "note": "v3 HERO: screen-wide water-wave ripple + camera shake start"
+ },
+ {
+  "t": 11.5,
+  "sfx": "boom",
+  "gain_db": -3,
+  "note": "v3: slam low-end layer under the ripple"
  },
  {
   "t": 11.717,
@@ -270,16 +270,16 @@
   "note": "ripple: touch-down + drag up the layers panel (light rows)"
  },
  {
-  "t": 12.417,
-  "sfx": "sparkle",
-  "gain_db": -24,
-  "note": "specular sweep across the phone bezel"
- },
- {
   "t": 12.517,
   "sfx": "pop_up_1.wav",
   "gain_db": -16,
   "note": "F: slim callout 'Rs 0' in"
+ },
+ {
+  "t": 12.817,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -3,
+  "note": "v3: phreega! slab crash-exits low-left"
  },
  {
   "t": 12.95,
@@ -324,6 +324,12 @@
   "note": "G: step 1 lights (DOWNLOAD)"
  },
  {
+  "t": 14.417,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "v3: diagonal brushed-metal shine sweep over the chassis ring, bezel and rails"
+ },
+ {
   "t": 14.867,
   "sfx": "click_mouse_1.wav",
   "gain_db": -9,
@@ -336,12 +342,6 @@
   "note": "G: step 2 lights (EDIT)"
  },
  {
-  "t": 14.917,
-  "sfx": "sparkle",
-  "gain_db": -24,
-  "note": "specular sweep across the phone bezel"
- },
- {
   "t": 15.133,
   "sfx": "pop_up_1.wav",
   "gain_db": -15,
@@ -352,5 +352,11 @@
   "sfx": "click_mouse_3.wav",
   "gain_db": -14,
   "note": "G: step 3 lights (4K PRINT)"
+ },
+ {
+  "t": 15.767,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -3,
+  "note": "v3: phone chassis drops and yaws out (last 20 frames of the hook)"
  }
 ]

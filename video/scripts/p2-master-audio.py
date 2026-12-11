@@ -159,13 +159,50 @@ def synth(name):
         x = 0.7 * nz * np.exp(-tt * 3.2) * np.minimum(1, tt / 0.01)
         x += np.sin(2 * np.pi * (38 + 60 * np.exp(-tt * 12)) * tt) * np.exp(-tt * 3.5)
         x += 0.12 * np.sin(2 * np.pi * 2093 * tt) * np.exp(-tt * 2.4)
+    elif name == "wave_thud":
+        # water-wave slam "vrush ... gib": a fast rising-then-falling noise swish (0-0.34 s), a deep liquid thud with a pitch drop at 0.12 s,
+        # two bubble chirps ("gib") and a splashy low-passed tail. All original.
+        tt = t(1.7)
+        sw = ss.lfilter(*ss.butter(2, [500 / (SR / 2), 6500 / (SR / 2)], "band"), rng.standard_normal(len(tt)))
+        env_sw = np.where(tt < 0.14, (tt / 0.14) ** 1.5, np.exp(-(tt - 0.14) * 7.0))
+        x = 0.8 * sw * env_sw
+        th0 = int(0.12 * SR)
+        tq = np.arange(len(tt) - th0) / SR
+        x[th0:] += 1.15 * np.sin(2 * np.pi * np.cumsum(38 + 95 * np.exp(-tq * 11)) / SR) * np.exp(-tq * 3.1)
+        x[th0:] += 0.5 * ss.lfilter(*ss.butter(2, 1400 / (SR / 2)), rng.standard_normal(len(tq))) * np.exp(-tq * 9)
+        for b0, f0 in ((0.19, 340), (0.27, 520)):
+            n = int(0.075 * SR)
+            tb = np.arange(n) / SR
+            ch = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 2.6 * tb / 0.075)) / SR) * np.exp(-tb * 38)
+            i = int(b0 * SR)
+            x[i:i + n] += 0.55 * ch[: max(0, len(x) - i)]
+    elif name == "metal_shimmer":
+        # brushed-metal sheen sweep: bell-shaped high noise + inharmonic metallic glints (0.95 s)
+        tt = t(0.95)
+        bell = np.exp(-((tt - 0.34) / 0.2) ** 2)
+        nz = ss.lfilter(*ss.butter(2, [3200 / (SR / 2), 11000 / (SR / 2)], "band"), rng.standard_normal(len(tt)))
+        x = 0.55 * nz * bell
+        for f, a, d, s0 in ((2930, 0.5, 5.5, 0.18), (4310, 0.42, 6.5, 0.3), (6170, 0.34, 7.5, 0.42), (8240, 0.22, 9.0, 0.5)):
+            i = int(s0 * SR)
+            seg = np.sin(2 * np.pi * f * t(0.6)) * np.exp(-t(0.6) * d) * a
+            x[i:i + len(seg)] += seg[: max(0, len(x) - i)]
+        x[: int(0.01 * SR)] *= np.linspace(0, 1, int(0.01 * SR))
+        x[-int(0.08 * SR):] *= np.linspace(1, 0, int(0.08 * SR))
+    elif name == "card_snap":
+        # crisp UI snap: 3 ms click + short wooden thump (0.16 s)
+        tt = t(0.16)
+        x = np.sin(2 * np.pi * (190 + 140 * np.exp(-tt * 70)) * tt) * np.exp(-tt * 34) * 0.9
+        n = int(0.006 * SR)
+        x[:n] += ss.lfilter(*ss.butter(2, 2800 / (SR / 2), "high"), rng.standard_normal(n)) * np.exp(-np.arange(n) / (0.0014 * SR)) * 1.1
     else:
         raise KeyError(name)
     x = x - x.mean()
     return x / (np.abs(x).max() + 1e-12) * 0.9
 
 
-SYNTH = {"riser", "impact", "ding", "unlock", "wow", "stamp", "sparkle", "bass_drop", "boom", "pop", "crash"}
+HERO_NAMES = {"boom", "crash", "wow", "wave_thud", "stamp", "impact", "unlock", "bass_drop", "metal_shimmer"}
+TEXTURES = {"typing.wav", "chalk_slide.mp3"}
+SYNTH = {"riser", "impact", "ding", "unlock", "wow", "stamp", "sparkle", "bass_drop", "boom", "pop", "crash", "wave_thud", "metal_shimmer", "card_snap"}
 
 
 def bgm(dur, bpm=96):
@@ -207,8 +244,13 @@ def main():
     ap.add_argument("--voice", required=True, help="the approved track already levelled (p2-preview-audio.py -> voice_full_-14LUFS.wav), mono 48 kHz")
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--target-lufs", type=float, default=-14.0, help="integrated loudness of the STEREO (dual-mono) file")
-    ap.add_argument("--bgm-under", type=float, default=9.0, help="dB under the voice's speech level for the hold music")
-    ap.add_argument("--min-under", type=float, default=9.0, help="a cue over speech stays this far under the voice")
+    ap.add_argument("--bgm-under", type=float, default=9.0, help="dB under the voice's speech level for the hold music (voice-free spans)")
+    ap.add_argument("--bed-pct", type=float, default=5.0, help="v3 (owner 11 Dec): the music bed under the whole video, as a percentage of the voice's speech amplitude (5 %% = -26 dB)")
+    ap.add_argument("--sfx-pct", type=float, default=97.0, help="v3 (owner 11 Dec): a cue's PEAK as a percentage of the voice peak (95-101 %%); its loudest 200 ms RMS never exceeds the voice's speech RMS")
+    ap.add_argument("--hero-pct", type=float, default=100.0, help="same for hero cues (cue gain_db >= -1.5 in the cue file)")
+    ap.add_argument("--sfx-rms-under", type=float, default=0.0, help="extra cap: a cue's loudest 200 ms RMS stays this many dB under the voice's speech RMS (the 30 s reference intro used 9-22 dB; the v3 default 0 = no extra cap)")
+    ap.add_argument("--protect", action="append", default=[], help="start:end:pct (master seconds): cues that start inside the window are capped at pct %% of the voice peak so a sentence stays fully intelligible (owner, 11 Dec: the 00:52-01:01 sentence)")
+    ap.add_argument("--duck-db", type=float, default=2.5, help="the voice dips this far for ~0.4 s under a loud cue that starts over speech (0 = off)")
     ap.add_argument("--video")
     ap.add_argument("--mux")
     a = ap.parse_args()
@@ -277,19 +319,23 @@ def main():
         dry[i:i + len(x)] += fade_edges(x, 0.003, 0.01)[: len(dry) - i]
     report["outro"] = {"line_at_s": round(o0 + 0.3, 3), "sting_at_s": round(o0 + 3.6, 3)}
 
-    # music bed: holds + the first 3.6 s of the outro (under his line, 8 dB lower), none under speech
-    bed = np.zeros(len(dry))
-    spans = [(s["start_s"], s["end_s"], 0.0) for s in clock["segments"] if s["kind"] == "hold"] + [(o0, o0 + 3.6, -8.0)]
-    for (s0, s1, extra) in spans:
-        n = int((s1 - s0) * SR)
-        x = bgm(s1 - s0 + 0.2)[:n]
-        x = fade_edges(x, 0.3, 0.35) * 10 ** ((vdb - a.bgm_under + extra) / 20)
-        i = int(round(s0 * SR))
-        bed[i:i + n] += x[: len(bed) - i]
+    # music bed (v3): ONE continuous original bed under the whole video at --bed-pct of the voice's speech amplitude (5 % = -26 dB), rising to
+    # the old hold level inside the voice-free holds and the first 3.6 s of the outro (zero dead air), all on one musical line
+    bed_db_floor = 20 * np.log10(max(a.bed_pct, 0.1) / 100.0)
+    hold_db = -a.bgm_under
+    t_ax = np.arange(len(dry)) / SR
+    gdb = np.full(len(dry), bed_db_floor)
+    hold_spans = [(s["start_s"], s["end_s"], hold_db) for s in clock["segments"] if s["kind"] == "hold"] + [(o0, o0 + 3.6, hold_db - 8.0)]
+    for (s0, s1, lvl) in hold_spans:
+        ramp = np.clip(np.minimum((t_ax - s0) / 0.35, (s1 - t_ax) / 0.4), 0, 1)
+        gdb = np.maximum(gdb, bed_db_floor + (lvl - bed_db_floor) * ramp * (t_ax >= s0) * (t_ax <= s1))
+    bed = bgm(len(dry) / SR + 0.2)[: len(dry)] * 10 ** ((vdb + gdb) / 20)
+    bed = fade_edges(bed, 0.5, 0.5)
 
     # cue SFX
     sfx_dir = os.path.join(ROOT, "public/assets/p2hook/sfx")
     cache, rep, stem = {}, [], np.zeros(len(dry))
+    duck = np.ones(len(dry))
     w400 = int(0.4 * SR)
     vpeak = float(np.abs(voice).max())
     for seg in clock["segments"]:
@@ -315,17 +361,34 @@ def main():
             local = rms_db(nearby) if len(nearby) > 1000 else -99.0
             over_speech = local > -45.0
             want = float(c.get("gain_db", -10.0))
-            under = max(-want, a.min_under) if over_speech else max(-want, 4.0)
+            hero = want >= -1.5 or name in HERO_NAMES
+            pct = (a.hero_pct if hero else a.sfx_pct) / 100.0
+            for pr in a.protect:
+                ps, pe, pp = (float(v) for v in pr.split(":"))
+                if ps <= t0 <= pe and over_speech:
+                    pct = min(pct, pp / 100.0)
+            if name in TEXTURES:                                                   # continuous textures (typing) would mask the words for seconds: 60 %
+                pct = min(pct, 0.60)
             cur = loudest_rms_db(x[: int(0.6 * SR)])
-            ref = min(vdb, local) if over_speech else vdb
-            gain = 10 ** ((ref - under - cur) / 20)
-            gain = min(gain, vpeak * 10 ** (-(under - 3) / 20) / (np.abs(x).max() + 1e-12))
+            ref = max(min(vdb, local), vdb - 6.0) if over_speech else vdb        # follows a quieter local voice level, but never more than 6 dB below the speech level
+            g_rms = 10 ** ((ref - a.sfx_rms_under - cur) / 20)                                       # loudest 200 ms RMS = the voice's speech RMS at most
+            g_pk = pct * vpeak / (np.abs(x).max() + 1e-12)                         # cue peak = pct of the voice peak
+            gain = min(g_rms, g_pk)
+            if over_speech and a.duck_db > 0:
+                dn = int(0.40 * SR)
+                env = np.ones(dn)
+                at, rl = int(0.04 * SR), int(0.25 * SR)
+                env[:at] = np.linspace(1, 10 ** (-a.duck_db / 20), at)
+                env[at:dn - rl] = 10 ** (-a.duck_db / 20)
+                env[dn - rl:] = np.linspace(10 ** (-a.duck_db / 20), 1, rl)
+                duck[s0:s0 + dn] = np.minimum(duck[s0:s0 + dn], env[: len(duck[s0:s0 + dn])])
             x = x * gain
             e0 = min(len(stem), s0 + len(x))
             stem[s0:e0] += x[: e0 - s0]
-            rep.append({"segment": seg["id"], "t": c["t"], "sfx": name, "master_s": round(t0, 3), "over_speech": bool(over_speech),
+            rep.append({"segment": seg["id"], "t": c["t"], "sfx": name, "master_s": round(t0, 3), "over_speech": bool(over_speech), "hero": bool(hero),
+                        "peak_pct_of_voice_peak": round(100 * float(np.abs(x).max()) / vpeak, 1),
                         "margin_db_under_speech": round(local - rms_db(x[: w400]), 1) if over_speech else None})
-    mix = dry + bed + stem
+    mix = dry * duck + bed + stem
     mix = mix[: total + int(0.4 * SR)]
     mix = lim(mix)                                               # light, transparent: only where a peak passes -1.5 dBFS
     # level the STEREO (dual-mono) file to the target; the mono-meter reads 3 dB lower
@@ -338,6 +401,27 @@ def main():
     sf.write(out_wav, np.stack([mix, mix], axis=1), SR, subtype="PCM_24")
     ebu = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", out_wav, "-af", "ebur128=peak=true", "-f", "null", "-"], capture_output=True, text=True).stderr
     summary = ebu[ebu.rfind("Summary:"):]
+    try:
+        v_l, s_l = lufs_stereo(dry * duck), lufs_stereo(stem)
+        report["balance"] = {"voice_lufs": round(v_l, 1), "sfx_stem_lufs": round(s_l, 1), "sfx_stem_under_voice_db": round(v_l - s_l, 1), "bed_floor_db_re_voice_speech": round(bed_db_floor, 1),
+                             "reference_30s_intro_stem_under_voice_db": 14.3, "cues_peak_pct_of_voice_peak_median": round(float(np.median([r["peak_pct_of_voice_peak"] for r in rep])), 1),
+                             "cue_count": len(rep), "hero_cues": sum(1 for r in rep if r["hero"])}
+        # voice-vs-everything-else clarity, 100 ms frames where the voice is active (SNR of the voice against SFX + bed)
+        fr = int(0.1 * SR)
+        n = (len(dry) // fr) * fr
+        vv = (dry * duck)[:n].reshape(-1, fr)
+        oo = (stem + bed)[:n].reshape(-1, fr)
+        vr = 20 * np.log10(np.sqrt((vv ** 2).mean(1)) + 1e-9)
+        orr = 20 * np.log10(np.sqrt((oo ** 2).mean(1)) + 1e-9)
+        act = vr > -35
+        snr = (vr - orr)[act]
+        tt0 = (np.arange(n // fr) * 0.1)[act]
+        win = (tt0 >= 52.0) & (tt0 <= 61.2)
+        report["balance"]["voice_snr_db_vs_sfx_and_bed"] = {"p10": round(float(np.percentile(snr, 10)), 1), "median": round(float(np.median(snr)), 1), "share_below_0db": round(float((snr < 0).mean()), 3),
+                                                            "sentence_52_61_median": round(float(np.median(snr[win])), 1) if win.any() else None,
+                                                            "sentence_52_61_share_below_0db": round(float((snr[win] < 0).mean()), 3) if win.any() else None}
+    except Exception as e:  # report only
+        report["balance"] = {"error": str(e)}
     report.update({"stereo_lufs": round(lufs_stereo(mix), 2), "mono_meter_lufs": round(lufs_mono(mix), 2), "sample_peak_dbfs": round(20 * np.log10(np.abs(mix).max()), 2),
                    "ffmpeg_ebur128": " ".join(summary.split())[:400], "cues": rep, "seconds": round(len(mix) / SR, 3),
                    "note": "dual-mono stereo at -14 LUFS integrated reads about -17 LUFS on a mono meter; YouTube normalises either way"})
@@ -346,6 +430,7 @@ def main():
     print("stereo LUFS %.2f, mono-meter %.2f, sample peak %.2f dBFS, %d cues (%d over speech, worst margin %s dB)" % (
         report["stereo_lufs"], report["mono_meter_lufs"], report["sample_peak_dbfs"], len(rep), len(worst), min(worst) if worst else "-"))
     print(report["ffmpeg_ebur128"])
+    print("balance:", json.dumps(report.get("balance")))
     print("face clip gain %.2f dB to match the voice (owner asked +3.0)" % fgain)
     if a.video and a.mux:
         vd = float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "format=duration", "-of", "csv=p=0", a.video]).decode().strip())

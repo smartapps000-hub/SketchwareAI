@@ -149,11 +149,24 @@ const MuslimBanner: React.FC = () => (
   </svg>
 );
 
+// ------------------------------------------------------------------------------------------------ v3 edit-in-place model
+// (owner, 11 Dec 2026: "switch immediately to the full custom Christian / Muslim templates in lockstep with the narration"; the
+// edit animation runs ON the themed sheet). Without `edit` the sheet is drawn finished (Montage uses it that way).
+//   labels: day -> typed fraction 0..1 of that day's label (a day not listed has no label yet); a festival cell turns festive at 1
+//   header / sub / hijri: typed fraction of the band name, the scripture / greeting strip, the band's Hijri subline
+//   sel: the layer with the ink + turmeric selection keyline ("d<day>", "header", "sub", "hijri")
+export type ThemeEdit = { labels?: Record<number, number>; header?: number; sub?: number; hijri?: number; sel?: string | null; pop?: Record<number, number> };
+const typedText = (text: string, u: number | undefined) => (u === undefined ? text : text.slice(0, Math.round(text.length * Math.max(0, Math.min(1, u)))));
+const Caret: React.FC<{ u: number | undefined; color: string; h: number }> = ({ u, color, h }) =>
+  u !== undefined && u > 0 && u < 1 ? <span style={{ display: "inline-block", width: Math.max(3, h * 0.08), height: h, marginLeft: 3, verticalAlign: "-0.12em", background: color }} /> : null;
+const SelBox: React.FC<{ on: boolean; inset?: number; r?: number }> = ({ on, inset = 4, r = 10 }) =>
+  on ? <div style={{ position: "absolute", inset, borderRadius: r, boxShadow: "0 0 0 4px #111114, 0 0 0 9px rgba(229,165,0,0.85), 0 0 26px 10px rgba(229,165,0,0.35)", pointerEvents: "none" }} /> : null;
+
 // ------------------------------------------------------------------------------------------------ the month grid
 type DayInfo = { label?: string; tone?: "festival" | "worship" | "special" };
 const DOW = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
-const Grid: React.FC<{ kind: "christian" | "muslim"; start: number; days: number }> = ({ kind, start, days }) => {
+const Grid: React.FC<{ kind: "christian" | "muslim"; start: number; days: number; edit?: ThemeEdit }> = ({ kind, start, days, edit }) => {
   const xmas = kind === "christian";
   const accent = xmas ? "#7A1424" : "#0B6B58";
   const gold = "#B98A1E";
@@ -175,9 +188,11 @@ const Grid: React.FC<{ kind: "christian" | "muslim"; start: number; days: number
     const dow = i % 7;
     const real = d >= 1 && d <= days;
     const inf = real ? info(d, dow) : {};
-    const festival = inf.tone === "festival";
-    const special = inf.tone === "special";
-    const worship = inf.tone === "worship";
+    const lab = edit ? (edit.labels?.[d] ?? 0) : 1; // typed fraction of this day's label
+    const festival = inf.tone === "festival" && lab >= 1;
+    const special = inf.tone === "special" && lab > 0;
+    const worship = inf.tone === "worship" && lab > 0;
+    const pop = edit?.pop?.[d] ?? 0;
     const num = real ? String(d) : "";
     const numColor = festival ? "#FFFFFF" : worship || dow === 0 ? accent : "#1B1F2A";
     cells.push(
@@ -186,9 +201,13 @@ const Grid: React.FC<{ kind: "christian" | "muslim"; start: number; days: number
         {real ? (
           <>
             <div style={{ position: "absolute", left: 14, top: 8, fontFamily: F.display, fontSize: 62, lineHeight: 1, color: numColor }}>{num}</div>
-            {inf.label ? (
-              <div style={{ position: "absolute", left: 14, right: 8, bottom: 12, fontFamily: F.uiTech, fontWeight: 700, fontSize: 21, letterSpacing: 0.4, lineHeight: 1.05, color: festival ? "#FFE9A8" : accent }}>{inf.label}</div>
+            {inf.label && lab > 0 ? (
+              <div style={{ position: "absolute", left: 14, right: 8, bottom: 12, fontFamily: F.uiTech, fontWeight: 700, fontSize: 21, letterSpacing: 0.4, lineHeight: 1.05, color: festival ? "#FFE9A8" : accent }}>
+                {typedText(inf.label, lab)}<Caret u={lab} color={accent} h={22} />
+              </div>
             ) : null}
+            {pop > 0 && pop < 1 ? <div style={{ position: "absolute", inset: 0, background: "#FFFFFF", opacity: 0.55 * (1 - pop) }} /> : null}
+            <SelBox on={edit?.sel === `d${d}`} />
             {festival ? (
               <svg width={46} height={46} viewBox="0 0 46 46" style={{ position: "absolute", right: 10, top: 10 }}>
                 {xmas ? <path d="M23 3 L35 20 H29 L38 33 H26 V43 H20 V33 H8 L17 20 H11 Z" fill="#FFD479" /> : <path d="M28 6 A18 18 0 1 0 28 40 A14 14 0 1 1 28 6 Z" fill="#FFD479" />}
@@ -213,7 +232,7 @@ const Grid: React.FC<{ kind: "christian" | "muslim"; start: number; days: number
 };
 
 // ------------------------------------------------------------------------------------------------ the sheets
-export const ThemedSheet: React.FC<{ kind: "christian" | "muslim"; w?: number }> = ({ kind, w = THEME_W }) => {
+export const ThemedSheet: React.FC<{ kind: "christian" | "muslim"; w?: number; edit?: ThemeEdit }> = ({ kind, w = THEME_W, edit }) => {
   const xmas = kind === "christian";
   const k = w / THEME_W;
   const band = xmas ? "linear-gradient(180deg, #8A1730, #5E0B1B)" : "linear-gradient(180deg, #0E7C69, #08493F)";
@@ -237,19 +256,28 @@ export const ThemedSheet: React.FC<{ kind: "christian" | "muslim"; w?: number }>
             </svg>
           ) : null}
           <div style={{ position: "absolute", left: 46, top: 8, fontFamily: F.heroWide, fontSize: 70, color: "#FFF3C4", letterSpacing: 3, lineHeight: "84px" }}>{xmas ? "DECEMBER 2027" : "AUGUST 2027"}</div>
-          <div style={{ position: "absolute", right: 46, top: 18, textAlign: "right", fontFamily: F.uiTech, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: "#FFE9A8", lineHeight: 1.25 }}>
-            {xmas ? CHRISTIAN_HEADER : MUSLIM_HEADER}
-            <div style={{ fontWeight: 500, fontSize: 22, letterSpacing: 2, color: "#FFFFFF", opacity: 0.9 }}>{xmas ? "Advent · Christmas · Watch Night" : "Hijri 1449 · Rabi I*"}</div>
+          <div style={{ position: "absolute", right: 46, top: 18, textAlign: "right", fontFamily: F.uiTech, fontWeight: 700, fontSize: 30, letterSpacing: 4, color: "#FFE9A8", lineHeight: 1.25, minWidth: 420 }}>
+            <SelBox on={edit?.sel === "header"} inset={-8} />
+            {typedText(xmas ? CHRISTIAN_HEADER : MUSLIM_HEADER, edit ? edit.header ?? 0 : undefined)}<Caret u={edit?.header} color="#FFE9A8" h={30} />
+            {edit && !(edit.header ?? 0) ? <span style={{ opacity: 0.45 }}>{xmas ? "CHURCH NAME" : "MASJID NAME"}</span> : null}
+            <div style={{ position: "relative", fontWeight: 500, fontSize: 22, letterSpacing: 2, color: "#FFFFFF", opacity: 0.9 }}>
+              <SelBox on={edit?.sel === "hijri"} inset={-6} r={8} />
+              {xmas ? "Advent · Christmas · Watch Night" : typedText("Hijri 1449 · Rabi I*", edit ? edit.hijri ?? 0 : undefined)}
+              {!xmas ? <Caret u={edit?.hijri} color="#FFFFFF" h={22} /> : null}
+              {!xmas && edit && !(edit.hijri ?? 0) ? <span style={{ opacity: 0.5 }}>Hijri dates</span> : null}
+            </div>
           </div>
         </div>
-        <Grid kind={kind} start={xmas ? 3 : 0} days={31} />
+        <Grid kind={kind} start={xmas ? 3 : 0} days={31} edit={edit} />
         {/* scripture / greeting strip */}
         <div style={{ position: "absolute", left: 40, top: 1660, width: 1360, height: 120, borderRadius: 16, background: "#FFFFFF", boxShadow: `inset 0 0 0 3px #E8C25A, 0 6px 16px rgba(17,17,20,0.12)`, display: "flex", alignItems: "center", gap: 26, padding: "0 34px", boxSizing: "border-box" }}>
           <svg width={64} height={64} viewBox="0 0 64 64" style={{ flex: "none" }}>
             {xmas ? <path d="M27 6 H37 V24 H56 V34 H37 V60 H27 V34 H8 V24 H27 Z" fill={accent} /> : <path d="M40 8 A26 26 0 1 0 40 56 A21 21 0 1 1 40 8 Z" fill={accent} />}
           </svg>
+          <SelBox on={edit?.sel === "sub"} inset={-2} r={16} />
           <div style={{ fontFamily: F.story, fontStyle: "italic", fontWeight: 600, fontSize: 38, lineHeight: 1.2, color: "#1B1F2A" }}>
-            {xmas ? CHRISTIAN_SUB : MUSLIM_SUB}
+            {typedText(xmas ? CHRISTIAN_SUB : MUSLIM_SUB, edit ? edit.sub ?? 0 : undefined)}<Caret u={edit?.sub} color="#1B1F2A" h={38} />
+            {edit && !(edit.sub ?? 0) ? <span style={{ opacity: 0.35 }}>{xmas ? "sub-header: Bible verse" : "sub-header: greeting"}</span> : null}
             <div style={{ fontFamily: F.uiTech, fontStyle: "normal", fontWeight: 600, fontSize: 21, letterSpacing: 2, color: accent, marginTop: 4 }}>{xmas ? "SAMPLE TEXT · TYPE YOUR OWN VERSE" : "* AS PER MOON SIGHTING · SAMPLE TEXT"}</div>
           </div>
         </div>

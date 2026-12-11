@@ -5,7 +5,7 @@ import React from "react";
 import type { Segment, SegmentId } from "./clock";
 import { SegmentPlaceholder } from "./SegmentPlaceholder";
 import { HookSeg } from "./Hook";
-import { FreeSlam, Shockwave, ShakeWrap } from "./Reactions";
+import { FreeSlam, FREE_SLAM_IMPACT, Shockwave, ShakeWrap, WaveRipple, WAVE_FRAMES } from "./Reactions";
 import { FaceSeg } from "./Face";
 import { Context } from "./Context";
 import { Showcase } from "./Showcase";
@@ -22,15 +22,22 @@ import { Montage } from "./Montage";
 
 export type SegComponent = React.FC<{ seg: Segment }>;
 
-/** "100% free" lands at master 11.49 s (the owner's word "free"): angled FREE slab slams in (impact 8 f later = the word), ripples + shake */
-const FREE_WORD_F = Math.round(11.49 * 60);
+/** "100% free" lands at master 11.49 s (the owner's word "free"): the Telugu "phreega!" slab slams in on a diagonal (impact on the word),
+ *  2-frame hit-stop, then a screen-wide water-wave displacement of the whole hook scene (filter mounted only for WAVE_FRAMES), ring
+ *  ripples and a decaying camera shake. Events (segment frames = master frames, the hook starts at 0): slab enters FREE_WORD_F - 8,
+ *  impact / ripple / shake FREE_WORD_F, ripple ends FREE_WORD_F + WAVE_FRAMES, slab exits FREE_WORD_F + 80 .. + 92. */
+export const FREE_WORD_F = Math.round(11.49 * 60);
+const SLAM_X = 500;
+const SLAM_Y = 360;
 const HookWithFree: SegComponent = ({ seg }) => (
   <>
-    <ShakeWrap at={[FREE_WORD_F]} amp={8}>
-      <HookSeg seg={seg} />
+    <ShakeWrap at={[FREE_WORD_F]} amp={15} len={38} rot={0.7}>
+      <WaveRipple at={FREE_WORD_F} x={SLAM_X} y={SLAM_Y} len={WAVE_FRAMES} strength={80}>
+        <HookSeg seg={seg} />
+      </WaveRipple>
     </ShakeWrap>
-    <Shockwave at={FREE_WORD_F} x={500} y={380} maxR={1350} rings={4} />
-    <FreeSlam at={FREE_WORD_F - 8} x={470} y={360} />
+    <Shockwave at={FREE_WORD_F} x={SLAM_X} y={SLAM_Y} maxR={1500} rings={5} />
+    <FreeSlam at={FREE_WORD_F - FREE_SLAM_IMPACT} x={SLAM_X - 20} y={SLAM_Y} />
   </>
 );
 

@@ -1,14 +1,50 @@
 [
  {
-  "t": 0.5,
+  "t": 0.4,
   "sfx": "ding",
-  "gain_db": -22,
-  "note": "calm hold, card 2B + hint stay up"
+  "gain_db": -6,
+  "note": "card 2B + join hint on screen (2.0 s)"
  },
  {
-  "t": 3.5,
-  "sfx": "sparkle",
-  "gain_db": -24,
-  "note": "soft shimmer"
+  "t": 2.0,
+  "sfx": "card_snap",
+  "gain_db": 0,
+  "note": "v3: card 2B -> real PixelLab text-layer recording (hero)"
+ },
+ {
+  "t": 2.05,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -3,
+  "note": "v3: phone rises in"
+ },
+ {
+  "t": 2.35,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: callout UNLOCKED ROWS"
+ },
+ {
+  "t": 3.9,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: callout TAP EDIT"
+ },
+ {
+  "t": 4.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass"
+ },
+ {
+  "t": 4.6,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: callout TYPE YOUR TEXT"
+ },
+ {
+  "t": 4.75,
+  "sfx": "typing.wav",
+  "gain_db": -3,
+  "note": "v3: keyboard typing in the recording"
  }
 ]

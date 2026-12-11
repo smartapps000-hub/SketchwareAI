@@ -4,7 +4,7 @@
 // - no 360 / 90-degree flip at "ela create ...": a gentle tilt swing inside +-18 deg, the screen cross-fades to the save menu;
 // - the "100% free" black pill is the global caption's turmeric highlight pill (Captions.tsx HIGHLIGHT[1]).
 import { HOOK_W, hook30Master, preview30Cues } from "../../data/p2Preview30Times";
-import { CHASSIS } from "../../engine/PhoneChassis";
+import { chassisShineFrames } from "../../engine/PhoneChassis";
 
 const fr = (s: number) => Math.round(s * 60);
 
@@ -29,7 +29,8 @@ export const hookTimesP2 = () => {
     gridImpact: fr(phoneLand),
     rec1: { ...M.V.rec1, at: fr(phoneIn) },
     rec2: M.V.rec2,
-    sweepPhase: fr(phoneIn) + 10, // first chassis sweep just after the entry starts, then every 2.5 s
+    // v3: the first diagonal metal shine starts on the landing (end of "lone"), then every CHASSIS.SWEEP_EVERY (4 s)
+    sweepPhase: fr(phoneIn) + Math.max(24, fr(phoneLand) - fr(phoneIn)),
   };
 };
 export type HookP2 = ReturnType<typeof hookTimesP2>;
@@ -53,8 +54,8 @@ export const hookCuesP2 = (segSeconds: number): CueP2[] => {
     { t: f2s(fr(H.swingAt)), sfx: "swipe_1.wav", gain_db: -14, note: "G: phone tilt swing (+-14 deg, no flip)" },
     { t: f2s(H.swapF), sfx: "click_mouse_3.wav", gain_db: -18, note: "G: screen cross-fades to PixelLab's real save menu (Part 2 August sheet)" },
   );
-  for (let f = H.sweepPhase; f < segSeconds * 60; f += CHASSIS.SWEEP_EVERY) {
-    if (f >= H.entryF) cues.push({ t: f2s(f), sfx: "sparkle", gain_db: -24, note: "specular sweep across the phone bezel" });
+  for (const f of chassisShineFrames(H.sweepPhase, H.entryF, Math.round(segSeconds * 60) - 30)) {
+    cues.push({ t: f2s(f), sfx: "metal_shimmer", gain_db: -3, note: "v3: diagonal brushed-metal shine sweep over the chassis ring, bezel and rails" });
   }
   return cues.sort((a, b) => a.t - b.t);
 };

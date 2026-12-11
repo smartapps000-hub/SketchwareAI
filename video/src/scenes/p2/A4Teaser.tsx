@@ -50,7 +50,7 @@ export const A4Teaser: React.FC<{ seg: Segment }> = ({ seg }) => {
   const printerFeed = { x: PR.x + PR.w / 2, y: PR.y + 40 }; // pages rise out of the top paper slot, from behind the printer body
 
   return (
-    <div style={{ position: "absolute", inset: 0, opacity: out }}>
+    <div style={{ position: "absolute", inset: 0, opacity: out, transform: `scale(${1 + 0.04 * clamp01(t / end)})`, transformOrigin: "45% 55%" }}>
       <ShakeWrap at={[Math.round(A.stamp * 60)]} amp={6}>
       {/* title */}
       <div style={{ position: "absolute", left: 112, top: 70, opacity: fade(t, A.title, 0.3), transform: `translateY(${(1 - easeOutExpo(clamp01((t - A.title) / 0.4))) * 26}px)` }}>
@@ -115,7 +115,8 @@ export const A4Teaser: React.FC<{ seg: Segment }> = ({ seg }) => {
       <P2Meme kind="a4" frame={Math.round(A.meme * 60)} x={1560} y={640} dur={80} scale={0.92} />
       </ShakeWrap>
       <Shockwave at={Math.round(A.stamp * 60)} x={982} y={645} maxR={1300} rings={3} />
-      <ReactionCard kind="blown" at={Math.round(A.blown * 60)} x={1530} y={930} scale={0.7} dur={100} />
+      {/* v3: center-stage MIND BLOWN (x 990-1790, y 560-880): the title, the 4K BIG PRINT stamp and the A4 printer stay clear */}
+      <ReactionCard kind="blown" at={Math.round(A.blown * 60)} x={1380} y={720} scale={1.02} dur={100} />
 
       {/* subscribe cue */}
       {t >= A.sub ? (

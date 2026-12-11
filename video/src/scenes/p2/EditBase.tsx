@@ -142,7 +142,7 @@ export const EditBase: React.FC<{ seg: Segment }> = ({ seg }) => {
       </Panel>
 
       {/* ---------------------------------------------------------------- the phone with his real recordings */}
-      <PhoneChassis x={1392} y={548} tiltDeg={-7} tiltX={2} entryFrame={0} entryDur={34} statusTone="dark" statusTime="10:24">
+      <PhoneChassis x={1392} y={548} tiltDeg={-16} tiltX={2} entryFrame={0} entryDur={34} statusTone="dark" statusTime="10:24">
         <div style={{ position: "absolute", inset: 0, background: "#000" }}>
           {clips.map((c, i) => <RecScreen key={i} clip={c} />)}
           {/* value callouts over his real footage (annotations): header 40, sub-header 25 + Center, unhide, logo 130 x 84 */}

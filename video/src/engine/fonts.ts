@@ -33,6 +33,8 @@ export const fontsReady = Promise.all([
   ...(["500", "700", "800"] as const).map((weight) =>
     loadFont({ family: F.ui, url: staticFile(`fonts/plus-jakarta-sans-latin-${weight}-normal.woff2`), weight }),
   ),
+  // Part 2 hook "free" slam only (owner, 11 Dec 2026): Noto Sans Telugu Black, SIL OFL (public/fonts/OFL-NotoSansTelugu.txt)
+  loadFont({ family: "NotoSansTeluguMeme", url: staticFile("fonts/noto-sans-telugu-telugu-900-normal.woff2"), weight: "900" }),
   ...(["500", "700"] as const).map((weight) =>
     loadFont({ family: F.uiTech, url: staticFile(`fonts/space-grotesk-latin-${weight}-normal.woff2`), weight }),
   ),

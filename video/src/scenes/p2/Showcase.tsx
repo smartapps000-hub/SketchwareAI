@@ -14,7 +14,7 @@ import { C, F } from "../../engine/tokens";
 import { clamp01, lerp, springHz } from "../../engine/motion";
 import { cubicBezier, elevatorDoor } from "../../utils/springs";
 import { shadowCss } from "../../engine/motion/index";
-import { P2Meme } from "../../engine/P2Meme";
+import { ReactionCard } from "./Reactions";
 import { Callout, Sweep } from "./Context";
 import { FPS, masterWords, type Segment } from "./clock";
 
@@ -41,6 +41,7 @@ export const SHOW_T = (() => {
   const gold = at4("gold").ms;
   const high = at4("high").ms;
   const chesamu = at4("chesamu").me;
+  const chesamuIn = at4("chesamu").ms;
   const okka = at4("Okka").ms;
   const shop = at4("shopulu").ms;
   const hindu = at4("Hindu").ms;
@@ -48,7 +49,7 @@ export const SHOW_T = (() => {
   const islamic = at4("Islamic").ms;
   const evaraina = at4("evaraina").ms;
   const riffle0 = aaru + 0.05;
-  return { universal, sarva, aaru, panch, tithi, naksh, hundred, gold, high, chesamu, okka, shop, hindu, krai, islamic, evaraina, riffle0, step: 0.4 };
+  return { universal, sarva, aaru, panch, tithi, naksh, hundred, gold, high, chesamu, chesamuIn, okka, shop, hindu, krai, islamic, evaraina, riffle0, step: 0.4 };
 })();
 
 // --------------------------------------------------------------------------------------------- printed sample strip
@@ -223,7 +224,8 @@ export const Showcase: React.FC<{ seg: Segment }> = ({ seg }) => {
   const focus = [{ x: 1380, y: 520, r: 820, strength: 1 }, { x: 460, y: 420, r: 560, strength: 0.7 }];
   const pill = springHz(t - S.hundred, 2.3, 0.55);
   const pillOut = easeAway(clamp01((t - (S.gold - 0.2)) / 0.3));
-  const memeF = f(S.chesamu + 0.12) - seg.start_f;
+  // v3: WHAT A DESIGN! crash-zooms in on the word start ("sharp ga design chesamu", master ~51.46 s)
+  const memeF = f(S.chesamuIn) - seg.start_f;
   return (
     <AbsoluteFill style={{ background: C.canvas }}>
       <StudioCanvas t={t} focus={focus} gridBoost={1.9} marks={{ sketch: 0, aitech: 0 }} />
@@ -275,7 +277,7 @@ export const Showcase: React.FC<{ seg: Segment }> = ({ seg }) => {
         <span style={ui(26, 700, 3)}>ANYONE'S OWN CALENDAR</span>
       </Callout>
 
-      <P2Meme kind="design" frame={memeF} x={560} y={560} scale={0.8} />
+      <ReactionCard kind="design" at={memeF} x={880} y={470} scale={1.05} dur={100} />
     </AbsoluteFill>
   );
 };

@@ -38,8 +38,8 @@
  {
   "t": 2.3,
   "sfx": "pop",
-  "gain_db": -12,
-  "note": "Hi Darling reaction card crash-zooms in (v2)"
+  "gain_db": 0,
+  "note": "v3 HERO: HI DARLING! crash-zooms in (center-stage ReactionCard)"
  },
  {
   "t": 2.34,
@@ -48,10 +48,22 @@
   "note": "Hi Darling chime (v2)"
  },
  {
+  "t": 2.417,
+  "sfx": "card_snap",
+  "gain_db": -3,
+  "note": "v3: HI DARLING! settles (zoom lands, second hit)"
+ },
+ {
   "t": 2.5,
   "sfx": "sparkle",
   "gain_db": -20,
   "note": "hearts rise (v2)"
+ },
+ {
+  "t": 3.767,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -3,
+  "note": "v3: HI DARLING! crash-zooms out"
  },
  {
   "t": 4.6,

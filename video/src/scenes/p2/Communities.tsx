@@ -13,7 +13,7 @@ import React from "react";
 import { useCurrentFrame } from "remotion";
 import "../../engine/fonts";
 import { PhoneChassis } from "../../engine/PhoneChassis";
-import { ThemedSheet } from "./ThemeSheets";
+import { ThemedSheet, type ThemeEdit } from "./ThemeSheets";
 import { F } from "../../engine/tokens";
 import { segFrame, type Segment } from "./clock";
 import {
@@ -126,45 +126,131 @@ const TemplateReveal: React.FC<{ rect: Rect; opacity: number; kind: "christian" 
   );
 };
 
+// ---------------------------------------------------------------------------------------------- v3 themed edit (owner, 11 Dec 2026)
+// The Christian template is the sheet face from the word "Andulo" (master 168.31) and the Muslim template from "Adevidhanga"
+// (184.11): a 0.35 s left -> right wipe that STARTS on the word onset. The edit-in-place runs on the themed sheets (theme canvas
+// 1440 x 1920, ThemeSheets.tsx): camera to the Sunday column / Christmas cell / title band / scripture strip (Christian), title
+// band Hijri line / Milad-un-Nabi cell / Friday column / title band (Muslim), labels typed with a caret, ink + turmeric
+// selection keylines, tap rings, festive cell pop, ready tags. Before 168.31 the base December sheet stays (layers unlocked).
+const TH = { W: 1440, H: 1920 } as const;
+const cellC = (start: number, day: number) => {
+  const i = day - 1 + start;
+  return { x: 43 + 193.4 * ((i % 7) + 0.5), y: 825 + 148 * (Math.floor(i / 7) + 0.5) };
+};
+const T_FULL: Cam = { cx: 720, cy: 960, z: 1 };
+const T_SUN: Cam = { cx: 470, cy: 1270, z: 1.7 };
+const T_XMAS: Cam = { cx: 1050, cy: 1330, z: 2.0 };
+const T_HEAD: Cam = { cx: 1060, cy: 760, z: 1.9 };
+const T_STRIP: Cam = { cx: 600, cy: 1355, z: 1.7 };
+const T_MILAD: Cam = { cx: 400, cy: 1180, z: 1.85 };
+const T_FRI: Cam = { cx: 1000, cy: 1180, z: 1.6 };
+const typeU = (f: number, at: number, dur: number) => prog(f, at, dur);
+
+const ThemeCard: React.FC<{ rect: Rect; cam: Cam; kind: "christian" | "muslim"; edit: ThemeEdit; wipe: number; sweep?: number; opacity?: number; children?: React.ReactNode }> = ({ rect, cam, kind, edit, wipe, sweep = 0, opacity = 1, children }) => {
+  const sc = (rect.w / TH.W) * cam.z;
+  const edge = 100 * wipe;
+  return (
+    <div style={{ position: "absolute", left: rect.x, top: rect.y, width: rect.w, height: rect.h, opacity }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: 18, boxShadow: "0 2px 4px rgba(17,17,20,0.18), 14px 22px 26px rgba(17,17,20,0.16), 0 50px 80px rgba(17,17,20,0.08)", clipPath: `inset(-120px ${100 - edge}% -120px -120px)` }} />
+      <div style={{ position: "absolute", inset: 0, borderRadius: 18, overflow: "hidden", background: "#FFFFFF", clipPath: `inset(0 ${100 - edge}% 0 0)` }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: TH.W, height: TH.H, transformOrigin: "0 0",
+          transform: `translate(${rect.w / 2}px, ${rect.h / 2}px) scale(${sc}) translate(${-cam.cx}px, ${-cam.cy}px)` }}>
+          <ThemedSheet kind={kind} edit={edit} />
+          {children}
+        </div>
+        <SheetSweep u={sweep} w={rect.w} h={rect.h} radius={18} />
+      </div>
+      {wipe > 0 && wipe < 1 ? <div style={{ position: "absolute", left: `${edge}%`, top: -6, width: 8, height: rect.h + 12, marginLeft: -4, background: "linear-gradient(180deg, rgba(255,255,255,0), #FFFFFF, rgba(255,255,255,0))", boxShadow: `0 0 0 2px ${INK}, 0 0 28px 10px rgba(229,165,0,0.55)` }} /> : null}
+      {wipe >= 1 ? <div style={{ position: "absolute", inset: 0, borderRadius: 18, boxShadow: "inset 0 0 0 2px rgba(201,154,46,0.55), inset 0 0 0 4px rgba(255,255,255,0.5)", pointerEvents: "none" }} /> : null}
+    </div>
+  );
+};
+
+/** master seconds of the v3 Beat 8 events (exported for the cue file and the notes) */
+export const B8V3 = {
+  cxIn: 168.31, mxIn: 184.11, wipe: 0.35,
+  sunType: [168.95, 169.25, 169.55, 169.85], xmasTap: 171.24, xmasType: 171.3, xmasFest: 171.78, eveType: 172.6, watchType: 173.1,
+  cxHeadSel: 177.3, cxHeadType: 177.6, cxSubSel: 179.4, cxSubType: 179.55, cxReady: 182.4,
+  hijriSel: 189.35, hijriType: 189.5, miladTap: 190.78, miladType: 190.82, miladFest: 191.5, friType: [193.0, 193.3, 193.6, 193.9],
+  mxHeadSel: 196.3, mxHeadType: 196.56, mxReady: 198.49,
+};
+
 export const Communities: React.FC<{ seg: Segment }> = ({ seg }) => {
   const f = useCurrentFrame();
   const m = (s: number) => segFrame(seg, s);
   const END = seg.frames;
+  const V = B8V3;
 
   // ------------------------------------------------------------------ phases (master seconds of the owner's words)
   const decIn = [m(158.3), m(159.3)];
-  const swap = [m(185.7), m(186.6)];
+  const cxIn = m(V.cxIn);
+  const mxIn = m(V.mxIn);
+  const wipeF = Math.round(V.wipe * 60);
   const saveIn = m(200.35);
   const zipIn = m(206.8);
 
-  // December (Christian)
-  const decRows = rowPlans(CHRISTIAN_ROWS, [168.35, 169.25, 170.05, 170.85, 171.55, 172.3, 172.95].map(m), m(173.7));
-  const decStrip: StripPlan = { selH: m(177.4), typeH: [m(177.8), m(178.85)], selS: m(179.05), typeS: [m(179.4), m(181.1)], logo: m(181.45) };
-  const decCam = camAt(f, [[decIn[1], FULL], [m(162.4), FULL], [m(163.4), LIST], [m(176.0), LIST], [m(176.9), STRIP], [m(182.3), STRIP], [m(183.2), FULL]]);
-  // August (Muslim)
-  const augRows = rowPlans(MUSLIM_ROWS, [189.4, 190.0, 190.45, 190.8, 192.4, 193.0, 193.55].map(m), m(194.0));
-  const augStrip: StripPlan = { selH: m(196.3), typeH: [m(196.6), m(197.35)], selS: m(197.45), typeS: [m(197.65), m(198.4)], logo: m(198.45) };
-  const augCam = camAt(f, [[swap[1], FULL], [m(187.6), FULL], [m(188.4), LIST], [m(195.5), LIST], [m(196.2), STRIP], [m(198.6), STRIP], [m(199.3), FULL]]);
+  // base December sheet camera (before the template): full -> festival list (layers unlocked)
+  const decCam = camAt(f, [[decIn[1], FULL], [m(162.4), FULL], [m(163.4), LIST]]);
+  // Christian template camera
+  const cxCam = camAt(f, [[cxIn, T_FULL], [m(168.5), T_FULL], [m(168.92), T_SUN], [m(170.3), T_SUN], [m(170.95), T_XMAS], [m(174.2), T_XMAS],
+    [m(176.4), T_XMAS], [m(177.05), T_HEAD], [m(178.95), T_HEAD], [m(179.5), T_STRIP], [m(181.5), T_STRIP], [m(182.3), T_FULL]]);
+  // Muslim template camera (slow push while the voice names the month, so the full sheet is never a still)
+  const mxCam = camAt(f, [[mxIn, T_FULL], [m(188.25), { ...T_FULL, z: 1.07 }], [m(188.95), T_HEAD], [m(190.3), T_HEAD], [m(190.75), T_MILAD], [m(191.95), T_MILAD],
+    [m(192.5), T_FRI], [m(195.55), T_FRI], [m(196.2), T_HEAD], [m(197.95), T_HEAD], [m(198.55), T_FULL]]);
+
+  const xs = 3; // December 2027 starts on a Wednesday
+  const cxEdit: ThemeEdit = {
+    labels: {
+      5: typeU(f, m(V.sunType[0]), 16), 12: typeU(f, m(V.sunType[1]), 16), 19: typeU(f, m(V.sunType[2]), 16), 26: typeU(f, m(V.sunType[3]), 16),
+      25: typeU(f, m(V.xmasType), 28), 24: typeU(f, m(V.eveType), 22), 31: typeU(f, m(V.watchType), 22),
+    },
+    pop: { 25: prog(f, m(V.xmasFest), 18) },
+    header: typeU(f, m(V.cxHeadType), 66),
+    sub: typeU(f, m(V.cxSubType), 98),
+    sel: between(f, m(V.sunType[0]) - 6, m(170.2)) ? "d5" : between(f, m(V.xmasTap), m(172.4)) ? "d25" : between(f, m(V.eveType), m(173.6)) ? (f < m(V.watchType) ? "d24" : "d31")
+      : between(f, m(V.cxHeadSel), m(179.0)) ? "header" : between(f, m(V.cxSubSel), m(181.6)) ? "sub" : null,
+  };
+  const ms = 0; // August 2027 starts on a Sunday
+  const mxEdit: ThemeEdit = {
+    labels: {
+      15: typeU(f, m(V.miladType), 36),
+      6: typeU(f, m(V.friType[0]), 16), 13: typeU(f, m(V.friType[1]), 16), 20: typeU(f, m(V.friType[2]), 16), 27: typeU(f, m(V.friType[3]), 16),
+    },
+    pop: { 15: prog(f, m(V.miladFest), 18) },
+    hijri: typeU(f, m(V.hijriType), 40),
+    header: typeU(f, m(V.mxHeadType), 56),
+    sub: 1,
+    sel: between(f, m(V.hijriSel), m(190.4)) ? "hijri" : between(f, m(V.miladTap) - 4, m(191.9)) ? "d15" : between(f, m(V.friType[0]) - 6, m(194.4)) ? "d6"
+      : between(f, m(V.mxHeadSel), m(197.9)) ? "header" : null,
+  };
 
   // ------------------------------------------------------------------ sheet rects
   const decIntro: Rect = { x: 1000, y: 200, w: 420, h: 560 };
   const augIntro: Rect = { x: 1450, y: 200, w: 420, h: 560 };
   const card: Rect = { ...CARD };
   const uIn = easeInOut(prog(f, decIn[0], decIn[1] - decIn[0]));
-  const uSwap = easeInOut(prog(f, swap[0], swap[1] - swap[0]));
   const uSaveOut = easeInOut(prog(f, saveIn, 30));
 
-  const decRect = f < decIn[1] ? lerpRect(decIntro, card, uIn) : { ...card, y: card.y + 160 * uSwap, x: card.x - 60 * uSwap };
-  const decOp = f < swap[0] ? 1 : 1 - uSwap;
-  const augRect = f < decIn[0] ? augIntro : f < swap[0] ? { ...augIntro, x: augIntro.x + 520 * uIn } : { ...card, x: card.x + 760 * (1 - uSwap) + 900 * uSaveOut };
-  const augOp = f < decIn[0] ? 1 : f < swap[0] ? 1 - uIn : 1;
+  const decRect = f < decIn[1] ? lerpRect(decIntro, card, uIn) : card;
+  const augRect = { ...augIntro, x: augIntro.x + 520 * uIn };
+  const augOp = f < decIn[0] ? 1 : 1 - uIn;
   const introEnter = easeOut(prog(f, 0, 24));
+  const cxWipe = easeInOut(prog(f, cxIn, wipeF));
+  const mxWipe = easeInOut(prog(f, mxIn, wipeF));
+  const mxRect: Rect = { ...card, x: card.x + 900 * uSaveOut };
 
   // tap rings on the sheet keep a constant screen size: scale 1 / (card scale)
   const cardScale = (cam: Cam) => (CARD.w / CANVAS.W) * cam.z;
+  const thScale = (cam: Cam) => (CARD.w / TH.W) * cam.z;
 
-  const decVisible = f < swap[1];
-  const augVisible = f < decIn[0] || (f >= swap[0] && f < saveIn + 32);
+  const decVisible = f < cxIn + wipeF + 1;
+  const augVisible = f < decIn[1];
+  const cxVisible = f >= cxIn && f < mxIn + wipeF + 1;
+  const mxVisible = f >= mxIn && f < saveIn + 32;
+  const c25 = cellC(xs, 25);
+  const c15 = cellC(ms, 15);
+  const c6 = cellC(ms, 6);
+  const c5 = cellC(xs, 5);
 
   // ------------------------------------------------------------------ save-as-image phone (his real Part 1 stills)
   const phoneOn = f >= saveIn && f < zipIn + 30;
@@ -184,21 +270,21 @@ export const Communities: React.FC<{ seg: Segment }> = ({ seg }) => {
         <PanelRow f={f} at={m(153.38)} active={between(f, m(153.38), m(154.44))} done={f >= m(154.44)}>Christian · December</PanelRow>
         <PanelRow f={f} at={m(154.44)} active={f >= m(154.44)}>Muslim · August</PanelRow>
       </Panel>
-      <Panel f={f} from={decIn[0]} to={swap[0] + 6} kicker="CHRISTIAN · DECEMBER 2027" title="CHURCH CALENDAR">
+      <Panel f={f} from={decIn[0]} to={mxIn + 6} kicker="CHRISTIAN · DECEMBER 2027" title="CHURCH CALENDAR">
         <PanelRow f={f} at={m(164.43)} active={between(f, m(164.43), m(168.3))} done={f >= m(168.3)} icon={<IconLock open />}>festival rows: unlocked</PanelRow>
         <PanelRow f={f} at={m(168.9)} active={between(f, m(168.9), m(176.46))} done={f >= m(176.46)}>
           Sunday · Christmas <ValueBadge f={f} at={m(174.4)}>25</ValueBadge>
         </PanelRow>
-        <PanelRow f={f} at={m(176.8)} active={between(f, m(176.8), m(183.13))} done={f >= m(183.13)}>church name + John 3:16</PanelRow>
+        <PanelRow f={f} at={m(176.8)} active={between(f, m(176.8), m(182.4))} done={f >= m(182.4)}>church name + John 3:16</PanelRow>
         <div style={{ height: 70, display: "flex", alignItems: "center" }}><Chip f={f} at={m(168.35)}>{SAMPLE_NOTE}</Chip></div>
       </Panel>
-      <Panel f={f} from={swap[0] + 6} to={saveIn} kicker="MUSLIM · AUGUST 2027" title="MASJID CALENDAR">
+      <Panel f={f} from={mxIn + 6} to={saveIn} kicker="MUSLIM · AUGUST 2027" title="MASJID CALENDAR">
         <PanelRow f={f} at={m(189.56)} active={between(f, m(189.56), m(192.48))} done={f >= m(192.48)}>Hijri dates · Milad-un-Nabi</PanelRow>
         <PanelRow f={f} at={m(192.48)} active={between(f, m(192.48), m(196.22))} done={f >= m(196.22)}>
           Friday Jumma times <ValueBadge f={f} at={m(194.5)}>25</ValueBadge>
         </PanelRow>
-        <PanelRow f={f} at={m(196.56)} active={between(f, m(196.56), m(199.37))} done={f >= m(199.37)}>masjid / organisation name</PanelRow>
-        <div style={{ height: 70, display: "flex", alignItems: "center" }}><Chip f={f} at={m(189.4)}>{SAMPLE_NOTE}</Chip></div>
+        <PanelRow f={f} at={m(196.56)} active={between(f, m(196.56), m(198.49))} done={f >= m(198.49)}>masjid / organisation name</PanelRow>
+        <div style={{ height: 70, display: "flex", alignItems: "center" }}><Chip f={f} at={m(184.2)}>{SAMPLE_NOTE}</Chip></div>
       </Panel>
       <Panel f={f} from={saveIn} to={zipIn} kicker="LAST STEP" title="SAVE AS IMAGE">
         <PanelRow f={f} at={m(201.23)} active={between(f, m(201.23), m(202.53))} done={f >= m(202.53)}>Save → save as image</PanelRow>
@@ -215,28 +301,16 @@ export const Communities: React.FC<{ seg: Segment }> = ({ seg }) => {
         <PanelRow f={f} at={m(210.1)} active={f >= m(210.1)}>6 PLP + 6 PNG · 2880 × 3840</PanelRow>
       </Panel>
 
-      {/* ---------------------------------------------------------------- sheets */}
+      {/* ---------------------------------------------------------------- base sheets (intro + December before the template) */}
       {augVisible ? (
         <div style={{ opacity: f < decIn[0] ? introEnter : 1 }}>
-          <SheetCard rect={augRect} cam={f >= swap[0] ? augCam : FULL} month="08" opacity={augOp} rot={f >= swap[0] ? 0 : 1.2 * (1 - uIn)} sweep={prog(f, m(199.3), 54)}>
-            {f >= swap[0] ? (
-              <>
-                <Rows f={f} plans={augRows} clearAt={m(194.0)} clearEnd={LIST_CLEAR_END["08"]} />
-                <Strip f={f} p={augStrip} header={MUSLIM_HEADER} sub={MUSLIM_SUB} motif="crescent" />
-                <TapRing f={f} at={augRows[0].start} x={1240} y={ROW_Y0 + 12} scale={1 / cardScale(augCam)} />
-                <TapRing f={f} at={augStrip.selH} x={720} y={1756} scale={1 / cardScale(augCam)} />
-              </>
-            ) : null}
-          </SheetCard>
+          <SheetCard rect={augRect} cam={FULL} month="08" opacity={augOp} rot={1.2 * (1 - uIn)} />
         </div>
       ) : null}
       {decVisible ? (
         <div style={{ opacity: f < decIn[0] ? introEnter : 1 }}>
-          <SheetCard rect={decRect} cam={f >= decIn[1] ? decCam : FULL} month="12" opacity={decOp} rot={-1.2 * (1 - uIn)} sweep={prog(f, m(183.2), 54)}>
-            <Rows f={f} plans={decRows} clearAt={m(173.7)} clearEnd={LIST_CLEAR_END["12"]} />
-            <Strip f={f} p={decStrip} header={CHRISTIAN_HEADER} sub={CHRISTIAN_SUB} motif="cross" />
+          <SheetCard rect={decRect} cam={f >= decIn[1] ? decCam : FULL} month="12" rot={-1.2 * (1 - uIn)}>
             <TapRing f={f} at={m(166.85)} x={1240} y={ROW_Y0 + 12} scale={1 / cardScale(decCam)} />
-            <TapRing f={f} at={decStrip.selH} x={720} y={1756} scale={1 / cardScale(decCam)} />
           </SheetCard>
         </div>
       ) : null}
@@ -246,16 +320,31 @@ export const Communities: React.FC<{ seg: Segment }> = ({ seg }) => {
           <SheetLabel x={augIntro.x + augIntro.w / 2} y={augIntro.y + augIntro.h + 26} f={f} at={m(154.44)} text="MUSLIM · AUG" />
         </>
       ) : null}
-      {/* v2: after the text edits the sheet is restyled into the FULL community template (own banner art, colours, grid) */}
-      {f >= m(183.6) && f < swap[1] ? <TemplateReveal rect={decRect} opacity={decOp} kind="christian" from={m(183.6)} dur={54} /> : null}
-      {f >= m(199.55) && f < saveIn + 32 ? <TemplateReveal rect={augRect} opacity={augOp} kind="muslim" from={m(199.55)} dur={42} /> : null}
-      {between(f, m(183.13), swap[0] + 4) ? <ReadyTag f={f} at={m(183.13)} label="CHRISTIAN CALENDAR READY" /> : null}
-      {between(f, m(199.37), saveIn + 6) ? <ReadyTag f={f} at={m(199.37)} label="MUSLIM CALENDAR READY" /> : null}
+
+      {/* ---------------------------------------------------------------- v3: the themed sheets ARE the sheet face from the word onsets */}
+      {cxVisible ? (
+        <ThemeCard rect={card} cam={cxCam} kind="christian" edit={cxEdit} wipe={cxWipe} sweep={prog(f, m(182.35), 54)}>
+          <TapRing f={f} at={m(V.sunType[0]) - 4} x={c5.x} y={c5.y} scale={1 / thScale(cxCam)} />
+          <TapRing f={f} at={m(V.xmasTap)} x={c25.x} y={c25.y} scale={1 / thScale(cxCam)} />
+          <TapRing f={f} at={m(V.cxHeadSel)} x={1180} y={680} scale={1 / thScale(cxCam)} />
+          <TapRing f={f} at={m(V.cxSubSel)} x={420} y={1700} scale={1 / thScale(cxCam)} />
+        </ThemeCard>
+      ) : null}
+      {mxVisible ? (
+        <ThemeCard rect={mxRect} cam={mxCam} kind="muslim" edit={mxEdit} wipe={mxWipe} sweep={prog(f, m(198.6), 54)}>
+          <TapRing f={f} at={m(V.hijriSel)} x={1200} y={712} scale={1 / thScale(mxCam)} />
+          <TapRing f={f} at={m(V.miladTap)} x={c15.x} y={c15.y} scale={1 / thScale(mxCam)} />
+          <TapRing f={f} at={m(V.friType[0]) - 4} x={c6.x} y={c6.y} scale={1 / thScale(mxCam)} />
+          <TapRing f={f} at={m(V.mxHeadSel)} x={1200} y={680} scale={1 / thScale(mxCam)} />
+        </ThemeCard>
+      ) : null}
+      {between(f, m(V.cxReady), mxIn + 4) ? <ReadyTag f={f} at={m(V.cxReady)} label="CHRISTIAN CALENDAR READY" /> : null}
+      {between(f, m(V.mxReady), saveIn + 6) ? <ReadyTag f={f} at={m(V.mxReady)} label="MUSLIM CALENDAR READY" /> : null}
 
       {/* ---------------------------------------------------------------- Save as image on the phone */}
       {phoneOn ? (
         <div style={{ opacity: 1 - phoneOut, transform: `translateY(${120 * phoneOut}px)` }}>
-          <PhoneChassis x={1392} y={548} tiltDeg={-7} tiltX={2} entryFrame={saveIn} entryDur={34} statusTone="dark" statusTime="10:31">
+          <PhoneChassis x={1392} y={548} tiltDeg={-16} tiltX={2} entryFrame={saveIn} entryDur={34} statusTone="dark" statusTime="10:31">
             <div style={{ position: "absolute", inset: 0, background: "#1B1B1B" }}>
               <Shot file={shot} />
               {rings.map((r, i) => <TapRing key={i} f={f} at={r.at} x={r.p.x} y={r.p.y} light={r.light} />)}

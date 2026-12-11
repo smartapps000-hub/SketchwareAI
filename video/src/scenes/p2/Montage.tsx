@@ -54,7 +54,8 @@ export const Montage: React.FC<{ seg: Segment }> = ({ seg }) => {
           </div>
         );
       })}
-      <ReactionCard kind="darling" at={Math.round(M.meme * 60)} x={960} y={948} scale={0.72} dur={96} />
+      {/* v3: center-stage meme (about 44 % of the frame width), crash-zoom in at M.meme, out 12 f before the end of its 100 f */}
+      <ReactionCard kind="darling" at={Math.round(M.meme * 60)} x={960} y={600} scale={1.1} dur={100} />
     </div>
   );
 };

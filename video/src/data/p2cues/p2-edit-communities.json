@@ -6,262 +6,232 @@
   "note": "December sheet slides in"
  },
  {
-  "t": 18.062,
+  "t": 16.812,
   "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 1"
+  "gain_db": -3,
+  "note": "tap the unlocked festival list (base December sheet)"
  },
  {
-  "t": 18.312,
+  "t": 18.272,
+  "sfx": "card_snap",
+  "gain_db": 0,
+  "note": "v3: Christian template wipes in ON 'Andulo' (hero)"
+ },
+ {
+  "t": 18.322,
+  "sfx": "swipe_1.wav",
+  "gain_db": -3,
+  "note": "v3: wipe"
+ },
+ {
+  "t": 18.862,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -3,
+  "note": "v3: tap Sunday cell"
+ },
+ {
+  "t": 18.912,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 1"
- },
- {
-  "t": 18.962,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 2"
+  "gain_db": -3,
+  "note": "v3: type Sunday Worship 1"
  },
  {
   "t": 19.212,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 2"
+  "gain_db": -3,
+  "note": "v3: type Sunday Worship 2"
  },
  {
-  "t": 19.762,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 3"
- },
- {
-  "t": 20.012,
+  "t": 19.512,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 3"
+  "gain_db": -3,
+  "note": "v3: type Sunday Worship 3"
  },
  {
-  "t": 20.562,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 4"
- },
- {
-  "t": 20.812,
+  "t": 19.812,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 4"
+  "gain_db": -3,
+  "note": "v3: type Sunday Worship 4"
+ },
+ {
+  "t": 21.202,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -3,
+  "note": "v3: tap Dec 25 cell"
  },
  {
   "t": 21.262,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 5"
- },
- {
-  "t": 21.512,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 5"
+  "gain_db": -3,
+  "note": "v3: type Christmas Day"
  },
  {
-  "t": 22.012,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 6"
+  "t": 21.742,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: Christmas cell turns festive"
  },
  {
-  "t": 22.262,
+  "t": 22.562,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 6"
+  "gain_db": -3,
+  "note": "v3: type Christmas Eve"
  },
  {
-  "t": 22.662,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap festival row 7"
- },
- {
-  "t": 22.912,
+  "t": 23.062,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type festival row 7"
+  "gain_db": -3,
+  "note": "v3: type Watch Night"
  },
  {
-  "t": 27.362,
+  "t": 24.362,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: size 25 badge"
+ },
+ {
+  "t": 27.262,
   "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "select header layer"
+  "gain_db": -3,
+  "note": "v3: select header (church name)"
  },
  {
-  "t": 27.762,
+  "t": 27.562,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type church name"
- },
- {
-  "t": 29.012,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "select sub-header layer"
+  "gain_db": -3,
+  "note": "v3: type church name"
  },
  {
   "t": 29.362,
+  "sfx": "click_mouse_1.wav",
+  "gain_db": -3,
+  "note": "v3: select sub-header strip"
+ },
+ {
+  "t": 29.512,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Bible verse"
+  "gain_db": -3,
+  "note": "v3: type John 3:16"
  },
  {
-  "t": 31.412,
-  "sfx": "pop_up_1.wav",
-  "gain_db": -18,
-  "note": "logo layer shown"
+  "t": 32.312,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "v3: sheen over the finished Christian sheet"
  },
  {
-  "t": 33.562,
+  "t": 32.362,
+  "sfx": "ding",
+  "gain_db": -3,
+  "note": "v3: CHRISTIAN CALENDAR READY"
+ },
+ {
+  "t": 34.072,
+  "sfx": "card_snap",
+  "gain_db": 0,
+  "note": "v3: Muslim template wipes in ON 'Adevidhanga' (hero)"
+ },
+ {
+  "t": 34.122,
   "sfx": "swipe_1.wav",
-  "gain_db": -17,
-  "note": "Christian template wipes in (v2)"
+  "gain_db": -3,
+  "note": "v3: wipe"
  },
  {
-  "t": 34.162,
-  "sfx": "sparkle",
-  "gain_db": -21,
-  "note": "Christian template sheen (v2)"
- },
- {
-  "t": 35.662,
-  "sfx": "swipe_1.wav",
-  "gain_db": -17,
-  "note": "swap to the August sheet"
- },
- {
-  "t": 39.112,
+  "t": 39.312,
   "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 1"
+  "gain_db": -3,
+  "note": "v3: select Hijri line"
  },
  {
-  "t": 39.362,
+  "t": 39.462,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 1"
+  "gain_db": -3,
+  "note": "v3: type Hijri 1449 line"
  },
  {
-  "t": 39.712,
+  "t": 40.742,
   "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 2"
+  "gain_db": -3,
+  "note": "v3: tap Aug 15 cell"
  },
  {
-  "t": 39.962,
+  "t": 40.782,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 2"
+  "gain_db": -3,
+  "note": "v3: type Milad-un-Nabi*"
  },
  {
-  "t": 40.162,
+  "t": 41.462,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: Milad cell turns festive"
+ },
+ {
+  "t": 42.922,
   "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 3"
- },
- {
-  "t": 40.412,
-  "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 3"
- },
- {
-  "t": 40.512,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 4"
- },
- {
-  "t": 40.762,
-  "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 4"
- },
- {
-  "t": 42.112,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 5"
- },
- {
-  "t": 42.362,
-  "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 5"
- },
- {
-  "t": 42.712,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 6"
+  "gain_db": -3,
+  "note": "v3: tap Friday cell"
  },
  {
   "t": 42.962,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 6"
+  "gain_db": -3,
+  "note": "v3: type Jumma 1:30 PM 1"
  },
  {
   "t": 43.262,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "tap Islamic row 7"
+  "sfx": "typing.wav",
+  "gain_db": -3,
+  "note": "v3: type Jumma 1:30 PM 2"
  },
  {
-  "t": 43.512,
+  "t": 43.562,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Islamic row 7"
+  "gain_db": -3,
+  "note": "v3: type Jumma 1:30 PM 3"
+ },
+ {
+  "t": 43.862,
+  "sfx": "typing.wav",
+  "gain_db": -3,
+  "note": "v3: type Jumma 1:30 PM 4"
+ },
+ {
+  "t": 44.462,
+  "sfx": "pop",
+  "gain_db": -3,
+  "note": "v3: size 25 badge"
  },
  {
   "t": 46.262,
   "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "select header layer"
+  "gain_db": -3,
+  "note": "v3: select header (masjid name)"
  },
  {
-  "t": 46.562,
+  "t": 46.522,
   "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type masjid name"
+  "gain_db": -3,
+  "note": "v3: type masjid name"
  },
  {
-  "t": 47.412,
-  "sfx": "click_mouse_1.wav",
-  "gain_db": -19,
-  "note": "select sub-header layer"
+  "t": 48.452,
+  "sfx": "ding",
+  "gain_db": -3,
+  "note": "v3: MUSLIM CALENDAR READY"
  },
  {
-  "t": 47.612,
-  "sfx": "typing.wav",
-  "gain_db": -17,
-  "note": "type Jumma time line"
+  "t": 48.562,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "v3: sheen over the finished Muslim sheet"
  },
  {
-  "t": 48.412,
-  "sfx": "pop_up_1.wav",
-  "gain_db": -18,
-  "note": "logo layer shown"
- },
- {
-  "t": 49.512,
-  "sfx": "swipe_1.wav",
-  "gain_db": -17,
-  "note": "Muslim template wipes in (v2)"
- },
- {
-  "t": 49.962,
-  "sfx": "sparkle",
-  "gain_db": -21,
-  "note": "Muslim template sheen (v2)"
+  "t": 50.3,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": 0,
+  "note": "phone entry whoosh at saveIn m(200.35)"
  },
  {
   "t": 50.312,
@@ -270,9 +240,27 @@
   "note": "save as PNG: sheets slide away"
  },
  {
+  "t": 52.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass"
+ },
+ {
+  "t": 56.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass"
+ },
+ {
   "t": 56.762,
   "sfx": "stamp",
   "gain_db": -14,
   "note": "4K PNG in the ZIP card lands"
+ },
+ {
+  "t": 60.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass"
  }
 ]

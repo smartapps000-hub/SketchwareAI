@@ -240,8 +240,8 @@ const CommentBubble: React.FC<{ frame: number; t: number; X: CtxT; clearAt: numb
   const sent = t >= T2.pressAt + 0.22;
   const answer = springHz(t - T2.endingAt, 2.4, 0.6);
   return (
-    <div style={{ position: "absolute", left: bx, top: by + drift(t, "cb", 2.5), width: BW, height: BH, opacity: clamp01((t - X.bubbleIn) / 0.1) * (1 - clr),
-      transformOrigin: "10% 100%", transform: `translateX(${clr * 300}px) scale(${lerp(0.6, 1, s0)})` }}>
+    <div style={{ position: "absolute", left: bx, top: by + drift(t, "cb", 6), width: BW, height: BH, opacity: clamp01((t - X.bubbleIn) / 0.1) * (1 - clr),
+      transformOrigin: "10% 100%", transform: `translateX(${clr * 300}px) rotate(${1.1 * Math.sin(t * 1.15)}deg) scale(${lerp(0.6, 1, s0)})` }}>
       <svg width={BW + 40} height={BH + 90} style={{ position: "absolute", left: -20, top: -20, overflow: "visible", filter: "drop-shadow(0 18px 26px rgba(17,17,20,0.20)) drop-shadow(0 2px 3px rgba(17,17,20,0.16))" }}>
         <path d={`M ${20 + 36} 20 H ${20 + BW - 36} Q ${20 + BW} 20 ${20 + BW} 56 V ${20 + BH - 36} Q ${20 + BW} ${20 + BH} ${20 + BW - 36} ${20 + BH} H 170 L 92 ${20 + BH + 70} L 110 ${20 + BH} H 56 Q 20 ${20 + BH} 20 ${20 + BH - 36} V 56 Q 20 20 56 20 Z`} fill="#FFFFFF" />
       </svg>
@@ -346,6 +346,8 @@ export const Context: React.FC<{ seg: Segment }> = ({ seg }) => {
     <LivePointContext.Provider value={live}>
       <AbsoluteFill style={{ background: C.canvas }}>
         <StudioCanvas t={t} focus={focus} gridBoost={1.9} marks={{ sketch: 0, aitech: 0 }} />
+        {/* v3 (owner, 11 Dec 2026: never stiff): a slow camera push of the whole stage over the segment (the grid canvas stays put) */}
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${1 + 0.035 * clamp01(local / Math.max(1, seg.frames))})`, transformOrigin: "62% 46%" }}>
         <MonthGrid frame={frame} t={t} X={X} land={X.monthLand} />
 
         <Callout frame={frame} at={f(X.titleIn)} out={titleOut} x={130} y={210} h={150} r={36} seed="p2t" style={{ gap: 26 }}>
@@ -380,6 +382,7 @@ export const Context: React.FC<{ seg: Segment }> = ({ seg }) => {
         <CommentBubble frame={frame} t={t} X={X} clearAt={clearAt} />
         <TopThree frame={frame} t={t} clearAt={clearAt} />
         <Continue frame={frame} t={t} segEnd={segEnd} />
+        </div>
 
         {/* WOW! on the PART 2 reveal: left column, between the title and the caption plate */}
       </AbsoluteFill>

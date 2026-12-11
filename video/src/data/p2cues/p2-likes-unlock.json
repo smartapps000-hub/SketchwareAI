@@ -44,8 +44,8 @@
  {
   "t": 3.0,
   "sfx": "pop",
-  "gain_db": -13,
-  "note": "WOW reaction card crash-zooms in (v2)"
+  "gain_db": 0,
+  "note": "v3 HERO: WOW! crash-zooms in (center-stage ReactionCard)"
  },
  {
   "t": 3.04,
@@ -58,5 +58,17 @@
   "sfx": "sparkle",
   "gain_db": -19,
   "note": "WOW speed lines"
+ },
+ {
+  "t": 3.117,
+  "sfx": "card_snap",
+  "gain_db": -3,
+  "note": "v3: WOW! settles (zoom lands, second hit)"
+ },
+ {
+  "t": 4.467,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": -3,
+  "note": "v3: WOW! crash-zooms out"
  }
 ]

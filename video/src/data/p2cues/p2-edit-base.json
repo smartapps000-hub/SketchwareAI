@@ -6,6 +6,12 @@
   "note": "phone + first panel enter"
  },
  {
+  "t": 0.0,
+  "sfx": "whoosh_deep_5.wav",
+  "gain_db": 0,
+  "note": "phone entry whoosh (3D slab spring entry)"
+ },
+ {
   "t": 2.2,
   "sfx": "click_mouse_1.wav",
   "gain_db": -14,
@@ -16,6 +22,12 @@
   "sfx": "swipe_1.wav",
   "gain_db": -20,
   "note": "cut to the file picker"
+ },
+ {
+  "t": 4.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
  },
  {
   "t": 5.341,
@@ -36,6 +48,12 @@
   "note": "7 day-row guides draw on the sheet"
  },
  {
+  "t": 8.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
   "t": 8.541,
   "sfx": "click_mech_5.wav",
   "gain_db": -20,
@@ -46,6 +64,12 @@
   "sfx": "click_mouse_1.wav",
   "gain_db": -14,
   "note": "tap: relative position tool (B 74 s)"
+ },
+ {
+  "t": 12.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
  },
  {
   "t": 13.351,
@@ -60,10 +84,22 @@
   "note": "panel PRINT MARGINS SAFE"
  },
  {
+  "t": 16.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
   "t": 19.041,
   "sfx": "pop_up_1.wav",
   "gain_db": -18,
   "note": "panel LAYERS ICON"
+ },
+ {
+  "t": 20.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
  },
  {
   "t": 21.341,
@@ -81,7 +117,7 @@
   "t": 23.541,
   "sfx": "pop",
   "gain_db": -17,
-  "note": "value callout over the real footage: HEADER NAME · SIZE 40 (v2)"
+  "note": "value callout over the real footage: HEADER NAME \u00b7 SIZE 40 (v2)"
  },
  {
   "t": 23.941,
@@ -90,10 +126,22 @@
   "note": "value badge 40"
  },
  {
+  "t": 24.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
+  "t": 28.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
   "t": 28.741,
   "sfx": "pop",
   "gain_db": -17,
-  "note": "value callout over the real footage: SUB-HEADER · SIZE 25 (v2)"
+  "note": "value callout over the real footage: SUB-HEADER \u00b7 SIZE 25 (v2)"
  },
  {
   "t": 29.231,
@@ -111,13 +159,19 @@
   "t": 30.331,
   "sfx": "pop",
   "gain_db": -17,
-  "note": "value callout over the real footage: ALIGN · CENTER (v2)"
+  "note": "value callout over the real footage: ALIGN \u00b7 CENTER (v2)"
  },
  {
   "t": 31.441,
   "sfx": "swipe_1.wav",
   "gain_db": -18,
   "note": "cut to the font picker (B 77 s)"
+ },
+ {
+  "t": 32.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
  },
  {
   "t": 32.651,
@@ -138,16 +192,28 @@
   "note": "(i) install videos: card + description"
  },
  {
+  "t": 36.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
   "t": 39.141,
   "sfx": "swipe_1.wav",
   "gain_db": -18,
   "note": "slot 2: real footage (layers panel + the logo in the shop strip) fades in"
  },
  {
+  "t": 40.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
   "t": 42.441,
   "sfx": "pop",
   "gain_db": -17,
-  "note": "value callout over the real footage: LOGO LAYER · UNHIDE (v2)"
+  "note": "value callout over the real footage: LOGO LAYER \u00b7 UNHIDE (v2)"
  },
  {
   "t": 42.641,
@@ -156,10 +222,16 @@
   "note": "unhide row (eye)"
  },
  {
+  "t": 44.0,
+  "sfx": "metal_shimmer",
+  "gain_db": -3,
+  "note": "chassis diagonal shine pass (PhoneChassis SWEEP_EVERY 240 f)"
+ },
+ {
   "t": 45.141,
   "sfx": "pop",
   "gain_db": -17,
-  "note": "value callout over the real footage: LOGO SIZE · 130 x 84 (v2)"
+  "note": "value callout over the real footage: LOGO SIZE \u00b7 130 x 84 (v2)"
  },
  {
   "t": 45.261,
