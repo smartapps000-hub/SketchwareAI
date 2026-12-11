@@ -11,6 +11,7 @@ import { P2Preview30, PV_FPS, PV_FRAMES } from "./scenes/P2Preview30";
 import { P2Master, P2M_FPS, P2M_FRAMES } from "./scenes/P2Master";
 import { MLCameraShadow, MLGrid, MLKinetic, MLPaperStack, MLPhoneWrap, MLPhoneWrapPre, MLScroll, ML_FPS } from "./scenes/MotionLab";
 import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
+import { ShortCover, ShortVideo, SHORT_FPS, shortFrames } from "./scenes/Shorts";
 import { useCurrentFrame } from "remotion";
 import { MASTER_FPS, MASTER_FRAMES, PlpTutorial } from "./scenes/PlpMaster";
 import { DEFAULT_PROPS, DURATION_S, FPS, H, STING, W, type TeaserProps } from "./data/videoData";
@@ -70,6 +71,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="P2HookMaster" component={P2HookMaster} durationInFrames={P2_HOOK_FRAMES} fps={P2_HOOK_FPS} width={1920} height={1080} defaultProps={P2_HOOK_DEFAULT} />
     <Composition id="P2Preview30" component={P2Preview30} durationInFrames={PV_FRAMES} fps={PV_FPS} width={1920} height={1080} />
     <Composition id="P2Master" component={P2Master} durationInFrames={P2M_FRAMES} fps={P2M_FPS} width={1920} height={1080} />
+    <Composition id="Short1Part1" component={ShortVideo} durationInFrames={shortFrames("short1")} fps={SHORT_FPS} width={1080} height={1920} defaultProps={{ sid: "short1" as const }} />
+    <Composition id="Short2Part2" component={ShortVideo} durationInFrames={shortFrames("short2")} fps={SHORT_FPS} width={1080} height={1920} defaultProps={{ sid: "short2" as const }} />
+    <Composition id="Short1Cover" component={ShortCover} durationInFrames={1} fps={SHORT_FPS} width={1080} height={1920} defaultProps={{ sid: "short1" as const }} />
+    <Composition id="Short2Cover" component={ShortCover} durationInFrames={1} fps={SHORT_FPS} width={1080} height={1920} defaultProps={{ sid: "short2" as const }} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
   </>
 );
