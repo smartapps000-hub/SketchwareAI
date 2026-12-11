@@ -7,7 +7,7 @@ Reads DIR/short{1,2}.wav (-14 LUFS voice from shorts-voice.py post) and short{1,
 Writes src/data/shortsTimeline.json (tracked: word times on the VIDEO clock, gap, sting, total) and OUT/short{1,2}_mix.wav
 (48 kHz, dual mono): voice (gain only) + one 1.0 s screenshot hold after the "list ikkade undi" sentence + private-pack SFX
 (public/assets/p2hook/sfx, git-ignored) + the synthesized stand-in BGM about 24 dB under the voice + the owner's
-jaihind_sting.wav; master = one gain to -14 LUFS (+ the transparent peak guard of p2-charon-takes.py).
+jaihind_sting.wav; master = one gain to -14 LUFS (+ the transparent peak guard of p2-charon-takes.py), measured on the delivered dual-mono stereo.
 """
 import argparse, importlib.util, json, os
 import numpy as np, soundfile as sf, pyloudnorm as pn
@@ -119,9 +119,11 @@ def build(sid, vdir, out_dir):
     takes_spec = importlib.util.spec_from_file_location("takes", os.path.join(HERE, "p2-charon-takes.py"))
     takes = importlib.util.module_from_spec(takes_spec); takes_spec.loader.exec_module(takes)
     y, g, before, info = takes.level(mix, SR)
+    st = np.stack([y, y], axis=1)                         # dual mono: the meter sums both channels (+3 dB), so trim to -14 LUFS as delivered
+    st *= 10 ** ((-14.0 - meter.integrated_loudness(st)) / 20)
     os.makedirs(out_dir, exist_ok=True)
-    sf.write(os.path.join(out_dir, sid + "_mix.wav"), np.stack([y, y], axis=1), SR, subtype="PCM_24")
-    rep = {"lufs": round(float(meter.integrated_loudness(y)), 2), "peak_db": round(20 * float(np.log10(np.max(np.abs(y)))), 2), "gain_db": round(float(g), 2), "limiter": info,
+    sf.write(os.path.join(out_dir, sid + "_mix.wav"), st, SR, subtype="PCM_24")
+    rep = {"lufs_stereo": round(float(meter.integrated_loudness(st)), 2), "lufs_mono_before_trim": round(float(meter.integrated_loudness(y)), 2), "peak_db": round(20 * float(np.log10(np.max(np.abs(st)))), 2), "gain_db": round(float(g), 2), "limiter": info,
            "bgm_under_voice_db": 24.0, "cues": cues}
     return {"fps": 60, "total": total, "frames": int(round(total * 60)), "v0": V0, "gapAt": round(vt(cut) - GAP, 3), "gap": GAP,
             "stingAt": sting_at, "stingCut": STING_CUT, "lastWordEnd": last, "words": vw}, rep

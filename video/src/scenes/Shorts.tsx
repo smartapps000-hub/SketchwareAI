@@ -570,7 +570,7 @@ const CommScene: React.FC<{ t: number; start: number; end: number }> = ({ t, sta
             </div>
           );
         })}
-        <div style={{ position: "absolute", left: 0, right: 0, top: STAGE.y + STAGE.h - 56, display: "flex", justifyContent: "center" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: STAGE.y + STAGE.h - 40, display: "flex", justifyContent: "center", zIndex: 50 }}>
           <Pop t={t} at={ats[0] + 0.3}><Pill size={26}>SAMPLE TEXT · TYPE YOUR OWN</Pill></Pop>
         </div>
       </div>
