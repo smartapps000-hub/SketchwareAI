@@ -14,6 +14,7 @@ import { PlpSample, SAMPLE_FPS, SAMPLE_SECONDS } from "./scenes/PlpSample";
 import { ShortCover, ShortVideo, SHORT_FPS, shortFrames } from "./scenes/Shorts";
 import { useCurrentFrame } from "remotion";
 import { MASTER_FPS, MASTER_FRAMES, PlpTutorial } from "./scenes/PlpMaster";
+import { ThemedSheet } from "./scenes/p2/ThemeSheets";
 import { DEFAULT_PROPS, DURATION_S, FPS, H, STING, W, type TeaserProps } from "./data/videoData";
 
 // 35 s = 2,100 frames; the optional Jai Hind sting adds its own length at the end.
@@ -76,5 +77,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Short1Cover" component={ShortCover} durationInFrames={1} fps={SHORT_FPS} width={1080} height={1920} defaultProps={{ sid: "short1" as const }} />
     <Composition id="Short2Cover" component={ShortCover} durationInFrames={1} fps={SHORT_FPS} width={1080} height={1920} defaultProps={{ sid: "short2" as const }} />
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={1} fps={FPS} width={THUMB_W} height={THUMB_H} defaultProps={THUMB_DEFAULT} />
+    {/* Part 2 thumbnails V5: one still of a community theme sheet at print size (2x of 1440 x 1920) */}
+    <Composition id="ThemeStill" component={({ kind }: { kind: "christian" | "muslim" }) => <ThemedSheet kind={kind} w={2880} />} durationInFrames={1} fps={30} width={2880} height={3840} defaultProps={{ kind: "christian" as "christian" | "muslim" }} />
   </>
 );
