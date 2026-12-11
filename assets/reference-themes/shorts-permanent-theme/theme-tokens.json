@@ -1,0 +1,85 @@
+{
+  "name": "aitechapp-shorts-permanent-theme",
+  "version": 1,
+  "locked": "2026-12-11",
+  "spec": "assets/reference-themes/shorts-permanent-theme/THEME-SPEC-AND-AUDIT.md",
+  "frame": { "width": 1080, "height": 1920, "fps": 60, "preview_fps_allowed": [30, 60] },
+  "duration_s": { "min": 32.0, "max": 40.0, "target": 35.0 },
+  "canvas": {
+    "hex": "#F6F6F6",
+    "measured_reference_median_range": ["#F2F2F2", "#FEFEFE"],
+    "max_delta_e76": 3.0,
+    "min_frames_on_canvas_fraction": 0.75
+  },
+  "grid": {
+    "type": "plus",
+    "pitch_px": 96,
+    "arm_px": 15,
+    "stroke_px": 2,
+    "hex": "#DADADA",
+    "alt_type": "dotted-square",
+    "alt_pitch_px": 170,
+    "alt_dot_diameter_px": 9,
+    "fade_in_out_frames_at_60fps": [12, 18],
+    "mask": "radial, strongest behind the focal object, 0 at frame edges",
+    "visible_share_of_scenes": "some, never all: plain stage between"
+  },
+  "text": {
+    "ink_hex": "#111114",
+    "arriving_word_start_hex": "#505050",
+    "secondary_hex": "#505050",
+    "min_contrast_ratio": 7.0,
+    "reference_grey_not_copied": ["#8C8C8C", "#B0B0B0"],
+    "pill": { "fill_hex": "#111114", "text_hex": "#FFFFFF", "radius_px": 14, "pad_x_px": 24, "pad_y_px": 10, "max_per_scene": 1 },
+    "highlight_turmeric_hex": "#E5A500",
+    "accent_hex": ["#FF7900", "#FFC247"],
+    "green_hex": "#16A34A",
+    "cap_height_pct_h": { "body": [2.7, 3.4], "hero": [4.0, 6.1], "footer": [2.4, 2.8] },
+    "font_px_at_1080x1920": { "secondary": [48, 62], "body": [72, 90], "hero": [104, 160], "footer": 40 },
+    "line_height": { "hero": 1.05, "body": 1.18 },
+    "max_chars_per_line": 22,
+    "fonts": { "body": "OpenSauceOne 400/700/800 + 400/700 italic", "hero_caps": "HeroWide (Archivo Black)", "numbers": "UiGrotesk (Space Grotesk 700)" }
+  },
+  "safe_px": { "side": 96, "top": 160, "bottom_clear": 250, "footer_baseline_y": 1640 },
+  "shadow": {
+    "direction": "down-right (one light per scene, upper-left)",
+    "layers": [
+      { "name": "contact", "x": 3, "y": 4, "blur": 6, "opacity": 0.28 },
+      { "name": "key", "x": 14, "y": 22, "blur": 40, "opacity": 0.22 },
+      { "name": "ambient", "x": 24, "y": 44, "blur": 110, "opacity": 0.10 }
+    ],
+    "measured_peak_darkening": 0.33,
+    "measured_half_decay_px": 36,
+    "measured_reach_px": 135,
+    "rim_highlight": { "hex": "#FFFFFF", "px": 1.5, "edges": "top-left" }
+  },
+  "springs": {
+    "slide_in": { "mass": 1, "stiffness": 175, "damping": 9, "measured_zeta": 0.33, "measured_fn_hz": 2.1, "settle_frames_at_30fps": 19 },
+    "pop_badge": { "mass": 1, "stiffness": 220, "damping": 16, "note": "proposal, less overshoot" },
+    "line_push": { "mass": 1, "stiffness": 320, "damping": 30, "measured_frames_at_30fps": 5 },
+    "word_ink_fade": { "tau_s": 0.23, "complete_s": 0.65, "rise_px": 10 }
+  },
+  "cadence": {
+    "max_still_s": 1.5,
+    "max_gap_significant_change_s": 3.0,
+    "still_threshold_meandiff": 0.3,
+    "significant_threshold_meandiff": 1.2,
+    "analysis_size": [180, 320],
+    "word_change_every_s": [0.3, 0.6],
+    "scene_change_every_s": [2.0, 5.0],
+    "moving_frames_min_fraction": 0.8,
+    "first_text_by_s": 0.5,
+    "hook_complete_by_s": 2.0,
+    "cta_last_s": [5.0, 6.0]
+  },
+  "audio": {
+    "integrated_lufs": -14.0,
+    "lufs_tolerance": 1.5,
+    "true_peak_max_dbtp": -1.0,
+    "music_bed_below_voice_db": [11, 14],
+    "sfx_max_per_10s": 3,
+    "sting_rise_lu_flag": 3.0
+  },
+  "bottom_band": { "edge_density_max": 0.004, "cta_edge_density_max": 0.02 },
+  "forbidden": ["jai_hind_sting_in_shorts", "telugu_script_captions", "english_translation_captions", "phone_notch", "improvised_app_screens", "third_party_logos_or_frames"]
+}

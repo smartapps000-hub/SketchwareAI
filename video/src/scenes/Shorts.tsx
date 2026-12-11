@@ -1,3 +1,6 @@
+// THEME LOCK (owner, 11 Dec 2026, CLAUDE.md Rule Q): visuals, motion, sound and QA numbers come from
+//   assets/reference-themes/shorts-permanent-theme/THEME-SPEC-AND-AUDIT.md + theme-tokens.json; verify every render with
+//   `python -I video/scripts/shorts-theme-check.py <mp4>`. No Jai Hind sting in Shorts / Reels; the end card is the CTA with the animated pointer.
 // Two vertical Shorts / Reels (1080 x 1920, 60 fps), owner's task of 11 Dec 2026:
 //   short1  "Jan-Jun 2027 festivals + PixelLab PLP"            -> Part 1 (YouTube O4ixLYN2Bsk)
 //   short2  "Jul-Dec 2027 festivals + multi-community PLP"     -> Part 2 (YouTube M0jnoB1Ovh4)

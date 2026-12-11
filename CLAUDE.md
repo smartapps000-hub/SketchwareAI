@@ -1880,6 +1880,27 @@ report. Stop only for what the session cannot do: the YouTube verification link,
 
 - **Rule P, Motion Master (M19)** (owner, 9 Dec 2026, upgraded skill `.claude/skills/aitechapp-motion-master/`, vendored unchanged): for every scene with kinetic type, phone wrap, scrolling cards, paper stack or grid interaction, load it after the design-skill; its merge table with our rules is `video/docs/styleguide.md` section 16 (project rules win: zero-notch phone, Tanglish captions, 56 px grid with one crosshair, owner colours; the skill's own `PhoneWrap` example draws a notch and is not used as written). A new mechanic is rendered as a short test and inspected before it enters a timeline (`video/docs/motion-lab-checkpoint.md`). Never claim an exact font, camera, editing app or sound effect of a reference video. Decided (owner, 9 Dec 2026, later): 1080p60 for draft previews, native 4K (Rule C) for the final YouTube master. His colour add-on of the same day (source-derived palette, AiTechApp overrides, deep turmeric ముదురు పసుపు `#E5A500` / `#D99B00` for PixelLab highlights, mandatory `video/scripts/color-gate.py`) is in `video/docs/styleguide.md` section 17; his `[KEY: VOICE]` lock is in `.claude/skills/aitechapp-universal.md` section 8.
 
+- **Rule Q, Shorts / Reels permanent theme lock** (owner, 11 Dec 2026, "PERMANENT SHORTS THEME LOCK, ASSET ARCHIVAL & STRICT ZERO-USER-INPUT SELF-AUDIT RULE"; spec written the same day by an Opus audit of his seven reference Shorts):
+  Every @aitechapp Short / Reel (1080x1920) is built from
+  `assets/reference-themes/shorts-permanent-theme/THEME-SPEC-AND-AUDIT.md` and its numbers in `theme-tokens.json` (same folder): canvas
+  `#F6F6F6` with a per-scene, radially faded plus-sign grid (96 px pitch, `#DADADA`; Shorts-only override of styleguide section 16's 56 px),
+  ink `#111114`, arriving words `#505050` -> ink in 0.65 s (7:1 at every frame), one `#111114` pill per scene at most, sparkle bullets,
+  white badges, three-layer down-right shadows (contact / key / ambient), springs `slideIn {1,175,9}` (measured zeta 0.33, 2.1 Hz),
+  longest still <= 1.5 s, first word <= 0.5 s, hook done by 2 s, CTA end card with an animated 👇 pointer in the last 5-6 s, nothing in
+  the bottom 250 px, -14 LUFS. It merges the owner's breakdown with a measured audit of his seven reference Shorts R1-R7 (third-party,
+  kept only in the private `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources`,
+  `sources/references/shorts-permanent-theme/`; never in this repository, never copied).
+  * **Never ask the owner for Shorts theme, style, layout or reference input again**: the spec is the only standard.
+  * **Verification loop is mandatory** (spec section 10): build -> 1080x1920 preview -> `python -I video/scripts/shorts-theme-check.py
+    <mp4>` (duration 32-40 s, canvas, cadence, bottom 250 px, loudness, sting heuristic: all PASS) -> contact sheets inspected ->
+    per-word contrast 7:1 -> mute test -> fix the one scene -> re-verify; the check output goes in the delivery note.
+  * **Rule N carve-out**: Shorts previews at 1080x1920 are pre-authorised by this order; long 4K renders and other heavy runs still
+    need the one-line question.
+  * **Rule O stays whole**: no improvised app screens (only his real recordings / screenshots), Tanglish captions only (never Telugu
+    script or English translation), bezel-less zero-notch phone, PixelLab icon in PixelLab Shorts, brand "AiTechApp" (never "AiTechApps").
+  * **Jai Hind sting: removed from Shorts and Reels only**; long videos keep design-skill rule 00.
+  * **Why the references are not in this repository**: they are other creators' copyrighted videos (section 13: third-party media never enters this public repository); the private copy was pushed to `smartapps000-hub/Telugu-voice-apk` (`video-project-sources`, `sources/references/shorts-permanent-theme/`, with SHA256SUMS). The public folder holds only the spec text, `theme-tokens.json` and a README.
+
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D
 typography, bevel, extrusion, metallic lettering, stroke and glow instruction; Part 1's legacy 3D prompt (appendix of

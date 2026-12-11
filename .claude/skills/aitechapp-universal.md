@@ -65,7 +65,7 @@ The master plan comes first and is written by **Opus**: it evaluates every subta
 
 ## 7. Unchanged and still binding
 CLAUDE.md Rule N (no full render, ask one line before heavy runs; review order voice, clips, script, his approval, picture),
-Rule C (720p is DRAFT, finals native 4K 60 fps), Rule B (no password anywhere), the Jai Hind sting as the last beat, third-party
+Rule C (720p is DRAFT, finals native 4K 60 fps), Rule B (no password anywhere), the Jai Hind sting as the last beat of LONG videos (not Shorts / Reels, section 10), third-party
 media never in the public repository, own motion graphics only (no film clips, no memes).
 
 ## Motion Master (9 Dec 2026)
@@ -103,3 +103,6 @@ Full rules: `video/docs/styleguide.md` section 17, tokens `video/config/color-ro
 - **Kumkum / leather red (కుంకుమ ఎరుపు) `#B60B15` / `#C81D25`** (9 Dec 2026 night): selective emphasis only: heading accents, X / rejection strokes, rule and warning badges (copyright, no resale), auspicious calendar highlights. The two hexes measure
   6.26:1 and 5.22:1 on the `#F4F4F4` stage, so red is a shape colour; red text or a badge under a white label uses `#A60913` (7.15:1). Never a background, caption colour, glow or tint; never in one callout with turmeric.
   Tone and intensity follow the neutral stage and the scene light (small shapes, the same transparent-dark contact shadow). Gate: `accent_share`, `contrast` >= 7. Rule N stays active.
+
+## 10. Shorts / Reels: permanent theme lock (owner, 11 Dec 2026)
+Build every Short / Reel from `assets/reference-themes/shorts-permanent-theme/THEME-SPEC-AND-AUDIT.md` and `theme-tokens.json`; check each render with `python -I video/scripts/shorts-theme-check.py <mp4>` and inspect contact sheets before showing anything. Never ask the owner for Shorts theme / style / layout / reference input (Rule Q). Sections 1-9 above still bind (Opus visuals, no improvised app screens, Tanglish captions, zero-notch phone, brand "AiTechApp"). No Jai Hind sting in Shorts / Reels (long videos keep it).

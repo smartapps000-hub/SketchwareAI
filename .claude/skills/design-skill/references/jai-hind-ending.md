@@ -1,6 +1,8 @@
 # Mandatory Video Ending: "జై హింద్, జై భారత్" Impact Sting
 
-> **Superseded for long videos that end on the owner's own closing clip (owner, 6 Dec 2026).** The impact sting below is for Shorts / teasers and for videos without that clip. A long tutorial ends with the meaning-first closing of rule 22 in `SKILL.md` and section 13 of `video/docs/styleguide.md`: no giant type, no white flash, no shake; the picture tells the story, the words are small captions.
+> **Shorts / Reels: no sting (owner, 11 Dec 2026).** Vertical Shorts and Reels end on the call-to-action card with the animated 👇 pointer instead; the Shorts lines below (1.2 s) are retired. See CLAUDE.md Rule Q.
+
+> **Superseded for long videos that end on the owner's own closing clip (owner, 6 Dec 2026).** The impact sting below is for teasers and for videos without that clip. A long tutorial ends with the meaning-first closing of rule 22 in `SKILL.md` and section 13 of `video/docs/styleguide.md`: no giant type, no white flash, no shake; the picture tells the story, the words are small captions.
 
 
 RULE: every video made for the user's channel must end with a forceful, fast, snappy "Jai Hind, Jai Bharat" moment (voice plus visual effect). The user wants it "tak-mani": sharp, quick, with impact, perfect in every ending. Claude must include it in every video plan, storyboard, shot list, edit instruction, caption file and timeline it produces for this user, and mention it in the final summary. Do not skip it, do not soften it, do not make it slow.
