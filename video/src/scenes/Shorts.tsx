@@ -1,254 +1,274 @@
-// THEME LOCK (owner, 11 Dec 2026, CLAUDE.md Rule Q): visuals, motion, sound and QA numbers come from
-//   assets/reference-themes/shorts-permanent-theme/THEME-SPEC-AND-AUDIT.md + theme-tokens.json; verify every render with
-//   `python -I video/scripts/shorts-theme-check.py <mp4>`. No Jai Hind sting in Shorts / Reels; the end card is the CTA with the animated pointer.
-// Two vertical Shorts / Reels (1080 x 1920, 60 fps), owner's task of 11 Dec 2026:
-//   short1  "Jan-Jun 2027 festivals + PixelLab PLP"            -> Part 1 (YouTube O4ixLYN2Bsk)
-//   short2  "Jul-Dec 2027 festivals + multi-community PLP"     -> Part 2 (YouTube M0jnoB1Ovh4)
-// Everything is drawn in code over the REAL sheets (Part 1: public/assets/calendars/01-06 previews; Part 2: the corrected
-// p2sheets PNGs) and the owner's REAL PixelLab pictures (tutorial/ui/02, 06b; Part 2 recording frame p2rec/short2_layers_aug.png).
-// Timeline (word times on the video clock, screenshot hold, sting) = src/data/shortsTimeline.json from scripts/shorts-audio.py.
-// Layout: brand y 90-170 | headline y 290-470 | stage y 490-1345 | Tanglish captions y 1370-1620 | bottom 250 px kept clear.
-// Content that matters sits inside the central 1080 x 1350 (y 285-1635) so the Instagram 4:5 grid crop still reads.
+// SHORTS v2 (owner's brief of 11 Dec 2026) built from the PERMANENT Shorts theme (CLAUDE.md Rule Q):
+//   assets/reference-themes/shorts-permanent-theme/THEME-SPEC-AND-AUDIT.md + theme-tokens.json. Verify every render with
+//   `python -I video/scripts/shorts-theme-check.py <mp4>`. No Jai Hind sting in Shorts / Reels: the last 5.6 s are the CTA end card (6e).
+//   short1  "Stop using plain photos: PixelLab PLP + 4K PNG free"            -> Part 1 (YouTube O4ixLYN2Bsk)
+//   short2  "One PLP: Shop, Temple, Church, Masjid calendars in PixelLab"    -> Part 2 (YouTube M0jnoB1Ovh4)
+// Picture system: off-white #F6F6F6 canvas, per-scene radially faded plus grid (96 px, #DADADA), three-layer down-right shadows,
+// springs slideIn {1,175,9} / popBadge {1,220,16} / linePush {1,320,30}, word-ink reveal #505050 -> #111114 (tau 0.23 s, rise 10 px),
+// one #111114 pill per scene, own four-point sparkle bullets, white badges with a top-left rim.
+// Rule O: the phone shows ONLY the owner's real PixelLab screen recordings (src/data/shortsClips.json from scripts/shorts-clips.py);
+// the sheets are the real calendar sheets; church / masjid are the dedicated Part 2 templates (ThemedSheet), never Hindu deity art.
+// Captions = Tanglish words of the voice (props/shorts-part1-part2-script.json, DRAFT for the owner), timed by forced alignment.
+// Layout (px): PixelLab mark y 64-140 | headline y 160-380 | stage y 390-1300 | captions y 1345-1590 | footer baseline 1640 | bottom 250 clear.
 import React from "react";
-import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame } from "remotion";
 import "../engine/fonts";
 import { F } from "../engine/tokens";
-import { PhoneChassis } from "../engine/PhoneChassis";
-import { EditStrip, FinishedOverlay, LogoMotif } from "./p2/EditKit";
+import { ThemedSheet } from "./p2/ThemeSheets";
 import TL from "../data/shortsTimeline.json";
+import CLIPS from "../data/shortsClips.json";
 
 export type ShortId = "short1" | "short2";
 type Word = { i: number; tl: string; s: number; e: number };
-type Timeline = { fps: number; total: number; frames: number; v0: number; gapAt: number; gap: number; stingAt: number; stingCut: number; lastWordEnd: number; words: Word[] };
+type Scenes = Record<string, number>;
+type Timeline = { fps: number; total: number; frames: number; v0: number; ctaAt: number; scenes: Scenes; lastWordEnd: number; words: Word[] };
+type Clip = { file: string; at: number; dur: number };
 const T = TL as unknown as Record<ShortId, Timeline>;
+const CL = CLIPS as unknown as Record<ShortId, Clip[]>;
 export const SHORT_FPS = 60;
 export const shortFrames = (sid: ShortId) => T[sid].frames;
 
-// ------------------------------------------------------------------------------------------------ tokens
+// ------------------------------------------------------------------------------------------------ theme tokens (theme-tokens.json)
 const W = 1080;
-const H = 1920;
+const BG = "#F6F6F6";
 const INK = "#111114";
-const BG = "#F5F5F7";
+const GREY = "#505050";
+const GRID = "#DADADA";
+const TURMERIC = "#E5A500";
 const ORANGE = "#FF7900";
 const GOLD = "#FFC247";
-const SAFFRON = "#FF9933";
-const GREEN_FLAG = "#138808";
-const NAVY = "#000080";
-const STAGE = { x: 80, y: 490, w: 920, h: 855 };
+const GREEN = "#16A34A";
+const RED = "#B60B15";
+const SH3 = "3px 4px 6px rgba(0,0,0,.28), 14px 22px 40px rgba(0,0,0,.22), 24px 44px 110px rgba(0,0,0,.10)";
+const SH3_SOFT = "2px 3px 5px rgba(0,0,0,.22), 10px 16px 30px rgba(0,0,0,.18), 18px 34px 80px rgba(0,0,0,.08)";
+const RIM = "inset 1.5px 1.5px 0 rgba(255,255,255,0.95)";
+const SLIDE = { mass: 1, stiffness: 175, damping: 9 };
+const POP = { mass: 1, stiffness: 220, damping: 16 };
+const PUSH = { mass: 1, stiffness: 320, damping: 30 };
+const CAP_Y = 1345;
+const CAP_H = 245;
 
 const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
-const easeOut = (u: number) => 1 - Math.pow(1 - clamp01(u), 3);
-const quart = (u: number) => 1 - Math.pow(1 - clamp01(u), 4);
-const easeInOut = (u: number) => {
+const prog = (t: number, at: number, dur: number) => clamp01((t - at) / Math.max(1e-6, dur));
+const ease = (u: number) => {
   const x = clamp01(u);
   return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 };
-const back = (u: number) => {
-  const x = clamp01(u);
-  const c1 = 1.70158;
-  const c3 = c1 + 1;
-  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+const sp = (t: number, at: number, config = SLIDE) => (t < at ? 0 : spring({ frame: Math.round((t - at) * SHORT_FPS), fps: SHORT_FPS, config }));
+const mixHex = (a: string, b: string, u: number) => {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return `rgb(${pa.map((x, k) => Math.round(lerp(x, pb[k], clamp01(u)))).join(",")})`;
 };
-const prog = (t: number, at: number, dur: number) => clamp01((t - at) / Math.max(1e-6, dur));
 
-// ------------------------------------------------------------------------------------------------ sheets and facts read off them
-const P1: Record<string, string> = {
-  "01": "assets/calendars/01_January_2880x3840.jpg",
-  "02": "assets/calendars/02_February_2880x3840.jpg",
-  "03": "assets/calendars/03_March_2880x3840.jpg",
-  "04": "assets/calendars/04_April_2880x3840.jpg",
-  "05": "assets/calendars/05_May_2880x3840.jpg",
-  "06": "assets/calendars/06_June_2880x3840.jpg",
-};
-const P2: Record<string, string> = {
-  "07": "assets/p2sheets/png/AiTechApp_2027_July_Print_Master_4K.png",
-  "08": "assets/p2sheets/png/AiTechApp_2027_August_Print_Master_4K.png",
-  "09": "assets/p2sheets/png/AiTechApp_2027_September_Print_Master_4K.png",
-  "10": "assets/p2sheets/png/AiTechApp_2027_October_Print_Master_4K.png",
-  "11": "assets/p2sheets/png/AiTechApp_2027_November_Print_Master_4K.png",
-  "12": "assets/p2sheets/png/AiTechApp_2027_December_Print_Master_4K.png",
-};
-const MONTH: Record<string, string> = {
-  "01": "JANUARY", "02": "FEBRUARY", "03": "MARCH", "04": "APRIL", "05": "MAY", "06": "JUNE",
-  "07": "JULY", "08": "AUGUST", "09": "SEPTEMBER", "10": "OCTOBER", "11": "NOVEMBER", "12": "DECEMBER",
-};
-// festival rows: word index, sheet month, label, date as printed on the sheet, row centre y on the 2880 x 3840 sheet
-type Fest = { w: number; m: string; label: string; date: string; y: number };
-const FEST: Record<ShortId, Fest[]> = {
-  short1: [
-    { w: 12, m: "01", label: "SANKRANTI", date: "JAN 15", y: 1850 },
-    { w: 13, m: "03", label: "MAHA SHIVARATRI", date: "MAR 06", y: 1670 },
-    { w: 15, m: "04", label: "UGADI", date: "APR 07", y: 1796 },
-    { w: 16, m: "04", label: "SRI RAMA NAVAMI", date: "APR 15", y: 1984 },
-  ],
-  short2: [
-    { w: 12, m: "09", label: "VINAYAKA CHAVITHI", date: "SEP 04", y: 1550 },
-    { w: 14, m: "10", label: "DASARA", date: "OCT 09", y: 1722 },
-    { w: 15, m: "10", label: "DEEPAVALI", date: "OCT 29", y: 2302 },
-    { w: 16, m: "12", label: "CHRISTMAS", date: "DEC 25", y: 2078 },
-  ],
+// ------------------------------------------------------------------------------------------------ assets
+const SHEET: Record<string, string> = {
+  "01": "assets/p2sheets/small/01_January.jpg", "02": "assets/p2sheets/small/02_February.jpg", "03": "assets/p2sheets/small/03_March.jpg",
+  "04": "assets/p2sheets/small/04_April.jpg", "05": "assets/p2sheets/small/05_May.jpg", "06": "assets/p2sheets/small/06_June.jpg",
+  "07": "assets/p2sheets/small/07_July.jpg", "08": "assets/p2sheets/small/08_August.jpg", "09": "assets/p2sheets/small/09_September.jpg",
+  "10": "assets/p2sheets/small/10_October.jpg", "11": "assets/p2sheets/small/11_November.jpg", "12": "assets/p2sheets/small/12_December.jpg",
 };
 const MONTHS: Record<ShortId, string[]> = { short1: ["01", "02", "03", "04", "05", "06"], short2: ["07", "08", "09", "10", "11", "12"] };
-const SRC: Record<ShortId, Record<string, string>> = { short1: P1, short2: P2 };
-// beat word indices
-const B = {
-  short1: { shot: 10, fest: 12, grid: 17, payoff: 23, pix: 27, shop: 30, png: 36, print: 41, cta: 43, free: 50, link: 52 },
-  short2: { shot: 10, fest: 12, grid: 17, payoff: 22, pix: 26, comm: 30, all: 38, cta: 41, free: 48, link: 50 },
-} as const;
-const PANEL = { x0: 2060, y0: 1400, x1: 2860, y1: 2440 }; // festival list box on every sheet (2880 x 3840)
+const PIXELLAB = "assets/brands/pixellab_original_logo.png";
+const EMBLEM = "brand/aitechapp_emblem_clean.png";
 
-// ------------------------------------------------------------------------------------------------ background + brand
-const Stage: React.FC<{ t: number }> = ({ t }) => {
-  const drift = (t * 6) % 56;
+// which scenes show the plus grid (40-60 % of scenes, never all) and the pill word range of each scene
+const GRID_ON: Record<ShortId, string[]> = { short1: ["hook", "sheet", "payoff", "cta"], short2: ["hook", "value", "cta"] };
+const PILLS: Record<ShortId, Array<[number, number]>> = {
+  short1: [[7, 7], [12, 13], [28, 28], [33, 35], [43, 44], [61, 62], [68, 69]],
+  short2: [[0, 1], [20, 21], [25, 26], [43, 44], [59, 59], [65, 66]],
+};
+
+// ------------------------------------------------------------------------------------------------ canvas + plus grid
+const PlusGrid: React.FC<{ t: number; vis: number; cx?: number; cy?: number }> = ({ t, vis, cx = 50, cy = 45 }) => {
+  if (vis <= 0.001) return null;
+  const dx = (t * 7) % 96;
+  const dy = (t * 3) % 96;
+  const mask = `radial-gradient(ellipse 62% 44% at ${cx}% ${cy}%, #000 0%, #000 30%, rgba(0,0,0,0.35) 70%, transparent 100%)`;
   return (
-    <AbsoluteFill style={{ background: BG }}>
-      <AbsoluteFill
-        style={{
-          backgroundImage: "radial-gradient(circle, rgba(17,17,20,0.10) 1.6px, transparent 1.8px)",
-          backgroundSize: "56px 56px",
-          backgroundPosition: `${drift}px 0px`,
-          maskImage: "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 75%, transparent 100%)",
-          WebkitMaskImage: "radial-gradient(ellipse 70% 60% at 50% 48%, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 75%, transparent 100%)",
-        }}
-      />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 45%, rgba(255,255,255,0.0) 55%, rgba(210,210,218,0.55) 100%)" }} />
+    <AbsoluteFill style={{ opacity: vis, maskImage: mask, WebkitMaskImage: mask }}>
+      <svg width={W} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
+        <defs>
+          <pattern id="plus" width={96} height={96} patternUnits="userSpaceOnUse" patternTransform={`translate(${dx} ${dy})`}>
+            <path d="M48 40.5 V55.5 M40.5 48 H55.5" stroke={GRID} strokeWidth={2} strokeLinecap="round" />
+          </pattern>
+        </defs>
+        <rect width={W} height={1920} fill="url(#plus)" />
+      </svg>
     </AbsoluteFill>
   );
 };
 
-const Brand: React.FC = () => (
-  <div style={{ position: "absolute", left: 64, top: 92, display: "flex", alignItems: "center", gap: 16 }}>
-    <Img src={staticFile("brand/aitechapp_emblem_clean.png")} style={{ width: 72, height: 72, borderRadius: 36, boxShadow: "0 3px 10px rgba(0,0,0,0.18)" }} />
-    <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 36, color: INK, letterSpacing: 0.3 }}>AiTechApp</span>
-    <div style={{ width: 2, height: 44, background: "rgba(17,17,20,0.18)", margin: "0 6px" }} />
-    <Img src={staticFile("assets/brands/pixellab_original_logo.png")} style={{ width: 58, height: 58, borderRadius: 14 }} />
-    <span style={{ fontFamily: F.body, fontWeight: 700, fontSize: 30, color: INK }}>PixelLab</span>
+// ------------------------------------------------------------------------------------------------ small parts
+const Sparkle: React.FC<{ size?: number; color?: string }> = ({ size = 36, color = INK }) => (
+  <svg width={size} height={size} viewBox="0 0 36 36" style={{ flex: "none" }}>
+    <path d="M18 0 C19.6 11 24 16.4 36 18 C24 19.6 19.6 25 18 36 C16.4 25 12 19.6 0 18 C12 16.4 16.4 11 18 0 Z" fill={color} />
+  </svg>
+);
+
+type IconKind = "pixellab" | "4k" | "shop" | "download" | "temple" | "church" | "masjid" | "check";
+const Icon: React.FC<{ kind: IconKind; size?: number }> = ({ kind, size = 52 }) => {
+  const s = size;
+  if (kind === "pixellab") return <Img src={staticFile(PIXELLAB)} style={{ width: s, height: s, borderRadius: s * 0.24, flex: "none" }} />;
+  const box = (child: React.ReactNode, bg: string) => (
+    <div style={{ width: s, height: s, borderRadius: s / 2, background: bg, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{child}</div>
+  );
+  if (kind === "4k") return box(<span style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: s * 0.42, color: "#FFF", letterSpacing: -0.5 }}>4K</span>, INK);
+  if (kind === "download")
+    return box(<svg width={s * 0.56} height={s * 0.56} viewBox="0 0 30 30"><path d="M15 4 V19 M8 13 L15 20 L22 13" stroke="#FFF" strokeWidth={3.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 25 H24" stroke="#FFF" strokeWidth={3.6} strokeLinecap="round" /></svg>, GREEN);
+  if (kind === "check")
+    return box(<svg width={s * 0.56} height={s * 0.56} viewBox="0 0 30 30"><path d="M7 15.5 L13 21.5 L24 9" stroke="#FFF" strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>, GREEN);
+  if (kind === "shop")
+    return box(<svg width={s * 0.6} height={s * 0.6} viewBox="0 0 32 32"><path d="M5 12 L7 5 H25 L27 12 Z" fill="#FFF" /><path d="M6 13 V27 H26 V13" stroke="#FFF" strokeWidth={3} fill="none" /><rect x={13} y={18} width={6} height={9} fill="#FFF" /></svg>, ORANGE);
+  if (kind === "temple")
+    return box(<svg width={s * 0.62} height={s * 0.62} viewBox="0 0 32 32"><path d="M16 3 L22 13 H10 Z" fill="#FFF" /><rect x={8} y={13} width={16} height={4} fill="#FFF" /><rect x={10} y={17} width={12} height={11} fill="#FFF" /><rect x={14} y={21} width={4} height={7} fill={RED} /></svg>, RED);
+  if (kind === "church")
+    return box(<svg width={s * 0.6} height={s * 0.6} viewBox="0 0 32 32"><path d="M14.5 2 H17.5 V6 H21 V9 H17.5 V13 H14.5 V9 H11 V6 H14.5 Z" fill="#FFF" /><path d="M8 18 L16 12 L24 18 V29 H8 Z" fill="#FFF" /><rect x={14} y={21} width={4} height={8} fill="#1E3A8A" /></svg>, "#1E3A8A");
+  return box(<svg width={s * 0.62} height={s * 0.62} viewBox="0 0 32 32"><path d="M20.5 4 A9 9 0 1 0 27 18 A7 7 0 1 1 20.5 4 Z" fill="#FFF" /><path d="M6 29 V20 A6 6 0 0 1 18 20 V29 Z" fill="#FFF" /></svg>, "#047857");
+};
+
+const Badge: React.FC<{ icon: IconKind; label: string; h?: number; fs?: number }> = ({ icon, label, h = 84, fs = 32 }) => (
+  <div style={{ display: "inline-flex", alignItems: "center", gap: 16, height: h, padding: `0 ${h * 0.36}px 0 ${(h - h * 0.66) / 2}px`, borderRadius: h / 2, background: "#FFFFFF",
+    boxShadow: `${RIM}, ${SH3}`, whiteSpace: "nowrap", boxSizing: "border-box" }}>
+    <Icon kind={icon} size={h * 0.66} />
+    <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: fs, color: INK, letterSpacing: 0.2 }}>{label}</span>
   </div>
 );
 
-// ------------------------------------------------------------------------------------------------ sheet lens (camera over a real sheet)
-type Cam = { cx: number; cy: number; z: number }; // cx, cy: sheet-normalized centre; z: image width / lens width
-const fitZ = (w: number, h: number) => Math.min(1, ((h * 3) / 4) / w);
-const Lens: React.FC<{ src: string; x: number; y: number; w: number; h: number; cam: Cam; radius?: number; children?: (iw: number, ih: number) => React.ReactNode; shadow?: boolean }> = ({
-  src, x, y, w, h, cam, radius = 22, children, shadow = true,
+/** element that slides in with the measured spring (from dx, dy) and pops scale */
+const In: React.FC<{ t: number; at: number; dx?: number; dy?: number; rot?: number; scale?: boolean; style?: React.CSSProperties; children: React.ReactNode }> = ({
+  t, at, dx = 0, dy = 0, rot = 0, scale, style, children,
 }) => {
-  const iw = w * cam.z;
-  const ih = (iw * 4) / 3;
-  let cy = cam.cy;
-  if (ih > h) {
-    const half = h / 2 / ih;
-    cy = Math.min(1 - half, Math.max(half, cy));
-  } else cy = 0.5;
-  let cx = cam.cx;
-  if (iw > w) {
-    const half = w / 2 / iw;
-    cx = Math.min(1 - half, Math.max(half, cx));
-  } else cx = 0.5;
-  const left = w / 2 - cx * iw;
-  const top = h / 2 - cy * ih;
-  return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: radius, overflow: "hidden", background: "#FFFFFF",
-      boxShadow: shadow ? "0 2px 4px rgba(0,0,0,0.10), 0 18px 40px rgba(17,17,20,0.20), 0 40px 80px rgba(17,17,20,0.10)" : undefined }}>
-      <div style={{ position: "absolute", left, top, width: iw, height: ih }}>
-        <Img src={staticFile(src)} style={{ position: "absolute", left: 0, top: 0, width: iw, height: ih }} />
-        {children ? children(iw, ih) : null}
-      </div>
-    </div>
-  );
-};
-
-/** a sheet as a plain card (3:4) */
-const Card: React.FC<{ src: string; w: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ src, w, style, children }) => (
-  <div style={{ position: "absolute", width: w, height: (w * 4) / 3, borderRadius: 14, overflow: "hidden", background: "#FFF",
-    boxShadow: "0 2px 4px rgba(0,0,0,0.12), 0 14px 32px rgba(17,17,20,0.22)", ...style }}>
-    <Img src={staticFile(src)} style={{ width: "100%", height: "100%" }} />
-    {children}
-  </div>
-);
-
-/** gold / silver specular sweep (aitechapp-video-style section 2) */
-const Sweep: React.FC<{ u: number }> = ({ u }) => {
-  if (u <= 0 || u >= 1) return null;
-  const p = lerp(-30, 130, u);
-  return (
-    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", mixBlendMode: "soft-light", opacity: Math.sin(Math.PI * u),
-      background: `linear-gradient(120deg, rgba(255,255,255,0) ${p - 16}%, rgba(255,226,150,0.8) ${p - 5}%, rgba(255,255,255,0.95) ${p}%, rgba(220,226,236,0.7) ${p + 4}%, rgba(255,255,255,0) ${p + 16}%)` }} />
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ type helpers
-const Pill: React.FC<{ children: React.ReactNode; dark?: boolean; gold?: boolean; size?: number; style?: React.CSSProperties }> = ({ children, dark, gold, size = 34, style }) => (
-  <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: `${size * 0.32}px ${size * 0.62}px`, borderRadius: 999, fontFamily: F.body, fontWeight: 800, fontSize: size,
-    letterSpacing: 0.6, whiteSpace: "nowrap",
-    background: dark ? INK : gold ? GOLD : "#FFFFFF", color: dark ? "#FFFFFF" : INK,
-    boxShadow: dark ? "0 6px 16px rgba(17,17,20,0.25)" : gold ? `inset 0 0 0 2px ${INK}, 0 6px 14px rgba(201,138,0,0.25)` : `inset 0 0 0 2px rgba(17,17,20,0.85), 0 4px 12px rgba(17,17,20,0.10)`,
-    ...style }}>
-    {children}
-  </div>
-);
-
-const Pop: React.FC<{ t: number; at: number; children: React.ReactNode; from?: number; style?: React.CSSProperties }> = ({ t, at, children, from = 0.6, style }) => {
   if (t < at) return null;
-  const k = back(prog(t, at, 0.22));
-  return <div style={{ transform: `scale(${lerp(from, 1, k)})`, opacity: clamp01((t - at) / 0.08), ...style }}>{children}</div>;
-};
-
-const HeadZone: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ position: "absolute", left: 60, right: 60, top: 288, height: 186, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>{children}</div>
-);
-
-const Hero: React.FC<{ text: string; size?: number; color?: string; grad?: boolean; t: number; at: number }> = ({ text, size = 120, color = INK, grad, t, at }) => {
-  const k = quart(prog(t, at, 0.16));
+  const k = sp(t, at, scale ? POP : SLIDE);
   return (
-    <div style={{ fontFamily: F.display, fontSize: size, lineHeight: 1, textTransform: "uppercase", letterSpacing: 1, whiteSpace: "nowrap",
-      transform: `scale(${lerp(1.18, 1, k)})`, opacity: t < at ? 0 : 1,
-      ...(grad ? { backgroundImage: `linear-gradient(180deg, ${GOLD} 0%, ${ORANGE} 70%)`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent",
-        filter: "drop-shadow(0 6px 0 rgba(17,17,20,0.85)) drop-shadow(0 14px 18px rgba(17,17,20,0.25))" } : { color, textShadow: "0 8px 18px rgba(17,17,20,0.12)" }) }}>
-      {text}
+    <div style={{ ...style, transform: `${style?.transform ?? ""} translate(${(1 - k) * dx}px, ${(1 - k) * dy}px) rotate(${(1 - k) * rot}deg) scale(${scale ? lerp(0.85, 1, k) : 1})`,
+      opacity: clamp01((t - at) / 0.06) }}>
+      {children}
     </div>
   );
 };
 
-// ------------------------------------------------------------------------------------------------ Tanglish captions (word by word on the voice's word times)
+/** real sheet as a floating card: three-layer shadow, rim */
+const Sheet: React.FC<{ m: string; w: number; children?: React.ReactNode; style?: React.CSSProperties }> = ({ m, w, children, style }) => (
+  <div style={{ position: "relative", width: w, height: (w * 4) / 3, borderRadius: Math.max(8, w * 0.025), overflow: "hidden", background: "#FFF", boxShadow: `${RIM}, ${SH3}`, ...style }}>
+    <Img src={staticFile(SHEET[m])} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }} />
+    {children}
+  </div>
+);
+
+const Themed: React.FC<{ kind: "christian" | "muslim"; w: number }> = ({ kind, w }) => (
+  <div style={{ position: "relative", width: w, height: (w * 4) / 3, borderRadius: Math.max(8, w * 0.025), overflow: "hidden", background: "#FFF", boxShadow: `${RIM}, ${SH3}` }}>
+    <ThemedSheet kind={kind} w={w} />
+  </div>
+);
+
+const Head: React.FC<{ t: number; at: number; lines: string[]; sizes?: number[]; icon?: boolean }> = ({ t, at, lines, sizes, icon }) => {
+  const k = sp(t, at, PUSH);
+  return (
+    <div style={{ position: "absolute", left: 96, right: 96, top: 160, height: 220, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6,
+      opacity: clamp01((t - at) / 0.08), transform: `translateY(${(1 - k) * 26}px)` }}>
+      {lines.map((ln, i) => (
+        <div key={i} style={{ display: "flex", alignItems: "center", gap: 18, fontFamily: F.heroWide, fontSize: sizes?.[i] ?? 76, lineHeight: 1.05, color: INK, whiteSpace: "nowrap", textTransform: "uppercase" }}>
+          {icon && i === 0 ? <Icon kind="pixellab" size={(sizes?.[0] ?? 76) * 1.05} /> : null}
+          {ln}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ the bezel-less, zero-notch phone with the owner's recordings
+const SCR_W = 500;
+const SCR_H = 934;
+const Phone: React.FC<{ sid: ShortId; t: number; frame: number }> = ({ sid, t, frame }) => {
+  const sweep = ((t % 2.5) / 2.5) * 220 - 60;
+  return (
+    <div style={{ position: "relative", width: SCR_W + 28, height: SCR_H + 28, borderRadius: 62, padding: 5, boxSizing: "border-box",
+      background: "linear-gradient(135deg, #F5F7FA 0%, #9AA3AD 32%, #E2E7EC 58%, #6E7781 100%)", boxShadow: SH3 }}>
+      <div style={{ position: "absolute", right: -5, top: 190, width: 5, height: 92, borderRadius: 3, background: "linear-gradient(90deg,#6E7781,#C9CFD6)" }} />
+      <div style={{ position: "absolute", right: -5, top: 300, width: 5, height: 56, borderRadius: 3, background: "linear-gradient(90deg,#6E7781,#C9CFD6)" }} />
+      <div style={{ position: "relative", width: "100%", height: "100%", borderRadius: 57, background: "#050506", padding: 9, boxSizing: "border-box", overflow: "hidden" }}>
+        <div style={{ position: "relative", width: SCR_W, height: SCR_H, borderRadius: 48, overflow: "hidden", background: "#1B1B1B" }}>
+          {CL[sid].map((c) => (
+            <Sequence key={c.file} from={Math.round(c.at * SHORT_FPS)} durationInFrames={Math.round(c.dur * SHORT_FPS) + 1} layout="none">
+              <OffthreadVideo src={staticFile(c.file)} muted style={{ position: "absolute", left: 0, top: 0, width: SCR_W, height: SCR_H }} />
+            </Sequence>
+          ))}
+        </div>
+        <div style={{ position: "absolute", inset: 0, pointerEvents: "none", borderRadius: 57,
+          background: `linear-gradient(115deg, rgba(255,255,255,0) ${sweep - 14}%, rgba(255,255,255,0.10) ${sweep}%, rgba(255,255,255,0) ${sweep + 14}%)` }} />
+      </div>
+      {frame < 0 ? null : null}
+    </div>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ Tanglish captions: word-ink reveal on the spoken word times
 type Phrase = { words: Word[]; from: number; to: number };
-const phrases = (tl: Timeline): Phrase[] => {
+const buildPhrases = (sid: ShortId): Phrase[] => {
+  const tl = T[sid];
+  const pills = PILLS[sid];
+  const inPill = (i: number) => pills.find(([a, b]) => i >= a && i <= b);
   const out: Phrase[] = [];
   let cur: Word[] = [];
-  tl.words.forEach((w) => {
+  let chars = 0;
+  tl.words.forEach((w, k) => {
     cur.push(w);
-    if (/[,.!]$/.test(w.tl) || cur.length >= 6) {
+    chars += w.tl.length + 1;
+    const nx = tl.words[k + 1];
+    const p = inPill(w.i);
+    const holdPill = p && nx && nx.i <= p[1];
+    if (!holdPill && (/[,.!…]$/.test(w.tl) || chars >= 24 || cur.length >= 4)) {
       out.push({ words: cur, from: 0, to: 0 });
       cur = [];
+      chars = 0;
     }
   });
   if (cur.length) out.push({ words: cur, from: 0, to: 0 });
   out.forEach((p, i) => {
-    p.from = p.words[0].s - 0.06;
-    p.to = i + 1 < out.length ? out[i + 1].words[0].s - 0.06 : tl.stingAt + STRIKE1 - 0.05;
+    p.from = p.words[0].s - 0.05;
+    p.to = i + 1 < out.length ? out[i + 1].words[0].s - 0.05 : tl.total + 1;
   });
   return out;
 };
 
-const Captions: React.FC<{ sid: ShortId; t: number }> = ({ sid, t }) => {
-  const tl = T[sid];
-  const ps = React.useMemo(() => phrases(tl), [tl]);
+const Captions: React.FC<{ sid: ShortId; t: number; y: number }> = ({ sid, t, y }) => {
+  const ps = React.useMemo(() => buildPhrases(sid), [sid]);
   const p = ps.find((x) => t >= x.from && t < x.to);
   if (!p) return null;
-  const k = easeOut(prog(t, p.from, 0.12));
+  const pills = PILLS[sid];
+  const groups: Array<{ pill: boolean; words: Word[] }> = [];
+  p.words.forEach((w) => {
+    const isPill = !!pills.find(([a, b]) => w.i >= a && w.i <= b);
+    const last = groups[groups.length - 1];
+    if (last && last.pill && isPill) last.words.push(w);
+    else groups.push({ pill: isPill, words: [w] });
+  });
+  const wordEl = (w: Word, onDark: boolean) => {
+    const on = t >= w.s - 0.04;
+    const u = 1 - Math.exp(-Math.max(0, t - (w.s - 0.04)) / 0.23);
+    return (
+      <span key={w.i} style={{ display: "inline-block", opacity: on ? 1 : 0, transform: `translateY(${(1 - u) * 10}px)`,
+        color: onDark ? "#FFFFFF" : mixHex(GREY, INK, u) }}>
+        {w.tl}
+      </span>
+    );
+  };
   return (
-    <div style={{ position: "absolute", left: 70, right: 70, top: 1372, height: 250, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 16, rowGap: 10, maxWidth: 900, padding: "22px 30px", borderRadius: 30,
-        background: "rgba(255,255,255,0.96)", boxShadow: "0 2px 4px rgba(0,0,0,0.06), 0 12px 30px rgba(17,17,20,0.14)", transform: `translateY(${(1 - k) * 18}px)`, opacity: k }}>
-        {p.words.map((w) => {
-          const on = t >= w.s - 0.04;
-          const active = t >= w.s - 0.04 && t < w.e + 0.08;
-          const a = easeOut(prog(t, w.s - 0.04, 0.12));
+    <div style={{ position: "absolute", left: 96, right: 96, top: y, height: CAP_H, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 20, rowGap: 6, maxWidth: 888,
+        fontFamily: F.body, fontWeight: 800, fontSize: 74, lineHeight: 1.18, textAlign: "center" }}>
+        {groups.map((g, gi) => {
+          if (!g.pill) return <React.Fragment key={gi}>{g.words.map((w) => wordEl(w, false))}</React.Fragment>;
+          const at = g.words[0].s - 0.04;
+          if (t < at) return <span key={gi} style={{ opacity: 0 }}>{g.words.map((w) => w.tl).join(" ")}</span>;
+          const k = sp(t, at, POP);
           return (
-            <span key={w.i} style={{ fontFamily: F.body, fontWeight: 800, fontSize: 62, lineHeight: 1.12, color: INK, padding: "2px 12px", borderRadius: 14,
-              background: active ? GOLD : "transparent", boxShadow: active ? `inset 0 0 0 2px ${INK}` : undefined,
-              opacity: on ? 1 : 0, transform: `translateY(${(1 - a) * 10}px)` }}>
-              {w.tl}
+            <span key={gi} style={{ display: "inline-flex", gap: 18, background: INK, borderRadius: 14, padding: "6px 24px 10px", boxShadow: "6px 10px 22px rgba(0,0,0,.22)",
+              transform: `scale(${lerp(0.85, 1, k)})` }}>
+              {g.words.filter((w) => t >= w.s - 0.04).map((w) => wordEl(w, true))}
             </span>
           );
         })}
@@ -257,488 +277,61 @@ const Captions: React.FC<{ sid: ShortId; t: number }> = ({ sid, t }) => {
   );
 };
 
-// ------------------------------------------------------------------------------------------------ hook: riffle fan of the six sheets
-const fanPose = (k: number) => {
-  const c = k - 2.5;
-  return { x: 540 + c * 92, y: 930 + Math.abs(c) * 14, r: c * 6.5 };
-};
-const Fan: React.FC<{ sid: ShortId; t: number; collapse: number }> = ({ sid, t, collapse }) => {
-  const months = MONTHS[sid];
-  const cw = 470;
-  const ch = (cw * 4) / 3;
-  return (
+// ------------------------------------------------------------------------------------------------ hand pointer (own SVG, the 👇 of the CTA)
+const Hand: React.FC<{ size?: number }> = ({ size = 170 }) => {
+  const shapes = (
     <>
-      {months.map((m, i) => {
-        const k = months.length - 1 - i; // draw last month first, first month on top
-        const idx = months.length - 1 - k;
-        const at = 0.05 + 0.16 * idx;
-        const u = quart(prog(t, at, 0.14));
-        const pose = fanPose(idx);
-        const fx = lerp(pose.x + 900, pose.x, u);
-        const top = idx === 0;
-        // collapse: every card slides under the first; the first grows toward the full-stage lens
-        const cx = lerp(fx, 540, collapse);
-        const cy = lerp(pose.y, STAGE.y + STAGE.h / 2 + 24, collapse);
-        const sc = top ? lerp(1, (STAGE.h * 0.75 * 0.93) / cw, collapse) : lerp(1, 0.9, collapse);
-        const rot = lerp(lerp(pose.r + 20, pose.r, u), 0, collapse);
-        const op = t < at ? 0 : top ? 1 : 1 - clamp01((collapse - 0.5) * 2);
+      <rect x={24} y={10} width={74} height={70} rx={26} />
+      <rect x={46} y={56} width={28} height={98} rx={14} />
+      <rect x={8} y={34} width={26} height={50} rx={13} transform="rotate(-22 21 59)" />
+      <rect x={72} y={50} width={26} height={40} rx={13} />
+      <rect x={24} y={0} width={74} height={18} rx={7} />
+    </>
+  );
+  return (
+    <svg width={size} height={(size * 160) / 120} viewBox="-6 -6 132 172" style={{ overflow: "visible" }}>
+      <defs>
+        <linearGradient id="handg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={GOLD} />
+          <stop offset="1" stopColor={ORANGE} />
+        </linearGradient>
+      </defs>
+      <g fill={INK} stroke={INK} strokeWidth={10} strokeLinejoin="round">{shapes}</g>
+      <g fill="url(#handg)">{shapes}</g>
+      <rect x={24} y={0} width={74} height={18} rx={7} fill="#FFFFFF" />
+      <path d="M52 132 Q60 140 68 132" stroke={INK} strokeWidth={3} fill="none" opacity={0.35} />
+    </svg>
+  );
+};
+
+// ------------------------------------------------------------------------------------------------ scene pieces
+const FullVideoCard: React.FC<{ sid: ShortId; t: number; at: number }> = ({ sid, t, at }) => {
+  const months = MONTHS[sid];
+  const cw = 860;
+  const ch = 484;
+  const pulse = 1 + 0.06 * Math.max(0, Math.sin((t - at) * Math.PI * 1.6));
+  return (
+    <div style={{ position: "relative", width: cw, height: ch, borderRadius: 30, background: "#FFFFFF", boxShadow: `${RIM}, ${SH3}`, overflow: "hidden" }}>
+      {months.slice(0, 3).map((m, i) => {
+        const k = sp(t, at + 0.25 + i * 0.07, SLIDE);
         return (
-          <Card key={m} src={SRC[sid][months[idx]]} w={cw}
-            style={{ left: cx - cw / 2, top: cy - ch / 2, transform: `rotate(${rot}deg) scale(${sc})`, opacity: op, zIndex: 10 - idx }}>
-            {top ? <Sweep u={prog(t, 1.2, 1.1)} /> : null}
-          </Card>
+          <div key={m} style={{ position: "absolute", left: 470 + i * 96, top: 52 + i * 12, transform: `rotate(${(i - 1) * 8 * k}deg) translateY(${(1 - k) * 260}px)`, zIndex: 3 - i }}>
+            <Sheet m={m} w={230} style={{ boxShadow: SH3_SOFT }} />
+          </div>
         );
-      }).reverse()}
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ festival zooms
-const festCam = (f: Fest): Cam => ({ cx: 0.848, cy: f.y / 3840, z: 2.75 });
-const FestRowMark: React.FC<{ iw: number; ih: number; y: number; k: number }> = ({ iw, ih, y, k }) => {
-  const sx = iw / 2880;
-  const sy = ih / 3840;
-  const x0 = 2088 * sx;
-  const x1 = 2836 * sx;
-  const h = 66 * sy;
-  const top = y * sy - h / 2;
-  const ww = (x1 - x0) * easeOut(k);
-  return (
-    <>
-      <div style={{ position: "absolute", left: x0, top, width: ww, height: h, borderRadius: 10, background: "rgba(255,194,71,0.42)", boxShadow: `inset 0 0 0 3px ${INK}` }} />
-      <svg width={60} height={60} viewBox="0 0 60 60" style={{ position: "absolute", left: x0 - 66 + (1 - easeOut(k)) * -30, top: top + h / 2 - 30, opacity: k }}>
-        <path d="M6 22 H32 V8 L56 30 L32 52 V38 H6 Z" fill={ORANGE} stroke={INK} strokeWidth={3} strokeLinejoin="round" />
-      </svg>
-    </>
-  );
-};
-
-const FestScene: React.FC<{ sid: ShortId; t: number; start: number; end: number }> = ({ sid, t, start, end }) => {
-  const tl = T[sid];
-  const fs = FEST[sid];
-  const lens = { x: STAGE.x, y: STAGE.y + 20, w: STAGE.w, h: STAGE.h - 40 };
-  // which festival is current
-  let i = 0;
-  fs.forEach((f, k) => {
-    if (t >= tl.words[f.w].s - 0.12) i = k;
-  });
-  const f = fs[i];
-  const fAt = tl.words[f.w].s - 0.12;
-  const prev = i > 0 ? fs[i - 1] : null;
-  const sameSheet = prev && prev.m === f.m;
-  const u = easeInOut(prog(t, fAt, 0.2));
-  const full: Cam = { cx: 0.5, cy: 0.5, z: fitZ(lens.w, lens.h) };
-  let cam: Cam = festCam(f);
-  if (i === 0) {
-    // zoom from the full first sheet into its festival list
-    const zu = easeInOut(prog(t, start, 0.32));
-    cam = { cx: lerp(0.5, cam.cx, zu), cy: lerp(0.5, cam.cy, zu), z: lerp(full.z, cam.z, zu) };
-  } else if (sameSheet && prev) {
-    const pc = festCam(prev);
-    cam = { cx: cam.cx, cy: lerp(pc.cy, cam.cy, u), z: cam.z };
-  }
-  const slide = !sameSheet && i > 0 ? u : 1;
-  const out = prog(t, end - 0.2, 0.2);
-  const rowK = sameSheet ? prog(t, fAt + 0.12, 0.18) : prog(t, fAt + (i === 0 ? 0.3 : 0.16), 0.18);
-  return (
-    <>
-      {prev && !sameSheet && slide < 1 ? (
-        <div style={{ position: "absolute", inset: 0, transform: `translateX(${-slide * 1100}px) rotate(${-slide * 6}deg)` }}>
-          <Lens src={SRC[sid][prev.m]} {...lens} cam={festCam(prev)}>{(iw, ih) => <FestRowMark iw={iw} ih={ih} y={prev.y} k={1} />}</Lens>
-        </div>
-      ) : null}
-      <div style={{ position: "absolute", inset: 0, transform: `translateX(${(1 - slide) * 1100}px) rotate(${(1 - slide) * 6}deg) scale(${lerp(1, 0.92, out)})`, opacity: 1 - out }}>
-        <Lens src={SRC[sid][f.m]} {...lens} cam={cam}>{(iw, ih) => <FestRowMark iw={iw} ih={ih} y={f.y} k={rowK} />}</Lens>
-        <div style={{ position: "absolute", left: lens.x + 26, top: lens.y + 24 }}>
-          <Pill dark size={30}>{MONTH[f.m]} 2027</Pill>
-        </div>
+      })}
+      <div style={{ position: "absolute", left: 46, top: 50, fontFamily: F.heroWide, fontSize: 104, lineHeight: 0.96, color: INK }}>PART {sid === "short1" ? "1" : "2"}</div>
+      <div style={{ position: "absolute", left: 50, top: 160, fontFamily: F.body, fontWeight: 800, fontSize: 46, color: INK }}>{sid === "short1" ? "Jan – Jun 2027" : "Jul – Dec 2027"}</div>
+      <div style={{ position: "absolute", left: 50, top: 222, display: "flex", alignItems: "center", gap: 12 }}>
+        <Icon kind="pixellab" size={46} />
+        <span style={{ fontFamily: F.body, fontWeight: 700, fontSize: 34, color: GREY }}>PixelLab PLP</span>
       </div>
-      <HeadZone>
-        <Hero key={`h${i}`} text={f.label} size={f.label.length > 13 ? 96 : 118} t={t} at={fAt} />
-        <Pop t={t} at={fAt + 0.08}><Pill gold size={36}>{f.date} · 2027</Pill></Pop>
-      </HeadZone>
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ six festival lists (screenshot moment)
-const GridScene: React.FC<{ sid: ShortId; t: number; start: number; end: number }> = ({ sid, t, start, end }) => {
-  const months = MONTHS[sid];
-  const cw = 296;
-  const chh = (cw * (PANEL.y1 - PANEL.y0)) / (PANEL.x1 - PANEL.x0);
-  const gx = 14;
-  const gy = 50;
-  const x0 = (W - (3 * cw + 2 * gx)) / 2 - 18;
-  const y0 = STAGE.y + 46;
-  const out = prog(t, end - 0.18, 0.18);
-  const tl = T[sid];
-  const flash = t >= tl.gapAt && t < tl.gapAt + 0.1 ? 0.75 * (1 - (t - tl.gapAt) / 0.1) : 0;
-  return (
-    <>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - out }}>
-        {months.map((m, i) => {
-          const at = start + 0.07 * i;
-          const k = back(prog(t, at, 0.24));
-          const col = i % 3;
-          const row = Math.floor(i / 3);
-          const x = x0 + col * (cw + gx);
-          const y = y0 + row * (chh + gy);
-          const iw = (cw * 2880) / (PANEL.x1 - PANEL.x0);
-          const ih = (iw * 4) / 3;
-          return (
-            <div key={m} style={{ position: "absolute", left: x, top: y, width: cw, opacity: t < at ? 0 : 1, transform: `translateY(${(1 - k) * 60}px) scale(${lerp(0.85, 1, k)})` }}>
-              <div style={{ position: "absolute", left: 0, top: -42, fontFamily: F.body, fontWeight: 800, fontSize: 28, color: INK, letterSpacing: 1 }}>{MONTH[m]}</div>
-              <div style={{ position: "relative", width: cw, height: chh, borderRadius: 12, overflow: "hidden", background: "#FFF", boxShadow: "0 2px 4px rgba(0,0,0,0.10), 0 10px 24px rgba(17,17,20,0.18)" }}>
-                <Img src={staticFile(SRC[sid][m])} style={{ position: "absolute", width: iw, height: ih, left: (-PANEL.x0 * iw) / 2880, top: (-PANEL.y0 * ih) / 3840 }} />
-              </div>
-            </div>
-          );
-        })}
+      <div style={{ position: "absolute", left: 50, bottom: 50, width: 116, height: 116, borderRadius: 58, background: RED, display: "flex", alignItems: "center", justifyContent: "center",
+        boxShadow: "4px 8px 18px rgba(0,0,0,.28)", transform: `scale(${pulse})` }}>
+        <svg width={54} height={54} viewBox="0 0 52 52"><path d="M17 9 L44 26 L17 43 Z" fill="#FFF" /></svg>
       </div>
-      <HeadZone>
-        <Hero text={sid === "short1" ? "JAN – JUN FESTIVALS" : "JUL – DEC FESTIVALS"} size={104} t={t} at={start} />
-        <Pop t={t} at={tl.gapAt}>
-          <Pill dark size={34}>
-            <svg width={38} height={30} viewBox="0 0 38 30"><rect x={1} y={6} width={36} height={23} rx={5} fill="none" stroke="#FFF" strokeWidth={3} /><circle cx={19} cy={17.5} r={6.5} fill="none" stroke="#FFF" strokeWidth={3} /><rect x={12} y={1} width={14} height={6} rx={2} fill="#FFF" /></svg>
-            PAUSE &amp; SCREENSHOT
-          </Pill>
-        </Pop>
-      </HeadZone>
-      <AbsoluteFill style={{ background: "#FFFFFF", opacity: flash, pointerEvents: "none" }} />
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ phone with a real PixelLab picture
-const PhoneScene: React.FC<{ sid: ShortId; t: number; start: number; pixAt: number; end: number }> = ({ sid, t, start, pixAt, end }) => {
-  const fps = SHORT_FPS;
-  const f = Math.round(t * fps);
-  const out = prog(t, end - 0.2, 0.2);
-  // before "PixelLab": the sheet card turns over like paper (it is not a plain photo)
-  const pre = t < pixAt - 0.15;
-  const flipU = easeInOut(prog(t, start, 0.5));
-  const src = sid === "short1" ? SRC.short1["01"] : SRC.short2["08"];
-  const cardW = 560;
-  return (
-    <>
-      {pre || t < pixAt + 0.2 ? (
-        <div style={{ position: "absolute", inset: 0, opacity: pre ? 1 : 1 - prog(t, pixAt - 0.15, 0.3) }}>
-          <Card src={src} w={cardW} style={{ left: 540 - cardW / 2, top: STAGE.y + (STAGE.h - (cardW * 4) / 3) / 2, transform: `perspective(1600px) rotateY(${lerp(-18, 12, flipU)}deg) rotateZ(${lerp(-3, 2, flipU)}deg)` }}>
-            <Sweep u={prog(t, start + 0.1, 0.9)} />
-          </Card>
-          <div style={{ position: "absolute", left: 540 + 120, top: STAGE.y + 120, transform: "rotate(-8deg)" }}>
-            <Pop t={t} at={start + 0.35}>
-              <div style={{ position: "relative", fontFamily: F.display, fontSize: 92, color: INK, padding: "4px 26px", background: "#FFFFFF", borderRadius: 16, boxShadow: `inset 0 0 0 4px ${INK}, 0 10px 24px rgba(17,17,20,0.2)` }}>
-                PHOTO?
-                <svg width={240} height={110} viewBox="0 0 240 110" style={{ position: "absolute", left: 0, top: 0 }}><path d="M14 96 L226 14" stroke="#B60B15" strokeWidth={12} strokeLinecap="round" /></svg>
-              </div>
-            </Pop>
-          </div>
-        </div>
-      ) : null}
-      {t >= pixAt - 0.2 ? (
-        <div style={{ position: "absolute", inset: 0, opacity: 1 - out }}>
-          <PhoneChassis x={540} y={STAGE.y + STAGE.h / 2 + 6} scale={0.93} tiltDeg={-10} tiltX={2} entryFrame={Math.round((pixAt - 0.2) * fps)} entryDur={22} frame={f}
-            statusTone="dark" statusTime="10:24" float={0.6}>
-            <div style={{ position: "absolute", inset: 0, background: "#1B1B1B" }}>
-              {sid === "short1" ? (
-                <Img src={staticFile("assets/tutorial/ui/02_pixellab_layers_panel_june2027.png")} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }} />
-              ) : (
-                <Img src={staticFile("assets/p2rec/short2_layers_aug.png")} style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }} />
-              )}
-            </div>
-          </PhoneChassis>
-        </div>
-      ) : null}
-      <HeadZone>
-        {t < pixAt - 0.15 ? (
-          <Hero text="NOT A PHOTO" size={124} t={t} at={start} />
-        ) : (
-          <>
-            <Hero text="PixelLab .PLP FILE" size={104} t={t} at={pixAt - 0.1} />
-            <Pop t={t} at={pixAt + 0.4}><Pill gold size={34}>EVERY LAYER EDITABLE</Pill></Pop>
-          </>
-        )}
-      </HeadZone>
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ short1: shop name typed on the strip, 4K PNG, print
-const ShopScene: React.FC<{ t: number; start: number; end: number }> = ({ t, start, end }) => {
-  const tl = T.short1;
-  const w = tl.words;
-  const lens = { x: STAGE.x, y: STAGE.y + 20, w: STAGE.w, h: STAGE.h - 40 };
-  const pngAt = w[B.short1.png].s - 0.1;
-  const zin = easeInOut(prog(t, start, 0.35));
-  const zout = easeInOut(prog(t, pngAt, 0.4));
-  const full = fitZ(lens.w, lens.h);
-  const cam: Cam = { cx: 0.5, cy: lerp(0.5, 0.92, zin * (1 - zout)), z: lerp(full, 1.55, zin * (1 - zout)) };
-  const headT = clamp01((t - w[31].s) / Math.max(0.3, w[32].e - w[31].s));
-  const subT = clamp01((t - w[33].s) / Math.max(0.3, w[35].e - w[33].s));
-  const f = Math.round(t * SHORT_FPS);
-  const out = prog(t, end - 0.2, 0.2);
-  const chips: Array<[number, string]> = [[w[37].s, "PNG"], [w[38].s + 0.05, "ULTRA"], [w[39].s, "2880 × 3840"]];
-  return (
-    <>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - out, transform: `scale(${lerp(1, 0.94, out)})` }}>
-        <Lens src={SRC.short1["01"]} {...lens} cam={cam}>
-          {(iw) => (
-            <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 1920, transform: `scale(${iw / 1440})`, transformOrigin: "0 0" }}>
-              <EditStrip which="header" text="SRI SAI STORES" e={clamp01((t - w[31].s + 0.1) / 0.2)} t={headT} sel={t >= w[31].s - 0.1 && t < w[33].s} f={f} />
-              <EditStrip which="sub" text="Ph: 98765 43210 · Main Road, Your Town" e={clamp01((t - w[33].s + 0.1) / 0.2)} t={subT} sel={t >= w[33].s - 0.1 && t < pngAt} f={f} />
-              <LogoMotif kind="shop" u={prog(t, w[35].s, 0.25)} />
-            </div>
-          )}
-        </Lens>
-        <div style={{ position: "absolute", left: lens.x + 26, top: lens.y + 24 }}>
-          <Pop t={t} at={w[31].s}><Pill size={26}>SAMPLE TEXT · TYPE YOUR OWN</Pill></Pop>
-        </div>
-        <div style={{ position: "absolute", right: 100, top: lens.y + 90, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 14 }}>
-          {chips.map(([at, label]) => (
-            <Pop key={label} t={t} at={at}><Pill gold size={40}>{label}</Pill></Pop>
-          ))}
-        </div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: lens.y + lens.h - 120, display: "flex", justifyContent: "center" }}>
-          <Pop t={t} at={w[B.short1.print].s - 0.05}>
-            <Pill dark size={40}>
-              <svg width={40} height={40} viewBox="0 0 40 40"><circle cx={20} cy={20} r={18} fill="#16A34A" /><path d="M11 20.5 L17.5 27 L29.5 14" stroke="#FFF" strokeWidth={4.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              PRINT READY
-            </Pill>
-          </Pop>
-        </div>
-      </div>
-      <HeadZone>
-        {t < pngAt ? (
-          <>
-            <Hero text="YOUR SHOP NAME" size={116} t={t} at={start} />
-            <Pop t={t} at={w[33].s}><Pill gold size={34}>+ PHONE NUMBER + LOGO</Pill></Pop>
-          </>
-        ) : (
-          <Hero text="SAVE 4K PNG → PRINT" size={100} t={t} at={pngAt} />
-        )}
-      </HeadZone>
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ short2: one PLP, four community calendars
-const COMM: Array<{ kind: "shop" | "temple" | "christian" | "muslim"; m: string; label: string }> = [
-  { kind: "shop", m: "07_July", label: "SHOP" },
-  { kind: "temple", m: "10_October", label: "TEMPLE" },
-  { kind: "christian", m: "12_December", label: "CHURCH" },
-  { kind: "muslim", m: "08_August", label: "MASJID" },
-];
-const CommSheet: React.FC<{ c: (typeof COMM)[number]; w: number }> = ({ c, w }) => (
-  <div style={{ position: "relative", width: w, height: (w * 4) / 3, borderRadius: 14, overflow: "hidden", background: "#FFF", boxShadow: "0 2px 4px rgba(0,0,0,0.12), 0 14px 32px rgba(17,17,20,0.22)" }}>
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 1920, transform: `scale(${w / 1440})`, transformOrigin: "0 0" }}>
-      <Img src={staticFile(`assets/calendars/${c.m}_2880x3840.jpg`)} style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 1920 }} />
-      <FinishedOverlay kind={c.kind} />
+      <div style={{ position: "absolute", left: 186, bottom: 82, fontFamily: F.body, fontWeight: 800, fontSize: 38, color: INK }}>Full video</div>
     </div>
-  </div>
-);
-const CommScene: React.FC<{ t: number; start: number; end: number }> = ({ t, start, end }) => {
-  const w = T.short2.words;
-  const ats = [w[30].s, w[32].s, w[34].s, w[36].s].map((x) => x - 0.12);
-  const allAt = w[B.short2.all].s - 0.12;
-  const out = prog(t, end - 0.2, 0.2);
-  let cur = 0;
-  ats.forEach((a, i) => { if (t >= a) cur = i; });
-  const big = 620;
-  const small = 300;
-  const gu = easeInOut(prog(t, allAt, 0.35));
-  return (
-    <>
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - out }}>
-        {COMM.map((c, i) => {
-          if (t < ats[i]) return null;
-          const k = back(prog(t, ats[i], 0.24));
-          // single-card position (stacked, newest on top) -> 2 x 2 grid
-          const sx = 540 - big / 2 + (i - cur) * 18;
-          const sy = STAGE.y + (STAGE.h - (big * 4) / 3) / 2 + 8;
-          const col = i % 2;
-          const row = Math.floor(i / 2);
-          const gx = 540 - small - 12 + col * (small + 24);
-          const gy = STAGE.y + 22 + row * ((small * 4) / 3 + 24);
-          const x = lerp(sx, gx, gu);
-          const y = lerp(sy, gy, gu);
-          const s = lerp(1, small / big, gu);
-          const rot = lerp((1 - k) * 14 + (i - cur) * -3, 0, gu);
-          return (
-            <div key={c.label} style={{ position: "absolute", left: x, top: y, transformOrigin: "0 0", transform: `translateX(${(1 - k) * 700}px) scale(${s}) rotate(${rot}deg)`, zIndex: i }}>
-              <CommSheet c={c} w={big} />
-              <div style={{ position: "absolute", left: 22, top: 22, transform: `scale(${1 / Math.max(0.6, s)})`, transformOrigin: "0 0" }}>
-                <Pill dark size={34}>{c.label}</Pill>
-              </div>
-            </div>
-          );
-        })}
-        <div style={{ position: "absolute", left: 0, right: 0, top: STAGE.y + STAGE.h - 40, display: "flex", justifyContent: "center", zIndex: 50 }}>
-          <Pop t={t} at={ats[0] + 0.3}><Pill size={26}>SAMPLE TEXT · TYPE YOUR OWN</Pill></Pop>
-        </div>
-      </div>
-      <HeadZone>
-        <Hero text="ONE PLP · 4 CALENDARS" size={100} t={t} at={start} />
-        <div style={{ display: "flex", gap: 10 }}>
-          {COMM.map((c, i) => (
-            <Pill key={c.label} gold={t >= ats[i] && (i === cur || t >= allAt)} size={28} style={{ opacity: t >= ats[i] ? 1 : 0.35 }}>{c.label}</Pill>
-          ))}
-        </div>
-      </HeadZone>
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ CTA: what is free, then the full video
-const CtaScene: React.FC<{ sid: ShortId; t: number; start: number }> = ({ sid, t, start }) => {
-  const tl = T[sid];
-  const bb = B[sid];
-  const freeAt = tl.words[bb.free].s - 0.05;
-  const linkAt = tl.words[bb.link].s - 0.08;
-  const months = MONTHS[sid];
-  const toLink = easeInOut(prog(t, linkAt, 0.35));
-  const bob = Math.sin((t - linkAt) * 7) * 10;
-  const thumbW = 760;
-  const thumbH = (thumbW * 9) / 16;
-  return (
-    <>
-      {/* six sheets fan + the FREE stamp */}
-      <div style={{ position: "absolute", inset: 0, opacity: 1 - toLink, transform: `scale(${lerp(1, 0.9, toLink)})` }}>
-        {months.map((m, i) => {
-          const at = start + 0.06 * i;
-          const k = back(prog(t, at, 0.24));
-          const c = i - 2.5;
-          const cw = 300;
-          return (
-            <Card key={m} src={SRC[sid][m]} w={cw}
-              style={{ left: 540 + c * 112 - cw / 2, top: STAGE.y + 210 + Math.abs(c) * 16, transform: `rotate(${c * 7 * k}deg) translateY(${(1 - k) * 200}px)`, opacity: t < at ? 0 : 1, zIndex: 6 - Math.abs(Math.round(c)) }} />
-          );
-        })}
-        <div style={{ position: "absolute", left: 0, right: 0, top: STAGE.y + 40, display: "flex", justifyContent: "center", gap: 18, zIndex: 20 }}>
-          <Pop t={t} at={start}><Pill dark size={44}>6 × .PLP</Pill></Pop>
-          <Pop t={t} at={tl.words[bb.cta + 3].s}><Pill dark size={44}>6 × 4K PNG</Pill></Pop>
-        </div>
-        {t >= freeAt ? (
-          <div style={{ position: "absolute", left: 0, right: 0, top: STAGE.y + 520, display: "flex", justifyContent: "center", zIndex: 30 }}>
-            <div style={{ transform: `rotate(-6deg) scale(${lerp(1.6, 1, quart(prog(t, freeAt, 0.14)))})`, opacity: clamp01((t - freeAt) / 0.06), fontFamily: F.display, fontSize: 150, lineHeight: 1,
-              color: INK, background: GOLD, padding: "10px 46px 14px", borderRadius: 22, boxShadow: `inset 0 0 0 6px ${INK}, 0 18px 36px rgba(17,17,20,0.3)` }}>
-              FREE
-            </div>
-          </div>
-        ) : null}
-      </div>
-      {/* the full video card + arrow to the link */}
-      {t >= linkAt ? (
-        <div style={{ position: "absolute", inset: 0, opacity: toLink }}>
-          <div style={{ position: "absolute", left: 540 - thumbW / 2, top: STAGE.y + 70, width: thumbW, height: thumbH, borderRadius: 26, overflow: "hidden",
-            background: "linear-gradient(135deg, #FFF7E8, #FFE2B8)", boxShadow: `inset 0 0 0 4px ${INK}, 0 22px 50px rgba(17,17,20,0.28)`, transform: `scale(${lerp(0.85, 1, toLink)})` }}>
-            {months.slice(0, 3).map((m, i) => (
-              <Card key={m} src={SRC[sid][m]} w={190} style={{ left: 420 + i * 90, top: 40 + i * 14, transform: `rotate(${(i - 1) * 8}deg)`, zIndex: 3 - i }} />
-            ))}
-            <div style={{ position: "absolute", left: 40, top: 54, fontFamily: F.display, fontSize: 92, lineHeight: 0.95, color: INK }}>
-              PART {sid === "short1" ? "1" : "2"}
-              <div style={{ fontSize: 56, color: ORANGE, WebkitTextStroke: `2px ${INK}` }}>{sid === "short1" ? "JAN – JUN" : "JUL – DEC"}</div>
-            </div>
-            <div style={{ position: "absolute", left: 44, bottom: 40, width: 110, height: 110, borderRadius: 55, background: "#B60B15", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 18px rgba(0,0,0,0.25)" }}>
-              <svg width={52} height={52} viewBox="0 0 52 52"><path d="M16 8 L44 26 L16 44 Z" fill="#FFF" /></svg>
-            </div>
-            <div style={{ position: "absolute", left: 172, bottom: 64, fontFamily: F.body, fontWeight: 800, fontSize: 34, color: INK }}>FULL TUTORIAL</div>
-          </div>
-          <div style={{ position: "absolute", left: 0, right: 0, top: STAGE.y + 70 + thumbH + 50, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
-            <Pill dark size={46}>FULL VIDEO LINK BELOW</Pill>
-            <svg width={120} height={150} viewBox="0 0 120 150" style={{ transform: `translateY(${bob}px)` }}>
-              <path d="M44 6 H76 V86 H108 L60 144 L12 86 H44 Z" fill={ORANGE} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-            </svg>
-          </div>
-        </div>
-      ) : null}
-      <HeadZone>
-        {t < linkAt ? (
-          <>
-            <Hero text="6 PLP + 6 4K PNG" size={118} t={t} at={start} />
-            <Pop t={t} at={freeAt}><Pill gold size={36}>100% FREE · PIXELLAB</Pill></Pop>
-          </>
-        ) : (
-          <Hero text="WATCH FULL VIDEO" size={118} t={t} at={linkAt} />
-        )}
-      </HeadZone>
-    </>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ hook headline
-const HookHead: React.FC<{ sid: ShortId; t: number }> = ({ sid, t }) => {
-  const tl = T[sid];
-  const shotAt = tl.words[B[sid].shot].s - 0.08;
-  return (
-    <HeadZone>
-      <div style={{ display: "flex", alignItems: "center", gap: 26 }}>
-        <Hero text="2027" size={176} grad t={t} at={0} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          <Hero text="PANDUGALU" size={84} t={t} at={0.06} />
-          <Pop t={t} at={tl.words[1].s}><Pill gold size={32}>{sid === "short1" ? "JANUARY – JUNE" : "JULY – DECEMBER"}</Pill></Pop>
-        </div>
-      </div>
-      {t >= shotAt ? (
-        <Pop t={t} at={shotAt}><Pill dark size={32}>SCREENSHOT TEESUKONDI</Pill></Pop>
-      ) : null}
-    </HeadZone>
-  );
-};
-
-// ------------------------------------------------------------------------------------------------ Jai Hind sting (vertical; design-skill references/jai-hind-ending.md, timing of Sting.tsx locked to the owner's take)
-const FR = 1 / 30;
-const STRIKE1 = 0.3;
-const STRIKE2 = 1.05;
-const slam = (u: number, at: number, from: number) => 1 + (from - 1) * (1 - quart((u - at) / (4 * FR)));
-const shakeAt = (u: number, at: number, amp: number) => {
-  const p = (u - at) / (6 * FR);
-  if (p < 0 || p > 1) return [0, 0];
-  const d = 1 - p;
-  return [Math.sin(u * 211) * amp * d, Math.cos(u * 263) * amp * d];
-};
-const Chakra: React.FC<{ size: number }> = ({ size }) => (
-  <svg viewBox="-110 -110 220 220" width={size} height={size}>
-    <circle r={100} fill="none" stroke={NAVY} strokeWidth={5} />
-    <circle r={14} fill="none" stroke={NAVY} strokeWidth={4} />
-    {Array.from({ length: 24 }, (_, i) => {
-      const a = (i * 15 * Math.PI) / 180;
-      return <line key={i} x1={Math.cos(a) * 14} y1={Math.sin(a) * 14} x2={Math.cos(a) * 96} y2={Math.sin(a) * 96} stroke={NAVY} strokeWidth={3} strokeLinecap="round" />;
-    })}
-  </svg>
-);
-const StingV: React.FC<{ t: number; at: number; cut: number }> = ({ t, at, cut }) => {
-  const u = t - at + 1e-6;
-  if (u >= cut) return <AbsoluteFill style={{ background: "#000" }} />;
-  const [x1, y1] = shakeAt(u, STRIKE1, 6);
-  const [x2, y2] = shakeAt(u, STRIKE2, 10);
-  const on1 = u >= STRIKE1;
-  const on2 = u >= STRIKE2;
-  const bands = clamp01((u - STRIKE2) / (6 * FR));
-  const ch = quart((u - STRIKE2) / (8 * FR));
-  const fl = Math.max(u >= STRIKE1 && u < STRIKE1 + 2 * FR ? 0.55 : 0, u >= STRIKE2 && u < STRIKE2 + 2 * FR ? 0.55 : 0);
-  const hold = 1 + 0.03 * clamp01((u - STRIKE2 - 4 * FR) / (cut - STRIKE2 - 4 * FR));
-  return (
-    <AbsoluteFill style={{ background: BG, opacity: on1 ? 1 : clamp01(u / 0.12) }}>
-      <AbsoluteFill style={{ transform: `translate(${x1 + x2}px, ${y1 + y2}px) scale(${hold})` }}>
-        <div style={{ position: "absolute", left: 540 - 420, top: 900 - 420, width: 840, height: 840, borderRadius: "50%", background: `radial-gradient(circle, ${SAFFRON} 0%, rgba(255,153,51,0) 68%)`,
-          opacity: on1 ? 0.5 * (1 - clamp01((u - STRIKE1) / 0.45)) : 0, transform: `scale(${0.5 + quart((u - STRIKE1) / 0.45)})` }} />
-        {on2 ? (
-          <div style={{ position: "absolute", left: 540 - 320, top: 930 - 320, opacity: 0.24 * clamp01(ch * 1.6), transform: `rotate(${-90 * (1 - ch)}deg)` }}><Chakra size={640} /></div>
-        ) : null}
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", flexDirection: "column" }}>
-          <div style={{ fontFamily: F.display, fontSize: 196, lineHeight: 1, color: INK, opacity: on1 ? 1 : 0, transform: `scale(${on1 ? slam(u, STRIKE1, 1.3) : 1.3})` }}>JAI HIND</div>
-          <div style={{ fontFamily: F.display, fontSize: 214, lineHeight: 1, color: ORANGE, marginTop: 36, opacity: on2 ? 1 : 0, transform: `scale(${on2 ? slam(u, STRIKE2, 1.5) : 1.5})`,
-            filter: `drop-shadow(0 5px 0 ${INK})` }}>JAI BHARAT</div>
-          <div style={{ display: "flex", width: 800, height: 16, marginTop: 56, borderRadius: 8, overflow: "hidden", clipPath: `inset(0 ${(1 - bands) * 100}% 0 0)` }}>
-            <div style={{ flex: 1, background: SAFFRON }} />
-            <div style={{ flex: 1, background: "#FFFFFF", boxShadow: "inset 0 0 0 1px #D1D1D6" }} />
-            <div style={{ flex: 1, background: GREEN_FLAG }} />
-          </div>
-        </AbsoluteFill>
-      </AbsoluteFill>
-      <AbsoluteFill style={{ background: GOLD, opacity: fl }} />
-    </AbsoluteFill>
   );
 };
 
@@ -747,76 +340,318 @@ export const ShortVideo: React.FC<{ sid: ShortId }> = ({ sid }) => {
   const frame = useCurrentFrame();
   const t = frame / SHORT_FPS;
   const tl = T[sid];
+  const sc = tl.scenes;
   const w = tl.words;
-  const bb = B[sid] as Record<string, number>;
-  const festStart = w[bb.fest].s - 0.12;
-  const gridStart = w[bb.grid].s - 0.1;
-  const payStart = w[bb.payoff].s - 0.12;
-  const pixAt = w[bb.pix].s - 0.05;
-  const midStart = w[sid === "short1" ? bb.shop : bb.comm].s - 0.15;
-  const ctaStart = w[bb.cta].s - 0.12;
-  const shotAt = w[bb.shot].s - 0.1;
-  const collapse = easeInOut(prog(t, shotAt, 0.45));
+  const ws = (i: number) => w[i].s;
+  const order = Object.entries(sc).sort((a, b) => a[1] - b[1]);
+  let scene = order[0][0];
+  order.forEach(([n, s]) => { if (t >= s) scene = n; });
+  const sceneStart = sc[scene];
+  const nextStart = order.find(([, s]) => s > sceneStart)?.[1] ?? tl.total;
+  // grid visibility: 15-frame fades at scene boundaries
+  const idx = order.findIndex(([n]) => n === scene);
+  const g = GRID_ON[sid];
+  const prevOn = idx > 0 && g.includes(order[idx - 1][0]);
+  const nextOn = idx + 1 < order.length && g.includes(order[idx + 1][0]);
+  const vis = g.includes(scene) ? Math.min(prevOn ? 1 : prog(t, sceneStart, 0.25), nextOn ? 1 : 1 - prog(t, nextStart - 0.25, 0.25)) : 0;
+  const bob = (amp: number, hz = 0.5, ph = 0) => amp * Math.sin(2 * Math.PI * hz * t + ph);
+  const months = MONTHS[sid];
+  const out = (end: number) => 1 - prog(t, end - 0.14, 0.14);
 
-  if (t >= tl.stingAt + STRIKE1 - 1 / SHORT_FPS) return <StingV t={t} at={tl.stingAt} cut={tl.stingCut} />;
+  const isS1 = sid === "short1";
+  const phoneScenes = ["proof", "bullets"];
+  const capY = scene === "cta" ? 1080 : CAP_Y;
+
+  // ---- phone (proof + bullets scenes): enters from below, moves left for the bullet list
+  let phone: React.ReactNode = null;
+  if (phoneScenes.includes(scene)) {
+    const kin = sp(t, sc.proof, SLIDE);
+    const kleft = sp(t, sc.bullets, PUSH);
+    const end = sc[isS1 ? "sheet" : "value"];
+    const o = out(end);
+    const cx = lerp(540, 300, kleft);
+    const s = lerp(0.97, 0.8, kleft);
+    const top = lerp(368, 400, kleft);
+    phone = (
+      <div style={{ position: "absolute", left: cx - (SCR_W + 28) / 2, top, transformOrigin: "50% 0%", opacity: o,
+        transform: `translateY(${(1 - kin) * 1200 + bob(5, 0.45)}px) scale(${s}) rotate(${(1 - kin) * 6 + bob(0.4, 0.3)}deg)` }}>
+        <Phone sid={sid} t={t} frame={frame} />
+      </div>
+    );
+  }
+
+  let body: React.ReactNode = null;
+  if (scene === "hook" && isS1) {
+    const k = sp(t, 0, SLIDE);
+    const o = out(sc.proof);
+    const xAt = 1.95;
+    const xu = prog(t, xAt, 0.16);
+    const badges: Array<[IconKind, string, number]> = [["pixellab", "PixelLab PLP", 2.55], ["4k", "4K Print-Ready PNG", 3.05], ["shop", "Custom Shop Logo", 3.55], ["download", "Free Download", 4.05]];
+    body = (
+      <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <Head t={t} at={0.02} lines={["2027", "Telugu Calendar"]} sizes={[132, 64]} />
+        <div style={{ position: "absolute", left: 90, top: 440, transform: `translateX(${(1 - k) * -620}px) rotate(${lerp(-12, -3, k) + bob(0.6, 0.4)}deg) translateY(${bob(6, 0.5)}px)` }}>
+          <Sheet m="01" w={480}>
+            {t >= 1.35 ? (
+              <div style={{ position: "absolute", left: 0, top: 0, width: 480, height: 640, background: `rgba(246,246,246,${0.55 * prog(t, 1.35, 0.2)})` }} />
+            ) : null}
+          </Sheet>
+          {t >= 1.35 ? (
+            <div style={{ position: "absolute", left: 240 - 86, top: 320 - 86, width: 172, height: 172, borderRadius: 36, background: "#FFFFFF", boxShadow: `${RIM}, ${SH3}`,
+              display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${lerp(0.85, 1, sp(t, 1.35, POP))})` }}>
+              <svg width={120} height={96} viewBox="0 0 60 48"><rect x={3} y={9} width={54} height={36} rx={7} fill="none" stroke={INK} strokeWidth={4} /><circle cx={30} cy={27} r={10} fill="none" stroke={INK} strokeWidth={4} /><rect x={20} y={3} width={20} height={8} rx={2} fill={INK} /></svg>
+              <svg width={172} height={172} viewBox="0 0 172 172" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+                <path d={`M${lerp(18, 154, xu)} ${lerp(18, 154, xu)} L18 18`} stroke={RED} strokeWidth={14} strokeLinecap="round" opacity={t >= xAt ? 1 : 0} />
+                <path d={`M154 18 L${lerp(154, 18, clamp01(xu * 1.4 - 0.4))} ${lerp(18, 154, clamp01(xu * 1.4 - 0.4))}`} stroke={RED} strokeWidth={14} strokeLinecap="round" opacity={t >= xAt + 0.06 ? 1 : 0} />
+              </svg>
+            </div>
+          ) : null}
+        </div>
+        <div style={{ position: "absolute", left: 604, top: 520, display: "flex", flexDirection: "column", gap: 40, alignItems: "flex-start" }}>
+          {badges.map(([ic, lb, at], i) => (
+            <In key={lb} t={t} at={at} dx={360} style={{ transform: `translateY(${bob(4, 0.5, i)}px)` }}><Badge icon={ic} label={lb} h={80} fs={28} /></In>
+          ))}
+        </div>
+      </div>
+    );
+  } else if (scene === "hook") {
+    const k = sp(t, 0, SLIDE);
+    const o = out(sc.comm);
+    body = (
+      <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <Head t={t} at={0.02} lines={["2027", "Telugu Calendar"]} sizes={[132, 64]} />
+        <div style={{ position: "absolute", left: 540 - 250, top: 420, transform: `translateX(${(1 - k) * 700}px) rotate(${lerp(10, 2, k) + bob(0.6, 0.4)}deg) translateY(${bob(6, 0.5)}px)` }}>
+          <Sheet m="10" w={500} />
+        </div>
+        <In t={t} at={ws(5) - 0.05} dx={300} style={{ position: "absolute", left: 590, top: 1110 }}><Badge icon="pixellab" label="PixelLab PLP" /></In>
+        <In t={t} at={1.2} dx={-300} style={{ position: "absolute", left: 120, top: 980 }}>
+          <div style={{ fontFamily: F.heroWide, fontSize: 64, color: "#FFF", background: INK, borderRadius: 14, padding: "8px 26px 14px", boxShadow: SH3_SOFT, transform: `rotate(-4deg)` }}>1 PLP</div>
+        </In>
+      </div>
+    );
+  } else if (scene === "comm") {
+    const o = out(sc.proof);
+    const items: Array<{ key: string; label: string; icon: IconKind; at: number; el: React.ReactNode }> = [
+      { key: "shop", label: "Shop", icon: "shop", at: ws(7) - 0.08, el: (
+        <Sheet m="07" w={330}>
+          <div style={{ position: "absolute", left: 6, top: 330 * 4 / 3 * 0.888, width: 318, height: 330 * 4 / 3 * 0.075, borderRadius: 6, boxShadow: `0 0 0 3px ${INK}, 0 0 0 7px ${TURMERIC}` }} />
+        </Sheet>) },
+      { key: "temple", label: "Temple", icon: "temple", at: ws(8) - 0.08, el: <Sheet m="10" w={330} /> },
+      { key: "church", label: "Church", icon: "church", at: ws(9) - 0.08, el: <Themed kind="christian" w={330} /> },
+      { key: "masjid", label: "Masjid", icon: "masjid", at: ws(10) - 0.08, el: <Themed kind="muslim" w={330} /> },
+    ];
+    body = (
+      <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <Head t={t} at={sc.comm} lines={["Shop · Temple", "Church · Masjid"]} sizes={[70, 70]} />
+        {items.map((it, i) => {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          return (
+            <In key={it.key} t={t} at={it.at} dx={col ? 520 : -520} rot={col ? 8 : -8}
+              style={{ position: "absolute", left: 195 + col * 360, top: 398 + row * 470, transform: `translateY(${bob(5, 0.5, i * 1.3)}px) rotate(${(col ? 1.5 : -1.5) + bob(0.5, 0.35, i)}deg)` }}>
+              {it.el}
+              <div style={{ position: "absolute", left: 18, bottom: 16 }}><Badge icon={it.icon} label={it.label} h={66} fs={30} /></div>
+            </In>
+          );
+        })}
+      </div>
+    );
+  } else if (scene === "proof") {
+    body = <Head t={t} at={sc.proof} lines={["Edit Name & Logo", "in Mobile"]} sizes={[64, 64]} />;
+  } else if (scene === "bullets") {
+    const items: Array<[string, number]> = isS1
+      ? [["No Photoshop needed", ws(21) - 0.05], ["Edit Name & Logo in Mobile", ws(24) - 0.05], ["4K Print-Ready PNG + PLP", ws(26) - 0.05]]
+      : [["No Photoshop needed", ws(23) - 0.05], ["Edit Name & Logo in Mobile", ws(28) - 0.05], ["4K Print-Ready PNG + PLP", ws(33) - 0.05]];
+    body = (
+      <>
+        <Head t={t} at={sc.bullets} lines={["PixelLab PLP"]} sizes={[78]} icon />
+        <div style={{ position: "absolute", left: 556, top: 470, width: 430, display: "flex", flexDirection: "column", gap: 54, opacity: out(sc[isS1 ? "sheet" : "value"]) }}>
+          {items.map(([txt, at], i) => (
+            <In key={txt} t={t} at={at} dx={260} style={{ transform: `translateY(${bob(3, 0.5, i)}px)` }}>
+              <div style={{ display: "flex", gap: 18, alignItems: "flex-start" }}>
+                <div style={{ marginTop: 10, transform: `scale(${lerp(0.4, 1, sp(t, at, POP))})` }}><Sparkle size={40} /></div>
+                <div style={{ fontFamily: F.body, fontWeight: 800, fontSize: 50, lineHeight: 1.14, color: INK }}>{txt}</div>
+              </div>
+            </In>
+          ))}
+        </div>
+      </>
+    );
+  } else if (scene === "sheet") {
+    const o = out(sc.value);
+    const k = sp(t, sc.sheet, SLIDE);
+    const lensAt = sc.sheet + 0.75;
+    const pan = ease(prog(t, ws(33), 1.6));
+    const LW = 440;
+    const LH = 580;
+    const iw = LW / 0.272;
+    const ih = (iw * 4) / 3;
+    body = (
+      <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <Head t={t} at={sc.sheet} lines={["2027 · Jan – Jun"]} sizes={[80]} />
+        <div style={{ position: "absolute", left: 96, top: 470, transform: `translateX(${(1 - k) * 700}px) rotate(${lerp(8, -2, k) + bob(0.5, 0.4)}deg) translateY(${bob(5, 0.5)}px)` }}>
+          <Sheet m="01" w={430}>
+            {t >= lensAt ? <div style={{ position: "absolute", left: 430 * 0.715, top: 573 * 0.355, width: 430 * 0.272, height: 573 * 0.28, borderRadius: 4, boxShadow: `0 0 0 2px ${INK}, 0 0 0 5px ${TURMERIC}`, opacity: prog(t, lensAt, 0.15) }} /> : null}
+          </Sheet>
+        </div>
+        <In t={t} at={lensAt} dx={500} rot={6} style={{ position: "absolute", left: 548, top: 560, transform: `translateY(${bob(5, 0.5, 2)}px)` }}>
+          <div style={{ position: "relative", width: LW, height: LH, borderRadius: 22, overflow: "hidden", background: "#FFF", boxShadow: `${RIM}, ${SH3}` }}>
+            <Img src={staticFile(SHEET["01"])} style={{ position: "absolute", width: iw, height: ih, left: -0.715 * iw, top: -lerp(0.352, 0.43, pan) * ih }} />
+          </div>
+        </In>
+        <In t={t} at={ws(33) - 0.05} dx={-300} scale style={{ position: "absolute", left: 140, top: 1110 }}><Badge icon="pixellab" label="PixelLab PLP" /></In>
+      </div>
+    );
+  } else if (scene === "value") {
+    const o = out(sc.payoff);
+    const vb: Array<[IconKind, string, number]> = isS1
+      ? [["pixellab", "6 PLP Files", ws(37) - 0.05], ["4k", "6 × 4K PNG", ws(40) - 0.05]]
+      : [["pixellab", "PixelLab PLP", ws(37) - 0.05], ["4k", "4K Print-Ready PNG", ws(40) - 0.05], ["shop", "Custom Shop Logo", ws(42) - 0.05], ["download", "Free Download", ws(44) - 0.08]];
+    const angs = [-15, -9, -3, 3, 9, 15];
+    body = (
+      <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <div style={{ position: "absolute", left: 96, right: 96, top: isS1 ? 230 : 180, display: "flex", flexWrap: "wrap", justifyContent: "center", gap: isS1 ? 24 : 18 }}>
+          {vb.map(([ic, lb, at], i) => (
+            <In key={lb} t={t} at={at} dy={-160} scale><Badge icon={ic} label={lb} h={isS1 ? 88 : 76} fs={isS1 ? 34 : 28} /></In>
+          ))}
+        </div>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1670, overflow: "hidden", WebkitMaskImage: "linear-gradient(to bottom, #000 0, #000 1540px, transparent 1665px)", maskImage: "linear-gradient(to bottom, #000 0, #000 1540px, transparent 1665px)" }}>
+        {months.map((m, i) => {
+          const at = sc.value + 0.067 * i;
+          const k = sp(t, at, SLIDE);
+          const a = angs[i] * k + bob(0.6, 0.35, i);
+          const R = 640;
+          const cx = 540 + R * Math.sin((a * Math.PI) / 180);
+          const cy = 1400 - R * Math.cos((a * Math.PI) / 180);
+          const cw = 400;
+          return (
+            <div key={m} style={{ position: "absolute", left: cx - cw / 2, top: cy - (cw * 4) / 6 - (1 - k) * 1100, transform: `rotate(${a}deg)`, opacity: t < at ? 0 : 1, zIndex: i }}>
+              <Sheet m={m} w={cw} />
+            </div>
+          );
+        })}
+        </div>
+      </div>
+    );
+  } else if (scene === "payoff") {
+    const o = out(sc.cta);
+    const k = sp(t, sc.payoff, SLIDE);
+    const eAt = ws(isS1 ? 51 : 52) - 0.05;
+    const dAt = ws(isS1 ? 55 : 56) - 0.05;
+    body = (
+      <div style={{ position: "absolute", inset: 0, opacity: o }}>
+        <Head t={t} at={sc.payoff} lines={[isS1 ? "Part 1 · Jan – Jun" : "Part 2 · Jul – Dec"]} sizes={[70]} />
+        <div style={{ position: "absolute", left: 110, top: 430, transform: `translateX(${(1 - k) * 900}px) rotate(${(1 - k) * 6 + bob(0.4, 0.35)}deg) translateY(${bob(5, 0.5)}px)` }}>
+          <FullVideoCard sid={sid} t={t} at={sc.payoff} />
+        </div>
+        <div style={{ position: "absolute", left: 96, right: 96, top: 1000, display: "flex", flexDirection: "column", alignItems: "center", gap: 26 }}>
+          <In t={t} at={eAt} dx={-420} style={{ transform: `translateY(${bob(3, 0.5, 1)}px)` }}><Badge icon="pixellab" label="Edit Name & Logo in Mobile" h={88} fs={32} /></In>
+          <In t={t} at={dAt} dx={420} style={{ transform: `translateY(${bob(3, 0.5, 2)}px)` }}><Badge icon="download" label="Free Download" h={88} fs={34} /></In>
+        </div>
+      </div>
+    );
+  } else if (scene === "cta") {
+    const at = sc.cta;
+    const kE = sp(t, at + 0.1, POP);
+    const handAt = at + 0.9;
+    const hb = t >= handAt ? 24 * Math.sin(2 * Math.PI * 1.6 * (t - handAt)) : 0;
+    body = (
+      <div style={{ position: "absolute", inset: 0 }}>
+        <In t={t} at={at} dy={-60} style={{ position: "absolute", left: 96, right: 96, top: 172, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+          <div style={{ fontFamily: F.body, fontWeight: 700, fontSize: 46, color: GREY }}>{isS1 ? "Part 1 · Jan – Jun 2027" : "Part 2 · Jul – Dec 2027"}</div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 16 }}>
+            <span style={{ fontFamily: F.body, fontStyle: "italic", fontWeight: 700, fontSize: 60, color: INK }}>watch on</span>
+            <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 72, color: INK }}>AiTechApp</span>
+          </div>
+        </In>
+        {t >= at + 0.1 ? (
+          <div style={{ position: "absolute", left: 540 - 150, top: 440, width: 300, height: 300, borderRadius: 150, background: "#FFFFFF", boxShadow: `${RIM}, ${SH3}`,
+            transform: `scale(${lerp(0.85, 1, kE)}) translateY(${bob(6, 0.5)}px) rotate(${bob(2, 0.4)}deg)`, opacity: clamp01((t - at - 0.1) / 0.08), display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Img src={staticFile(EMBLEM)} style={{ width: 270, height: 270, borderRadius: 135 }} />
+          </div>
+        ) : null}
+        <In t={t} at={at + 0.35} dy={60} style={{ position: "absolute", left: 96, right: 96, top: 790, display: "flex", flexDirection: "column", alignItems: "center", gap: 20 }}>
+          <div style={{ fontFamily: F.heroWide, fontSize: 112, lineHeight: 1, color: INK }}>FULL VIDEO</div>
+          <Badge icon="check" label="6 PLP + 6 4K PNG · FREE" h={80} fs={32} />
+        </In>
+        {t >= handAt ? (
+          <div style={{ position: "absolute", left: 540 - 85, top: 1335 + hb, transform: `scale(${lerp(0.85, 1, sp(t, handAt, POP))})`, filter: "drop-shadow(8px 14px 16px rgba(0,0,0,.25))" }}>
+            <Hand size={170} />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
-      <Stage t={t} />
-      {t < festStart + 0.05 ? (
-        <>
-          <Fan sid={sid} t={t} collapse={collapse} />
-          <HookHead sid={sid} t={t} />
-          {t >= shotAt && t < shotAt + 0.1 ? <AbsoluteFill style={{ background: "#FFF", opacity: 0.7 * (1 - (t - shotAt) / 0.1) }} /> : null}
-        </>
-      ) : t < gridStart ? (
-        <FestScene sid={sid} t={t} start={festStart} end={gridStart} />
-      ) : t < payStart ? (
-        <GridScene sid={sid} t={t} start={gridStart} end={payStart} />
-      ) : t < midStart ? (
-        <PhoneScene sid={sid} t={t} start={payStart} pixAt={pixAt} end={midStart} />
-      ) : t < ctaStart ? (
-        sid === "short1" ? <ShopScene t={t} start={midStart} end={ctaStart} /> : <CommScene t={t} start={midStart} end={ctaStart} />
-      ) : (
-        <CtaScene sid={sid} t={t} start={ctaStart} />
-      )}
-      <Brand />
-      <Captions sid={sid} t={t} />
+      <PlusGrid t={t} vis={vis} cy={scene === "cta" ? 32 : 45} />
+      {phone}
+      {body}
+      {/* tool mark: PixelLab icon (PixelLab Shorts show the PixelLab icon, never the Sketchware tile) */}
+      <div style={{ position: "absolute", right: 96, top: 64, display: "flex", alignItems: "center", gap: 12, padding: "8px 18px 8px 8px", borderRadius: 40, background: "#FFFFFF", boxShadow: `${RIM}, ${SH3_SOFT}` }}>
+        <Icon kind="pixellab" size={56} />
+        <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 28, color: INK }}>PixelLab</span>
+      </div>
+      <Captions sid={sid} t={t} y={capY} />
+      {/* footer: bottom-left AiTechApp above the 250 px clear zone, baseline y 1640 */}
+      <div style={{ position: "absolute", left: 80, top: 1596, display: "flex", alignItems: "center", gap: 12 }}>
+        <Img src={staticFile(EMBLEM)} style={{ width: 48, height: 48, borderRadius: 24 }} />
+        <span style={{ fontFamily: F.body, fontWeight: 700, fontSize: 40, color: GREY }}>AiTechApp</span>
+      </div>
     </AbsoluteFill>
   );
 };
 
-// ------------------------------------------------------------------------------------------------ cover stills (thumbnail), Clean High-CTR standard adapted to 9:16
+// ------------------------------------------------------------------------------------------------ cover stills (same theme; the hook phrase in the ONE pill; central 1080 x 1350 readable)
 export const ShortCover: React.FC<{ sid: ShortId }> = ({ sid }) => {
+  const isS1 = sid === "short1";
   const months = MONTHS[sid];
-  const cw = 380;
   return (
-    <AbsoluteFill style={{ background: "#F7F7F8", overflow: "hidden" }}>
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 60% at 50% 62%, rgba(255,255,255,1) 40%, rgba(222,222,228,1) 100%)" }} />
-      {/* fanned real sheets (product), lower half of the 4:5 safe area */}
-      {months.map((m, i) => {
-        const c = i - 2.5;
-        return (
-          <Card key={m} src={SRC[sid][m]} w={cw}
-            style={{ left: 540 + c * 100 - cw / 2, top: 930 + Math.abs(c) * 18, transform: `rotate(${c * 6.5}deg)`, zIndex: 10 - Math.abs(Math.round(c * 2)),
-              boxShadow: "0 3px 6px rgba(0,0,0,0.12), 0 24px 44px rgba(17,17,20,0.25)" }} />
-        );
-      })}
-      {/* type, flat and stroke-free, one gold hook box */}
-      <div style={{ position: "absolute", left: 70, right: 70, top: 360, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
-        <div style={{ fontFamily: F.display, fontSize: 250, lineHeight: 0.9, color: INK, textShadow: "0 10px 24px rgba(17,17,20,0.18)" }}>2027</div>
-        <div style={{ fontFamily: F.display, fontSize: 112, lineHeight: 1, color: INK, letterSpacing: 1, textShadow: "0 8px 18px rgba(17,17,20,0.14)" }}>
-          {sid === "short1" ? "JAN – JUN PANDUGALU" : "JUL – DEC PANDUGALU"}
-        </div>
-        <div style={{ marginTop: 18, fontFamily: F.display, fontSize: sid === "short1" ? 96 : 66, lineHeight: 1, color: "#000000", background: "#FFE600", padding: "14px 34px 18px", borderRadius: 10,
-          boxShadow: "0 12px 26px rgba(17,17,20,0.22)" }}>
-          {sid === "short1" ? "PIXELLAB PLP FREE" : "SHOP · TEMPLE · CHURCH · MASJID"}
+    <AbsoluteFill style={{ background: BG, overflow: "hidden" }}>
+      <PlusGrid t={0} vis={1} cy={55} />
+      <div style={{ position: "absolute", left: 96, right: 96, top: 300, display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
+        <div style={{ fontFamily: F.heroWide, fontSize: 210, lineHeight: 0.95, color: INK }}>2027</div>
+        <div style={{ fontFamily: F.heroWide, fontSize: 78, lineHeight: 1.05, color: INK, textTransform: "uppercase" }}>Telugu Calendar</div>
+        <div style={{ marginTop: 22, fontFamily: F.body, fontWeight: 800, fontSize: isS1 ? 56 : 48, whiteSpace: "nowrap", color: "#FFF", background: INK, borderRadius: 14, padding: "8px 30px 14px", boxShadow: "6px 10px 22px rgba(0,0,0,.22)" }}>
+          {isS1 ? "PixelLab PLP + 4K PNG FREE" : "Shop · Temple · Church · Masjid"}
         </div>
       </div>
-      <div style={{ position: "absolute", left: 64, top: 1500, display: "flex", alignItems: "center", gap: 14, zIndex: 40 }}>
-        <Img src={staticFile("brand/aitechapp_emblem_clean.png")} style={{ width: 78, height: 78, borderRadius: 39, boxShadow: "0 3px 10px rgba(0,0,0,0.2)" }} />
-        <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 38, color: INK, background: "rgba(255,255,255,0.92)", padding: "6px 16px", borderRadius: 12 }}>AiTechApp</span>
+      {isS1 ? (
+        months.map((m, i) => {
+          const a = [-15, -9, -3, 3, 9, 15][i];
+          const R = 640;
+          const cx = 540 + R * Math.sin((a * Math.PI) / 180);
+          const cy = 1560 - R * Math.cos((a * Math.PI) / 180);
+          return (
+            <div key={m} style={{ position: "absolute", left: cx - 190, top: cy - 200, transform: `rotate(${a}deg)`, zIndex: i }}>
+              <Sheet m={m} w={380} />
+            </div>
+          );
+        })
+      ) : (
+        <>
+          {[
+            { el: <Sheet m="07" w={300} />, l: "Shop", ic: "shop" as IconKind },
+            { el: <Sheet m="10" w={300} />, l: "Temple", ic: "temple" as IconKind },
+            { el: <Themed kind="christian" w={300} />, l: "Church", ic: "church" as IconKind },
+            { el: <Themed kind="muslim" w={300} />, l: "Masjid", ic: "masjid" as IconKind },
+          ].map((c, i) => (
+            <div key={c.l} style={{ position: "absolute", left: 50 + i * 245, top: 870 + (i % 2) * 40, transform: `rotate(${[-6, -2, 2, 6][i]}deg)`, zIndex: i }}>
+              {c.el}
+              <div style={{ position: "absolute", left: 12, bottom: 14 }}><Badge icon={c.ic} label={c.l} h={58} fs={26} /></div>
+            </div>
+          ))}
+        </>
+      )}
+      <div style={{ position: "absolute", right: 96, top: 120, display: "flex", alignItems: "center", gap: 12, padding: "8px 18px 8px 8px", borderRadius: 40, background: "#FFFFFF", boxShadow: `${RIM}, ${SH3_SOFT}` }}>
+        <Icon kind="pixellab" size={56} />
+        <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 28, color: INK }}>PixelLab</span>
       </div>
-      <Img src={staticFile("assets/brands/pixellab_original_logo.png")} style={{ position: "absolute", right: 70, top: 1508, width: 76, height: 76, borderRadius: 18, zIndex: 40, boxShadow: "0 3px 10px rgba(0,0,0,0.2)" }} />
+      <div style={{ position: "absolute", left: 96, top: 1440, display: "flex", alignItems: "center", gap: 12, zIndex: 40, background: "rgba(255,255,255,0.92)", borderRadius: 30, padding: "6px 16px 6px 6px", boxShadow: SH3_SOFT }}>
+        <Img src={staticFile(EMBLEM)} style={{ width: 56, height: 56, borderRadius: 28 }} />
+        <span style={{ fontFamily: F.body, fontWeight: 800, fontSize: 36, color: INK }}>AiTechApp</span>
+      </div>
     </AbsoluteFill>
   );
 };

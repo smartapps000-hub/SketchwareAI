@@ -1,0 +1,102 @@
+{
+ "short1": [
+  {
+   "file": "assets/p2rec/shorts/short1_c1.mp4",
+   "at": 5.124,
+   "dur": 2.843,
+   "source": "screen-20261209-221241.mp4",
+   "window": [
+    33.5,
+    42.03
+   ],
+   "speed": 3.0,
+   "shows": "August sheet opened in PixelLab"
+  },
+  {
+   "file": "assets/p2rec/shorts/short1_c2.mp4",
+   "at": 7.967,
+   "dur": 1.781,
+   "source": "screen-20261209-221241.mp4",
+   "window": [
+    45.5,
+    53.51
+   ],
+   "speed": 4.5,
+   "shows": "zoom into the YOUR COMPANY / SHOP NAME HERE strip with the logo badge"
+  },
+  {
+   "file": "assets/p2rec/shorts/short1_c3.mp4",
+   "at": 9.748,
+   "dur": 3.643,
+   "source": "screen-20261209-221241.mp4",
+   "window": [
+    58.0,
+    75.12
+   ],
+   "speed": 4.7,
+   "shows": "layers panel: shop strip, LOGO BADGE, AiTechApp layers"
+  },
+  {
+   "file": "assets/p2rec/shorts/short1_c4.mp4",
+   "at": 13.391,
+   "dur": 1.702,
+   "source": "screen-20261209-221241.mp4",
+   "window": [
+    288.6,
+    292.86
+   ],
+   "speed": 2.5,
+   "shows": "text edit dialog, Telugu keyboard, typing"
+  }
+ ],
+ "short2": [
+  {
+   "file": "assets/p2rec/shorts/short2_c1.mp4",
+   "at": 7.506,
+   "dur": 1.622,
+   "source": "screen-20261209-222020.mp4",
+   "window": [
+    1.0,
+    5.05
+   ],
+   "speed": 2.5,
+   "shows": "August sheet in PixelLab, zoom starts"
+  },
+  {
+   "file": "assets/p2rec/shorts/short2_c2.mp4",
+   "at": 9.128,
+   "dur": 3.002,
+   "source": "screen-20261209-222020.mp4",
+   "window": [
+    7.0,
+    19.91
+   ],
+   "speed": 4.3,
+   "shows": "zoom into the festival column"
+  },
+  {
+   "file": "assets/p2rec/shorts/short2_c3.mp4",
+   "at": 12.13,
+   "dur": 2.522,
+   "source": "screen-20261209-222020.mp4",
+   "window": [
+    24.0,
+    36.11
+   ],
+   "speed": 4.8,
+   "shows": "layers panel: 4K artwork, festival rows"
+  },
+  {
+   "file": "assets/p2rec/shorts/short2_c4.mp4",
+   "at": 14.652,
+   "dur": 3.323,
+   "source": "screen-20261209-222020.mp4",
+   "window": [
+    104.0,
+    117.96
+   ],
+   "speed": 4.2,
+   "shows": "festival panel (పండుగలు / సెలవులు) with the edit tool row"
+  }
+ ]
+}
