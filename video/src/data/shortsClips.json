@@ -2,44 +2,44 @@
  "short1": [
   {
    "file": "assets/p2rec/shorts/short1_c1.mp4",
-   "at": 5.124,
-   "dur": 2.843,
+   "at": 9.235,
+   "dur": 2.841,
    "source": "screen-20261209-221241.mp4",
    "window": [
     33.5,
-    42.03
+    42.02
    ],
    "speed": 3.0,
    "shows": "August sheet opened in PixelLab"
   },
   {
    "file": "assets/p2rec/shorts/short1_c2.mp4",
-   "at": 7.967,
-   "dur": 1.781,
+   "at": 12.076,
+   "dur": 2.019,
    "source": "screen-20261209-221241.mp4",
    "window": [
     45.5,
-    53.51
+    54.59
    ],
    "speed": 4.5,
    "shows": "zoom into the YOUR COMPANY / SHOP NAME HERE strip with the logo badge"
   },
   {
    "file": "assets/p2rec/shorts/short1_c3.mp4",
-   "at": 9.748,
-   "dur": 3.643,
+   "at": 14.095,
+   "dur": 3.34,
    "source": "screen-20261209-221241.mp4",
    "window": [
     58.0,
-    75.12
+    73.7
    ],
    "speed": 4.7,
    "shows": "layers panel: shop strip, LOGO BADGE, AiTechApp layers"
   },
   {
    "file": "assets/p2rec/shorts/short1_c4.mp4",
-   "at": 13.391,
-   "dur": 1.702,
+   "at": 17.435,
+   "dur": 1.705,
    "source": "screen-20261209-221241.mp4",
    "window": [
     288.6,
@@ -52,48 +52,48 @@
  "short2": [
   {
    "file": "assets/p2rec/shorts/short2_c1.mp4",
-   "at": 7.506,
-   "dur": 1.622,
+   "at": 11.855,
+   "dur": 1.595,
    "source": "screen-20261209-222020.mp4",
    "window": [
     1.0,
-    5.05
+    4.99
    ],
    "speed": 2.5,
    "shows": "August sheet in PixelLab, zoom starts"
   },
   {
    "file": "assets/p2rec/shorts/short2_c2.mp4",
-   "at": 9.128,
-   "dur": 3.002,
+   "at": 13.45,
+   "dur": 2.68,
    "source": "screen-20261209-222020.mp4",
    "window": [
     7.0,
-    19.91
+    18.52
    ],
    "speed": 4.3,
    "shows": "zoom into the festival column"
   },
   {
    "file": "assets/p2rec/shorts/short2_c3.mp4",
-   "at": 12.13,
-   "dur": 2.522,
+   "at": 16.13,
+   "dur": 2.32,
    "source": "screen-20261209-222020.mp4",
    "window": [
     24.0,
-    36.11
+    35.14
    ],
    "speed": 4.8,
    "shows": "layers panel: 4K artwork, festival rows"
   },
   {
    "file": "assets/p2rec/shorts/short2_c4.mp4",
-   "at": 14.652,
-   "dur": 3.323,
+   "at": 18.45,
+   "dur": 3.305,
    "source": "screen-20261209-222020.mp4",
    "window": [
     104.0,
-    117.96
+    117.88
    ],
    "speed": 4.2,
    "shows": "festival panel (పండుగలు / సెలవులు) with the edit tool row"

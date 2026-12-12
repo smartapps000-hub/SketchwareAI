@@ -1,0 +1,25 @@
+short,time_s,trigger,file,gain_db_under_voice_peak,counted_in_3_per_10s
+short1,0.12,hook flip 1,calendar_flip_only.wav,-22,True
+short1,0.56,hook flip 2 + thud on settle,calendar_flip_thud.wav,-20,True
+short1,8.496,photo X (word 'apandi'),word_pop_tick.wav,-24,True
+short1,14.915,sparkle bullet (word 32),sparkle_bullet_ting.wav,-27,True
+short1,15.935,sparkle bullet (word 35),sparkle_bullet_ting.wav,-27,True
+short1,19.094,transition -> value,whoosh_long_050.wav,-24,True
+short1,19.97,glint FREE PLP badge,glint_sine_ping_synth.wav,-32,False
+short1,21.38,glint 4K PRINT READY badge,glint_sine_ping_synth.wav,-32,False
+short1,26.59,transition -> howto (short push),whoosh_short_025.wav,-24,True
+short1,29.623,transition -> cta (short push),whoosh_short_025.wav,-24,True
+short1,30.014,CTA drop (FULL VIDEO pill lands),cta_drop_thud_bright.wav,-20,True
+short1,30.633,glint FULL VIDEO pill,glint_sine_ping_synth.wav,-32,False
+short2,0.12,hook flip 1,calendar_flip_only.wav,-22,True
+short2,0.56,hook flip 2 + thud on settle,calendar_flip_thud.wav,-20,True
+short2,8.37,card entrance grid (word 18),card_entrance_glass_slide_alt.wav,-27,True
+short2,11.91,phone card entrance,card_entrance_paper_slide.wav,-24,True
+short2,16.61,sparkle bullet (word 36),sparkle_bullet_ting.wav,-27,True
+short2,19.503,sparkle bullet (word 44),sparkle_bullet_ting.wav,-27,True
+short2,23.993,glint 4K Print-Ready badge,glint_sine_ping_synth.wav,-32,False
+short2,25.767,glint Free Download badge,glint_sine_ping_synth.wav,-32,False
+short2,26.134,transition -> payoff,whoosh_long_050.wav,-24,True
+short2,29.27,transition -> howto (short push),whoosh_short_025.wav,-24,True
+short2,32.398,CTA drop (FULL VIDEO pill lands),cta_drop_thud_bright.wav,-20,True
+short2,33.017,glint FULL VIDEO pill,glint_sine_ping_synth.wav,-32,False

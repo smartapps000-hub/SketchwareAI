@@ -20,15 +20,15 @@ TL = json.load(open(os.path.join(ROOT, "src", "data", "shortsTimeline.json"), en
 # (source, window start s, slot end): slot end = ("w", word index, offset) | ("scene", name, offset); the slot starts where the previous ends
 PLAN = {
     "short1": {"start": ("scene", "proof", 0.0), "clips": [
-        ("A", 33.5, ("w", 15, -0.20), "August sheet opened in PixelLab"),
-        ("A", 45.5, ("w", 19, 0.00), "zoom into the YOUR COMPANY / SHOP NAME HERE strip with the logo badge"),
-        ("A", 58.0, ("w", 26, 0.00), "layers panel: shop strip, LOGO BADGE, AiTechApp layers"),
-        ("A", 288.6, ("scene", "sheet", 0.0), "text edit dialog, Telugu keyboard, typing"),
+        ("A", 33.5, ("w", 26, -0.20), "August sheet opened in PixelLab"),
+        ("A", 45.5, ("w", 30, 0.00), "zoom into the YOUR COMPANY / SHOP NAME HERE strip with the logo badge"),
+        ("A", 58.0, ("w", 37, 0.00), "layers panel: shop strip, LOGO BADGE, AiTechApp layers"),
+        ("A", 288.6, ("scene", "value", 0.0), "text edit dialog, Telugu keyboard, typing"),
     ]},
     "short2": {"start": ("scene", "proof", 0.0), "clips": [
-        ("B", 1.0, ("w", 17, 0.00), "August sheet in PixelLab, zoom starts"),
+        ("B", 1.0, ("w", 28, 0.00), "August sheet in PixelLab, zoom starts"),
         ("B", 7.0, ("scene", "bullets", 0.0), "zoom into the festival column"),
-        ("B", 24.0, ("w", 30, 0.00), "layers panel: 4K artwork, festival rows"),
+        ("B", 24.0, ("w", 41, 0.00), "layers panel: 4K artwork, festival rows"),
         ("B", 104.0, ("scene", "value", 0.0), "festival panel (పండుగలు / సెలవులు) with the edit tool row"),
     ]},
 }

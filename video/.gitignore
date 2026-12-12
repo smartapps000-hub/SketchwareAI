@@ -34,3 +34,6 @@ out/p2preview30/
 
 # Part 2 sheets extracted from the password-protected ZIP for the detail tour (owner product, never plain in Git)
 public/assets/p2sheets/
+
+# Shorts SFX pack (Pixabay Content License / CC0 / own synthesis; manifest in the build notes): raw sound files never committed
+public/assets/shorts-sfx/
