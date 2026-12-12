@@ -263,10 +263,10 @@ def threeline(scratch, hook="FREE PLP", hook_font="AB", tag="threeline"):
     # one back sheet for depth (December, further away, darker in the key light), then the hero October sheet
     back, _ = card3d("December", 1520, ry=22, rx=4, rz=3.5, light=True, rim=True)
     place(cv, back, 3260, 900)
-    hero, _ = card3d("October", 1830, ry=-16, rx=5, rz=-2.0, overlay=shop_spotlight, glint=(0.30, 0.055, 0.14))
-    place(cv, hero, 2845, 1000)
+    hero, _ = card3d("October", 1720, ry=-16, rx=5, rz=-2.0, overlay=shop_spotlight, glint=(0.30, 0.055, 0.14))
+    place(cv, hero, 2840, 925)
     ph = phone3d("October", 560, 1040, zoom_strip=True, rz=-6)
-    place(cv, ph, 3510, 1170)
+    place(cv, ph, 3515, 940)
     logo_row(cv, wordmark=False)
     hook_css = "font:176px AB" if hook_font == "AB" else "font:900 160px TE"
     body = f"""
@@ -296,8 +296,8 @@ def alt2(scratch):
                                          ("December", 1500, 8, 4, 2.5, 3060, 880)):
         c, _ = card3d(month, h, ry, rx, rz)
         place(cv, c, cx, cy)
-    hero, _ = card3d("October", 1660, ry=-12, rx=5, rz=-3.0, overlay=shop_select, glint=(0.30, 0.055, 0.14))
-    place(cv, hero, 2880, 1080)
+    hero, _ = card3d("October", 1620, ry=-12, rx=5, rz=-3.0, overlay=shop_select, glint=(0.30, 0.055, 0.14))
+    place(cv, hero, 2880, 985)
     ph = phone3d("October", 540, 1020, zoom_strip=False, rz=-6)
     place(cv, ph, 3530, 1060)
     wx = logo_row(cv, wordmark=True)
