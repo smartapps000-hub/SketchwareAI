@@ -50,6 +50,7 @@ Verdict words: **Ours stronger** (keep ours) / **Merge** (take one element) / **
 | my video skill (`cmvqn3vn80004l508u2j46xtp`) | Role + technical spec + three palette options with hex + motion language + "no baked-in text in generated assets" | Rule F (text-free bases), `aitechapp-video-style`, Rule O | **Ours equal** (same no-baked-in-text rule, stricter palette lock). Nothing to take. |
 | Thumbnail (`cmx1n9upy0001kz07gsdgn06o`) | none (241 characters) | n/a | **N/A.** |
 | Institutional Video Production Expert (`cmqjjwi650001l504n4jq0vnx`), Casual Code Explanation Video Script (`cmqxkeith0005jp04jzsqj5r6`) | generic role prompts | `yt-script` | **Ours stronger.** |
+| Searches for camera, lighting, cinematic, colour grading, sound effects (12 Dec 2026, 3D-camera / lighting / grade / SFX directive) | only AI-video-generation prompts (Seedance-style shot lists, camera-move vocabulary) and image prompts; nothing usable for Remotion 3D camera, light rigs, grading or SFX sourcing | `references/motion-graphics.md`, `color-grading.md`, motion-master, Shorts theme tokens, the new 3D / lighting / grade / 4-tier SFX rules in Rule Q | **N/A for this domain; ours stronger.** Only the vocabulary (push-in, parallax, rim light) was already ours. Nothing merged. |
 
 ## 4. Scorecard and recheck of our current work (Opus audit, 12 Dec 2026)
 
@@ -101,6 +102,7 @@ See `.claude/skills/prompts-chat-pro-converter/references/conversion-formulas.md
 
 ## 7. Prompt log (newest first; append here after every conversion)
 
+- **P-002, 12 Dec 2026, Shorts rebuild + thumbnails, IN PROGRESS (owner's "MASTER FIX" + "EXTENDED MASTER" directives).** prompts.chat checked first (five generic searches, ledger row above): nothing applicable, so the plan is ours: forensic measurement of R1-R7, 4-tier copyright-safe SFX waterfall with a licence manifest, ms-exact caption sync from the Charon waveform, 3D camera / lighting / grade on the product layer only (type stays flat), the owner's 3-line thumbnail (B1 + B2) and the refined V4 Alt 2. The Rule Q brand and theme lock was NOT overridden: the 3D, lighting and grade rules are the owner's own addition to Rule Q.
 - **P-001, 12 Dec 2026, thumbnail, worked example, NOT built.** Raw topic: "next thumbnail for Part 2 after the audit". Items checked: `cmuxrxkhy0009oy06cnqi87qb`
   (merge: moment vs two alternatives, greyscale check), `cmqphqbnm000pjy04d0d78z40` (merge: a curiosity line in QA). Converted with formula A
   (`references/conversion-formulas.md`): TOPIC 2027 Telugu calendar, PART 2 Jul-Dec; ASSUMPTIONS: the shop-strip edit is the click reason, the owner has a real
