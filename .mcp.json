@@ -17,6 +17,10 @@
       "headers": {
         "Authorization": "Bearer ${GITHUB_TOKEN}"
       }
+    },
+    "prompts-chat": {
+      "type": "http",
+      "url": "https://prompts.chat/api/mcp"
     }
   }
 }
