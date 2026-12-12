@@ -150,6 +150,19 @@ def shop_select(img):
     select_box(img, (x0, y0, x1, y1), width=28, handle=84)
 
 
+def shop_spotlight(img):
+    """The one moment: the shop strip keeps full light, the rest of the sheet sits 7 % lower (a product-only light falloff),
+    and the strip carries a heavier PixelLab selection."""
+    x0, y0 = V5.sheet_to_card(56, 3448); x1, y1 = V5.sheet_to_card(2824, 3672)
+    a = np.asarray(img, np.float32).copy()
+    m = np.full(a.shape[:2], 0.93, np.float32)
+    m[y0:y1, x0:x1] = 1.0
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(60)), np.float32) / 255
+    a[..., :3] *= m[..., None]
+    img.paste(Image.fromarray(a.astype(np.uint8), "RGBA"))
+    select_box(img, (x0, y0, x1, y1), width=40, handle=112)
+
+
 def select_box(img, box, width=28, handle=84, color=TURMERIC):
     """PixelLab-style selection: outline + 4 corner and 2 side handles (no top / bottom middle handle, so none covers the
     strip's own lettering)."""
@@ -250,7 +263,7 @@ def threeline(scratch, hook="FREE PLP", hook_font="AB", tag="threeline"):
     # one back sheet for depth (December, further away, darker in the key light), then the hero October sheet
     back, _ = card3d("December", 1520, ry=22, rx=4, rz=3.5, light=True, rim=True)
     place(cv, back, 3260, 900)
-    hero, _ = card3d("October", 1830, ry=-16, rx=5, rz=-2.0, overlay=shop_select, glint=(0.30, 0.055, 0.14))
+    hero, _ = card3d("October", 1830, ry=-16, rx=5, rz=-2.0, overlay=shop_spotlight, glint=(0.30, 0.055, 0.14))
     place(cv, hero, 2845, 1000)
     ph = phone3d("October", 560, 1040, zoom_strip=True, rz=-6)
     place(cv, ph, 3510, 1170)
