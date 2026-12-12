@@ -1900,6 +1900,28 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     script or English translation), bezel-less zero-notch phone, PixelLab icon in PixelLab Shorts, brand "AiTechApp" (never "AiTechApps").
   * **Jai Hind sting: removed from Shorts and Reels only**; long videos keep design-skill rule 00.
   * **Why the references are not in this repository**: they are other creators' copyrighted videos (section 13: third-party media never enters this public repository); the private copy was pushed to `smartapps000-hub/Telugu-voice-apk` (`video-project-sources`, `sources/references/shorts-permanent-theme/`, with SHA256SUMS). The public folder holds only the spec text, `theme-tokens.json` and a README.
+  * **Owner's extended directive of 12 Dec 2026 (permanent additions to Rule Q; Opus builds them, the measurements are `THEME-SPEC-AND-AUDIT.md` sections 13-14):**
+    - **Measured over guessed**: the references' grid (arm alpha about 0.125, pitch about 89 px, soft-rectangle mask under the focal object, static in holds),
+      card corner radius (median 25 px, small cards 42-64, phone 66), three-layer 45-degree shadows, entrance springs (default {1, 100, 20}, elastic
+      {1, 220, 16} for at most 1 in 10), one word every ~200 ms and the camera pull-back hook are spec 13; where they differ from `theme-tokens.json` the
+      measurement wins and the delta is written in the build notes. The owner's canvas `#F6F6F6` stays.
+    - **3D camera (product layer only; typography stays flat and stroke-free)**: Z-depth parallax between sheet / phone / grid, gentle perspective tilts and slow
+      push-ins on hero scenes, no jitter. **3D lighting**: one upper-left key light, a thin warm-white rim / edge specular on phone bezels and card edges, a soft radial
+      glow behind hero callouts, a quick low-opacity glint sweep over the `FREE PLP`, `4K PRINT READY` and `👇` badges. **Colour grade**: warm golden highlights on
+      the product against the crisp `#F6F6F6` canvas, `#505050` secondary text, `#111114` ink. These effects never break the colour gate (7:1 text contrast, one pill
+      per scene at most, canvas stays `#F6F6F6`).
+    - **Opening hook 00:00-00:02**: a 3D-perspective printed wall-calendar flip / reveal built only from OUR OWN real 4K sheets (zero third-party footage); frame 0
+      is never empty; the spoken hook is "ఇలాంటి క్యాలెండర్‌ను మీ మొబైల్ PixelLab లోనే ఫ్రీగా ఎడిట్ చేసి ప్రింట్ చేసుకోవచ్చు!" (its Tanglish caption is a draft until the
+      owner approves it, Rule O).
+    - **Caption sync**: captions are timed from a forced alignment of the final voice file (word onsets to about +-20-40 ms), never from estimates; the whole phrase
+      shows in grey from `start - 150 ms`, each word inks at `start - 80 ms`; the caption block stays inside y 58-74 % and nothing sits in the bottom 250 px.
+    - **4-tier copyright-safe SFX waterfall** (licence verified and recorded at every tier; nothing UNVERIFIED ships): Tier 1 local pack, Tier 2 installed SFX MCP
+      (vidIQ's library sounds are vidIQ "Materials": usable only inside vidIQ compose, so none are downloaded; `vidiq_sound_effect_generate` costs credits and cannot be
+      downloaded), Tier 3 YouTube Studio Audio Library (owner's signed-in Studio only: a session cannot reach it, say so), Tier 4 verified CC0 / royalty-free (Freesound
+      CC0, Pixabay Content License). The bed is our own synthesis, about -26 LUFS under Charon's voice, the whole mix -14 LUFS, true peak <= -1.0 dBTP. Sources and
+      hashes: `video/docs/shorts-sfx-licence-manifest.{json,md}`; the audio files stay git-ignored (`video/public/assets/shorts-sfx/`) and in the private sources
+      repository. The "Botanica v3/v4" and other unlabelled pack files have no licence record and are NOT used until the owner confirms where they came from.
+    - **Never** copy BGM, voice or SFX from the third-party reference Shorts: only measured numbers.
 
 **Thumbnails: Clean High-CTR Typography, a mandatory override** (owner, 7 Dec 2026; the default for Part 2 and for every thumbnail
 task from now on, in this repository and in the design-skill (`.claude/skills/design-skill/`, rule 0e); it supersedes every heavy 3D

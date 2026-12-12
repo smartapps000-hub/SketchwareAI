@@ -199,3 +199,112 @@ Private repository `smartapps000-hub/Telugu-voice-apk`, branch `video-project-so
 | R5 | a6d8f1bf4816ca9c |
 | R6 | e55f898120f8a903 |
 | R7 | 87315f5f2ef6b779 |
+
+## 13. Measured addendum (12 Dec 2026, frame-by-frame forensics of R1-R7)
+
+Numbers only, in our own words; px at 1080 wide. Method and per-reference tables are kept with the session's working files, not in this
+repository (they derive from third-party videos). "alpha" = opacity of black over the canvas.
+
+### 13a. Canvas
+- Modal canvas #F2F2F2 in 5 of 7 (#F4F4F4, #F6F6F6, #FEFEFE-#FFFFFF in the others); a dimmed #ECECEC variant during blur transitions.
+- No vignette on content frames (corners = edges = centre). Only the blur-dip transition darkens the edges: -12 % top / bottom, -6 %
+  left / right, about 0.5 s.
+
+### 13b. Plus grid
+- Seen in 4 of 7 references (57 % of one video's frames, 22 % of another, 3 % in two); kind B (dashed square + dots) only in two hooks.
+- Settled pitch 80-111 px, median 89. Plus tip-to-tip 14.6-25.1 px, median 20 (0.22-0.26 x pitch, about 10 px from centre to tip).
+  Stroke 2.6-3.4 px effective (drawn ~2 px). Arm alpha 0.08-0.23, median 0.125 (= #D7D7D7 on #F6F6F6). The crossing is 1.4-2.0x as dark
+  as an arm: two semi-transparent bars overlapping, not one opaque glyph.
+- Mask: a soft-edged rectangle under the focal object, typically x 13-87 % W, y 31-86 % H; plateau 75-100 % out to ~300 px from its
+  centre, falls to 0 within one cell (~400-500 px). Never full frame, never in the top band.
+- Motion: static during holds (pitch constant to +-1 px for 3-7 s). It scales only with the camera at transitions (hook -16 / -22 % over
+  1.5 s, push-in +13 / +19 % over 1.0-1.4 s, exit -60 % in 0.7 s). Drift seen once: -10 px/s vertical.
+- Kind B: pitch ~98 px, dash period 24 px, dashes alpha 0.05, dots alpha 0.20.
+
+### 13c. Cards, badges, phone
+- Corner radius of rectangular cards 17-40 px, median 25, independent of card size (4-8 % of a 350-700 px card). Small cards / buttons
+  42-64 px (15-26 % of height). Phone body 66 px. No border stroke, no glass / blur, opaque fills.
+
+### 13d. Shadows
+- Direction down-right at 45 deg (x ~= y offsets) in the clean cases; one scene down-left. The up-left side shows only a contact ring
+  (reach 11-13 px).
+- Clean 3-layer fit (dark card): key x 17 y 18 blur 28 (sigma 14) alpha 0.19; ambient x 57 y 59 blur 64 (sigma 32) alpha 0.28; contact
+  ~3 px blur 6, alpha <= 0.45 (upper bound). Side profiles of dark cards: 44-60 % darkening at the edge, half by 38-44 px, gone by
+  92-160 px. White badges: 34 %, half ~36 px, reach ~135 px (earlier audit).
+
+### 13e. Motion
+- 68 tracked entrances: 93 % ease out with no overshoot: 36 % of the travel at 100 ms, 59 % at 200 ms, 90 % at 434 ms, settled at
+  534 ms. Equivalent: Remotion spring {mass 1, stiffness 100, damping 20} (zeta 1.0) or exponential ease-out tau 0.21 s.
+- 7 % elastic: overshoot 8-32 % (median 16), zeta 0.29-0.63 (median 0.54), about 2.4 Hz, settle 0.4-0.87 s ({1, 220-230, 16}).
+- Scale-ins start at 0.90-0.95 and settle without overshoot in 67-567 ms. Travel 20-515 px (median 74); 68 % vertical.
+
+### 13f. Kinetic text
+- One word every 200 ms (IQR 167-234; per reference medians 167-234) = 6 frames @30 / 12 @60, left to right at speech rate.
+- Arriving word: first visible at grey level ~181 (#B5B5B5), ink 2-50 (median ~#151515); 63 % of the change in 0.20 s, 90 % in
+  0.40-0.45 s; rises ~14 px (10-18) while darkening (two references drop in by 17-21 px instead). No scale pop on words.
+
+### 13g. Transitions
+- Pure cuts are 6 %. The rest are carried by motion: push (120-208 px per 6 frames, ~0.75 W/s) in ~55 %, zoom (+-9 % per 6 frames
+  median, 0.60-1.13 range) in ~45 %, with a motion-blur / defocus frame in 42 %.
+- Hook: camera starts at ~1.4x and pulls back to 1.0 in 0.7-1.1 s, cubic-bezier(0.05, 0.9, 0.8, 0.95) to (0.2, 0.4, 0.5, 0.85).
+- Exit pull-out: x0.39 over 29 frames, ease-in-out cubic-bezier(0.45, 0, 0.05, 0.9), peak 11 % per frame. Exit push-in +13 % / 1.0 s.
+- Blur dip: full-frame defocus + 6-12 % edge darkening, ~0.5 s.
+- Not present: perspective tilt, layer parallax, rim light, glint sweep, glow, colour grade.
+
+### 13h. SFX timing map (our own sounds, pack stems)
+| trigger | when | length | character | level |
+|---|---|---|---|---|
+| word_pop | on the word's first frame (median -13 ms, IQR -75 .. +27) | ~300 ms tail, attack ~100 ms | soft tick / air puff, centroid ~3.2 kHz | ~3 dB under the voice; ~0.5 per 10 s (not every word) |
+| whoosh_short | onset ~150 ms after the cut frame (straddles the move) | ~180 ms | short swish | about voice level |
+| whoosh_long | ~150 ms after the cut frame (IQR 129-188) | ~485 ms, attack ~235 ms | whoosh / riser | ~2 dB under the voice |
+| card_entrance | at motion start (+55 ms, IQR -77 .. +151), i.e. ~0.4 s before the card settles | ~270 ms | whoosh | ~6 dB under the voice |
+| cta_drop | ~140 ms before the end card lands | ~400 ms, slow attack | riser into a soft pop | quiet |
+| sparkle_bullet, calendar_flip, glint | not observed in the references | - | - | - |
+Density: 1.4-3.2 audible cues per 10 s (1-9 strong hits per 90-120 s video).
+
+### 13i. Delta vs current theme-tokens.json
+| token | locked value | measured | delta / action |
+|---|---|---|---|
+| canvas.hex | #F6F6F6 | median #F2F2F2 (range #F2-#FF) | inside range: keep |
+| grid.pitch_px | 96 | 89 (80-111) | +8 %: acceptable; 88-92 is closer |
+| grid.arm_px | 15 | tip-to-tip 20 (10 per arm) | if arm_px means tip-to-tip, 25 % short: use 20 |
+| grid.stroke_px | 2 | 2.6-3.4 effective | keep 2 (compression widens) |
+| grid.hex | #DADADA (alpha 0.114 on #F6F6F6) | alpha 0.125 median (#D7D7D7) | close; draw two bars at alpha 0.12 so the crossing doubles |
+| grid.mask | radial, 0 at frame edges | soft rectangle under the object, plateau to ~300 px, 1-cell fade | change shape |
+| grid motion | parallax 0.3x, drift up to 12 px per hold | static in holds; scales with camera at transitions | drop the drift, scale with the camera |
+| shadow.key | 14 / 22 / blur 40 / 0.22 | 17 / 18 / blur 28 / 0.19 (45 deg) | offsets should be ~equal x and y |
+| shadow.ambient | 24 / 44 / blur 110 / 0.10 | 57 / 59 / blur 64 / 0.28 (dark cards) | ours is ~3x lighter for dark / photo cards: add a `dark` preset |
+| shadow.measured_peak_darkening | 0.33 | 0.44-0.60 dark cards, 0.34 white badges | split by card tone |
+| springs.slide_in | {1, 175, 9}, zeta 0.33, 32 % overshoot | 93 % no overshoot; typical {1, 100, 20} | make {1, 100, 20} the default entrance; keep elastic for <= 1 in 10 |
+| springs.pop_badge | {1, 220, 16} | elastic class zeta 0.54, ~2.4 Hz | matches: use it for the elastic 7 % |
+| springs.slide_in.settle | 19 frames @30 (0.63 s) | 0.53 s (0.40-0.67) | slightly long |
+| word_ink_fade | start #505050, tau 0.23 s, complete 0.65 s, rise 10 px | start #B5B5B5, tau 0.20 s, 90 % at 0.43 s, rise ~14 px | keep #505050 (our 7:1 rule overrides); complete by 0.45 s; rise 12-14 px |
+| cadence.word_change_every_s | 0.3-0.6 | 0.17-0.23 per word | words are faster than the token; 0.3-0.6 fits line changes |
+| exits (spec 5) | cut or 6-10 frame fade / slide | 94 % motion-carried push / zoom, 42 % with motion blur | add push (~0.75 W/s) and zoom (+-9 % / 6 frames) transitions with 1-2 blur frames |
+| hook (spec 6a) | hero slides in | camera pull-back 1.4x -> 1.0 in 0.7-1.1 s | add the pull-back |
+| card radius | not tokenised (pill 14 px, phone 64 px) | cards 25 px, small cards 42-64 px, phone 66 px | add tokens |
+| audio.sfx_max_per_10s | 3 | 1.4-3.2 | consistent: keep |
+| SFX "whoosh 0-1 frame before a card lands" (spec 7) | | card whoosh starts with the motion (~0.4 s before landing); transition whoosh +150 ms after the cut | move the cue to motion start |
+
+### 13j. 3D camera, lighting, grade
+The references show **no** perspective tilt, layer parallax, rim light, glint sweep, glow or colour grade: depth is scale + shadow +
+motion blur only. Where our Shorts want more, these are **our proposals, not measured**:
+- Camera (ours): perspective 2400 px; tilt at most 3 deg on rotateX / rotateY during a push, back to 0 at rest; push-in 4-6 % over a
+  2-4 s hold (keeps the 1.5 s still rule); parallax grid 0.3x, cards 1.0x, captions 1.0x (as tokens). Hook pull-back 1.4x -> 1.0 in 0.8 s
+  with cubic-bezier(0.05, 0.9, 0.8, 0.95) is measured and may be used as is.
+- Lighting (ours): keep one light upper-left; 1.5 px top-left white rim on light cards only (token); no glow.
+- Glint (ours, CTA only): one diagonal 20 deg sweep, white at 12 % peak, 40 px wide, 600 ms, once per Short, synced to `glint`.
+- Grade (ours): none: flat neutral canvas and true app colours (the references are ungraded).
+
+## 14. SFX licence sources and the 4-tier waterfall (12 Dec 2026)
+
+Shorts SFX come only from sources whose licence was read and recorded (manifest: `SFX-LICENCE-MANIFEST.json`, 12 Dec 2026):
+
+- **Pixabay Content License** (https://pixabay.com/service/license-summary/; free, no attribution, may modify; no standalone redistribution): OxidVideos *Paper slide - Short* (478835) and *Page flip 1* (178322), SoundShelfStudio *UI Menu Slide Out* (516941), floraphonic *Minimal Pop Click UI 3* (198303) and *Swing Whoosh In Room 2* (234253), Universfield *Swoosh 07* (351043), BenKirb *Shine 9* (268911); dishantbabariya *Chalk Slide Short* (516557) also verified.
+- **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/): lipalearning *soft impact.wav*, Freesound 427973.
+- **Own synthesis**: the bed (106.67 BPM, 36 s loop) and the glint ping.
+- **Not used**: Botanica v3/v4 and other unlabelled pack files (licence unknown, owner to confirm); vidIQ library sounds outside vidIQ compose (vidIQ Terms: Materials, all rights reserved); anything from reference videos (third-party, forbidden).
+- Optional upgrade: YouTube Studio Audio Library sounds, downloaded by the owner (not reachable from a session).
+- Raw files never enter this public repository; the pack lives in the private sources repository or a git-ignored folder.
+
+The owner's 4-tier waterfall (verify the licence at every tier, record the source): **Tier 1** the local SFX Master Pack, **Tier 2** an installed SFX MCP server (vidIQ `vidiq_sound_effect_search` is free; its sounds are vidIQ "Materials", all rights reserved, so they are usable only inside vidIQ compose and were NOT downloaded; `vidiq_sound_effect_generate` costs 2 credits per 3 s and its output cannot be downloaded), **Tier 3** the YouTube Studio Audio Library (owner's signed-in Studio only: not reachable from a session), **Tier 4** verified CC0 / royalty-free (Freesound CC0, Pixabay Content License). A file whose licence cannot be read is UNVERIFIED and is not used. The background bed is always our own synthesis (copyright-safe by construction): about -26 LUFS under the voice, the whole mix -14 LUFS, true peak <= -1.0 dBTP.

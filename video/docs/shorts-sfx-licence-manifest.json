@@ -1,0 +1,334 @@
+{
+ "generated": "2026-12-12",
+ "pack": "AiTechApp Shorts SFX (Rule Q rebuild)",
+ "licence_check_wording": {
+  "pixabay": "Pixabay page footer: 'Free for use under the Pixabay Content License'; summary: use for free, no attribution, may modify; prohibited: standalone resale/redistribution, trademarks in commercial goods, misleading/illegal use (read 2026-12-12 via firecrawl; pixabay.com returns 403 to curl from the session).",
+  "freesound": "Freesound sound page shows 'Creative Commons 0' with link creativecommons.org/publicdomain/zero/1.0/ (read 2026-12-12 by curl)."
+ },
+ "files": [
+  {
+   "file": "card_entrance_paper_slide.wav",
+   "path": "$S/p3/sfx/final/card_entrance_paper_slide.wav",
+   "trigger": "card entrance (soft paper slide)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Paper slide - Short",
+     "author": "OxidVideos (pixabay.com/users/oxidvideos-37598254)",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-paper-slide-short-478835/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/Foley & Mechanical/oxidvideos-paper-slide-short-478835.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.533,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "",
+   "sha256": "fb1992ab6f17503279471dbed39c783fc38429e49448df7dc04850946be44841"
+  },
+  {
+   "file": "card_entrance_glass_slide_alt.wav",
+   "path": "$S/p3/sfx/final/card_entrance_glass_slide_alt.wav",
+   "trigger": "card entrance, alternative (glassy UI slide)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "UI Menu Slide Out",
+     "author": "SoundShelfStudio",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-ui-menu-slide-out-516941/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/UI Sounds/soundshelfstudio-ui-menu-slide-out-516941.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.664,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "",
+   "sha256": "138b6e29cbd9a962b67cfbf59f7af50d89320d984150644b4180649a4c9e3098"
+  },
+  {
+   "file": "word_pop_tick.wav",
+   "path": "$S/p3/sfx/final/word_pop_tick.wav",
+   "trigger": "kinetic word pop (short pop/tick)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Minimal Pop Click UI 3",
+     "author": "floraphonic",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-minimal-pop-click-ui-3-198303/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/Pops & Bubbles/floraphonic-minimal-pop-click-ui-3-198303.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.069,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "69 ms; use at -24..-28 dB under voice, not on every word (<=3 SFX / 10 s rule)",
+   "sha256": "d4675b57f7c5fea5a95647d2adace44e5e782e8822591e055a6d92ae0181beaa"
+  },
+  {
+   "file": "sparkle_bullet_ting.wav",
+   "path": "$S/p3/sfx/final/sparkle_bullet_ting.wav",
+   "trigger": "sparkle-bullet reveal (tiny chime)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Shine 9",
+     "author": "BenKirb",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-shine-9-268911/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/UI Sounds/benkirb-shine-9-268911.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.711,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "head 0.85 s of an 8.1 s sparkle, tail faded",
+   "sha256": "3a4f631065479109f5c102ef1abc88648425a8fa7a1ab28e39f8600ed02bf19a"
+  },
+  {
+   "file": "whoosh_short_025.wav",
+   "path": "$S/p3/sfx/final/whoosh_short_025.wav",
+   "trigger": "scene zoom/push transition, short (~0.25 s)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Swing Whoosh In Room 2",
+     "author": "floraphonic",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-swing-whoosh-in-room-2-234253/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/Whooshes & Swishes/floraphonic-swing-whoosh-in-room-2-234253.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.255,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "lead ~0.08 s before the cut",
+   "sha256": "f8627a46d0f837ff4a19efc3eff3ef7fb21abf81700a9f2e86d6865a7d176a3a"
+  },
+  {
+   "file": "whoosh_long_050.wav",
+   "path": "$S/p3/sfx/final/whoosh_long_050.wav",
+   "trigger": "scene zoom/push transition, long (~0.5 s)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Swoosh 07",
+     "author": "Universfield",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-swoosh-07-351043/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/Whooshes & Swishes/universfield-swoosh-07-351043.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.486,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "peak at ~0.23 s: place peak on the cut",
+   "sha256": "c0c67bef5ff2d3de4c41db9ef50e68915a0c17e38d18b481025a3c8a20974a90"
+  },
+  {
+   "file": "calendar_flip_thud.wav",
+   "path": "$S/p3/sfx/final/calendar_flip_thud.wav",
+   "trigger": "printed-calendar flip + soft thud (2 s opening hook)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Page flip 1",
+     "author": "OxidVideos",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-page-flip-1-178322/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/Foley & Mechanical/oxidvideos-page-flip-1-178322.mp3"
+    },
+    {
+     "title": "soft impact.wav",
+     "author": "lipalearning (freesound.org/people/lipalearning)",
+     "page": "https://freesound.org/people/lipalearning/sounds/427973/",
+     "licence": {
+      "name": "Creative Commons 0 (CC0 1.0 Universal, public domain dedication)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "local_source": "HQ preview https://cdn.freesound.org/previews/427/427973_4687265-hq.mp3 (segment 0.78-1.30 s, 40 Hz high-pass)"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.941,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "composite: page flip 1.05-1.75 s of the source + thud at 0.62 s, -5 dB",
+   "sha256": "7e26107ca0181f8260fe47c36f53cb90aee475b53ef3a4969db23d2e147f2d50"
+  },
+  {
+   "file": "calendar_flip_only.wav",
+   "path": "$S/p3/sfx/final/calendar_flip_only.wav",
+   "trigger": "printed-calendar flip without thud",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "Page flip 1",
+     "author": "OxidVideos",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-page-flip-1-178322/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/Foley & Mechanical/oxidvideos-page-flip-1-178322.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.657,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "",
+   "sha256": "ecf6813dbfb0ea10260526c1e7941c071ca7a2a9cab678ec260fb88338924784"
+  },
+  {
+   "file": "cta_drop_thud_bright.wav",
+   "path": "$S/p3/sfx/final/cta_drop_thud_bright.wav",
+   "trigger": "CTA drop (small impact + bright tail)",
+   "tier": 1,
+   "sources": [
+    {
+     "title": "soft impact.wav",
+     "author": "lipalearning (freesound.org/people/lipalearning)",
+     "page": "https://freesound.org/people/lipalearning/sounds/427973/",
+     "licence": {
+      "name": "Creative Commons 0 (CC0 1.0 Universal, public domain dedication)",
+      "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+     },
+     "local_source": "HQ preview https://cdn.freesound.org/previews/427/427973_4687265-hq.mp3 (segment 0.78-1.30 s, 40 Hz high-pass)"
+    },
+    {
+     "title": "Shine 9",
+     "author": "BenKirb",
+     "page": "https://pixabay.com/sound-effects/film-special-effects-shine-9-268911/",
+     "licence": {
+      "name": "Pixabay Content License",
+      "url": "https://pixabay.com/service/license-summary/",
+      "full": "https://pixabay.com/service/terms/"
+     },
+     "local_source": "smartapps000-hub/Telugu-voice-apk@53ff695:sources/sfx/master-sfx-library/UI Sounds/benkirb-shine-9-268911.mp3"
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.714,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "composite: thud + Shine 9 head 40 ms later at -10 dB",
+   "sha256": "8137865e199707f687dd5de63ac90f7b9ad65becfc3bd7d8b02f93a4e3f8d4fd"
+  },
+  {
+   "file": "glint_sine_ping_synth.wav",
+   "path": "$S/p3/sfx/final/glint_sine_ping_synth.wav",
+   "trigger": "rim-light glint sweep (very quiet sine ping)",
+   "tier": "own synthesis (copyright-safe by construction)",
+   "sources": [
+    {
+     "title": "synthesized",
+     "author": "AiTechApp pipeline (tools/build.py / tools/bed.py)",
+     "page": null,
+     "licence": {
+      "name": "Own work (synthesized in numpy by this pipeline; no third-party audio)",
+      "url": null
+     }
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 0.6,
+   "sample_rate": 48000,
+   "channels": 1,
+   "subtype": "PCM_24",
+   "peak_dbfs": -3.0,
+   "notes": "2637/3951/5274 Hz partials + 6 kHz air; mix at -30 dB or lower",
+   "sha256": "d9a9939288f9e32bbfa4c1b2fcf88eaf361bd957a02135da6e05987caed822e1"
+  },
+  {
+   "file": "bed_synth_106bpm_36s_loop.wav",
+   "path": "$S/p3/sfx/final/bed_synth_106bpm_36s_loop.wav",
+   "trigger": "quiet bed / BGM",
+   "tier": "own synthesis (copyright-safe by construction)",
+   "sources": [
+    {
+     "title": "synthesized",
+     "author": "AiTechApp pipeline (tools/build.py / tools/bed.py)",
+     "page": null,
+     "licence": {
+      "name": "Own work (synthesized in numpy by this pipeline; no third-party audio)",
+      "url": null
+     }
+    }
+   ],
+   "retrieved": "2026-12-12",
+   "verified": true,
+   "duration_s": 36.0,
+   "sample_rate": 48000,
+   "channels": 2,
+   "subtype": "PCM_24",
+   "peak_dbfs": -8.28,
+   "notes": "106.67 BPM, 16 bars = 36.000 s exactly, seamless loop (circular filtering, seam step 0.0025), stereo, file at -20 LUFS / -8.3 dBFS peak; mix target ~-26 LUFS under voice",
+   "sha256": "82b7cec67474fe3db3f650dc3248d26648f22e493bac3caf04a7b8878b1520cf"
+  }
+ ]
+}
