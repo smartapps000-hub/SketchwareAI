@@ -97,3 +97,11 @@ release-private.pass
 # Official Remotion agent skills: installed per session with `npx remotion skills add` (recorded in
 # skills-lock.json); their source repository states no licence, so the text is not redistributed here.
 /.claude/skills/remotion-*/
+
+# Local secrets (Gemini / Google AI Studio keys etc.) - never commit
+.env
+.env.*
+!.env.example
+*.keys.env
+gemini_keys.env
+/secrets/
