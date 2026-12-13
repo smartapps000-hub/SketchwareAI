@@ -28,7 +28,7 @@ V6 4K thumbnails (also archived privately): ThreeLine `a2b2e697a15424549a49ed40e
 **Telugu caption**
 
 ```
-మీ షాప్ పేరుతో 2027 తెలుగు క్యాలెండర్ 📅
+2027 తెలుగు క్యాలెండర్ – పండుగల తేదీలతో | మీ షాప్ పేరుతో ఫ్రీ PLP, PixelLab లో ఎడిట్ 📅
 ఫ్రీ PLP ఫైల్స్ + 4K ప్రింట్ PNG షీట్స్ — మొబైల్‌లోనే PixelLab లో ఎడిట్ చేసి ప్రింట్ చేయండి.
 Part 1: జనవరి – జూన్ 2027 షీట్స్.
 పూర్తి వీడియో + డౌన్‌లోడ్ లింక్: YouTube లో @aitechapp (ZIP password వీడియో స్క్రీన్‌పై చూపిస్తాం).
@@ -38,7 +38,7 @@ Part 1: జనవరి – జూన్ 2027 షీట్స్.
 **English caption**
 
 ```
-2027 Telugu calendar with YOUR shop name 📅
+2027 Telugu calendar (Jan–Jun) with festival dates: free PixelLab PLP + 4K PNG, add YOUR shop name on mobile 📅
 Free editable PixelLab PLP files + 4K print-ready PNG sheets – edit on your phone, then print.
 Part 1: January–June 2027 sheets.
 Full video + download link on YouTube: @aitechapp (the ZIP password is shown on screen in the video).
@@ -52,7 +52,7 @@ Full video + download link on YouTube: @aitechapp (the ZIP password is shown on 
 **Telugu caption**
 
 ```
-ఒకే PLP ఫైల్‌తో షాప్ · టెంపుల్ · చర్చి · మసీదు — 2027 తెలుగు క్యాలెండర్ 📅
+2027 తెలుగు క్యాలెండర్ జూలై–డిసెంబర్ | షాప్, టెంపుల్, చర్చి, మసీదు – ఒకే PLP ఫైల్ 📅
 ఫ్రీ PLP ఫైల్స్ + 4K ప్రింట్ PNG షీట్స్ — మొబైల్‌లోనే పేరు, లోగో ఎడిట్ చేసి ప్రింట్ చేయండి.
 Part 2: జూలై – డిసెంబర్ 2027 షీట్స్.
 పూర్తి వీడియో + డౌన్‌లోడ్ లింక్: YouTube లో @aitechapp (ZIP password వీడియో స్క్రీన్‌పై చూపిస్తాం).
@@ -62,7 +62,7 @@ Part 2: జూలై – డిసెంబర్ 2027 షీట్స్.
 **English caption**
 
 ```
-One PLP file – shop, temple, church or masjid edition – 2027 Telugu calendar 📅
+2027 Telugu calendar (Jul–Dec): shop, temple, church or masjid edition from one free PixelLab PLP file 📅
 Free editable PixelLab PLP files + 4K print-ready PNG sheets – change the name and logo on your phone, then print.
 Part 2: July–December 2027 sheets.
 Full video + download link on YouTube: @aitechapp (the ZIP password is shown on screen in the video).
@@ -107,3 +107,33 @@ Full video + download link on YouTube: @aitechapp (the ZIP password is shown on 
 8. **Daily upload cap:** vidIQ's free plan allows 3 YouTube uploads a day (1 left on 12 Dec; resets 2026-12-13 08:00 UTC): a retake of a Short today would need Studio, not vidIQ.
 9. **Still waiting on the owner (earlier items):** approval of the new Tanglish captions and hook line, Short 2's repeated hook lines, whether the idle-motion measure
    (moving frames 0.57 / 0.66 against the 0.8 token) should be gated, the thumbnail wording, and where the "Botanica" sound files came from.
+
+## 7. Instagram search check (13 Dec 2026, owner's "Instagram title, top searches, use skills")
+
+**What this is and is not.** Instagram publishes no search-volume data, and no tool here reads it. The only measured evidence is vidIQ's index of Instagram
+Reels that beat their own creator's median (2 searches, 10 credits; Instagram only, Sep-Dec 2026, 3K+ / 5K+ views): 15 unique posts, not search queries.
+An Instagram Reel has no title field: the first caption line (what shows above "more", about the first two lines on a phone) plus the on-cover text play that part.
+
+**What the 15 posts say** (at least two outliers needed before calling something a pattern):
+- *Festival and date lists for 2027 travel furthest.* `@sahasamranjithsharma`, a static Telugu list "2027 ముఖ్యమైన పండుగలు" (caption "రాబోయే సంవత్సరం పండగలరోజులు"): 2.2M views, 171x its median, 7.7K followers. `@svsevents.eluru`, a 2027 wedding-date calendar: 143K, 4.9x. `@rafy_khnnnn`, a Hindi 2027 holiday table: 153K. Our sheets show festival dates, so the first line now says so (పండుగల తేదీలతో).
+- *Calendar-design how-tos*: `@excelacademy.nokha` "How To Create Calender In CorelDRAW" 118K (27.8x), a plain English search-style first line; `@artworkdoodle` 2027 desk calendar 79K (125x); `@artbynilasha` 182K (31x).
+- *Free-file reels with a comment-for-the-link call to action*: `@studio_v_kattumavadi` ("Free" PSD, DM / comment to order) 35K (23.7x), `@editor_harish_05` (VN template code) 218K (31x), `@vd_visualz` ("1 click" edit, comment for the prompt) 111K (2.2x). Three of three use it.
+- *Telugu text-on-screen "2026 vs 2027" reels* (relatable, not tutorials) get 136-696K: a trend, not our topic.
+- **Nothing in the sample mentions PixelLab or a PLP file.** That can mean little competition or only that small accounts are not indexed; the data cannot say which.
+- The big festival reel is a static image with no editing; our Reels are animated. Its reach says nothing about ours.
+
+**Skills used:** `prompts-chat-pro-converter` (notes read; prompts.chat has nothing for Instagram caption search: a torn-paper Instagram UI image prompt and an unrelated SEO checker; ledger row added), `yt-seo`
+(its three-queries test, borrowed: write the three searches the post should win and check the first two lines contain their words), vidIQ's Instagram outlier search. `agent-reach`
+(public Instagram reading) is not installed here (no `agent-reach` command) and its rule is that a platform name never triggers an install, so it was not used.
+
+**Three queries each Reel should win, and the check:**
+
+| | Query 1 | Query 2 | Query 3 | In the first two lines? |
+|---|---|---|---|---|
+| Reel 1 | 2027 Telugu calendar / 2027 తెలుగు క్యాలెండర్ | Telugu calendar festivals 2027 / పండుగలు | PixelLab PLP free | yes, yes, yes |
+| Reel 2 | 2027 Telugu calendar / 2027 తెలుగు క్యాలెండర్ | shop / temple / church / masjid calendar | calendar design PixelLab PLP | yes, yes, yes |
+
+**Not applied (NEEDS OWNER APPROVAL):** the comment-for-the-link call to action. It would send downloads through Instagram comments or DMs instead of the YouTube description,
+and it asks for hand-delivering a ZIP link (the password must never be in a comment or DM). The captions keep "full video and download on YouTube".
+Hashtags stay at 5 (`#TeluguCalendar2027 #2027Calendar #PixelLab #PLPFile #AiTechApp`): nothing measured here shows a hashtag effect; if the owner wants the festival angle in the tags, `#TeluguFestivals2027` replaces `#PLPFile` on Reel 1 only.
+
