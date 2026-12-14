@@ -11,7 +11,7 @@ RIV = HERE.parent
 REPO = RIV.parents[2]
 sys.path.insert(0, str(RIV))
 
-import analyze, assemble, captions, engine, episode, plp_layers  # noqa: E402
+import analyze, assemble, captions, christian_script, engine, episode, plp_layers  # noqa: E402
 
 
 def tone_wav(path, parts, rate=24000):
@@ -22,6 +22,9 @@ def tone_wav(path, parts, rate=24000):
             s.append(int(amp * 32767 * math.sin(2 * math.pi * 220 * i / rate)))
     with wave.open(str(path), 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate); w.writeframes(s.tobytes())
+
+
+CATCHPHRASE = '\u0c13\u0c2f\u0c4d \u0c38\u0c3e\u0c02\u0c2c\u0c3e... \u0c06... \u0c30\u0c3e\u0c38\u0c41\u0c15\u0c4b\u0c30\u0c3e!'   # the owner's #17 signature line
 
 
 class PatternEngine(unittest.TestCase):
@@ -85,9 +88,34 @@ class EpisodeRules(unittest.TestCase):
         first_ui = next(s for s in self.tl['scenes'] if s['ui_on_screen'])
         self.assertEqual(first_ui['turns'][0]['emotion_tag'], 'REGULAR_ANCHOR')
 
-    def test_samba_is_the_only_rivalry_speaker_so_he_keeps_one_voice(self):
-        who = {t['actor'] for s in self.tl['scenes'] for t in s['turns'] if t['emotion_tag'] == 'CHALLENGING_RIVALRY'}
-        self.assertEqual(who, {'S'})
+    def test_samba_is_the_rivalry_voice_and_the_creator_uses_it_only_for_the_catchphrase(self):
+        by = {}
+        for s in self.tl['scenes']:
+            for t in s['turns']:
+                if t['emotion_tag'] == 'CHALLENGING_RIVALRY': by.setdefault(t['actor'], []).append(t['id'])
+        self.assertEqual(set(by), {'S', 'A'})
+        for i in by['A']:
+            self.assertIn(CATCHPHRASE, self.turns[i], i)   # a creator line in the rivalry voice is the signature catchphrase, nothing else
+
+    def test_the_signature_catchphrase_is_used_twice_in_our_own_voice(self):
+        hits = [i for i, t in self.turns.items() if CATCHPHRASE in t]
+        self.assertEqual(hits, ['C05-03', 'C12-02'])   # the bet, and the bet settled
+
+    def test_no_bookish_telugu_is_left(self):
+        every = ' '.join(self.turns.values())
+        for w in episode.BOOKISH:
+            self.assertNotIn(w, every, w)
+        turns = dict(self.turns); turns['C03-04'] += ' \u0c05\u0c28\u0c41\u0c38\u0c30\u0c3f\u0c02\u0c1a\u0c02\u0c21\u0c3f'
+        self.assertTrue(any('bookish' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
+
+    def test_nine_capture_clips_cover_the_nine_demo_blocks_and_the_head_follows_the_tool(self):
+        self.assertEqual(list(self.tl['captures']), ['CAP-%02d' % n for n in range(1, 10)])
+        scenes = {s['id']: s for s in self.tl['scenes']}
+        self.assertEqual([scenes['S%02dD' % n].get('capture') for n in range(2, 11)], ['CAP-%02d' % n for n in range(1, 10)])
+        self.assertIsNone(scenes['S01D'].get('capture')); self.assertIsNone(scenes['S11D'].get('capture'))
+        self.assertEqual(scenes['S02D']['stage']['head'], 'za')
+        self.assertEqual({scenes['S%02dD' % n]['stage']['head'] for n in range(3, 11)}, {'pixellab_original'})
+        self.assertNotIn('head', scenes['S12A'].get('stage', {}))   # our own mark outside the tool blocks
 
     def test_every_block_has_a_counter_punch_before_the_demo(self):
         for s in self.tl['scenes']:
@@ -324,6 +352,58 @@ class Assembly(unittest.TestCase):
         (self.d / 'CAP-01.mp4').write_bytes(b'x')
         asm, _, _ = self.run_build(cap_dir=str(self.d))
         self.assertEqual(asm['scenes'][1]['shot']['kind'], 'capture')
+
+    def test_character_art_is_found_by_file_name_and_missing_files_are_listed(self):
+        (self.d / 'developer').mkdir(); (self.d / 'developer' / 'D02.png').write_bytes(b'x')
+        cast = {'A': {'art_states': {'default': 'developer/D01.png', 'SAD_HEARTBROKEN': 'developer/D02.png'}},
+                'B': {'head_files': {'za': 'v4/mascot/za_front.png'}}}
+        out, missing = assemble.resolve_characters(cast, str(self.d))
+        self.assertEqual(out['A']['states'], {'SAD_HEARTBROKEN': 'characters/developer/D02.png'})
+        self.assertEqual(out['B']['heads'], {})
+        self.assertNotIn('art_states', out['A'])
+        self.assertEqual([m[2] for m in missing], ['developer/D01.png', 'v4/mascot/za_front.png'])
+        self.assertIn('art_states', cast['A'])   # the timeline itself is not changed
+
+    def test_christian_cast_names_exactly_the_files_the_v4_sprite_maker_writes(self):
+        import importlib.util, christian_script
+        spec = importlib.util.spec_from_file_location('make_v4_sprites', str(REPO / 'video' / 'scripts' / 'make-v4-sprites.py'))
+        mk = importlib.util.module_from_spec(spec); spec.loader.exec_module(mk)
+        cast = christian_script.build()['cast']
+        heads = {'sketchware_ai', 'pixellab_original', 'za', 'aitechapp', 'green_pixel_app'}
+        self.assertEqual(set(cast['B']['head_files']), heads)
+        self.assertEqual(cast['B']['head_default'], 'sketchware_ai')            # V4: the default mascot head is Sketchware AI
+        for h, rel in cast['B']['head_files'].items():
+            self.assertEqual(rel, 'v4/mascot/%s_front.png' % h)
+        slugs = {Path(rel).stem for rel in cast['A']['art_states'].values()}
+        self.assertTrue(slugs <= set(mk.SLUGS), slugs - set(mk.SLUGS))
+        self.assertTrue(all(rel.startswith('v4/developer/actions/') for rel in cast['A']['art_states'].values()))
+        for sc in christian_script.build()['scenes']:                           # every head a scene names is one the cast can draw
+            self.assertIn(sc.get('stage', {}).get('head', 'sketchware_ai'), heads)
+            self.assertIn(sc.get('stage', {}).get('action', 'explain'), set(mk.SLUGS))
+
+    def test_v4_sprite_maker_cuts_the_ten_busts_from_a_synthetic_sheet(self):
+        import importlib.util
+        from PIL import Image, ImageDraw
+        spec = importlib.util.spec_from_file_location('make_v4_sprites', str(REPO / 'video' / 'scripts' / 'make-v4-sprites.py'))
+        mk = importlib.util.module_from_spec(spec); spec.loader.exec_module(mk)
+        pack = self.d / 'pack'; (pack / 'previews').mkdir(parents=True); (pack / 'developer').mkdir()
+        (pack / 'SHA256SUMS').write_text('')
+        Image.new('RGBA', (290, 535), (0, 0, 0, 0)).save(pack / 'previews' / 'sketchware_ai_front.png')
+        sheet = Image.new('RGB', (1260, 150), (254, 254, 254)); d = ImageDraw.Draw(sheet)
+        for i in range(10):
+            cx = 70 + i * 120
+            d.ellipse((cx - 22, 40, cx + 22, 84), fill=(120, 30, 40))               # a maroon "bust" per cell
+            d.rectangle((cx - 30, 120, cx + 30, 140), fill=(20, 30, 60))             # the navy label text
+        sheet.save(pack / 'developer' / 'D03_actions.png')
+        out = self.d / 'out'
+        mk.main(str(pack), str(out))
+        names = sorted(f.stem for f in (out / 'developer' / 'actions').glob('*.png'))
+        self.assertEqual(names, sorted(mk.SLUGS))
+        img = Image.open(out / 'developer' / 'actions' / 'welcome.png')
+        self.assertEqual(img.mode, 'RGBA')
+        self.assertEqual(img.getpixel((2, 2))[3], 0)                                # the white sheet background is transparent
+        self.assertEqual(img.getpixel((img.width // 2, 40))[3], 255)                # the figure stays opaque
+        self.assertTrue((out / 'mascot' / 'sketchware_ai_front.png').is_file())
 
     def test_final_mode_with_captures_and_a_rig_passes(self):
         (self.d / 'CAP-01.mp4').write_bytes(b'x'); (self.d / 'rig.json').write_text('{}')

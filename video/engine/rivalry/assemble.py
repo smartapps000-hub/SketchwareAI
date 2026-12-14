@@ -67,7 +67,7 @@ def find_capture(cap_dir, cap_id):
     return None
 
 
-def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_dir=None, stills=None, rig_dir=None, pause_frames=0, plp=None):
+def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_dir=None, stills=None, rig_dir=None, pause_frames=0, plp=None, char_dir=None):
     by_id = {t['id']: t for t in manifest}
     ana = analysis['turns']
     cap = (captions or {}).get('turns', {})
@@ -141,12 +141,34 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
     if mode == 'final' and unresolved:
         problems.append('final mode refuses placeholders: %d scene(s) unresolved (%s ...)' %
                         (len(unresolved), ', '.join('%s:%s' % (s['id'], s['shot']['kind']) for s in unresolved[:6])))
+    cast, missing_art = resolve_characters(timeline.get('cast') or {}, char_dir)
     asm = {'episode': timeline.get('episode'), 'title': timeline.get('title'), 'mode': mode, 'fps': fps, 'width': width, 'height': height,
            'total_frames': total, 'total_seconds': round(total / fps, 3), 'sample_rate': rate_out,
            'captions_alignment': (captions or {}).get('alignment'), 'rig_ready': rig_ready,
            'unresolved_scenes': [s['id'] for s in unresolved], 'scenes': scenes,
-           'cast': timeline.get('cast') or {}, 'plp': plp}
+           'cast': cast, 'characters_missing': [{'actor': a_, 'what': w_, 'file': f_} for a_, w_, f_ in missing_art], 'plp': plp}
     return asm, track, problems
+
+
+def resolve_characters(cast, char_dir):
+    """Look up the character art the cast names (art_states per emotion tag, head_files per head swap) under char_dir.
+    What exists is kept as `states` / `heads` (paths relative to the public folder, "characters/..."); what is missing is returned as
+    [(actor, purpose, relative file)] so the report can name the exact files to supply. Nothing is drawn for a missing file."""
+    import copy
+    out, missing = copy.deepcopy(cast or {}), []
+    for actor, c in out.items():
+        for key, field in (('art_states', 'states'), ('head_files', 'heads')):
+            wanted = c.pop(key, None)
+            if not wanted:
+                continue
+            found = {}
+            for k, rel in wanted.items():
+                if char_dir and (Path(char_dir) / rel).is_file():
+                    found[k] = 'characters/' + rel
+                else:
+                    missing.append((actor, '%s %s' % ('pose for' if field == 'states' else 'head swap', k), rel))
+            c[field] = found
+    return out, missing
 
 
 def mix(track, total_frames, fps, rate):
@@ -236,14 +258,18 @@ def report(asm, lufs, peak_db, mastered=None):
             s['shot']['kind'] + (' ' + s['shot'].get('capture', '') if s['shot'].get('capture') else '')))
     need = [s for s in asm['scenes'] if s['shot']['kind'] in ('capture_placeholder', 'layout_map') and s['shot'].get('capture')]
     if need:
-        L += ['', '## Phone captures still needed', '']
+        L += ['', '## Phone captures still needed (%d clips)' % len({s['shot']['capture'] for s in need}), '']
         seen = set()
         for s in need:
             c = s['shot']['capture']
             if c in seen:
                 continue
             seen.add(c)
-            L.append('- **%s** (scene %s): %s' % (c, s['id'], s['shot'].get('describe_source') or s['shot'].get('describe', '')))
+            secs = (s['end_f'] - s['start_f']) / asm['fps']
+            L.append('- **%s** (scene %s, the voice-over runs %.1f s: record about %d s): %s' % (c, s['id'], secs, int(secs + 2.5), s['shot'].get('describe_source') or s['shot'].get('describe', '')))
+    if asm.get('characters_missing'):
+        L += ['', '## Character files still needed (the stage shows a labelled art slot for each)', '']
+        L += ['- `%s` (%s): %s' % (m['file'], m['actor'], m['what']) for m in asm['characters_missing']]
     flagged = [t for s in asm['scenes'] for t in s['turns'] if str(t['tail_check']).startswith('LISTEN')]
     if flagged:
         L += ['', '## Turns whose last sample is loud (listen to the ending, or check with `gemini-api.mjs verify`)', '',
@@ -263,6 +289,7 @@ def main(argv=None):
     ap.add_argument('--rig-dir', default=None, help='folder with rig.json once the characters are built')
     ap.add_argument('--master-lufs', type=float, default=-16.0, help='integrated loudness of the voice track (0 = leave the level-matched mix)')
     ap.add_argument('--no-loudness', action='store_true')
+    ap.add_argument('--characters', default=None, help='folder with the character renders (public/characters): developer/D01..D05.png, heads/*.png; a missing file stays a labelled art slot')
     ap.add_argument('--layers', default=None, help='plp_layers.py output; the first file\'s slots, date points and locks feed the layout map')
     a = ap.parse_args(argv)
     tl = json.loads(Path(a.timeline).read_text(encoding='utf-8'))
@@ -286,7 +313,7 @@ def main(argv=None):
         if six:   # the six header arts extracted from the supplied PLP files (real pictures), Jan-Feb first
             plp['sheet_stills'] = six
             plp['header_still'] = six[0]
-    asm, track, problems = build(tl, man, ana, cap, a.fps, a.width, a.height, a.mode, a.captures, stills, a.rig_dir, plp=plp)
+    asm, track, problems = build(tl, man, ana, cap, a.fps, a.width, a.height, a.mode, a.captures, stills, a.rig_dir, plp=plp, char_dir=a.characters)
     for p in problems:
         print('PROBLEM:', p)
     if problems and (a.mode == 'final' or any(p.startswith('no WAV') for p in problems)):

@@ -17,6 +17,8 @@ version: 1.3.0-part1-stage-samba
 6. Build distinct AUDIO and VIDEO scripts with matching beat IDs and shot IDs; Google TTS supports up to two speakers in one multi-speaker request (anchor separately). Prefer per-turn WAV for precision, inspect all takes. Produce Roman Telugu phonetic captions after actual audio, never translate spoken Telugu into English captions. Never invent transcript words. Per-turn tagged WAVs: `node scripts/gemini-api.mjs skit <skit.json>`; check the endings with `node scripts/gemini-api.mjs verify <dir>`.
 7. 1920×1080 60fps long-form by default; actual requested 16:9; portrait/shorts only when expressly asked. Stable characters with original rigs; genuine phone recording must remain readable. Verify layout and audio before full render; measure first 30s retention, average percentage viewed and suggested traffic after release. No guaranteed CTR or virality.
 
+**Character work (mascot, developer, head swaps, studio look):** read the section "Character pack V4" below and `video/docs/character-pack-v4/README.md` first; V4 overrides V2/V3.
+
 ## Episode structure (v1.2.0): emotional opening hook, then sequel blocks
 
 Zero PixelLab or software UI is on screen until the pain has been told. Cast codes in the TTS turn files: `A` = USER_CREATOR (rig: the creator), `B` = CHITTI (rig: the mascot), `H` = anchor (Charon, voice-over over the live phone capture), `F` = female interference (rig: FEMALE_SUPERIOR_OR_COMEDIAN).
@@ -163,6 +165,27 @@ Patterns with a female line: #2, #5, #8, #11, #15, #16, #26, #30, #31, #39, #40,
 
 ### Status of this routing
 The tags above were assigned from the pattern titles and a read of the A/B lines, not from listening. Telugu pronunciation, the emotional delivery and the final syllable of each take still need a listening check before any episode ships.
+
+## Character pack V4 (owner's pack, 14 Dec 2026; script v1.4.0)
+
+V4 overrides V2/V3 for every character decision. Read `video/docs/character-pack-v4/README.md` first (index, privacy classes,
+engine mapping), then the master prompt in the same folder. Summary and the access recipe are also in `CLAUDE.md` section 15.
+
+1. **Get the media (no access problem).** `add_repo smartapps000-hub/Telugu-voice-apk`, then `bash video/scripts/fetch-sources.sh`:
+   it verifies the pack's `SHA256SUMS` and writes `video/public/characters/v4/` (`mascot/<head>_front.png`, `developer/D0x*.png`,
+   `developer/actions/<slug>.png`; git-ignored). `assemble.py --characters video/public/characters/v4` resolves the files; a
+   missing file is listed under "Character files still needed" and its card stays an ART SLOT: nothing is invented.
+2. **Cast in the script.** `A` = `developer` (AiTechApp Creator, opt-in: this series uses him because the owner asked) shows the
+   D03 bust that fits the line's emotion tag (`cast.A.actions`: SAD_HEARTBROKEN `problem`, REGULAR `explain`, COMEDIC_PLAYFUL
+   `compare`, CHALLENGING_RIVALRY `show_point`, hook hand-offs `welcome`, proof `success`); `B` = `mascot` (navy suit) with the head
+   named by the scene's `stage.head`: `sketchware_ai` by default, `pixellab_original` in the PixelLab blocks, `za` for the
+   ZArchiver step (`cast.B.heads`, `head_default`). `S` (Samba) and `F` have no V4 art: ART SLOT cards.
+3. **Never:** publish or upload `human_reference/H01-H03` or the D-studies, redraw / recolour / mirror a logo, put the third-party
+   head files in this repository, call the 2D proxies a rig, or claim a likeness is exact.
+4. **Looks.** Captions are white studio chips (`#FFFFFF`, 1.5 px `rgba(17,17,20,.09)` border, contact shadow), base Roman Telugu
+   regular, action words bold `#111114` weight 800 (S01 / S02 style); the Part 1 dot grid, phone frame (CAP-01...CAP-09 slots) and
+   footer stay. V4's `#E58A28` accent belongs to the calendar-series studio look; the Sketchware AI video accents stay
+   `#FF7900 -> #FFC247` (CLAUDE.md section 13).
 
 ## Full dialogue library
 Every numbered item below has all five required fields. The reusable JSON is derived from the same source TSV. Timings are in milliseconds relative to `A_END`, `B_START`, `B_END`. `reaction_cut` = visual-only 700ms. Snap zoom is visual-only. Sound names are logical IDs, not cleared files.

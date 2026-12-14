@@ -19,6 +19,8 @@ if [ -d "$OUT/stills" ]; then mkdir -p "$PUB/stills"; cp "$OUT/stills/"* "$PUB/s
 # artwork named by the cast (assets/...) and phone captures (captures/...) are copied beside the voice track
 mkdir -p "$PUB/assets"; cp --update=none public/assets/chitti-mascot.png "$PUB/assets/" 2>/dev/null || true
 if [ -d "$OUT/captures" ]; then mkdir -p "$PUB/captures"; cp "$OUT/captures/"* "$PUB/captures/"; fi
+# character renders (developer D01-D05, mascot head swaps) named by the cast in assembly.json
+if [ -d public/characters ]; then mkdir -p "$PUB/characters"; cp -r public/characters/. "$PUB/characters/"; fi
 TOTAL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/remotion-props.json','utf8')).assembly.total_frames)")
 CHUNK="${CHUNK:-3000}"; N=$(( (TOTAL + CHUNK - 1) / CHUNK ))
 for ((i = 0; i < N; i++)); do

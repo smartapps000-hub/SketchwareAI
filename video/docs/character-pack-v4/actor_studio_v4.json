@@ -1,0 +1,62 @@
+{
+  "version": "4.0",
+  "actors": {
+    "mascot": {
+      "default": true,
+      "headLogoId": "sketchware_ai",
+      "wardrobe": "navy_suit",
+      "faceMode": "logo"
+    },
+    "developer": {
+      "displayName": "AiTechApp Creator",
+      "default": false,
+      "faceMode": "human",
+      "wardrobe": "maroon_sweater_white_collar",
+      "referenceIds": [
+        "H01",
+        "H02",
+        "H03"
+      ],
+      "activation": "explicit_only",
+      "public_reference_images": false
+    }
+  },
+  "studio": {
+    "background": "#F5F5F7",
+    "text": "#151619",
+    "accent": "#E58A28",
+    "gridSpacingPx1080": 56,
+    "gridOpacity": 0.08,
+    "gridRadialMask": true,
+    "shadow": {
+      "x": 8,
+      "y": 16,
+      "blur": 32,
+      "opacity": 0.14
+    },
+    "key": {
+      "azimuth": -35,
+      "elevation": 45,
+      "kelvin": 5400
+    },
+    "fill": {
+      "relativePower": 0.45,
+      "kelvin": 5600
+    },
+    "rim": {
+      "relativePower": 0.25,
+      "kelvin": 5900
+    },
+    "look": "neutral_white_studio",
+    "fps": 60,
+    "width": 1920,
+    "height": 1080
+  },
+  "rules": [
+    "No generated logo substitutes.",
+    "No face or body identity swap between shots.",
+    "Developer is opt-in only.",
+    "Never mirror text or rear face.",
+    "No unlicensed assets."
+  ]
+}

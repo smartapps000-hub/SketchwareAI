@@ -27,6 +27,17 @@ else
   git clone --single-branch --branch "$BRANCH" --depth 1 "$URL" "$SRC"
 fi
 
+# Character Pack V4 (the owner's, private): checked against its SHA256SUMS, then turned into the sprites the stage reads
+# (mascot proxies with every approved head, the developer's ten D03 action busts). video/public/characters/v4/ is ignored:
+# it holds the owner's likeness and third-party logos. Spec: video/docs/character-pack-v4/README.md.
+PACK="$SRC/sources/character-pack-v4"
+if [ -d "$PACK" ]; then
+  (cd "$PACK" && sha256sum -c SHA256SUMS --quiet) || { echo "Character Pack V4 failed its checksum" >&2; exit 1; }
+  python3 -I "$VIDEO/scripts/make-v4-sprites.py" "$PACK" "$VIDEO/public/characters/v4"
+else
+  echo "WARNING: $PACK is missing (the private branch has no character-pack-v4 yet): the stage shows ART SLOT cards" >&2
+fi
+
 MEMES="$VIDEO/public/assets/sfx/telugu-memes"
 mkdir -p "$MEMES"
 cp -p "$SRC"/sources/memes/*.mp3 "$MEMES"/

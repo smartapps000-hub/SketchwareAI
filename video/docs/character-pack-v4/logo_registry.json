@@ -1,0 +1,159 @@
+{
+  "version": "3.0",
+  "default": "sketchware_ai",
+  "rule": "Do not redraw, recolor or deform logos; verify third-party terms before publication. Missing assets are blocked, not fabricated.",
+  "available": [
+    {
+      "id": "sketchware_ai",
+      "name": "Sketchware AI",
+      "file": "logos/sketchware_ai.png",
+      "shape": "rounded-square",
+      "preview": "previews/sketchware_ai_front.png",
+      "status": "supplied artwork; green cropped/masked only; ZA preview corners masked only",
+      "sha256": "733a10a79388a8f67f5d09a1665e7ac03e3b6d700829ddadca8a217cf657a628"
+    },
+    {
+      "id": "pixellab_original",
+      "name": "PixelLab Original",
+      "file": "logos/pixellab_original.png",
+      "shape": "circle",
+      "preview": "previews/pixellab_original_front.png",
+      "status": "supplied artwork; green cropped/masked only; ZA preview corners masked only",
+      "sha256": "da8975a47bb74a78f92513772b1597bba9d31f4ddaa1a9c6be1522e13761afd8"
+    },
+    {
+      "id": "green_pixel_app",
+      "name": "Green Pixel App",
+      "file": "logos/green_pixel_app.png",
+      "shape": "circle",
+      "preview": "previews/green_pixel_app_front.png",
+      "status": "supplied artwork; green cropped/masked only; ZA preview corners masked only",
+      "sha256": "ee5819e43acb2f39a13dd9899937899f040d846f62403a483b6e12b7507afc0d"
+    },
+    {
+      "id": "aitechapp",
+      "name": "AiTechApp",
+      "file": "logos/aitechapp.png",
+      "shape": "circle",
+      "preview": "previews/aitechapp_front.png",
+      "status": "supplied artwork; green cropped/masked only; ZA preview corners masked only",
+      "sha256": "f7f601162df2b193da4126d5d7815a81aa4e5db800b716116852cea4c5e3360c"
+    },
+    {
+      "id": "za",
+      "name": "ZA",
+      "file": "logos/za.png",
+      "shape": "rounded-square",
+      "preview": "previews/za_front.png",
+      "status": "supplied artwork; green cropped/masked only; ZA preview corners masked only",
+      "sha256": "af66dcd33359850be7b4980d351b4342fb4e12397cf681ed11c533a03fdb6d60"
+    }
+  ],
+  "pending": [
+    {
+      "id": "claude",
+      "name": "Claude / Anthropic",
+      "source": "https://www.anthropic.com/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "chatgpt",
+      "name": "ChatGPT",
+      "source": "https://openai.com/brand/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "gemini",
+      "name": "Google Gemini",
+      "source": "https://gemini.google.com/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "grok",
+      "name": "Grok / xAI",
+      "source": "https://x.ai/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "picsart",
+      "name": "Picsart",
+      "source": "https://picsart.com/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "photoshop",
+      "name": "Adobe Photoshop",
+      "source": "https://www.adobe.com/legal/permissions/trademarks.html",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "premiere_pro",
+      "name": "Adobe Premiere Pro",
+      "source": "https://www.adobe.com/legal/permissions/trademarks.html",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "after_effects",
+      "name": "Adobe After Effects",
+      "source": "https://www.adobe.com/legal/permissions/trademarks.html",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "davinci_resolve",
+      "name": "DaVinci Resolve",
+      "source": "https://www.blackmagicdesign.com/products/davinciresolve",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "source": "https://www.blender.org/about/logo/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "canva",
+      "name": "Canva",
+      "source": "https://www.canva.com/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "capcut",
+      "name": "CapCut",
+      "source": "https://www.capcut.com/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "alight_motion",
+      "name": "Alight Motion",
+      "source": "https://alightmotion.com/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "krita",
+      "name": "Krita",
+      "source": "https://krita.org/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "source": "https://www.gimp.org/",
+      "status": "needs approved original asset and usage review",
+      "file": null
+    }
+  ]
+}

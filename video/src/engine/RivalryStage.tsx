@@ -1,6 +1,7 @@
 // Rivalry / tutorial episode stage in the look of Part 1 (YouTube O4ixLYN2Bsk): off-white #F5F5F7 studio, a 56 px dot grid with small
-// grey "+" markers, ONE glowing amber "+" crosshair that hops between grid nodes, "aitechapp.in" at the bottom centre, captions drawn bare
-// on the grid (no pill box): setup words Regular #222, emphasised words larger + heavy #111114, next phrases appear below and offset right.
+// grey "+" markers, ONE glowing amber "+" crosshair that hops between grid nodes, "aitechapp.in" at the bottom centre. Captions sit on clean
+// WHITE studio chips (#FFFFFF, a hairline border and a soft contact shadow; never a dark pill): base words Medium #222, the key action words
+// larger and bold black #111114 (weight 800); the next phrase lands below, offset right.
 // Left: a tall phone (about 86 % of the 1080 canvas) with an orange / black pointer cursor and dashed callout arrows to white cards on the
 // right; white rounded feature pills with a gold sparkle. Everything is driven by engine/rivalry/assemble.py's assembly.json.
 //
@@ -8,8 +9,10 @@
 //  * The phone shows the REAL recording when a capture file is supplied (shot.kind "capture"). Until then it shows a layout map drawn from
 //    the real layers of the .plp file (positions of the date layers, the editable slots, the header-art box; engine/rivalry/plp_layers.py),
 //    labelled as such. It is never an imitation of the PixelLab screen and never shows a result that has not happened.
-//  * Characters: Chitti uses the owner's artwork (assets/chitti-mascot.png). The creator ("developer") and Samba have no artwork in the
-//    repository yet: their cards are labelled art slots and take a PNG as soon as cast.<actor>.art points at one.
+//  * Characters (the owner's Character Pack V4, video/docs/character-pack-v4/README.md): the mascot is the V4 navy-suit proxy with the head the
+//    scene names (cast.B.heads: Sketchware AI by default, the PixelLab icon, the ZArchiver icon ...); the creator is one of the ten D03 busts,
+//    chosen by the scene's `action` or the line's emotion tag (cast.A.states). These are flat 2D stand-ins, not a rig. A file that is not in
+//    public/characters/v4 yet (fetch-sources.sh makes them) leaves a labelled art slot; Samba and the female voice have no V4 art.
 //  * Every on-screen word is Latin letters (phonetic Telugu), fonts are OFL (Plus Jakarta Sans for text, Space Grotesk / JetBrains Mono for small labels).
 import React from "react";
 import { AbsoluteFill, Img, OffthreadVideo, random, staticFile, useCurrentFrame, type CalculateMetadataFunction } from "remotion";
@@ -22,7 +25,7 @@ import type { PPhrase, PTurn, PWord } from "./RivalryPreview";
 
 /* ------------------------------------------------------------------ data shapes (assembly.json) */
 
-export type StageInfo = { pills?: string[]; highlight?: string[]; callouts?: { target: string; text: string }[]; cycle_sheets?: boolean };
+export type StageInfo = { pills?: string[]; highlight?: string[]; callouts?: { target: string; text: string }[]; cycle_sheets?: boolean; head?: string; action?: string };
 export type SShot =
   | { kind: "rig_placeholder" | "rig"; note?: string }
   | { kind: "capture"; capture: string; file: string }
@@ -40,7 +43,7 @@ export type PlpInfo = {
   slots: PlpSlot[]; date_points: [number, number][]; locked_points: [number, number][];
   header_art: { x: number; y: number; w: number; h: number }; header_still?: string; sheet_stills?: string[]; note?: string;
 };
-export type CastEntry = { rig?: string | null; role?: string; art?: string | null };
+export type CastEntry = { rig?: string | null; role?: string; art?: string | null; states?: Record<string, string>; heads?: Record<string, string>; head_default?: string };
 export type StageAssembly = {
   title: string; episode: string; mode: string; fps: number; width: number; height: number; total_frames: number;
   scenes: SScene[]; voice_track?: { file: string }; cast?: Record<string, CastEntry>; plp?: PlpInfo | null;
@@ -135,19 +138,27 @@ const STOP = new Set(["ra", "raa", "ki", "ni", "lo", "ee", "aa", "ey", "oka", "k
 const letters = (w: string) => w.replace(/[^A-Za-z0-9]/g, "");
 
 /** The one or two words of a phrase that carry it: exclamations, numbers, the longest content word. */
+const ACTION = /(nokk|ennuk|terav|teric|cheyan|chudan|chese|save|lock|open|extract|layer|undo|crop|resize|taip|maarch|maar|marchu|pettu|koorcho|mooses|moosi)/i;
 const emphasis = (words: PWord[]): Set<number> => {
   const score = words.map((w, i) => {
     const l = letters(w.roman);
     if (l.length < 4 || STOP.has(l.toLowerCase())) return { i, s: -1 };
-    return { i, s: l.length + (/[!]/.test(w.roman) ? 5 : 0) + (/[?]/.test(w.roman) ? 3 : 0) + (/[0-9]/.test(w.roman) ? 6 : 0) };
+    return { i, s: l.length + (ACTION.test(l) ? 9 : 0) + (/[!]/.test(w.roman) ? 5 : 0) + (/[?]/.test(w.roman) ? 3 : 0) + (/[0-9]/.test(w.roman) ? 6 : 0) };
   });
   const ranked = score.filter((x) => x.s > 0).sort((p, q) => q.s - p.s);
   const take = words.length >= 7 ? 2 : 1;
   return new Set(ranked.slice(0, take).map((x) => x.i));
 };
 
-const BASE_PX = 54;
-const EMPH_PX = 86;
+const BASE_PX = 46;
+const EMPH_PX = 64;
+/** The white studio chip behind one phrase: pure white, a hairline border and a soft contact shadow (no dark pill). */
+const CHIP = { padX: 30, padTop: 12, padBot: 17, gap: 14, pill: 46 };
+const CHIP_STYLE: React.CSSProperties = {
+  background: "#FFFFFF", border: "1.5px solid rgba(17,17,20,0.09)", borderRadius: 32,
+  padding: `${CHIP.padTop}px ${CHIP.padX}px ${CHIP.padBot}px`,
+  boxShadow: "0 1px 0 rgba(17,17,20,0.04), 0 4px 10px -2px rgba(17,17,20,0.14), 0 22px 38px -22px rgba(17,17,20,0.30)",
+};
 
 const Phrase: React.FC<{ p: PPhrase; frame: number; fps: number; firstOfTurn: boolean; actor: string; out: number; rowX: number; maxW: number }> = ({
   p, frame, fps, firstOfTurn, actor, out, rowX, maxW,
@@ -158,61 +169,63 @@ const Phrase: React.FC<{ p: PPhrase; frame: number; fps: number; firstOfTurn: bo
   return (
     <div
       style={{
-        position: "absolute", left: rowX, top: 0, width: maxW,
+        marginLeft: rowX, maxWidth: maxW, display: "flex", flexDirection: "column", alignItems: "flex-start",
         opacity: clamp01(enter * 1.5) * (1 - out), translate: `0px ${(1 - enter) * 34 - out * 18}px`,
         filter: enter < 0.97 ? `blur(${(1 - enter) * 9}px)` : undefined,
       }}
     >
       {firstOfTurn ? (
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 6, padding: "5px 14px 5px 10px", borderRadius: 999, background: "#FFFFFF", boxShadow: "0 3px 10px rgba(17,17,20,0.10)", border: "1px solid rgba(17,17,20,0.06)" }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 10, marginBottom: 8, padding: "5px 14px 5px 10px", borderRadius: 999, background: "#FFFFFF", boxShadow: "0 3px 10px rgba(17,17,20,0.10)", border: "1px solid rgba(17,17,20,0.06)" }}>
           <span style={{ width: 14, height: 14, borderRadius: 7, background: sp0.color, display: "inline-block" }} />
           <span style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 21, letterSpacing: 2.2, color: INK, textTransform: "uppercase" }}>{sp0.name}</span>
         </div>
       ) : null}
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 0, rowGap: 2, lineHeight: 1.04 }}>
-        {p.words.map((w, i) => {
-          const big = emph.has(i);
-          const spoken = frame >= w.start_f;
-          const snap = spoken ? sp((frame - w.start_f) / fps, UI) : 0;
-          const size = big ? EMPH_PX : BASE_PX;
-          return (
-            <span
-              key={i}
-              style={{
-                display: "inline-block", marginRight: size * 0.22,
-                fontFamily: F.ui, fontWeight: big ? 800 : 500, fontSize: size, letterSpacing: big ? -size * 0.025 : -size * 0.008,
-                color: spoken ? (big ? INK : BASE_INK) : "rgba(17,17,20,0.16)",
-                scale: spoken ? `${1 + (big ? 0.09 : 0.04) * (1 - snap)}` : "1", transformOrigin: "50% 80%",
-              }}
-            >
-              {w.roman}
-            </span>
-          );
-        })}
+      <div style={CHIP_STYLE}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", columnGap: 0, rowGap: 2, lineHeight: 1.08 }}>
+          {p.words.map((w, i) => {
+            const big = emph.has(i);
+            const spoken = frame >= w.start_f;
+            const snap = spoken ? sp((frame - w.start_f) / fps, UI) : 0;
+            const size = big ? EMPH_PX : BASE_PX;
+            return (
+              <span
+                key={i}
+                style={{
+                  display: "inline-block", marginRight: size * 0.22,
+                  fontFamily: F.ui, fontWeight: big ? 800 : 500, fontSize: size, letterSpacing: big ? -size * 0.025 : -size * 0.008,
+                  color: spoken ? (big ? INK : BASE_INK) : "rgba(17,17,20,0.18)",
+                  scale: spoken ? `${1 + (big ? 0.07 : 0.03) * (1 - snap)}` : "1", transformOrigin: "50% 80%",
+                }}
+              >
+                {w.roman}
+              </span>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 };
 
 const OFFS = [0, 96, 40];
-/** Rough height of a phrase once wrapped (Plus Jakarta Sans is about 0.56 em per Latin letter). */
+/** Rough height of a phrase chip once wrapped (Plus Jakarta Sans is about 0.56 em per Latin letter), with its padding and the gap below. */
 const phraseHeight = (p: PPhrase, maxW: number): number => {
   const em = emphasis(p.words);
   let width = 0;
   p.words.forEach((w, i) => { const size = em.has(i) ? EMPH_PX : BASE_PX; width += letters(w.roman).length * size * 0.58 + size * 0.22; });
-  const lines = Math.max(1, Math.ceil(width / (maxW - 110)));
-  return lines * (em.size ? EMPH_PX : BASE_PX) * 1.07 + 14;
+  const lines = Math.max(1, Math.ceil(width / (maxW - 2 * CHIP.padX - 110)));
+  return lines * (em.size ? EMPH_PX : BASE_PX) * 1.08 + CHIP.padTop + CHIP.padBot + CHIP.gap + 6;
 };
-type CapPage = { appear: number; items: { p: PPhrase; i: number; y: number }[] };
-/** Phrases of one turn grouped into pages that fit the caption area; inside a page each phrase lands below the one before. */
+type CapPage = { appear: number; items: { p: PPhrase; i: number }[] };
+/** Phrases of one turn grouped into pages that fit the caption area; inside a page each chip lands below the one before. */
 const pagesOf = (turn: PTurn, areaH: number, maxW: number): CapPage[] => {
   const pages: CapPage[] = [];
   let cur: CapPage | null = null;
   let y = 0;
   turn.phrases.forEach((p, i) => {
-    const h = phraseHeight(p, maxW) + (i === 0 ? 50 : 0);
+    const h = phraseHeight(p, maxW) + (i === 0 ? CHIP.pill : 0);
     if (!cur || y + h > areaH) { cur = { appear: p.start_f - 6, items: [] }; pages.push(cur); y = 0; }
-    cur.items.push({ p, i, y: y + (i === 0 ? 50 : 0) });
+    cur.items.push({ p, i });
     y += h;
   });
   return pages;
@@ -226,25 +239,31 @@ const Captions: React.FC<{ turn: PTurn; frame: number; fps: number; x: number; y
     const gone = k + 1 < pages.length ? pages[k + 1].appear : turn.end_f - 10;
     if (frame >= gone + 10) return;
     const out = clamp01((frame - gone) / 10);
-    pg.items.forEach(({ p, i, y: py }, n) => {
-      if (frame < p.start_f - 6) return;
-      const off = OFFS[n % 3];
-      nodes.push(
-        <div key={`${k}-${i}`} style={{ position: "absolute", left: x, top: y + py - (i === 0 ? 50 : 0), width: w }}>
-          <Phrase p={p} frame={frame} fps={fps} firstOfTurn={i === 0} actor={turn.actor} out={out} rowX={off} maxW={w - off} />
-        </div>,
-      );
-    });
+    const shown = pg.items.filter(({ p }) => frame >= p.start_f - 6);
+    nodes.push(
+      <div key={k} style={{ position: "absolute", left: x, top: y, width: w, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: CHIP.gap }}>
+        {shown.map(({ p, i }, n) => {
+          const off = OFFS[n % 3];
+          return <Phrase key={i} p={p} frame={frame} fps={fps} firstOfTurn={i === 0} actor={turn.actor} out={out} rowX={off} maxW={w - off} />;
+        })}
+      </div>,
+    );
   });
   return <>{nodes}</>;
 };
 
 /* ------------------------------------------------------------------ characters */
 
-const CharacterCard: React.FC<{ actor: string; cast?: CastEntry; active: boolean; level: number; w: number; h: number; showSlot: boolean }> = ({ actor, cast, active, level, w, h, showSlot }) => {
+const CharacterCard: React.FC<{ actor: string; cast?: CastEntry; active: boolean; level: number; w: number; h: number; showSlot: boolean; tag?: string; head?: string; action?: string }> = ({ actor, cast, active, level, w, h, showSlot, tag, head, action }) => {
   const s = who(actor);
-  const art = cast?.art;
+  // the creator: the D03 bust named by the scene's action, else the one that fits the line's emotion tag. The mascot: the V4 proxy that carries
+  // the head the scene names (a flat 2D stand-in from the owner's pack, not a rig).
+  const pose = cast?.states ? cast.states[action ?? ""] ?? cast.states[tag ?? ""] ?? cast.states.default : undefined;
+  const headSrc = cast?.heads ? cast.heads[head ?? cast.head_default ?? ""] ?? cast.heads[cast.head_default ?? ""] : undefined;
+  const art = pose ?? headSrc ?? cast?.art;
+  const bust = !!pose;
   const lift = active ? -8 - level * 14 : 0;
+  const slot = actor === "A" ? "ART SLOT · V4 DEVELOPER BUST" : actor === "B" ? "ART SLOT · V4 MASCOT" : "VOICE ONLY · NO V4 ART";
   return (
     <div
       style={{
@@ -255,13 +274,18 @@ const CharacterCard: React.FC<{ actor: string; cast?: CastEntry; active: boolean
       }}
     >
       {art ? (
-        <Img src={staticFile(art)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 22%" }} />
+        <Img
+          src={staticFile(art)}
+          style={bust
+            ? { position: "absolute", left: "3%", bottom: 40, width: "94%", height: "auto", filter: "drop-shadow(0 10px 12px rgba(17,17,20,0.20))" }
+            : { position: "absolute", left: "50%", bottom: 34, height: "82%", width: "auto", translate: "-50% 0", filter: "drop-shadow(0 12px 12px rgba(17,17,20,0.22))" }}
+        />
       ) : (
         <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, background: "linear-gradient(180deg,#FAFAFB,#EEEEF1)" }}>
           <div style={{ width: w * 0.42, height: w * 0.42, borderRadius: "50%", border: `3px dashed ${s.color}`, display: "grid", placeItems: "center", fontFamily: F.ui, fontWeight: 800, fontSize: w * 0.2, color: s.color }}>
             {s.name[0]}
           </div>
-          {showSlot ? <div style={{ fontFamily: F.mono, fontSize: 13, letterSpacing: 1.2, color: "#8A8A93", textAlign: "center", padding: "0 12px" }}>ART SLOT · {actor === "A" ? "DEVELOPER" : "CHARACTER"}</div> : null}
+          {showSlot ? <div style={{ fontFamily: F.mono, fontSize: 13, letterSpacing: 1.2, color: "#8A8A93", textAlign: "center", padding: "0 12px" }}>{slot}</div> : null}
         </div>
       )}
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "10px 14px", background: "linear-gradient(0deg, rgba(255,255,255,0.96), rgba(255,255,255,0))", display: "flex", alignItems: "center", gap: 8 }}>
@@ -482,6 +506,8 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   const actorsHere: string[] = [];
   scene.turns.forEach((x) => { if (!actorsHere.includes(x.actor) && x.actor !== "H") actorsHere.push(x.actor); });
   const hookLike = !withPhone;
+  // the emotion tag a character is playing now (or in its first line of this scene while someone else speaks)
+  const tagOf = (ac: string): string | undefined => (turn?.actor === ac ? turn.emotion_tag : scene.turns.find((x) => x.actor === ac)?.emotion_tag);
   const cards = hookLike ? ["A", "B", "S"] : actorsHere;
 
   const captionX = withPhone ? 640 : 130;
@@ -512,13 +538,13 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
       {hookLike ? (
         <div style={{ position: "absolute", left: 130, top: 590, display: "flex", gap: 34 }}>
           {cards.map((ac) => (
-            <CharacterCard key={ac} actor={ac} cast={cast[ac]} active={turn?.actor === ac} level={turn?.actor === ac ? lvl : 0} w={300} h={400} showSlot />
+            <CharacterCard key={ac} actor={ac} cast={cast[ac]} active={turn?.actor === ac} level={turn?.actor === ac ? lvl : 0} w={300} h={400} showSlot tag={tagOf(ac)} head={scene.stage?.head} action={scene.stage?.action} />
           ))}
         </div>
       ) : !demoScene ? (
         <div style={{ position: "absolute", left: 660, top: 640, display: "flex", gap: 26 }}>
           {cards.map((ac) => (
-            <CharacterCard key={ac} actor={ac} cast={cast[ac]} active={turn?.actor === ac} level={turn?.actor === ac ? lvl : 0} w={236} h={316} showSlot={false} />
+            <CharacterCard key={ac} actor={ac} cast={cast[ac]} active={turn?.actor === ac} level={turn?.actor === ac ? lvl : 0} w={236} h={316} showSlot={false} tag={tagOf(ac)} head={scene.stage?.head} action={scene.stage?.action} />
           ))}
         </div>
       ) : null}

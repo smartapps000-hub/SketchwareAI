@@ -1,0 +1,202 @@
+{
+  "version": "4.0",
+  "defaultHead": "sketchware_ai",
+  "excluded": [
+    "marked far-right purple mark",
+    "cartoon mascot",
+    "crown by default"
+  ],
+  "referenceStatus": "flattened illustrations, not rig",
+  "references": [
+    {
+      "id": "R00",
+      "title": "Original hero / material anchor",
+      "file": "references/R00.png",
+      "note": "Primary visual anchor. Preserve navy suit, red leather, gold watch, white shirt, original code icon; ignore the crown, and use natural head size rather than copying the oversized head.",
+      "sha256": "1363e51d2075356a33bb4a174bb41c65b002a036a1f3b2ee9b8d137785815a37"
+    },
+    {
+      "id": "R01",
+      "title": "360 degree turnaround and modular identity",
+      "file": "references/R01.png",
+      "note": "Main pose reference: front, two three-quarter views, left/right side and back. Includes neutral, presenting, pointing, raised fingers and seated poses. These are flat reference views, not a real continuous turn.",
+      "sha256": "f8e621ecf6b3e52cf3f02eb71d8fb08fd86d0e715762b232767a5bc588aa48dd"
+    },
+    {
+      "id": "R02",
+      "title": "Action, emotion and camera library",
+      "file": "references/R02.png",
+      "note": "Main acting reference: phone tap, idea, thumbs up, frustration, confusion, success, surprise, sadness, seated and camera views. Do not copy a logo or limb from an inconsistent pose without alignment.",
+      "sha256": "26393585e3166d100c1ef26800170734d5c402daf8f41ee78c1956fa3b5fb37f"
+    },
+    {
+      "id": "R03",
+      "title": "Chair variants and component library",
+      "file": "references/R03.png",
+      "note": "Primary chair reference: 2026-2027, 2027-2028 and plain; front, 3/4, side, back, top. Badge, year text and leather must be independent in the future rig.",
+      "sha256": "2213e9bb6906a15c4e4fbb0406f393322fad76342a6d853859b190523ae72110"
+    },
+    {
+      "id": "R04",
+      "title": "Visual workflow and SFX guide",
+      "file": "references/R04.png",
+      "note": "Workflow reference for choosing pose, camera, chair, logo, action and audio. Do not treat decorative frames, text or UI elements as character sprites.",
+      "sha256": "bdbade0d5732f3bddcd5af8b5a2970b36b24f3c561daccb59d25ce5833111c42"
+    },
+    {
+      "id": "R05",
+      "title": "Navarasa acting reference / new",
+      "file": "references/R05.png",
+      "note": "Nine pose concepts, read row-major. New illustrations; the bottom row is cropped close at the feet, so use upper-body acting reference and rebuild full-body poses in the rig. No fixed facial features on logo.",
+      "sha256": "1a7c051883cb076139143f55cc5f165a46a2ce20ceaf1955116f39846281afdf"
+    },
+    {
+      "id": "R06",
+      "title": "Hands and finger gesture atlas",
+      "file": "references/R06.png",
+      "note": "Supplemental hand studies: index, open palm, pointing, fist, OK, grip, thumbs, victory, wrist and finger joints. The printed atlas has a visible background and is not ready to composite.",
+      "sha256": "b9eeeb1b20a200f1886212db7a9686eaaa57c835f227544427511b1ae28671fb"
+    },
+    {
+      "id": "R07",
+      "title": "Chair material and exploded parts",
+      "file": "references/R07.png",
+      "note": "Supplemental chair studies: shell, cushions, arms, supports, gold legs, ring, stitch and material swatches. Older channel badge is optional, not default.",
+      "sha256": "453e2226442c064be920e4d827c1e80942b92a672fc4773c49faa11ff29f2a2e"
+    },
+    {
+      "id": "R08",
+      "title": "Corrected PixelLab source logo and legacy coin studies",
+      "file": "references/R08.png",
+      "note": "Second badge is exact supplied PixelLab artwork, not coin mockup; other legacy designs are not approved substitutes.",
+      "sha256": "cda27447e163860171be38c9be7c5437fb355a9b3324ffb67c633744cbd72c18"
+    },
+    {
+      "id": "R09",
+      "title": "Walk cycle and seated concept inventory",
+      "file": "references/R09.png",
+      "note": "Older channel-head sheet. Use walk and seated poses, material and component concepts only; swap to Sketchware AI by default and reject oversized heads or incorrect year text.",
+      "sha256": "9a301668a450f72ae3d503ace5b0c824c1a6b2fe0284ec3e562451439ce3ce0b"
+    },
+    {
+      "id": "R10",
+      "title": "Historical inventory / marked logo excluded",
+      "file": "references/R10.png",
+      "note": "Original marked-up inventory with excluded far-right purple logo hidden in this copy. Use poses, camera, outfit colors and chair ideas only. The 2027-2038 typo is rejected; use 2027-2028.",
+      "sha256": "86036c96a11e6210023929cc87e2fc366fd7335c22692df290b08ef583f9508f"
+    },
+    {
+      "id": "R11",
+      "title": "Alternate turnaround draft",
+      "file": "references/R11.png",
+      "note": "Earlier draft with crown and differing body/head details; historical comparison only. Do not use crown or inconsistent angles as final sprites.",
+      "sha256": "0231cdc57e391bbdf562115fab8761a52a8c2f9e24d84a811adf694f6720b636"
+    },
+    {
+      "id": "R12",
+      "title": "Alternate visual workflow draft",
+      "file": "references/R12.png",
+      "note": "Earlier workflow variation; use action labels only, not as final visual identity. R01-R05 override.",
+      "sha256": "3254376fc6bfd21dbcdfea4aa57235090abdadd592e77e4beac5e5a1df542587"
+    },
+    {
+      "id": "R13",
+      "title": "Natural executive poses / new",
+      "file": "references/R13.png",
+      "note": "Eight pose concepts. Source artwork replacements in R14 override generated marks. Not continuous turn.",
+      "sha256": "ceb0cf83e4f6f17260077d545168fc89dc354ea7dfb755995fa150f3b75d27c6"
+    },
+    {
+      "id": "R14",
+      "title": "Exact source-logo comparison",
+      "file": "references/R14.png",
+      "note": "Same 2D body proxy, five supplied source logo heads. Not a rig.",
+      "sha256": "a4890dd7ac945b3f6aac301cd2ac4f55526261fdd4ba75021a95c8b57f4af78f"
+    },
+    {
+      "id": "D01_turnaround",
+      "title": "D01 turnaround",
+      "file": "developer/D01_turnaround.png",
+      "note": "Concept reference only; not a rig. Human identity requires approval and source-based modeling.",
+      "sha256": "76a270400220271fb6d4d31f8162a272cd40f4ee37ee38615b37639620f3dfb0"
+    },
+    {
+      "id": "D02_expressions",
+      "title": "D02 expressions",
+      "file": "developer/D02_expressions.png",
+      "note": "Concept reference only; not a rig. Human identity requires approval and source-based modeling.",
+      "sha256": "3c365fc66f9384f8ac174674ad5aafbd548fc0d719248aafd6dafe6ed4b73527"
+    },
+    {
+      "id": "D03_actions",
+      "title": "D03 actions",
+      "file": "developer/D03_actions.png",
+      "note": "Concept reference only; not a rig. Human identity requires approval and source-based modeling.",
+      "sha256": "c7d4369b5a30fd727ada1cd22c12f3523271ac9b5fcb12d1d467dc4f1dd18031"
+    },
+    {
+      "id": "D04_hero",
+      "title": "D04 hero",
+      "file": "developer/D04_hero.png",
+      "note": "Concept reference only; not a rig. Human identity requires approval and source-based modeling.",
+      "sha256": "94d66e1bf5e6f8d5f08b04f8ed3fd4b60e5a41e4a07f32baa54278968b11bea5"
+    },
+    {
+      "id": "D05_camera_concepts",
+      "title": "D05 camera concepts",
+      "file": "developer/D05_camera_concepts.png",
+      "note": "Concept reference only; not a rig. Human identity requires approval and source-based modeling.",
+      "sha256": "802e1ef7cf43097aded92671e972528bb521943273201ac374cfc2e4e76a9472"
+    },
+    {
+      "id": "1004502106",
+      "title": "1004502106",
+      "file": "studio/1004502106.png",
+      "note": "Supplied studio style evidence / sampled video frames.",
+      "sha256": "e276146f1b35a930bc57a9607944be6cb0463f97cf4acd1aebb796b1622103fe"
+    },
+    {
+      "id": "1004502107",
+      "title": "1004502107",
+      "file": "studio/1004502107.png",
+      "note": "Supplied studio style evidence / sampled video frames.",
+      "sha256": "8d63cd2cabff18ff86f78ca6f8b2c228f5fd1184d77716033089180826daf650"
+    },
+    {
+      "id": "S01_style_reference",
+      "title": "S01 style reference",
+      "file": "studio/S01_style_reference.jpg",
+      "note": "Supplied studio style evidence / sampled video frames.",
+      "sha256": "8ac0755df6cfc6b0a124d2db5d038d965bc53746c31ebdae9491384e405b697d"
+    },
+    {
+      "id": "S02_clip_contact",
+      "title": "S02 clip contact",
+      "file": "studio/S02_clip_contact.jpg",
+      "note": "Supplied studio style evidence / sampled video frames.",
+      "sha256": "314bffa29941cdd1cf21c6fc7080732c45bc3fa82f865f3aa5612b19be908111"
+    }
+  ],
+  "logos": [
+    {
+      "id": "sketchware_ai",
+      "file": "logos/sketchware_ai.png",
+      "note": "Original supplied 72x72; request original high-res PNG/SVG for closeups. Default."
+    },
+    {
+      "id": "aitechapp",
+      "file": "logos/aitechapp.png",
+      "note": "Original supplied channel art; retain proportions."
+    },
+    {
+      "id": "za",
+      "file": "logos/za.png",
+      "note": "Original supplied green icon; remove white corner background with a verified mask if needed."
+    }
+  ],
+  "missingOriginalLogos": [
+    "pixellab",
+    "picsart",
+    "high-resolution sketchware_ai"
+  ]
+}

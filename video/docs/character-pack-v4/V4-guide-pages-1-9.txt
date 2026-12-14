@@ -1,0 +1,281 @@
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+Two actors, one production system
+New opt-in human lead. Existing logo-headed executive stays the default; V4 overrides conflicting earlier rules.
+
+
+
+                                                                                   Actor A / Sketchware AI mascot
+                                                                                   Use the existing navy-suit actor and approved logo registry. Swap only the front
+                                                                                   artwork or head shell. Chair badge is independent. Retain R00-R14 and corrected
+                                                                                   R08. No human face replacement in this actor.
+
+
+
+
+                                                                                   Actor B / AiTechApp Creator
+                                                                                   Suggested display name: AiTechApp Creator; ID: developer. Use only when the
+                                                                                   user explicitly selects the human presenter. Match the supplied face, hair, beard
+                                                                                   and maroon sweater / white collar / dark trousers as identity references.
+                                                                                   Generated previews are draft likeness studies; do not claim exact likeness or a rig.
+                                                                                   Keep original photographs private unless the user chooses to publish them.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                                       V4 / 01
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+D01 / Human turnaround
+Concept study, not exact 3D reconstruction. Never fake a back view by flipping a front image.
+
+
+
+
+   Build the real actor                                                                         Camera and likeness approval
+   Model or commission one licensed human mesh; fit face geometry                               Render front, 45°, profile, rear 45° and back using the same mesh,
+   from the supplied front view. Match rear collar, sweater seams and                           50–85 mm equivalent lens. Review face against the reference without
+   hair silhouette using rear references. Add actual skin weights and                           altering its features. Obtain approval before caching.
+   corrective shapes.
+
+
+
+The supplied overhead photo is perspective-distorted: use it to match camera pose, not to estimate exact anatomical dimensions. Missing side-face
+information must be treated as an approximation.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                                    V4 / 02
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+D02 + D03 / Acting and gesture
+Human face is optional only for Actor B; the mascot continues to act through body language.
+
+
+
+
+   Face performance                                                                           Body performance
+   Use subtle eye direction, natural blink intervals, brow and cheek                          Lead with gaze, then head, shoulders, elbows, wrists and fingers. Shift
+   motion, small mouth shapes aligned to narration. Keep jaw, beard and                       weight before each step; lock feet at contact. Hold readable gestures,
+   hair attached. Avoid exaggerated grimaces and morphing identity. Use                       then settle. For problem scenes use a sigh, open palms or a safe
+   facial shape keys or a face rig.                                                           comic reaction; no destructive stunt.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                                     V4 / 03
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+S01-S02 / Actual video style
+Observed from the uploaded 10.411-second, 960 x 540, 60 fps clip and supplied screenshots.
+
+
+
+
+  Observed visual grammar                                                                    Implementation defaults (proposed)
+  Calendar stack on left, black Roman-Telugu text on right; selective                        1920 x 1080 at 60 fps. BG #F5F5F7, text #151619, orange #E58A28.
+  bold emphasis, white rounded chips, subtle gray shadows, tiny footer                       56 px dot grid at 8% opacity, radial fade. Soft card shadow 8/16/32 px,
+  branding, clean near-white environment. Phone enters over softened                         alpha 0.14. These are suggested design tokens, not measured original
+  calendar artwork. Preserve actual calendar art.                                            settings.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                                    V4 / 04
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+Studio lighting and contact shadows
+A coherent lighting rig is more important than adding orange glow to every edge.
+
+
+
+   Neutral white product studio                                                    Layer and color pipeline
+   Start with key area light camera-left, azimuth -35°, elevation 45°, 5400        Render actor RGBA, shadow catcher pass, optional depth and object
+   K; fill on opposite side at 45% relative power; subtle rim at 25%. Large        masks. Composite shadow under actor at actual contact points, never
+   emitters produce soft penumbra. Set exposure with gray card and                 a duplicate dark silhouette. Use Blender AgX for 3D look development;
+   check white shirt detail. Keep skin natural and source logos                    output consistently managed sRGB for PNG compositing. Avoid
+   color-accurate.                                                                 applying a second tone map. Tune grade per shot, not by changing
+                                                                                   source RGB.
+
+
+
+
+   Wardrobe and material control                                                   Shadow and depth verification
+   Developer: maroon knit roughness 0.65–0.85 (start point), white cotton          Check hand-to-phone, shoe-to-floor and chair contact. Match virtual
+   collar, dark trouser fabric, watch metal/glass separate. Mascot: use            key direction to reference artwork. Use physically based occlusion,
+   materials.json. Add body skin, hair, beard, eye, sweater, collar,               light falloff and restrained ambient bounce. Keep logo head readable
+   trousers, footwear, watch, and chair separate IDs. Color edits are              with a matte front texture and subtle shell specular. Export separate
+   opt-in and not identity edits.                                                  lighting passes only when actually rendered.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                          V4 / 05
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+Cinematic camera playbook
+Lens values are suggested full-frame equivalents; change position and focal length together to preserve framing.
+
+
+
+
+  C01 / Wide                         28–35 mm                Establish character and calendar; 6–8% headroom; no overlap with primary UI.
+
+
+
+  C02 / Medium                       45–55 mm                Waist-up presenter, relaxed asymmetry; slow 3–5% push-in on key line.
+
+
+
+  C03 / Close                        70–85 mm                Face or logo expression; modest depth of field; keep badge legible.
+
+
+
+  C04 / Rear OTS                     45–60 mm                Camera behind shoulder; see phone display; rear logo shell / natural hair.
+
+
+
+  C05 / High angle                   35–50 mm                Inspired by supplied overhead pose; tilt down, no body stretching.
+
+
+
+  C06 / Low angle                    35–50 mm                Brief confidence shot; no excessive perspective or forced heroic glow.
+
+
+
+  C07 / Insert                       70–100 mm               Phone tap or calendar details; focus on actual contact point.
+
+
+
+  C08 / Orbit                        50 mm                   Real 3D orbit, 15–30° over 1–2 s; preserve light and silhouette.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                               V4 / 06
+         AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+Action timing and sound design
+Use source audio and actual contact frames. Values below are example beats at 60 fps, not measured from the clip.
+
+
+
+
+  Welcome                     0–18 prepare; 19–46 open hand; 47–90 settle
+                              Soft cloth / airy whoosh only if gesture warrants.
+
+
+
+  Phone tap                   0–24 look; 25–41 reach; 42 contact; 43–60 release
+                              Dry tap at 42; screen response follows.
+
+
+
+  Problem                     0–18 read; 19–40 pause; 41–72 head tilt / palm
+                              Quiet error tone on actual UI error; no constant alarm.
+
+
+
+  Idea                        0–24 think; 25–44 head lift; 45–66 finger up
+                              Short original chime at idea reveal.
+
+
+
+  Success                     0–20 check; 21–48 shoulders release; 49–85 gesture
+                              Success chime at confirmation; restrained pop.
+
+
+
+  Laugh                       0–12 reaction; 13–54 shoulder rhythm; 55–100 recover
+                              Use consented voice or original foley; no meme audio rip.
+
+
+
+  Seated / stand              0–25 shift; 26–80 rise; 81–120 settle
+                              Chair leather, shoe steps, cloth at actual contact.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                       V4 / 07
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+Render stack and rights-safe sources
+Free software does not automatically mean every asset, model, logo or soundtrack is free to use.
+
+
+
+   Blender + Remotion                                                                          Optional motion capture
+   Use Blender Rigify for mesh and motion; Eevee for preview, Cycles for                       MediaPipe Pose Landmarker can estimate body landmarks from
+   photorealistic output. Render RGBA sequences and contact-shadow                             consented motion footage. Retarget to the rig, smooth jitter and
+   pass. Remotion uses useCurrentFrame, interpolate, spring, Sequence                          correct feet, fingers and occlusion manually. It is not a complete
+   and staticFile for deterministic compositing. Use HyperFrames only if                       photoreal avatar generator. For facial acting use manually authored
+   already compatible with the project. Final H.264 / AAC MP4 after QA.                        shape keys or properly licensed facial tracking.
+
+
+
+
+   Sources / documentation                                                                     Rights checklist
+   remotion.dev/docs/interpolate                                                               Use self-created foley, approved source logos, licensed fonts and CC0
+   remotion.dev/docs/spring                                                                    HDRIs/textures (e.g. Poly Haven). Record asset URL, license, date
+   remotion.dev/docs/media/audio                                                               and attribution requirements. Avoid movie clips, actor voice mimicry,
+   docs.blender.org/manual/en/latest/                                                          copied scores or branded endorsement claims. Check Remotion
+   github.com/google-ai-edge/mediapipe                                                         license for actual use. No absolute copyright guarantee. Keep private
+   polyhaven.com/license                                                                       face references out of public deliverables unless authorized.
+   creativecommons.org/public-domain/
+   Books for study: The Animator's Survival Kit (Richard Williams); The
+   Visual Story (Bruce Block). Do not copy their illustrations or text.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                                        V4 / 08
+       AITECHAPP / V4.0 • CREATOR & STUDIO SYSTEM
+
+
+
+Claude execution contract
+Use a small scene manifest and cache approved rig, actions, cameras, materials and sound cues.
+
+
+
+  Example scene request
+  actorId: developer; actionId: explain; cameraId: C02;
+  studioId: white_studio; durationFrames: 240; fps: 60;
+  screenAsset: calendar_original.png; sfx: contact_events;
+  materialOverrides: {}; faceMode: human;
+
+  If actorId is omitted, use mascot + sketchware_ai. If the user asks for PixelLab, set headLogoId: pixellab_original. Never replace human face unless
+  requested. Do not redraw any source logos.
+
+
+
+
+  QA and delivery
+  1. Confirm approved actor, exact logo source and wardrobe. 2. Produce 3–5 second real-motion test, including rear turn and tap. 3. Check face
+  consistency, joints, fingers, feet, contact shadows, logo orientation and correct calendar content. 4. Verify frame-accurate SFX, no clipping, no UI
+  occlusion. 5. Render final only when test is acceptable. Deliver rig, action clips, source project, preview and final MP4 if actually created. Report
+  missing assets and dependencies instead of inventing a successful render.
+
+
+
+
+V4.0 / PRODUCTION SPECIFICATION / 06 DEC 2026                                                                                                             V4 / 09
+

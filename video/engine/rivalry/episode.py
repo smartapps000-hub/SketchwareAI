@@ -46,6 +46,10 @@ def load_turns(scripts_dir, prefix, actors='ABHFS'):
     return turns, owner
 
 
+# textbook words the owner asked to replace with spoken Telugu (14 Dec 2026 audit); spoken tutorial forms such as "నొక్కండి" stay fine
+BOOKISH = ['అనుసరించండి', 'వేచి ఉండండి', 'వాడుకునే అనుమతి', 'కాంట్రాస్ట్', 'నేపథ్యం', 'పఠన', 'సూచనలు']
+
+
 def mascots_for(text):
     return [name for name, rx in TOOLS.items() if rx.search(text)]
 
@@ -61,6 +65,8 @@ def check(timeline, turns, owner, routes):
         body = re.sub(r'\[[^\]]*\]|<[^>]*>', '', text)
         if LATIN.search(body): problems.append('%s: Latin letters in the TTS text (spell it in Telugu letters): %s' % (i, ''.join(LATIN.findall(body))[:20]))
         if re.search(r'[0-9\u20b9]', body): problems.append('%s: digits or a currency sign in the TTS text (write the number in Telugu words)' % i)
+        for w in BOOKISH:
+            if w in body: problems.append('%s: bookish word "%s" (say it the way people talk)' % (i, w))
     for i in turns:
         if i not in ids: problems.append('TTS turn %s is not in the timeline' % i)
     if len(set(ids)) != len(ids): problems.append('a turn id is used twice in the timeline')

@@ -65,9 +65,19 @@ def main(argv=None):
         k = s['shot']['kind']
         L.append('| %s | %s | %.1f s | %s | %s |' % (s['id'], mmss(s['start_f'] / asm['fps']), (s['end_f'] - s['start_f']) / asm['fps'],
                                                  s['editorial_text'] or '–', k + (' ' + s['shot']['capture'] if s['shot'].get('capture') else '')))
-    L += ['', '## Phone captures needed (only these two; every other scene uses the layout map drawn from the .plp file, labelled as such)', '']
+    where = {}
+    for s_ in asm['scenes']:
+        c_ = s_['shot'].get('capture') or next((x.get('capture') for x in tl['scenes'] if x['id'] == s_['id']), None)
+        if c_ and c_ not in where:
+            where[c_] = (s_['id'], (s_['end_f'] - s_['start_f']) / asm['fps'])
+    L += ['', '## Phone captures needed (%d short Android screen clips, CAP-01 to CAP-%02d; until a clip exists the phone shows a layout map drawn from the .plp file, labelled as such)' % (len(tl['captures']), len(tl['captures'])), '',
+          'Record in portrait on the phone, one clip per line, no cuts needed, sample details only. File names: `CAP-01.mp4` ... `CAP-%02d.mp4`; drop them in one folder and pass it to `assemble.py --captures`.' % len(tl['captures']), '']
     for cid, text in tl['captures'].items():
-        L.append('- **%s** — %s' % (cid, text))
+        sc_, secs = where.get(cid, ('?', 0))
+        L.append('- **%s** (scene %s, the voice-over runs %.1f s, so record about %d s): %s' % (cid, sc_, secs, int(secs + 2.5), text))
+    if asm.get('characters_missing'):
+        L += ['', '## Character renders still needed (each missing file stays a labelled art slot on screen)', '']
+        L += ['- `public/characters/%s` — %s, %s' % (m['file'], {'A': 'creator / developer', 'B': 'mascot'}.get(m['actor'], m['actor']), m['what']) for m in asm['characters_missing']]
     L += ['', '## Rules this episode follows', ''] + ['- ' + r for r in tl['rules']]
     L += ['- every on-screen word is phonetic Telugu in English letters; the voice is original Gemini TTS (no film / TV audio)',
           '- the calendar files are the owner\'s own and are used **unchanged**; the video shows the editing of copies',

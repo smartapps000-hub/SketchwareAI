@@ -1,0 +1,1 @@
+V4: read the V4 PDF and prompt first. R08 corrected; developer actor opt-in. Draft concept PNGs, not rigged models. Private human photos included for the requested local workflow; do not share or publish without permission.

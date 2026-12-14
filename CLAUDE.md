@@ -1424,3 +1424,40 @@ Every release candidate must pass all automated test lanes prior to pushing:
 - **Fixture 922:** ESCPOS hardware & peripheral library integration.
 - **Fixture 908:** Material 3 save, hint verification, and clean build.
 - **Ten-Project Open/Save Lane:** Verify zero corruption when batch opening and saving existing projects.
+
+---
+
+## 15. Character & Cinematic System V4.0 (the owner's pack, 14 Dec 2026): where it lives, how to get it, what it allows
+
+**V4 is the highest-priority character specification** (its first line: "V4 overrides any V2/V3 conflict"). Any video that
+shows the mascot or the developer reads it first. Index: `video/docs/character-pack-v4/README.md`.
+
+- **Text, always available (public):** `video/docs/character-pack-v4/`: `README.md` (index, privacy classes, engine mapping),
+  `AiTechApp_Claude_Master_Prompt_V4.md` (the owner's master prompt, verbatim), `V4-guide-pages-1-9.txt` (the PDF's V4 pages),
+  `actor_studio_v4.json`, `logo_registry.json`, `materials.json`, `reference_index.json`.
+- **Media, private:** `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources`, `sources/character-pack-v4/` (the
+  extracted zip, 49 files, 53 MB, `SHA256SUMS`, `PACK.md`: zip sha256 `057dbf3e...b8a77`, the Drive file id, the `curl` fallback).
+  The original zip is also in the owner's Drive, title `AiTechApp_Cinematic_Character_Reference_Pack_V4.zip`; its id and link
+  stay in the private `PACK.md` and `sources/links.md` only (Drive links never go in this public repository).
+- **A fresh session, no access problem:** `add_repo smartapps000-hub/Telugu-voice-apk` (read is enough), then
+  `bash video/scripts/fetch-sources.sh` from this checkout: it clones the branch next to the checkout, verifies `SHA256SUMS`
+  and runs `video/scripts/make-v4-sprites.py`, which writes `video/public/characters/v4/{mascot,developer,developer/actions}`
+  (git-ignored). If `add_repo` is refused: the Google Drive connector (`search_files` by the zip's title, `download_file_content`),
+  or the `curl` line of the private `PACK.md`; if all fail, tell the owner. Never recreate the characters from memory and
+  never substitute generated logos (the registry: "Missing assets are blocked, not fabricated").
+- **Never in this public repository, never sent to an online image / video service:** `human_reference/H01-H03` (the owner's
+  private photographs; no render uses them), the developer studies D01-D05 and every cut-out of them (his likeness), the
+  PixelLab / Green Pixel App / ZA head files (third-party marks), the Drive id. `developer` appears in a video **only when the
+  owner asks for it for that video** (`actor_studio_v4.json`: `activation: explicit_only`, `public_reference_images: false`).
+  14 Dec 2026: the Drive file was found shared as "anyone with the link: editor" and holds those photographs; the owner was told.
+- **Rules (summary; the master prompt decides):** default actor `mascot` = navy suit + the **Sketchware AI** head
+  (`headLogoId: sketchware_ai`); only approved logo textures are swapped in (`pixellab_original` = the exact supplied blue
+  double-line P, not a coin; `green_pixel_app` separate from `za`; `aitechapp`), never redrawn, recoloured or mirrored; no
+  crown, no antennas, no oversized head, no cartoon face by default (Chitti, with antennas and a crown, is the earlier mascot
+  of the v2.1.8 teaser and keeps `.claude/skills/character-animator/SKILL.md`); chair year `2027-2028`, never `2027-2038`;
+  the purple far-right mark is excluded; studio tokens `#F5F5F7` / `#151619` / `#E58A28`, 56 px dot grid at 8 %, white chips
+  (section 13's colour rule still decides Sketchware AI videos); cameras C01-C08; sound follows contact frames; a real 3-5 s
+  motion test before any final; no claim of a rig, mesh or render that was not made.
+- **Honest state:** the pack is flat illustrations + JSON, **not a rig**. The Remotion engine uses the 2D proxies
+  `previews/<head>_front.png` for `mascot` and ten cut-outs of D03 (about 128 px wide: small busts only) for `developer`.
+  There is no Blender project, no skinned mesh and no Cycles render in this repository yet.

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ROUTES, EMOTION_TAGS, TAG_ALIASES, CHARON, routeLine, resolveTag, inferEmotion, applyCues,
-  compareTranscript, teluguCore, padSilence, wavInfo, tailStats, modelOrder, extraWords,
+  compareTranscript, teluguCore, padSilence, wavInfo, tailStats, modelOrder, extraWords, speechIslands, leakSuspect,
 } from './gemini-api.mjs';
 
 const line = (o) => ({ id: 'T', actor: 'A', text: 'x', ...o });
@@ -139,4 +139,30 @@ test('fallback model order: primary first, no duplicates, capped models skipped'
   assert.deepEqual(modelOrder('a', ['b', 'c'], new Set(['a'])), ['b', 'c']);
   assert.deepEqual(modelOrder('a', [], new Set(['a'])), []);
   assert.deepEqual(modelOrder('a'), ['a']);
+});
+
+// a mono 24 kHz WAV of tone bursts and silences: [[seconds, loud?], ...]
+const tones = (parts) => {
+  const rate = 24000; const n = parts.reduce((a, [sec]) => a + Math.round(sec * rate), 0);
+  const pcm = Buffer.alloc(n * 2); let at = 0;
+  for (const [sec, loud] of parts) for (let k = 0; k < Math.round(sec * rate); k++, at++) pcm.writeInt16LE(loud ? Math.round(9000 * Math.sin((2 * Math.PI * 220 * k) / rate)) : 0, at * 2);
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+};
+const TEXT = 'అరేయ్ నేను ఈ డిజైనింగ్ వదిలేస్తున్నా రా ఇక నా వల్ల కాదు'; // 41 letters
+
+test('a stray sentence after a long silence is suspected, a normal pause is not', () => {
+  assert.equal(leakSuspect(tones([[4, 1]]), TEXT), null);
+  assert.equal(leakSuspect(tones([[2.5, 1], [0.4, 0], [1.5, 1]]), TEXT), null);             // an ordinary pause inside the line
+  assert.match(leakSuspect(tones([[4, 1], [1.4, 0], [1.2, 1]]), TEXT), /island after a 1\.4 s silence at the end/);
+  assert.match(leakSuspect(tones([[1.1, 1], [1.3, 0], [4, 1]]), TEXT), /island at the start/);
+  assert.equal(speechIslands(tones([[1, 1], [1.5, 0], [1, 1]])).length, 2);
+});
+
+test('a speaking rate far outside the voices is suspected', () => {
+  assert.match(leakSuspect(tones([[1.2, 1]]), TEXT), /speaking rate/);   // 41 letters in 1.2 s: text spoken too fast = words lost
+  assert.match(leakSuspect(tones([[12, 1]]), TEXT), /speaking rate/);    // 41 letters in 12 s: extra speech added
+  assert.equal(leakSuspect(tones([[4, 1]]), 'అరే'), null);                // too short to judge a rate
 });

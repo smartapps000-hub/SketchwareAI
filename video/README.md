@@ -53,6 +53,10 @@ clones the branch next to this checkout (single branch, depth 1), copies the mem
 `sources-sfx/` and the reference clips as `references/` (all ignored). Copy only the SFX a cue uses into
 `public/assets/sfx/pack/`.
 
+Character Pack V4 (the owner's mascot / developer pack, 14 Dec 2026): the same `fetch-sources.sh` verifies
+`sources/character-pack-v4/SHA256SUMS` and runs `scripts/make-v4-sprites.py`, which writes `public/characters/v4/` (ignored: his likeness
+and third-party head logos). Spec and privacy classes: `docs/character-pack-v4/README.md`; access recipe: `CLAUDE.md` section 15.
+
 Scene-by-scene spec of the v2.1.8 teaser: `docs/teaser-blueprint.md`. Rules: `docs/styleguide.md` (canvas, type, motion, sound, markers, checkpoints) and
 `.claude/skills/design-skill/references/real-human-editing.md` (the 18 modules). Motion helpers:
 `src/utils/springs.ts`. Chitti: `.claude/skills/character-animator/SKILL.md`.

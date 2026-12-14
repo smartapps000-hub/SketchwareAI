@@ -463,6 +463,52 @@ export function tailStats(buf, ms = 50) {
   return { tail50_db: Number((10 * Math.log10(sum / Math.max(n, 1) + 1e-12)).toFixed(1)), last_sample_abs: Number(last.toFixed(4)) };
 }
 /** Append digital silence so a player never clips the last syllable (the speech itself is not touched). */
+/** Speech islands of a mono 16-bit WAV: runs of 20 ms frames within 28 dB of the loudest frame, joined across gaps shorter than `gapMs`.
+ *  A stray sentence the model adds before or after the real line (the "It's good to be here!" artifact of the first animatic) shows up as a
+ *  short island at an end of the turn, separated from the line by a long silence. Returns [{from, to}] in seconds. */
+export function speechIslands(buf, gapMs = 900) {
+  const i = wavInfo(buf);
+  if (!i || i.bits !== 16) return [];
+  const step = Math.max(1, Math.floor((i.rate * 20) / 1000));
+  const frames = [];
+  const total = i.dataBytes >> 1;
+  for (let a = 0; a + step <= total; a += step) {
+    let sum = 0;
+    for (let j = 0; j < step; j += i.channels) { const v = buf.readInt16LE(i.dataOffset + 2 * (a + j)) / 32768; sum += v * v; }
+    frames.push(10 * Math.log10(sum / Math.ceil(step / i.channels) + 1e-12));
+  }
+  const peak = Math.max(...frames, -90);
+  const thr = Math.max(peak - 28, -60);
+  const fs = step / i.rate / i.channels;
+  const runs = [];
+  frames.forEach((db, k) => {
+    if (db < thr) return;
+    const last = runs[runs.length - 1];
+    if (last && (k - last.to) * fs * 1000 <= gapMs) last.to = k + 1; else runs.push({ from: k, to: k + 1 });
+  });
+  return runs.map((r) => ({ from: Number((r.from * fs).toFixed(2)), to: Number((r.to * fs).toFixed(2)) }));
+}
+
+/** Machine check of one generated turn for an added or missing sentence: a stranded short island at either end, or a speaking rate
+ *  (Telugu letters per second of speech) outside what the voices produce (about 6-14). Returns null when nothing looks wrong. */
+export function leakSuspect(buf, text) {
+  const info = wavInfo(buf);
+  if (!info) return null;
+  const isl = speechIslands(buf);
+  const total = info.seconds;
+  const why = [];
+  if (isl.length >= 2) {
+    const first = isl[0]; const last = isl[isl.length - 1];
+    const lead = first.to - first.from; const trail = last.to - last.from;
+    if (lead < 2.5 && isl[1].from - first.to >= 0.9 && lead < 0.5 * (isl[isl.length - 1].to - isl[1].from)) why.push(`stray ${lead.toFixed(1)} s island at the start`);
+    if (trail < 2.5 && last.from - isl[isl.length - 2].to >= 0.9 && trail < 0.5 * (isl[isl.length - 2].to - isl[0].from)) why.push(`stray ${trail.toFixed(1)} s island after a ${(last.from - isl[isl.length - 2].to).toFixed(1)} s silence at the end`);
+  }
+  const speech = isl.length ? isl[isl.length - 1].to - isl[0].from : total;
+  const cps = speechChars(text) / Math.max(speech, 0.2);
+  if (speechChars(text) >= 12 && (cps < 4.5 || cps > 17)) why.push(`speaking rate ${cps.toFixed(1)} letters/s (expected 6-14)`);
+  return why.length ? why.join('; ') : null;
+}
+
 export function padSilence(buf, ms = 300) {
   const i = wavInfo(buf);
   if (!i || i.bits !== 16 || ms <= 0) return buf;
@@ -618,7 +664,9 @@ export function extraWords(expected, transcript) {
 const TRANSCRIBE_PROMPT =
   'Transcribe this audio exactly as spoken. It is Telugu: write Telugu words in Telugu script and English technical words ' +
   '(for example PixelLab, ZArchiver, PNG) in English letters. Output only the transcript, no notes, no translation. ' +
-  'Do not repair or complete a sentence: if the speech stops in the middle of a word, write only what is audible.';
+  'Do not repair or complete a sentence: if the speech stops in the middle of a word, write only what is audible. ' +
+  'Always write Telugu in Telugu script, never in English letters. If anything is spoken that is a full English sentence or phrase ' +
+  '(not a Telugu sentence with an English technical word in it), write it in English inside [EN: ...] so it can be found.';
 /** Send one WAV to Gemini and return its transcript. */
 export async function transcribeWav(buf, { model = DEFAULT_TEXT_MODEL, keys } = {}) {
   const body = { contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data: buf.toString('base64') } }, { text: TRANSCRIBE_PROMPT }] }] };
@@ -786,9 +834,15 @@ async function main() {
         const prev = byId.get(r.id);
         if ((flags.resume || only) && same(prev, r) && !(only && only.has(r.id))) { manifest.push(prev); console.log(`  ${r.id}: kept (${prev.seconds} s)`); continue; }
         if (only && !only.has(r.id) && prev) { manifest.push(prev); console.log(`  ${r.id}: kept (not in --only)`); continue; }
-        const t = fallbacks.length
-          ? await ttsLineFallback(r, { model, fallbacks, keys: pick(flags), capped })
-          : await ttsLineWaiting(r, { model, keys: pick(flags) }, Number(flags['wait-tries'] ?? 8));
+        const gen = () => (fallbacks.length
+          ? ttsLineFallback(r, { model, fallbacks, keys: pick(flags), capped })
+          : ttsLineWaiting(r, { model, keys: pick(flags) }, Number(flags['wait-tries'] ?? 8)));
+        let t = await gen(); let leak = leakSuspect(t.wav, r.text);
+        for (let again = 1; leak && again <= 2; again++) {   // a stray sentence or a wrong speaking rate: take the line again (at most twice)
+          console.log(`  ${r.id}: suspected added/missing speech (${leak}); generating again (${again}/2)`);
+          const t2 = await gen(); const leak2 = leakSuspect(t2.wav, r.text);
+          if (!leak2 || again === 2) { t = t2; leak = leak2; break; }
+        }
         const file = path.join(outDir, `${r.id}.wav`);
         const tail = tailStats(t.wav);
         const wav = padSilence(t.wav, padOf(r));
@@ -797,7 +851,7 @@ async function main() {
           id: r.id, actor: r.actor, emotion_tag: r.emotion_tag, persona: r.persona, gender: r.gender, voice: r.voice, voice_locked: r.voice_locked, model: t.model, fallback_model: t.model !== model || undefined, backend: t.backend,
           speech_seconds: Number(t.seconds.toFixed(3)), seconds: Number(wavInfo(wav).seconds.toFixed(3)), pad_ms: padOf(r),
           chars_per_sec: Number((speechChars(t.transcript) / t.seconds).toFixed(1)),
-          ...tail, tail_check: tail && tail.tail50_db > -40 ? 'LISTEN: speech ends loud (possible clipped last syllable)' : 'ok',
+          ...tail, tail_check: tail && tail.tail50_db > -40 ? 'LISTEN: speech ends loud (possible clipped last syllable)' : 'ok', leak_check: leak ? `SUSPECT: ${leak}` : 'ok',
           key: t.key.label, sha256: crypto.createHash('sha256').update(wav).digest('hex'), wav: file, text: r.text,
         };
         manifest.push(row);
@@ -823,7 +877,8 @@ async function main() {
         const t = await transcribeWav(fs.readFileSync(file), { model, keys: pick(flags) });
         const c = compareTranscript(row.text, t.text);
         const xw = extraWords(row.text, t.text);
-        if (xw.flag && c.verdict === 'ok') c.verdict = 'EXTRA?';
+        if (/\[EN:/i.test(t.text)) { c.verdict = 'ENGLISH!'; c.english = (t.text.match(/\[EN:[^\]]*\]/gi) || []).join(' '); }
+        else if (xw.flag && c.verdict === 'ok') c.verdict = 'EXTRA?';
         c.extra_words = xw;
         const tail = [...teluguCore(t.text)].slice(-18).join('');
         report.push({ id: row.id, ...c, heard_tail: tail, transcript: t.text, key: t.key.label });
@@ -831,7 +886,7 @@ async function main() {
       }
       const out = path.join(path.dirname(man), 'verify.json');
       writeAtomic(out, JSON.stringify(report, null, 1));
-      const bad = report.filter((r) => r.verdict === 'CLIPPED?' || r.verdict === 'EXTRA?').length;
+      const bad = report.filter((r) => r.verdict === 'CLIPPED?' || r.verdict === 'EXTRA?' || r.verdict === 'ENGLISH!').length;
       const chk = report.filter((r) => r.verdict === 'CHECK').length;
       console.log(`verified ${report.length} WAV(s) with ${model}: ${report.length - bad - chk} ok, ${chk} CHECK, ${bad} CLIPPED?/EXTRA? -> ${out}`);
       console.log('Note: a Gemini transcript is a machine check of the ending, not listening; a person must still listen.');

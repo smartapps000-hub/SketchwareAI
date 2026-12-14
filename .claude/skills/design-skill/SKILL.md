@@ -44,6 +44,7 @@ Produce professional, intentional design, not generic templated output. The diff
 | Motion graphics, animation timing, kinetic typography, transitions, intros, reels, video asset packs | `references/motion-graphics.md` |
 | Studio-canvas kinetic captions (InsiderForce style: Open Sauce One + display hero word, 18% upcoming words, reveal bars), spring values, end lockup, Remotion teaser engine in `video/` | `references/typography-patterns.json` |
 | Any video edit, teaser, Short, motion, sound design, AE expressions, PixelReveal, voiceover cut, Chitti, Telugu memes, the 18 editing modules | `references/real-human-editing.md` (always), `video/docs/styleguide.md`, `.claude/skills/character-animator/SKILL.md` for Chitti |
+| Mascot / developer character, head swaps, navy-suit actor, studio look S01 / S02, camera C01-C08, "V4" | `video/docs/character-pack-v4/README.md` (V4 overrides V2/V3; media is private: `CLAUDE.md` section 15) |
 | Intro, teaser, hook placement, subscribe button, like/bell animation, end screen, chroma key overlays | `references/intro-subscribe-animations.md` |
 | Background design, layer stacking, shadows, grids, footers, resizing one design to other formats | `references/background-structure.md` |
 | Fonts, font names, Telugu or bilingual Telugu + English text, Anek Telugu, Google Fonts | `references/font-guide.md` |

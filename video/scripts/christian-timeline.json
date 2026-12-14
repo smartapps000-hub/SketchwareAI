@@ -3,16 +3,37 @@
  "episode": "christian-2027-standalone",
  "language": "te",
  "fps": 60,
- "script_version": "1.3.0",
+ "script_version": "1.4.0",
  "cast": {
   "A": {
    "rig": "USER_CREATOR",
-   "role": "the creator (developer art slot)"
+   "role": "AiTechApp Creator (V4 developer: maroon knit sweater), shown as a D03 bust that fits the line",
+   "art_states": {
+    "default": "v4/developer/actions/explain.png",
+    "SAD_HEARTBROKEN": "v4/developer/actions/problem.png",
+    "COMEDIC_PLAYFUL": "v4/developer/actions/compare.png",
+    "CHALLENGING_RIVALRY": "v4/developer/actions/show_point.png",
+    "EMPATHY_SUPPORT": "v4/developer/actions/welcome.png",
+    "welcome": "v4/developer/actions/welcome.png",
+    "show_point": "v4/developer/actions/show_point.png",
+    "success": "v4/developer/actions/success.png",
+    "solution": "v4/developer/actions/solution.png",
+    "step_by_step": "v4/developer/actions/step_by_step.png",
+    "click_tap": "v4/developer/actions/click_tap.png",
+    "call_to_action": "v4/developer/actions/call_to_action.png"
+   }
   },
   "B": {
    "rig": "CHITTI",
-   "role": "Chitti, the mascot",
-   "art": "assets/chitti-mascot.png"
+   "role": "Chitti in the story; drawn as the V4 mascot (navy suit): the head shows the tool a block talks about",
+   "head_files": {
+    "sketchware_ai": "v4/mascot/sketchware_ai_front.png",
+    "pixellab_original": "v4/mascot/pixellab_original_front.png",
+    "za": "v4/mascot/za_front.png",
+    "aitechapp": "v4/mascot/aitechapp_front.png",
+    "green_pixel_app": "v4/mascot/green_pixel_app_front.png"
+   },
+   "head_default": "sketchware_ai"
   },
   "S": {
    "rig": "SAMBA",
@@ -28,15 +49,23 @@
   }
  },
  "captures": {
-  "CAP-A": "ONE continuous phone clip (about 60-75 s): ZArchiver extract the ZIP -> open the January-February PLP inside the app -> Layers panel: select the church-name layer (not on the canvas) -> type the sample name -> save as project, close, reopen from my projects. The real steps, in this order, with no cuts needed.",
-  "CAP-B": "ONE short phone clip (about 15-20 s): save as image, format PNG, then the exported file's own info screen showing the real pixel size (the sheet is 4500 x 6000)."
+  "CAP-01": "ZArchiver on the phone: tap the downloaded ZIP, tap Extract, wait for the folder: the six PLP files are listed. Start on the file list so the ZIP is visible, end on the six files.",
+  "CAP-02": "Open the app, tap Open project, pick the January-February PLP from the folder, wait until the sheet is on screen. End on the opened sheet (this is Test 1).",
+  "CAP-03": "Open the Layers panel. Show the lock icon beside a layer, lock the header artwork, then select ONE layer from the panel (not by tapping the canvas). The date layers are never tapped on the canvas.",
+  "CAP-04": "In the Layers panel select the church-name layer and type the sample name (once in the middle box, once in the footer); then pastor name, address, phone number, each on its own layer. End with the dates still where they were (Test 2). Use sample details only.",
+  "CAP-05": "Select the church-name layer, change to a Telugu font, then size, then colour; the text stays inside its box and reads clearly. Show the source line at the bottom of the sheet.",
+  "CAP-06": "Add the church photo from the gallery (your own photo or one you have the right to use), place it in the middle photo box only, crop and resize; the dates stay uncovered.",
+  "CAP-07": "Save as project under a new name (the copy), unlock the header artwork layer, replace it with a 2:1 picture. The title and year are inside the picture; end with the new header in place.",
+  "CAP-08": "Tap Save, Save as project, close the app completely, reopen it, open the project from My projects: name, photo and dates are as you left them (Test 3).",
+  "CAP-09": "Save as image, format PNG, then open the exported file's own info screen in the gallery or file manager so the real pixel size (4500 x 6000) is readable on screen."
  },
  "rules": [
   "no software UI or tool logo before the end of beat 1C (scene S01D is the first UI frame)",
   "jokes only about the software and the workflow, never about worship, people or beliefs",
-  "no ripped film / TV audio; no voice imitation; the #17 catchphrase is not used in this episode",
+  "no ripped film / TV audio; no voice imitation; the #17 catchphrase \"ఓయ్ సాంబా... ఆ... రాసుకోరా!\" is voiced by our own TTS, twice (the bet in block 5, the settled bet in the payoff)",
+  "spoken Telugu, not textbook Telugu: short punchy lines, interjections, callbacks (the tea bet, \"ఇది పనికిరాదురా\"); only the software and the workflow are the joke",
   "TTS text is Telugu letters only; app names spelled as they sound; numbers as words",
-  "results are shown only if they happen on the capture; the layout map is drawn from the .plp file and is labelled as such"
+  "results are shown only if they happen on the capture; until a clip is recorded the phone shows the layout map drawn from the .plp file, labelled as such"
  ],
  "scenes": [
   {
@@ -139,9 +168,9 @@
     ],
     "highlight": [
      "page"
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "capture": "CAP-A",
    "note": "Charon opens the first live phone scene: first UI frame of the episode"
   },
   {
@@ -171,7 +200,8 @@
    "stage": {
     "pills": [
      "Zip file"
-    ]
+    ],
+    "head": "za"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -203,10 +233,11 @@
       "target": "page",
       "text": "The zip holds 6 sheets: Jan-Feb ... Nov-Dec"
      }
-    ]
+    ],
+    "head": "za"
    },
-   "capture": "CAP-A",
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-01",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S03S",
@@ -235,7 +266,8 @@
    "stage": {
     "pills": [
      "Open inside the app"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -266,10 +298,11 @@
       "target": "page",
       "text": "Open the .plp from inside the app"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "capture": "CAP-A",
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-02",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S04S",
@@ -299,7 +332,8 @@
    "stage": {
     "pills": [
      "Layers panel"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -335,9 +369,11 @@
       "target": "header_art",
       "text": "Header art: lock it if you will not change it"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-03",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S05S",
@@ -360,13 +396,15 @@
     {
      "id": "C05-03",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "loud, cocky and playful, calling out to a friend to note the bet down"
     }
    ],
    "stage": {
     "pills": [
      "Church name"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -417,10 +455,11 @@
       "target": "dates",
       "text": "Test 2: dates stay put"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "capture": "CAP-A",
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-04",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S06S",
@@ -449,7 +488,8 @@
    "stage": {
     "pills": [
      "Telugu font"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -487,9 +527,11 @@
       "target": "source_line",
       "text": "Reading references come from Catholic Gallery"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-05",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S07S",
@@ -519,7 +561,8 @@
    "stage": {
     "pills": [
      "Church photo"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -550,9 +593,11 @@
       "target": "photo",
       "text": "Photo goes in the middle box only"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-06",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S08S",
@@ -581,7 +626,8 @@
    "stage": {
     "pills": [
      "Save a copy first"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -612,9 +658,11 @@
       "target": "header_art",
       "text": "One layer, 2:1 picture. Title and year are inside it"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-07",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S09S",
@@ -643,7 +691,8 @@
    "stage": {
     "pills": [
      "Save as project"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -674,10 +723,11 @@
       "target": "page",
       "text": "Close the app, reopen, check name, photo and dates"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "capture": "CAP-A",
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-08",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S10S",
@@ -707,7 +757,8 @@
    "stage": {
     "pills": [
      "PNG"
-    ]
+    ],
+    "head": "pixellab_original"
    },
    "note": "Situation: skeptic, counter-punch, comeback"
   },
@@ -739,10 +790,11 @@
       "target": "page",
       "text": "The real size is in the file info, not in the zoom"
      }
-    ]
+    ],
+    "head": "pixellab_original"
    },
-   "capture": "CAP-B",
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "capture": "CAP-09",
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S11S",
@@ -806,7 +858,7 @@
     ],
     "cycle_sheets": true
    },
-   "note": "Option demo: Charon over the phone (real clip where the capture is listed, otherwise the layout map drawn from the .plp file)"
+   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
   },
   {
    "id": "S12A",
@@ -824,7 +876,8 @@
     {
      "id": "C12-02",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "loud, cheerful and proud, calling out to a friend, laughing at himself"
     },
     {
      "id": "C12-03",
@@ -836,7 +889,8 @@
     "pills": [
      "No laptop",
      "No Rs. 2,000"
-    ]
+    ],
+    "action": "success"
    },
    "note": "payoff: the creator who quit is back"
   },

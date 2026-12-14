@@ -67,6 +67,24 @@ The knife only on "Laptop ledu" and "PC ledu" -> five tools -> vortex -> notch-f
 -> First shot (Venu Madhav) + `<PixelReveal/>` logo surge + waterfall UI + #1 crown + check ->
 Thanks darling (Prabhas) -> lockup. Beats: `MARKERS` in `videoData.ts`.
 
+## V4 actors (the owner's Character Pack V4, 14 Dec 2026): read before any new character work
+
+V4 is the highest-priority character spec and overrides older rules (`video/docs/character-pack-v4/README.md`; verbatim master
+prompt beside it; recipe to get the media in `CLAUDE.md` section 15: `add_repo smartapps000-hub/Telugu-voice-apk`, then
+`bash video/scripts/fetch-sources.sh`).
+
+- **New videos use the V4 `mascot`**: the navy-suit executive with the **Sketchware AI** head by default, approved head logos
+  swapped in (`previews/<head>_front.png`: `sketchware_ai`, `pixellab_original`, `green_pixel_app`, `aitechapp`, `za`), **no crown,
+  no antennas, no oversized head, no cartoon face**. Chitti (this skill: antennas, crowned icon, red chair) is the earlier mascot of the
+  v2.1.8 teaser and stays valid there; do not mix the two in one video.
+- **`developer`** ("AiTechApp Creator", maroon knit sweater, white collar) is opt-in and explicit only; his face is never swapped, the
+  photographs `H01-H03` are never used by a render or sent to a service, and the D-studies stay private. The engine shows ten D03
+  busts (`welcome explain show_point compare step_by_step click_tap problem solution success call_to_action`, about 128 px wide).
+- A flat proxy is not a rig: do not claim turns, steps, a tap contact or lip-sync from it. A true rig needs Blender (mesh from the
+  owner's approved references, Rigify, Cycles RGBA + shadow pass) and the owner's approval of face and angles first (V4 D01).
+- V4 cameras C01-C08, the 60 fps action beats (Phone tap: contact at frame 42), the S01 / S02 studio tokens and the QA gates are in the
+  master prompt; the 3-5 s motion test comes before any final render.
+
 ## Checks before showing the owner
 
 - 6-frame contact sheet at 1/4 resolution: is he acting (pose change, antennas, screen) in every frame?
