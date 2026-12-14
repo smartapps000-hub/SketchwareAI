@@ -1,7 +1,7 @@
 ---
 name: rivalry-comedy-engine
-description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks.
-version: 1.3.0-part1-stage-samba
+description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15.
+version: 1.4.0-v4-characters-slang
 ---
 
 # 150-pattern master dialogue engine
