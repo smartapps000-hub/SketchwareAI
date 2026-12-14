@@ -1,6 +1,6 @@
 ---
 name: character-animator
-description: Rig and act Chitti, the Sketchware AI / AiTechApp mascot (navy suit, Sketchware app-icon head with two antennas, red chair, crowned icon raised), in the Remotion engine under video/. Use whenever a video, teaser, Short or still needs Chitti to move, react, lip-sync to a Telugu meme clip, or play one of the four Tollywood archetypes (Venu Madhav, Rajinikanth, Brahmanandam, Prabhas), or when the user mentions Chitti, the mascot, the meme clips or rivalry banter.
+description: Rig and act Chitti, the Sketchware AI / AiTechApp mascot (navy suit, Sketchware app-icon head with two antennas, red chair, crowned icon raised), in the Remotion engine under video/. Use whenever a video, teaser, Short or still needs Chitti to move, react, lip-sync to a Telugu meme clip, or play one of the four Tollywood archetypes (Venu Madhav, Rajinikanth, Brahmanandam, Prabhas), or when the user mentions Chitti, the mascot, the meme clips or rivalry banter. Also use for the owner's Character & Cinematic System V4.0 pack (V4 overrides V2/V3): the navy-suit mascot with swappable head logos, the opt-in developer / AiTechApp Creator actor, studio look S01 / S02, cameras C01-C08; its section "V4 actors" and CLAUDE.md section 15 say where the pack lives and how a fresh session fetches it.
 ---
 
 # Character animator: Chitti
