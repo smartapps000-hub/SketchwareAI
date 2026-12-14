@@ -1761,7 +1761,7 @@ report. Stop only for what the session cannot do: the YouTube verification link,
   zero-cost redirects in `hosting/part2-direct-download/` (`_redirects`, `vercel.json`); check every link with `scripts/direct-link-check.sh`
   (one hop, exact size and sha256, not HTML). Recommended repository `smartapps000-hub/aitechapp-calendars` (the app repository's latest release is
   the app updater's source: never publish a calendar release as "latest" there). A session cannot create a Release (403): the owner does it, the session
-  checks. **Part 1 keeps `tinyurl.com/23ema5zj` and `O4ixLYN2Bsk` stays untouched until he has seen about 24 h of Studio data and confirms.**
+  checks. **Part 1 keeps `tinyurl.com/23ema5zj` and `O4ixLYN2Bsk` stays untouched until he has seen about 24 h of Studio data and confirms.** **Update 14 Dec 2026: the owner ordered both descriptions edited with Part 1 <-> Part 2 links and direct download links; done (record `video/docs/p1-p2-crosslinks-APPLIED-14dec.json`); neither description holds a TinyURL.**
   (7) The shop strip's logo layer is `shape22` in all six Jul-Dec sheets (hidden, unlocked, 130 x 84 at 64, 1745): made by
   `video/scripts/plp-part2-prep.py` (proves nothing else changed; a `.plp` has no layer-name field); layer counts 299-331 per sheet; the script's
   `p2-layers` is the 10-20 s guide (about 300 layers, four edits).
