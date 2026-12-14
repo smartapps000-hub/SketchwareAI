@@ -1,7 +1,7 @@
 ---
 name: rivalry-comedy-engine
 description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks.
-version: 1.2.0-voice-routing-v2
+version: 1.3.0-part1-stage-samba
 ---
 
 # 150-pattern master dialogue engine
@@ -27,6 +27,17 @@ Zero PixelLab or software UI is on screen until the pain has been told. Cast cod
 | 1B | 00:12-00:22 | `B` `EMPATHY_SUPPORT` (Achird; Callirrhoe for a female speaker) | Chitti: why are you quitting, what is the problem, "నీ సమస్య నేను తీరుస్తాను!" |
 | 1C | 00:22-00:35 | `A` tells the real pain, then `H` `REGULAR_ANCHOR` (Charon) | Church / print-shop quotes of Rs 5,000+ for six Bible calendar designs, no laptop. Only now Charon moves to the live mobile PixelLab walkthrough. |
 | Sequels | every 25-30 s | one Situation / Challenge, then one Option Demo | Challenge turn(s) (`COMEDIC_PLAYFUL`, `CHALLENGING_RIVALRY`, `F` `FEMALE_INTERFERENCE`), then `H` Charon demonstrates the fix on the phone. Every punch ends in a demo. |
+
+### v1.3.0 changes (14 Dec 2026, owner's "restore Part 1 style + crisp Rs.2,000 hook + counter-punch banter" directive)
+
+- **Cast adds `S` = Samba** (the sceptic, the only `CHALLENGING_RIVALRY` speaker = Fenrir). Chitti (`B`) is always Achird, the creator (`A`) is Enceladus in the hook and Puck (`COMEDIC_PLAYFUL`) in the blocks, `H` stays Charon.
+- **Hook (verbatim owner lines, `christian_script.py` C01-01..03):** `A` `SAD_HEARTBROKEN` states the Rs.2,000-per-design / no-laptop pain with no dragged sighing; `B` `EMPATHY_SUPPORT` calls Samba; `S` `CHALLENGING_RIVALRY` answers. Then `A` doubts ("ఇది పనికిరాదురా...") and `S` counter-punches ("నీతో వాదించడం ఎందుకురా - నేనే లైవ్‌లో చేసి చూపిస్తా"), then Charon opens the first UI scene.
+- **Every 25-35 s block = situation scene (3 short turns: doubt, counter-punch, comeback) + one Charon demo turn.** `episode.py check` enforces >= 3 turns in a situation scene and a Samba-only rivalry voice.
+- **TTS text is Telugu letters only** (no Latin letters, no digits, no rupee sign): app names are spelled "పిక్సెల్ ల్యాబ్", "జెడ్ ఆర్కైవర్", "పి ఎల్ పి", "పి ఎన్ జి", "డి పి ఐ", "సేవ్ యాస్ ఇమేజ్", numbers as words. A transcription run found no English sentence in the old 4:58-5:00 stretch, only Latin tokens inside Telugu text, which is what can trigger a stray English phrase; `verify` now also flags `EXTRA?` (>= 3 extra words and > 1.25 x the expected length).
+- **Per-turn `pad_ms`** (sign-off "జై హింద్, జై భారత్!" = 600 ms) in the skit file; resume compares it.
+- **Quota fallback:** `skit --fallback-models m1,m2` tries the next model when every key is rate-limited for the primary (free tier: 10 requests per day per model, shared by the keys). Each manifest row records the model that really spoke it (`model`, `fallback_model: true`); a later run without the flag regenerates exactly those turns with the primary model. Mixing models changes the voice timbre and pace slightly: say so, and regenerate with the primary when its window reopens.
+- **Stage (`video/src/engine/RivalryStage.tsx`, composition `RivalryStage`, 1920x1080@60):** Part 1 look: `#F5F5F7` + 56 px dot grid + grey `+` marks + an amber `+` crosshair hopping over grid nodes, `aitechapp.in` footer, bare Roman Telugu captions (base weight 500 `#222226`, emphasis words larger, weight 800 `#111114`), white pills with a gold sparkle, a ~86 % tall phone with an orange/black pointer, numbered callout cards with dashed arrows. Layout-map shots are drawn from the real layers of the `.plp` (`plp_layers.py`: `data.plab` only, never extracted). Character art that does not exist yet is an "ART SLOT" card (`cast.<actor>.art`).
+- Preview: `bash video/scripts/preview-rivalry.sh <outdir>` (scale `0.6666666666666666`, an exact 1280x720: `0.6666667` makes Remotion refuse the height).
 
 Rules: no UI card, screenshot or logo before beat 1C ends; a tool mascot (PixelLab, ZArchiver, Photoshop) appears on screen only while a turn names it; `F` interferes naturally (a strict superior scolds an un-locked edit, a witty comedian reacts), never mocks worship, people or beliefs; the #17 catchphrase is voiced by our own TTS (`CHALLENGING_RIVALRY`, Fenrir), never by film or TV audio.
 

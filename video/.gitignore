@@ -14,3 +14,7 @@ public/assets/sfx/derived/
 references
 # The private SFX library, linked by scripts/fetch-sources.sh
 sources-sfx
+
+# python bytecode
+__pycache__/
+*.pyc

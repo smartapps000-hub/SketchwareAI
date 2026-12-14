@@ -3,6 +3,7 @@ import { Composition, type CalculateMetadataFunction } from "remotion";
 import { ShortsFrame, Teaser } from "./Teaser";
 import { Storyboard, STORYBOARD_DEFAULT, storyboardSize } from "./Storyboard";
 import { RivalryPreview, PREVIEW_DEFAULT, previewMetadata } from "./engine/RivalryPreview";
+import { RivalryStage, STAGE_DEFAULT, stageMetadata } from "./engine/RivalryStage";
 import { DEFAULT_PROPS, DURATION_S, FPS, H, STING, W, type TeaserProps } from "./data/videoData";
 
 // 35 s = 2,100 frames; the optional Jai Hind sting adds its own length at the end.
@@ -52,6 +53,17 @@ export const RemotionRoot: React.FC = () => (
       height={720}
       defaultProps={PREVIEW_DEFAULT}
       calculateMetadata={previewMetadata}
+    />
+    {/* Part 1 look (dot grid, bare captions, tall phone, callouts): same props, designed at 1920x1080 and previewed with --scale */}
+    <Composition
+      id="RivalryStage"
+      component={RivalryStage}
+      durationInFrames={60}
+      fps={FPS}
+      width={1920}
+      height={1080}
+      defaultProps={STAGE_DEFAULT}
+      calculateMetadata={stageMetadata}
     />
   </>
 );

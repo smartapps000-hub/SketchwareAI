@@ -67,7 +67,7 @@ def find_capture(cap_dir, cap_id):
     return None
 
 
-def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_dir=None, stills=None, rig_dir=None, pause_frames=0):
+def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_dir=None, stills=None, rig_dir=None, pause_frames=0, plp=None):
     by_id = {t['id']: t for t in manifest}
     ana = analysis['turns']
     cap = (captions or {}).get('turns', {})
@@ -117,6 +117,11 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
             f = find_capture(cap_dir, cid) if cid else None
             if f:
                 shot = {'kind': 'capture', 'capture': cid, 'file': f}
+            elif plp and (sc.get('stage') or {}).get('highlight'):
+                # the layout map drawn from the real .plp layers stands in for the phone until the capture is recorded; a scene with no
+                # capture id of its own keeps the map in the final cut (it is labelled as drawn from the file, never as an app recording)
+                shot = {'kind': 'layout_map', 'capture': cid, 'final_ok': cid is None,
+                        'describe_source': (timeline.get('captures') or {}).get(cid, '') if cid else ''}
             elif sc['id'] in stills and stills[sc['id']].get('files'):
                 st = stills[sc['id']]
                 shot = {'kind': 'still', 'files': st['files'], 'label': st.get('label', ''), 'final_ok': bool(st.get('final_ok'))}
@@ -124,21 +129,23 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
                 text = (timeline.get('captures') or {}).get(cid, '')
                 shot = {'kind': 'capture_placeholder', 'capture': cid, 'describe': roman.romanize(text), 'describe_source': text}
         scenes.append({'id': sc['id'], 'beat': sc.get('beat'), 'kind': sc.get('kind'), 'editorial_text': sc.get('editorial_text', ''),
-                       'ui_on_screen': bool(sc.get('ui_on_screen')), 'start_f': start, 'end_f': cursor, 'shot': shot, 'turns': turns})
+                       'ui_on_screen': bool(sc.get('ui_on_screen')), 'start_f': start, 'end_f': cursor, 'shot': shot, 'turns': turns,
+                       'stage': sc.get('stage') or {}})
     total = cursor
     problems = list(missing)
     for sc in scenes:   # every on-screen word is phonetic Telugu in English letters (owner's rule)
         if TELUGU.search(sc['editorial_text']):
             problems.append('%s: editorial text holds Telugu script (write it in English letters)' % sc['id'])
     unresolved = [s for s in scenes if s['shot']['kind'] in ('capture_placeholder', 'rig_placeholder') or
-                  (s['shot']['kind'] == 'still' and not s['shot'].get('final_ok'))]
+                  (s['shot']['kind'] in ('still', 'layout_map') and not s['shot'].get('final_ok'))]
     if mode == 'final' and unresolved:
         problems.append('final mode refuses placeholders: %d scene(s) unresolved (%s ...)' %
                         (len(unresolved), ', '.join('%s:%s' % (s['id'], s['shot']['kind']) for s in unresolved[:6])))
     asm = {'episode': timeline.get('episode'), 'title': timeline.get('title'), 'mode': mode, 'fps': fps, 'width': width, 'height': height,
            'total_frames': total, 'total_seconds': round(total / fps, 3), 'sample_rate': rate_out,
            'captions_alignment': (captions or {}).get('alignment'), 'rig_ready': rig_ready,
-           'unresolved_scenes': [s['id'] for s in unresolved], 'scenes': scenes}
+           'unresolved_scenes': [s['id'] for s in unresolved], 'scenes': scenes,
+           'cast': timeline.get('cast') or {}, 'plp': plp}
     return asm, track, problems
 
 
@@ -227,7 +234,7 @@ def report(asm, lufs, peak_db, mastered=None):
             s['id'], s['beat'], mmss(s['start_f'] / asm['fps']), (s['end_f'] - s['start_f']) / asm['fps'],
             ', '.join('%s %s (%s)' % (t['id'], '%.1fs' % t['seconds'], t['voice']) for t in s['turns']),
             s['shot']['kind'] + (' ' + s['shot'].get('capture', '') if s['shot'].get('capture') else '')))
-    need = [s for s in asm['scenes'] if s['shot']['kind'] == 'capture_placeholder']
+    need = [s for s in asm['scenes'] if s['shot']['kind'] in ('capture_placeholder', 'layout_map') and s['shot'].get('capture')]
     if need:
         L += ['', '## Phone captures still needed', '']
         seen = set()
@@ -249,13 +256,14 @@ def main(argv=None):
     ap.add_argument('--timeline', required=True); ap.add_argument('--manifest', required=True)
     ap.add_argument('--analysis', required=True); ap.add_argument('--captions', default=None)
     ap.add_argument('--out', required=True)
-    ap.add_argument('--fps', type=int, default=60); ap.add_argument('--width', type=int, default=1280); ap.add_argument('--height', type=int, default=720)
+    ap.add_argument('--fps', type=int, default=60); ap.add_argument('--width', type=int, default=1920); ap.add_argument('--height', type=int, default=1080)
     ap.add_argument('--mode', choices=('draft', 'final'), default='draft')
     ap.add_argument('--captures', default=None, help='folder with CAP-xx.mp4/.png ... phone captures')
     ap.add_argument('--stills', default=None, help='json {scene id: {files:[...], label, final_ok}} real stills for a scene')
     ap.add_argument('--rig-dir', default=None, help='folder with rig.json once the characters are built')
     ap.add_argument('--master-lufs', type=float, default=-16.0, help='integrated loudness of the voice track (0 = leave the level-matched mix)')
     ap.add_argument('--no-loudness', action='store_true')
+    ap.add_argument('--layers', default=None, help='plp_layers.py output; the first file\'s slots, date points and locks feed the layout map')
     a = ap.parse_args(argv)
     tl = json.loads(Path(a.timeline).read_text(encoding='utf-8'))
     man = json.loads(Path(a.manifest).read_text(encoding='utf-8'))
@@ -266,7 +274,19 @@ def main(argv=None):
     for t in man:   # the manifest holds repo-relative paths; fall back to the WAV beside the manifest
         if not Path(t['wav']).exists() and (base / Path(t['wav']).name).exists():
             t['wav'] = str(base / Path(t['wav']).name)
-    asm, track, problems = build(tl, man, ana, cap, a.fps, a.width, a.height, a.mode, a.captures, stills, a.rig_dir)
+    plp = None
+    if a.layers:
+        lay = json.loads(Path(a.layers).read_text(encoding='utf-8'))['files'][0]
+        plp = {'file': lay['file'], 'canvas': lay['canvas'], 'container': lay['container'], 'layers': {k: lay['layers'][k] for k in ('total', 'text', 'other', 'locked', 'hidden', 'unlocked')},
+               'locked_points': [[d['x'], d['y']] for d in lay['layers']['locked_detail']],
+               'slots': [{k: s_[k] for k in ('role', 'label', 'x', 'y', 'size', 'chars', 'locked')} for s_ in lay['slots']],
+               'date_points': lay['date_points'], 'header_art': lay['header_art'],
+               'note': 'drawn from the layers of the supplied .plp file (data.plab); not a recording of the app'}
+        six = ((stills or {}).get('S11D') or {}).get('files') or []
+        if six:   # the six header arts extracted from the supplied PLP files (real pictures), Jan-Feb first
+            plp['sheet_stills'] = six
+            plp['header_still'] = six[0]
+    asm, track, problems = build(tl, man, ana, cap, a.fps, a.width, a.height, a.mode, a.captures, stills, a.rig_dir, plp=plp)
     for p in problems:
         print('PROBLEM:', p)
     if problems and (a.mode == 'final' or any(p.startswith('no WAV') for p in problems)):

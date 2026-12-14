@@ -8,11 +8,12 @@ import argparse, json, re, sys
 from pathlib import Path
 
 ID = re.compile(r'^[A-Z]\d{2}-\d{2}$')
-TOOLS = {  # a tool mascot is on screen only while a turn names it
-    'PIXELLAB': re.compile(r'pixel\s*lab', re.I),
-    'ZARCHIVER': re.compile(r'zarchiver', re.I),
-    'PHOTOSHOP': re.compile(r'photoshop', re.I),
+TOOLS = {  # a tool mascot is on screen only while a turn names it (Latin or the Telugu-letter spelling the TTS text uses)
+    'PIXELLAB': re.compile(r'pixel\s*lab|\u0c2a\u0c3f\u0c15\u0c4d\u0c38\u0c46\u0c32\u0c4d\s*\u0c32\u0c4d\u0c2f\u0c3e\u0c2c\u0c4d', re.I),
+    'ZARCHIVER': re.compile(r'z\s*archiver|\u0c1c\u0c46\u0c21\u0c4d\s*\u0c06\u0c30\u0c4d\u0c15\u0c48\u0c35\u0c30\u0c4d', re.I),
+    'PHOTOSHOP': re.compile(r'photoshop|\u0c2b\u0c4b\u0c1f\u0c4b\u0c37\u0c3e\u0c2a\u0c4d', re.I),
 }
+LATIN = re.compile(r'[A-Za-z]')
 
 
 def read_turn_file(path):
@@ -32,7 +33,7 @@ def read_turn_file(path):
     return out
 
 
-def load_turns(scripts_dir, prefix, actors='ABHF'):
+def load_turns(scripts_dir, prefix, actors='ABHFS'):
     turns, owner = {}, {}
     for a in actors:
         f = Path(scripts_dir) / ('%s-TTS-%s.txt' % (prefix, a))
@@ -54,6 +55,12 @@ def check(timeline, turns, owner, routes):
     ids = [t['id'] for s in timeline['scenes'] for t in s['turns']]
     for i in ids:
         if i not in turns: problems.append('timeline turn %s has no text in the TTS files' % i)
+    for i, text in turns.items():
+        # Telugu letters only in what the TTS reads: a Latin word or a digit in a Telugu line can make the model switch to English
+        # (the 4:58 "It's good to be here!" artifact of the first animatic) and mispronounces app names
+        body = re.sub(r'\[[^\]]*\]|<[^>]*>', '', text)
+        if LATIN.search(body): problems.append('%s: Latin letters in the TTS text (spell it in Telugu letters): %s' % (i, ''.join(LATIN.findall(body))[:20]))
+        if re.search(r'[0-9\u20b9]', body): problems.append('%s: digits or a currency sign in the TTS text (write the number in Telugu words)' % i)
     for i in turns:
         if i not in ids: problems.append('TTS turn %s is not in the timeline' % i)
     if len(set(ids)) != len(ids): problems.append('a turn id is used twice in the timeline')
@@ -90,6 +97,8 @@ def build_skit(timeline, turns):
             l = {'id': t['id'], 'actor': t['actor'], 'emotion_tag': t['emotion_tag'], 'text': turns[t['id']]}
             if t.get('persona'): l['persona'] = t['persona']
             if t.get('gender'): l['gender'] = t['gender']
+            if t.get('pad_ms') is not None: l['pad_ms'] = t['pad_ms']  # e.g. the sign-off keeps 600 ms of silence after the last word
+            if t.get('style_instructions'): l['style_instructions'] = t['style_instructions']
             lines.append(l)
     return {'model': 'gemini-3.8-flash-tts', 'lines': lines}
 

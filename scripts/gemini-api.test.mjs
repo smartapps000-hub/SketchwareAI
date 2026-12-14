@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ROUTES, EMOTION_TAGS, TAG_ALIASES, CHARON, routeLine, resolveTag, inferEmotion, applyCues,
-  compareTranscript, teluguCore, padSilence, wavInfo, tailStats,
+  compareTranscript, teluguCore, padSilence, wavInfo, tailStats, modelOrder, extraWords,
 } from './gemini-api.mjs';
 
 const line = (o) => ({ id: 'T', actor: 'A', text: 'x', ...o });
@@ -131,4 +131,12 @@ test('retry delays: minutes+seconds, hours, plain seconds, RetryInfo detail, non
   assert.equal(retryDelayMs({ error: { details: [{ retryDelay: '41s' }] } }, ''), 41500);
   assert.equal(retryDelayMs(null, 'quota exceeded'), null);
   assert.equal(parseDuration('250ms'), null);
+});
+
+test('fallback model order: primary first, no duplicates, capped models skipped', () => {
+  assert.deepEqual(modelOrder('a', ['b', 'c']), ['a', 'b', 'c']);
+  assert.deepEqual(modelOrder('a', ['a', 'b', 'b']), ['a', 'b']);
+  assert.deepEqual(modelOrder('a', ['b', 'c'], new Set(['a'])), ['b', 'c']);
+  assert.deepEqual(modelOrder('a', [], new Set(['a'])), []);
+  assert.deepEqual(modelOrder('a'), ['a']);
 });

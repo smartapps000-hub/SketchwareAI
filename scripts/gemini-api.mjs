@@ -407,6 +407,7 @@ export function routeLine(line, cast = {}, opts = {}) {
     id: line.id, actor, emotion_tag: tag, alias_of: res.alias, persona, gender, inferred, voice,
     voice_locked: Boolean(lock) && tag !== ANCHOR_TAG && !line.voice,
     style_en, style_te, text: line.text, cues: line.cues || [],
+    pad_ms: Number.isFinite(line.pad_ms) ? Number(line.pad_ms) : undefined, // a turn may ask for its own tail silence (the sign-off: 600 ms)
   };
 }
 
@@ -512,6 +513,27 @@ async function ttsLineWaiting(routed, opts, tries = 8) {
   }
 }
 
+/** Models to try for one turn: the primary first, then the fallbacks in order, skipping any model already found capped in this run. */
+export function modelOrder(primary, fallbacks = [], capped = new Set()) {
+  return [primary, ...fallbacks].filter((m, i, a) => m && a.indexOf(m) === i && !capped.has(m));
+}
+
+/** A pure per-day cap (HTTP 429 from every key) of one model. Another model has its own bucket, so a fallback list keeps a run going
+ *  while the main model is capped. The turn records which model really spoke it (manifest `model`), so a later run without
+ *  --fallback-models regenerates exactly those turns with the primary model. */
+async function ttsLineFallback(routed, { model, fallbacks, keys, capped }) {
+  let last;
+  for (const m of modelOrder(model, fallbacks, capped)) {
+    try { return await ttsLine(routed, { model: m, keys }); } catch (e) {
+      const limited = e instanceof AllKeysFailed && e.attempts.length > 0 && e.attempts.every((a) => Number(a.status) === 429);
+      if (!limited) throw e;
+      capped.add(m); last = e;
+      console.log(`  ${routed.id}: ${m} is rate-limited for every key, trying the next model`);
+    }
+  }
+  throw last ?? new Error('no TTS model left to try');
+}
+
 async function ttsLine(routed, { model = DEFAULT_TTS_MODEL, keys } = {}) {
   const { spoken, styleExtra } = applyCues(routed.text, routed.cues, model);
   const style = [routed.style_en, styleExtra].filter(Boolean).join(', ');
@@ -583,6 +605,15 @@ export function compareTranscript(expected, transcript) {
   if (cov < 0.5 || tcov < 0.5) verdict = 'CLIPPED?';
   else if (cov < 0.75 || tcov < 0.7) verdict = 'CHECK';
   return { verdict, coverage: Number(cov.toFixed(2)), tail_coverage: Number(tcov.toFixed(2)) };
+}
+/** Extra speech check (coverage only measures the expected text): a transcript with clearly more words than the script line
+ *  means the model said something that was not written (e.g. an English sentence tacked onto the end). Heuristic, machine only. */
+export function extraWords(expected, transcript) {
+  const words = (t) => String(t || '').replace(/\[[^\]]*\]|<[^>]*>/g, ' ').split(/[\s.,!?;:\u2014\u2013\-"'()]+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+  const e = words(expected).length; const g = words(transcript).length;
+  const latin = words(transcript).filter((w) => /^[A-Za-z']{3,}$/.test(w)).length;
+  const extra = g - e;
+  return { expected_words: e, heard_words: g, extra, latin_words: latin, flag: e > 0 && extra >= 3 && g / e > 1.25 };
 }
 const TRANSCRIBE_PROMPT =
   'Transcribe this audio exactly as spoken. It is Telugu: write Telugu words in Telugu script and English technical words ' +
@@ -743,29 +774,35 @@ async function main() {
       let old = [];
       try { old = JSON.parse(fs.readFileSync(manFile, 'utf8')); } catch { /* none */ }
       const only = flags.only ? new Set(String(flags.only).split(',')) : null;
-      const same = (o, r) => o && o.voice === r.voice && o.emotion_tag === r.emotion_tag && o.text === r.text && o.model === model &&
-        o.pad_ms === padMs && fs.existsSync(o.wav);
+      const padOf = (r) => r.pad_ms ?? padMs;
+      const fallbacks = String(flags['fallback-models'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+      const accepted = new Set([model, ...fallbacks]);
+      const capped = new Set();
+      const same = (o, r) => o && o.voice === r.voice && o.emotion_tag === r.emotion_tag && o.text === r.text && accepted.has(o.model) &&
+        o.pad_ms === padOf(r) && fs.existsSync(o.wav);
       const byId = new Map(old.map((o) => [o.id, o]));
       const manifest = [];
       for (const r of routed) {
         const prev = byId.get(r.id);
         if ((flags.resume || only) && same(prev, r) && !(only && only.has(r.id))) { manifest.push(prev); console.log(`  ${r.id}: kept (${prev.seconds} s)`); continue; }
         if (only && !only.has(r.id) && prev) { manifest.push(prev); console.log(`  ${r.id}: kept (not in --only)`); continue; }
-        const t = await ttsLineWaiting(r, { model, keys: pick(flags) }, Number(flags['wait-tries'] ?? 8));
+        const t = fallbacks.length
+          ? await ttsLineFallback(r, { model, fallbacks, keys: pick(flags), capped })
+          : await ttsLineWaiting(r, { model, keys: pick(flags) }, Number(flags['wait-tries'] ?? 8));
         const file = path.join(outDir, `${r.id}.wav`);
         const tail = tailStats(t.wav);
-        const wav = padSilence(t.wav, padMs);
+        const wav = padSilence(t.wav, padOf(r));
         writeAtomic(file, wav);
         const row = {
-          id: r.id, actor: r.actor, emotion_tag: r.emotion_tag, persona: r.persona, gender: r.gender, voice: r.voice, voice_locked: r.voice_locked, model, backend: t.backend,
-          speech_seconds: Number(t.seconds.toFixed(3)), seconds: Number(wavInfo(wav).seconds.toFixed(3)), pad_ms: padMs,
+          id: r.id, actor: r.actor, emotion_tag: r.emotion_tag, persona: r.persona, gender: r.gender, voice: r.voice, voice_locked: r.voice_locked, model: t.model, fallback_model: t.model !== model || undefined, backend: t.backend,
+          speech_seconds: Number(t.seconds.toFixed(3)), seconds: Number(wavInfo(wav).seconds.toFixed(3)), pad_ms: padOf(r),
           chars_per_sec: Number((speechChars(t.transcript) / t.seconds).toFixed(1)),
           ...tail, tail_check: tail && tail.tail50_db > -40 ? 'LISTEN: speech ends loud (possible clipped last syllable)' : 'ok',
           key: t.key.label, sha256: crypto.createHash('sha256').update(wav).digest('hex'), wav: file, text: r.text,
         };
         manifest.push(row);
         writeAtomic(manFile, JSON.stringify([...manifest, ...routed.slice(manifest.length).map((x) => byId.get(x.id)).filter(Boolean)], null, 1));
-        console.log(`  ${r.id}: ${r.voice} (${r.emotion_tag}) speech ${row.speech_seconds} s (+${padMs} ms pad), ${row.chars_per_sec} chars/s, tail ${row.tail50_db} dB ${row.tail_check}, key ${row.key}`);
+        console.log(`  ${r.id}: ${r.voice} (${r.emotion_tag}) speech ${row.speech_seconds} s (+${padOf(r)} ms pad), ${row.chars_per_sec} chars/s, tail ${row.tail50_db} dB ${row.tail_check}, key ${row.key}`);
       }
       writeAtomic(manFile, JSON.stringify(manifest, null, 1));
       const total = manifest.reduce((a, m) => a + m.seconds, 0);
@@ -785,15 +822,18 @@ async function main() {
         const file = fs.existsSync(row.wav) ? row.wav : path.join(path.dirname(man), `${row.id}.wav`);
         const t = await transcribeWav(fs.readFileSync(file), { model, keys: pick(flags) });
         const c = compareTranscript(row.text, t.text);
+        const xw = extraWords(row.text, t.text);
+        if (xw.flag && c.verdict === 'ok') c.verdict = 'EXTRA?';
+        c.extra_words = xw;
         const tail = [...teluguCore(t.text)].slice(-18).join('');
         report.push({ id: row.id, ...c, heard_tail: tail, transcript: t.text, key: t.key.label });
         console.log(`  ${String(row.id).padEnd(7)} ${c.verdict.padEnd(9)} coverage ${c.coverage} tail ${c.tail_coverage}  ...${tail}`);
       }
       const out = path.join(path.dirname(man), 'verify.json');
       writeAtomic(out, JSON.stringify(report, null, 1));
-      const bad = report.filter((r) => r.verdict === 'CLIPPED?').length;
+      const bad = report.filter((r) => r.verdict === 'CLIPPED?' || r.verdict === 'EXTRA?').length;
       const chk = report.filter((r) => r.verdict === 'CHECK').length;
-      console.log(`verified ${report.length} WAV(s) with ${model}: ${report.length - bad - chk} ok, ${chk} CHECK, ${bad} CLIPPED? -> ${out}`);
+      console.log(`verified ${report.length} WAV(s) with ${model}: ${report.length - bad - chk} ok, ${chk} CHECK, ${bad} CLIPPED?/EXTRA? -> ${out}`);
       console.log('Note: a Gemini transcript is a machine check of the ending, not listening; a person must still listen.');
       if (bad) process.exitCode = 2;
       break;
@@ -810,7 +850,7 @@ async function main() {
   routes                       the same matrix as JSON (snapshot for video/engine/rivalry/routes.json)
   route [skit.json]            dry-run routing (no network); built-in 4-line sample without a file
   tts --text "..." [--emotion TAG --actor A --voice V --out f.wav --model m]
-  skit [skit.json] [--dry-run --resume --only id,id --out dir --model m --pad-ms 300]   one WAV per line + manifest.json (tail check, silent pad;
+  skit [skit.json] [--dry-run --resume --only id,id --out dir --model m --fallback-models m1,m2 --pad-ms 300]   one WAV per line + manifest.json (tail check, silent pad;
                                skit.voice_lock {actor: voice} pins an actor to one voice except on REGULAR_ANCHOR)
   verify <dir|manifest.json> [--only id,id]   transcribe every WAV with ${DEFAULT_TEXT_MODEL} and flag clipped endings
 TTS default model: ${DEFAULT_TTS_MODEL}`);

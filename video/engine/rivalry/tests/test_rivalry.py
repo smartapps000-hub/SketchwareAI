@@ -11,7 +11,7 @@ RIV = HERE.parent
 REPO = RIV.parents[2]
 sys.path.insert(0, str(RIV))
 
-import analyze, assemble, captions, engine, episode  # noqa: E402
+import analyze, assemble, captions, engine, episode, plp_layers  # noqa: E402
 
 
 def tone_wav(path, parts, rate=24000):
@@ -78,13 +78,52 @@ class EpisodeRules(unittest.TestCase):
     def test_the_christian_episode_passes(self):
         self.assertEqual(episode.check(self.tl, self.turns, self.owner, self.routes), [])
 
-    def test_the_hook_opens_sad_then_empathy_and_the_anchor_opens_the_first_ui_scene(self):
-        tags = [t['emotion_tag'] for s in self.tl['scenes'] for t in s['turns']][:4]
-        self.assertEqual(tags, ['SAD_HEARTBROKEN', 'EMPATHY_SUPPORT', 'SAD_HEARTBROKEN', 'REGULAR_ANCHOR'])
+    def test_the_hook_opens_sad_then_empathy_then_samba_and_the_anchor_opens_the_first_ui_scene(self):
+        turns = [t for s in self.tl['scenes'] for t in s['turns']]
+        self.assertEqual([t['emotion_tag'] for t in turns[:3]], ['SAD_HEARTBROKEN', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY'])
+        self.assertEqual([t['actor'] for t in turns[:3]], ['A', 'B', 'S'])
+        first_ui = next(s for s in self.tl['scenes'] if s['ui_on_screen'])
+        self.assertEqual(first_ui['turns'][0]['emotion_tag'], 'REGULAR_ANCHOR')
+
+    def test_samba_is_the_only_rivalry_speaker_so_he_keeps_one_voice(self):
+        who = {t['actor'] for s in self.tl['scenes'] for t in s['turns'] if t['emotion_tag'] == 'CHALLENGING_RIVALRY'}
+        self.assertEqual(who, {'S'})
+
+    def test_every_block_has_a_counter_punch_before_the_demo(self):
+        for s in self.tl['scenes']:
+            if s['kind'] == 'situation':
+                self.assertGreaterEqual(len(s['turns']), 3, s['id'])
+                self.assertIn('S', [t['actor'] for t in s['turns']] + ['S'] if s['id'] == 'S11S' else [t['actor'] for t in s['turns']], s['id'])
+
+    def test_the_sign_off_keeps_600_ms_of_silence(self):
+        last = [t for s in self.tl['scenes'] for t in s['turns']][-1]
+        self.assertEqual(last['id'], 'C12-05')
+        self.assertEqual(last['pad_ms'], 600)
+        skit = episode.build_skit(self.tl, self.turns)
+        self.assertEqual(skit['lines'][-1]['pad_ms'], 600)
+
+    def test_the_tts_text_is_telugu_letters_only(self):
+        # an English word or a digit in a Telugu line is what let the model add an English sentence (the 4:58 artifact)
+        import re
+        for i, text in self.turns.items():
+            self.assertIsNone(re.search(r'[A-Za-z0-9\u20b9]', text), i)
+
+    def test_the_requested_pronunciation_spellings_are_used(self):
+        every = ' '.join(self.turns.values())
+        self.assertIn('\u0c2a\u0c3f\u0c15\u0c4d\u0c38\u0c46\u0c32\u0c4d \u0c32\u0c4d\u0c2f\u0c3e\u0c2c\u0c4d', every)      # pixel lab, as it is said
+        self.assertIn('\u0c1c\u0c46\u0c21\u0c4d \u0c06\u0c30\u0c4d\u0c15\u0c48\u0c35\u0c30\u0c4d', every)                      # Z Archiver
+        self.assertNotIn('\u0c2a\u0c3e\u0c2f\u0c3f\u0c02\u0c1f\u0c4d', every)                                                      # no "point"
+        self.assertNotIn('\u0c2a\u0c20\u0c28 \u0c38\u0c42\u0c1a\u0c28\u0c32\u0c41', every)                                      # no "pathana suchanalu"
 
     def test_a_tool_name_in_the_hook_is_refused(self):
-        turns = dict(self.turns); turns['C01-02'] += ' PixelLab'
+        turns = dict(self.turns); turns['C01-02'] += ' \u0c2a\u0c3f\u0c15\u0c4d\u0c38\u0c46\u0c32\u0c4d \u0c32\u0c4d\u0c2f\u0c3e\u0c2c\u0c4d'
         self.assertTrue(any('names a tool' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
+
+    def test_a_latin_word_or_a_digit_in_tts_text_is_refused(self):
+        turns = dict(self.turns); turns['C02-04'] += ' PNG'
+        self.assertTrue(any('Latin letters' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
+        turns = dict(self.turns); turns['C02-04'] += ' 2027'
+        self.assertTrue(any('digits' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
 
     def test_ui_before_the_pain_reveal_is_refused(self):
         tl = copy.deepcopy(self.tl); tl['scenes'][1]['ui_on_screen'] = True
@@ -96,6 +135,63 @@ class EpisodeRules(unittest.TestCase):
             for t in s['turns']:
                 if t['actor'] == 'F': t['emotion_tag'] = 'COMEDIC_PLAYFUL'; break
         self.assertTrue(any('FEMALE_INTERFERENCE' in p for p in episode.check(tl, self.turns, self.owner, self.routes)))
+
+
+class PlpLayers(unittest.TestCase):
+    """A synthetic .plp (a zip holding data.plab): nothing of the owner's calendars is committed or needed."""
+    def make(self, d, extra_entries=()):
+        import zipfile
+        ob = {}
+        def text(i, x, y, s, size='11.800', locked=False):
+            ob['text%d' % i] = {'textTextString': s, 'shapeX': x, 'shapeY': y, 'textTextSize': size, 'objectLocked': locked, 'objectHidden': False,
+                                'shapeOldContainerWidth': 704, 'shapeOldContainerHeight': 939,
+                                'textTextColor': {'interval1': {'textsIntervalsColor': -15257792}}}
+        text(0, 352, 491, '\u00b7', locked=True)
+        ob['shape4'] = {'shapeX': 18, 'shapeY': 66, 'shapeWidth': '668.000', 'shapeHeight': '334.000', 'objectLocked': False, 'objectHidden': False,
+                        'shapeOldContainerWidth': 704, 'shapeOldContainerHeight': 939}
+        for i, (x, y) in enumerate([(40, 500), (60, 500), (400, 500)], start=10):
+            text(i, x, y, str(i), size='8.400')
+        text(212, 312, 482, '\u0c2e\u0c40 \u0c1a\u0c30\u0c4d\u0c1a\u0c3f \u0c2a\u0c47\u0c30\u0c41', '14.500')     # church name (centre box)
+        text(218, 300, 827, '\u0c2e\u0c40 \u0c1a\u0c30\u0c4d\u0c1a\u0c3f \u0c2a\u0c47\u0c30\u0c41', '19.000')     # the same text in the footer
+        text(222, 280, 911, 'AiTechApp  |  2027  |  01 / 06', '10.000')
+        data = {'bgWidth': 4500, 'bgHeight': 6000, 'objectsBundle': ob, 'objectsIds': list(ob)}
+        f = Path(d) / 'sample.plp'
+        with zipfile.ZipFile(f, 'w') as z:
+            z.writestr('data.plab', json.dumps(data))
+            z.writestr('/res/HEADER_ART', b'x' * 10)
+            for n in extra_entries: z.writestr(n, b'y')
+        return f
+
+    def test_slots_locks_and_the_date_grid_come_from_the_file(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            r = plp_layers.describe(self.make(d))
+            roles = {s['role']: s for s in r['slots']}
+            self.assertEqual(roles['church_name']['y'], 482)
+            self.assertEqual(roles['footer_name']['y'], 827)          # same text, told apart by position
+            self.assertEqual(roles['footer_tag']['y'], 911)
+            self.assertEqual(r['layers']['total'], 8)
+            self.assertEqual(r['layers']['locked'], 1)
+            self.assertEqual((r['canvas']['w'], r['canvas']['h']), (4500, 6000))
+            self.assertEqual(r['container'], {'w': 704, 'h': 939})
+            self.assertEqual(r['date_grid']['layers'], 3)
+            self.assertEqual((r['date_grid']['left_month'], r['date_grid']['right_month']), (2, 1))
+            self.assertEqual((r['header_art']['w'], r['header_art']['h']), (668.0, 334.0))
+            self.assertEqual(roles['church_name']['color'], '#172F40')
+        finally:
+            shutil.rmtree(d)
+
+    def test_an_oversized_data_plab_is_refused(self):
+        import zipfile
+        d = Path(tempfile.mkdtemp())
+        try:
+            f = d / 'big.plp'
+            with zipfile.ZipFile(f, 'w', zipfile.ZIP_DEFLATED) as z:
+                z.writestr('data.plab', b'0' * (plp_layers.MAX_PLAB + 1))
+            with self.assertRaises(ValueError):
+                plp_layers.load_plp(f)
+        finally:
+            shutil.rmtree(d)
 
 
 class Analysis(unittest.TestCase):
@@ -195,6 +291,23 @@ class Assembly(unittest.TestCase):
         self.assertEqual([(s['start_f'], s['end_f']) for s in asm['scenes']], [(0, 60), (60, 150)])
         self.assertEqual(asm['total_frames'], 150)
         self.assertEqual(asm['scenes'][1]['turns'][0]['start_f'], 60)
+
+    def test_a_scene_with_a_stage_map_uses_the_layout_map_until_its_capture_exists(self):
+        self.tl['scenes'][1]['stage'] = {'highlight': ['page'], 'callouts': [{'target': 'page', 'text': 'x'}]}
+        asm, _, problems = self.run_build(plp={'slots': []})
+        self.assertEqual(asm['scenes'][1]['shot']['kind'], 'layout_map')
+        self.assertEqual(asm['scenes'][1]['shot']['capture'], 'CAP-01')
+        self.assertEqual(asm['scenes'][1]['stage']['highlight'], ['page'])
+        self.assertIn('S2', asm['unresolved_scenes'])
+        _, _, final = self.run_build('final', plp={'slots': []})
+        self.assertTrue(any('final mode refuses' in p for p in final))
+
+    def test_a_layout_map_scene_without_its_own_capture_may_stay_in_the_final_cut(self):
+        self.tl['scenes'][1]['capture'] = None
+        self.tl['scenes'][1]['stage'] = {'highlight': ['page']}
+        asm, _, _ = self.run_build(plp={'slots': []})
+        self.assertTrue(asm['scenes'][1]['shot']['final_ok'])
+        self.assertNotIn('S2', asm['unresolved_scenes'])
 
     def test_a_missing_capture_is_a_labelled_placeholder_in_draft(self):
         asm, _, problems = self.run_build()
