@@ -187,6 +187,15 @@ engine mapping), then the master prompt in the same folder. Summary and the acce
    footer stay. V4's `#E58A28` accent belongs to the calendar-series studio look; the Sketchware AI video accents stay
    `#FF7900 -> #FFC247` (CLAUDE.md section 13).
 
+### Script v1.4.0 audio facts (14 Dec 2026)
+- 51 turns, 435.4 s with 300 ms tail pads (600 ms after the sign-off "జై హింద్, జై భారత్!"), all on `gemini-3.8-flash-lite-tts`
+  (the main model's free window was shut: rerun `skit --resume` with `gemini-3.8-flash-tts` once it reopens; never mix models in a final).
+- Leak check: `skit` retries a take with a stray short speech island at either end or an impossible speaking rate; `verify` with
+  `gemini-3.1-flash-lite` found **no English sentence** in any of the 51 turns (47 ok, 3 CHECK and 1 CLIPPED? that read as complete
+  endings: the transcriber wrote loan words in Latin letters). C09-01 was reworded (`అయిపోయింది రా! ఇక ఈ యాప్ మూసేస్తున్నా!`) and
+  regenerated because its first take was slurred. Pronunciation fixes in the text: `జెడ్ ఆర్కైవర్`, `బైబిల్ రీడింగ్స్`; the creator's first line has no `[sigh]` cue.
+- Nothing was listened to by a person.
+
 ## Full dialogue library
 Every numbered item below has all five required fields. The reusable JSON is derived from the same source TSV. Timings are in milliseconds relative to `A_END`, `B_START`, `B_END`. `reaction_cut` = visual-only 700ms. Snap zoom is visual-only. Sound names are logical IDs, not cleared files.
 
