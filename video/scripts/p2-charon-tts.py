@@ -228,7 +228,7 @@ def _quota_kind(body_text):
     return ("day" if day else "minute"), secs
 
 
-def synth(text, model=DEFAULT_MODEL, voice=VOICE, style="", key=None, tries=7):
+def synth(text, model=DEFAULT_MODEL, voice=VOICE, style="", key=None, tries=7, system=None):
     """returns (pcm bytes, sample rate). `key` = a KeyPool (what load_key() returns), a plain key string, or None (the shared pool).
     A 429 per-day quota or an invalid key switches to the next key at once, a per-minute 429 cools that key down and switches; 5xx / network errors retry on the
     same key with a growing wait; any other HTTP error stops. Raises AllKeysExhausted when no key can work today."""
@@ -237,6 +237,8 @@ def synth(text, model=DEFAULT_MODEL, voice=VOICE, style="", key=None, tries=7):
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    if system:   # 14 Dec 2026: gemini-3.8-flash-tts reads a style prefix aloud; a systemInstruction carries the direction instead
+        body["systemInstruction"] = {"parts": [{"text": system}]}
     url = "https://generativelanguage.googleapis.com/v1beta/models/%s:streamGenerateContent?alt=sse" % model
     ctx = ssl.create_default_context(cafile=CA) if os.path.exists(CA) else ssl.create_default_context()
     last = None

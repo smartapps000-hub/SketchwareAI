@@ -1740,6 +1740,7 @@ report. Stop only for what the session cannot do: the YouTube verification link,
     2026 and renews on 12 Dec: check `vidiq_balance` in each summary and say when it falls under 300. Posting a reply also
     needs the owner's one-time YouTube comment permission (`vidiq_comment_reply_permission` said `canReply: false` on 7 Dec
     until he opens vidIQ's authorisation link and ticks every box; a link expires within about half an hour, so give it only when he is ready to open it; he did it at 17:06 IST and `canReply` was `true`): if it is ever `false` again the queue still drafts, and the summary says so.
+  **Update 14 Dec 2026 (owner's directive): both scheduled tasks are PAUSED (`enabled:false`, not deleted) until vidIQ's refill on 18 Dec 2026 13:53 UTC: comment queue `trig_01Nq8CUrFFJzrcQvkqjXqrAt`, daily summary + queue `trig_01BdraHZLwt4Ygtx8AaRJPLu`; re-enable both with `update_trigger enabled:true` after the refill. No credit is spent on comments before then (`video/docs/HANDOFF.md`).**
 
 - **Rule K, the owner's eight Part 2 decisions of 8 Dec 2026** (records: `video/docs/part2-script-final.md`, `part2-plp-layers.md`,
   `part2-festival-dates-check.md`, `part1-pinned-comment-password.md`, `part2-credit-note.txt`, `video/hosting/part2-direct-download/`).
