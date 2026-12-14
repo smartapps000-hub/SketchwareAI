@@ -1,7 +1,7 @@
 ---
 name: rivalry-comedy-engine
-description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for the regular pattern and the anchor).
-version: 1.1.0-voice-routing
+description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks.
+version: 1.2.0-voice-routing-v2
 ---
 
 # 150-pattern master dialogue engine
@@ -12,115 +12,146 @@ version: 1.1.0-voice-routing
 1. Read repo `CLAUDE.md`, motion design skill, and this skill; preserve project-specific decisions. Load `video/engine/rivalry/patterns.json` and `topics.json`.
 2. Inspect actual project archives, PNG previews and screen captures; only present verified UI steps, visible dates and truthful export sizes. Confirm Android import, text edits and save/reopen before claiming working PLP. Do not alter religious readings/date facts for a joke.
 3. Select 5–9 distinct comedy patterns per 5–8 minute episode, not all 150. Aim for an immediate result and a proof by 30s. Give useful download access early; do not force viewers to wait for a password. Every punch transitions to a demo. Scores measure observable results, not invented timing or rigged comparisons.
-4. Substitute all used topic slots. `LIVE_DEMO_STEP` aliases `LIVE_STEP`; `CTA_LINK_AND_PASSWORD` aliases `CTA` but never expose actual secrets. Voices are routed per line by EMOTION_TAG (section "Emotion-to-voice routing"): the regular pattern and the anchor are always Charon, every other tag auto-selects its voice through `scripts/gemini-api.mjs`. Role and visual flips are distinct controls. Keep actor voice identity when swapping roles. Stereo pan ±0.12, anchor center; intelligible mono downmix.
+4. Substitute all used topic slots. `LIVE_DEMO_STEP` aliases `LIVE_STEP`; `CTA_LINK_AND_PASSWORD` aliases `CTA` but never expose actual secrets. Voices are routed per line by EMOTION_TAG (section "Emotion-to-voice routing"): REGULAR_ANCHOR (the regular pattern and the anchor) is always Charon, every other tag auto-selects its voice through `scripts/gemini-api.mjs`. Role and visual flips are distinct controls. Keep actor voice identity when swapping roles. Stereo pan ±0.12, anchor center; intelligible mono downmix.
 5. SFX cues are relative to measured voice timings. Use verified local/YouTube Audio Library/CC0 files only; see manifest gate. Missing or unverified audio → silence; no claim that a license has been checked. Visual cues are not audio assets. Reaction hold 700ms only when it does not hide UI. No ripped sound or unlicensed meme sample.
-6. Build distinct AUDIO and VIDEO scripts with matching beat IDs and shot IDs; Google TTS supports up to two speakers in one multi-speaker request (anchor separately). Prefer per-turn WAV for precision, inspect all takes. Produce Roman Telugu phonetic captions after actual audio, never translate spoken Telugu into English captions. Never invent transcript words. Per-turn tagged WAVs: `node scripts/gemini-api.mjs skit <skit.json>`.
+6. Build distinct AUDIO and VIDEO scripts with matching beat IDs and shot IDs; Google TTS supports up to two speakers in one multi-speaker request (anchor separately). Prefer per-turn WAV for precision, inspect all takes. Produce Roman Telugu phonetic captions after actual audio, never translate spoken Telugu into English captions. Never invent transcript words. Per-turn tagged WAVs: `node scripts/gemini-api.mjs skit <skit.json>`; check the endings with `node scripts/gemini-api.mjs verify <dir>`.
 7. 1920×1080 60fps long-form by default; actual requested 16:9; portrait/shorts only when expressly asked. Stable characters with original rigs; genuine phone recording must remain readable. Verify layout and audio before full render; measure first 30s retention, average percentage viewed and suggested traffic after release. No guaranteed CTR or virality.
 
-## Emotion-to-voice routing (v1.1.0)
+## Episode structure (v1.2.0): emotional opening hook, then sequel blocks
+
+Zero PixelLab or software UI is on screen until the pain has been told. Cast codes in the TTS turn files: `A` = USER_CREATOR (rig: the creator), `B` = CHITTI (rig: the mascot), `H` = anchor (Charon, voice-over over the live phone capture), `F` = female interference (rig: FEMALE_SUPERIOR_OR_COMEDIAN).
+
+| Beat | Time | Speaker / tag | What happens |
+|---|---|---|---|
+| 1A | 00:00-00:12 | `A` `SAD_HEARTBROKEN` (Enceladus), `<sigh>` | The creator gives up: "ఇక నా వల్ల కాదురా... నేను ఇప్పటికి ఈ డిజైనింగ్ వదిలేస్తున్నాను..." |
+| 1B | 00:12-00:22 | `B` `EMPATHY_SUPPORT` (Achird; Callirrhoe for a female speaker) | Chitti: why are you quitting, what is the problem, "నీ సమస్య నేను తీరుస్తాను!" |
+| 1C | 00:22-00:35 | `A` tells the real pain, then `H` `REGULAR_ANCHOR` (Charon) | Church / print-shop quotes of Rs 5,000+ for six Bible calendar designs, no laptop. Only now Charon moves to the live mobile PixelLab walkthrough. |
+| Sequels | every 25-30 s | one Situation / Challenge, then one Option Demo | Challenge turn(s) (`COMEDIC_PLAYFUL`, `CHALLENGING_RIVALRY`, `F` `FEMALE_INTERFERENCE`), then `H` Charon demonstrates the fix on the phone. Every punch ends in a demo. |
+
+Rules: no UI card, screenshot or logo before beat 1C ends; a tool mascot (PixelLab, ZArchiver, Photoshop) appears on screen only while a turn names it; `F` interferes naturally (a strict superior scolds an un-locked edit, a witty comedian reacts), never mocks worship, people or beliefs; the #17 catchphrase is voiced by our own TTS (`CHALLENGING_RIVALRY`, Fenrir), never by film or TV audio.
+
+## Emotion-to-voice routing (v1.2.0)
 
 Every dialogue line carries an `EMOTION_TAG`. `scripts/gemini-api.mjs` maps the tag to a Gemini prebuilt voice, a `style` string and optional inline cues. API keys are never stored in this file or in git: the script loads them from `.env` or `~/.config/aitechapp/gemini_keys.env` and rotates across five keys (see the Auto-Key Rule in the repo `CLAUDE.md`).
 
 | EMOTION_TAG | Voice(s) | Use | style_instructions (English) | Telugu variant |
 |---|---|---|---|---|
-| `REGULAR_ORIGINAL` | Charon **(locked)** | AiTechApp original pattern, regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs | calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names | ప్రశాంతంగా, స్పష్టంగా, స్టెప్ బై స్టెప్ ట్యుటోరియల్ శైలిలో |
-| `COMEDIC_JOVIAL` | Puck / Zephyr | funny beginner setups, jovial teasing, absurd logic (#89-#104), fast Tom & Jerry banter (#49-#64) | upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word | ఉత్సాహంగా, సరదాగా, వేగమైన కామెడీ టైమింగ్‌తో |
-| `CHALLENGING_ARGUING` | Fenrir / Algenib | rivalry arguments, competitive challenges, the #17 signature punch | bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch | ధైర్యంగా, సవాలు విసురుతున్నట్టు, గట్టి శక్తితో - స్నేహపూర్వక పోటీగా మాత్రమే |
-| `EMOTIONAL_SAD` | Enceladus / Achird | dramatic walk-outs, frustration / sadness over a lost print-shop payment, sincere heartfelt moments (#41) | soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic | మెల్లగా, బరువైన భావంతో, సానుభూతితో |
-| `FEMALE_STRICT` | Kore | firm judge / mentor who stops the argument and demands live proof | firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof | దృఢంగా, అధికారంతో, ప్రశాంతమైన నియంత్రణతో |
-| `FEMALE_WITTY` | Aoede | smart co-host / sharp creator delivering witty counter-punches | expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel | చురుకుగా, చమత్కారంతో, చిన్న వ్యంగ్యంతో |
-| `FEMALE_YOUTHFUL` | Leda | curious beginner / student asking rapid mobile-app and editing questions | energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder | ఉత్సాహంగా, ఆసక్తిగా, వేగంగా ప్రశ్నలు అడుగుతున్నట్టు |
-| `FEMALE_EMOTIONAL` | Callirrhoe | relatable shop owner / homemaker: genuine worry, then delight when the calendar works on her phone | warm and emotional, gentle and sincere, genuine worry that softens into delight | ఆప్యాయంగా, భావోద్వేగంతో; ఆందోళన నుంచి ఆనందంగా |
+| `REGULAR_ANCHOR` | Charon **(locked)** | regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs, the anchor; also the original pattern | calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names | ప్రశాంతంగా, స్పష్టంగా, స్టెప్ బై స్టెప్ ట్యుటోరియల్ శైలిలో |
+| `SAD_HEARTBROKEN` | Enceladus | opening hook beat 1A, walk-outs, frustration / sadness over a lost print-shop payment, sincere heartfelt moments (#41) | soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic | మెల్లగా, బరువైన భావంతో, గుండె బాధతో, సానుభూతితో |
+| `EMPATHY_SUPPORT` | Achird (male) / Callirrhoe (female) | opening hook beat 1B (Chitti asks why and promises to fix it), a friend or mentor who listens and supports | warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice | ఆప్యాయంగా, భరోసా ఇస్తూ, శ్రద్ధగా వింటూ |
+| `CHALLENGING_RIVALRY` | Fenrir / Algenib | rivalry arguments, competitive challenges, the #17 signature punch | bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch | ధైర్యంగా, సవాలు విసురుతున్నట్టు, గట్టి శక్తితో - స్నేహపూర్వక పోటీగా మాత్రమే |
+| `COMEDIC_PLAYFUL` | Puck / Zephyr | funny beginner setups, playful teasing, absurd logic (#89-#104), fast Tom & Jerry banter (#49-#64) | upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word | ఉత్సాహంగా, సరదాగా, వేగమైన కామెడీ టైమింగ్‌తో |
+| `FEMALE_INTERFERENCE` | persona: see below | female actor F steps in: a strict superior / committee scolding careless edits, a witty comedian, a shop owner, a curious student | clear and expressive | స్పష్టంగా, భావయుక్తంగా |
+
+| FEMALE_INTERFERENCE persona | Voice | Use | style_instructions (English) |
+|---|---|---|---|
+| `STRICT` | Kore | strict superior / church committee / print-shop boss scolding careless un-locked edits, demanding live proof | firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit |
+| `WITTY` | Aoede | witty comedian / sharp co-host delivering dry counter-punches | expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel |
+| `SHOP` | Leda | relatable shop owner / homemaker: genuine worry, then delight when the calendar works on her phone | warm and lively, genuine worry that softens into delight, natural and unhurried |
+| `CURIOUS` | Leda | curious beginner / student asking rapid mobile-app and editing questions | energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder |
+
+| v1 name (still accepted) | becomes |
+|---|---|
+| `REGULAR_ORIGINAL` | `REGULAR_ANCHOR` |
+| `EMOTIONAL_SAD` | `SAD_HEARTBROKEN` |
+| `CHALLENGING_ARGUING` | `CHALLENGING_RIVALRY` |
+| `COMEDIC_JOVIAL` | `COMEDIC_PLAYFUL` |
+| `FEMALE_STRICT` | `FEMALE_INTERFERENCE` persona STRICT |
+| `FEMALE_WITTY` | `FEMALE_INTERFERENCE` persona WITTY |
+| `FEMALE_YOUTHFUL` | `FEMALE_INTERFERENCE` persona CURIOUS |
+| `FEMALE_EMOTIONAL` | `EMPATHY_SUPPORT` (female speaker) |
 
 ### Rules
-1. **Charon is locked.** `REGULAR_ORIGINAL` = Charon only: the original AiTechApp pattern, regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs, and the anchor. The script refuses to give Charon to any other tag.
-2. **Voice slots.** Inside one skit the first actor on a tag gets the tag's first voice, the next actor on the same tag the second (A=Puck, B=Zephyr when both lines are `COMEDIC_JOVIAL`). A voice identity belongs to the character: on a role swap (`SIDE_FLIP_MODE`) pass `voice` explicitly on each line so the swapped character keeps their voice; the style still follows the tag.
-3. **Female voices are mixed in by role, not by quota.** A judge or mentor who demands proof = `FEMALE_STRICT` (Kore); a co-host or quick-witted creator = `FEMALE_WITTY` (Aoede); a curious student or viewer = `FEMALE_YOUTHFUL` (Leda); a shop owner or homemaker = `FEMALE_EMOTIONAL` (Callirrhoe). 38 of 150 patterns carry at least one female line (list below). In an episode of 5-9 patterns, pick at least two of them. The anchor stays Charon.
-4. **Cues.** Write English cue tags even in Telugu lines. `[laughs]` `[sigh]` `[gasp]` `[cry]` `[short pause]` become vocal events (`<laugh>` `<sigh>` ...) on the Gemini 3.8 TTS models; `[excited]` `[frustrated]` `[sarcastic]` `[worried]` are folded into the style string. At most one cue per line, never in a `REGULAR_ORIGINAL` explanation.
+1. **Charon is locked.** `REGULAR_ANCHOR` = Charon only: the original AiTechApp pattern, regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs, and the anchor. The script refuses to give Charon to any other tag (also through `voice` or `voice_lock`).
+2. **Voice slots.** Inside one skit the first actor on a tag gets the tag's first voice, the next actor on the same tag the second (A=Puck, B=Zephyr when both lines are `COMEDIC_PLAYFUL`; A=Fenrir, B=Algenib on `CHALLENGING_RIVALRY`). `EMPATHY_SUPPORT` follows the speaker's gender (`gender: "F"` or an `F` actor), `FEMALE_INTERFERENCE` follows the `persona`. **Per-tag routing means a character's voice changes with the emotion** (the creator is Enceladus when sad, Puck when playful, Fenrir when challenging). To keep one voice per character set the skit's `voice_lock` (`{"A": "Puck"}`); the style still follows the tag and `REGULAR_ANCHOR` is still Charon.
+3. **Female voices are mixed in by role, not by quota.** A strict superior / committee / boss scolding a careless edit = `FEMALE_INTERFERENCE` persona `STRICT` (Kore); a witty comedian = `WITTY` (Aoede); a shop owner = `SHOP` (Leda); a curious student = `CURIOUS` (Leda); a female speaker who listens and supports = `EMPATHY_SUPPORT` (Callirrhoe). 38 of 150 patterns carry at least one female line (list below). In an episode of 5-9 patterns, pick at least two of them. The anchor stays Charon.
+4. **Cues.** Write English cue tags even in Telugu lines. `[laughs]` `[sigh]` `[gasp]` `[cry]` `[short pause]` become vocal events (`<laugh>` `<sigh>` ...) on the Gemini 3.8 TTS models; `[excited]` `[frustrated]` `[sarcastic]` `[worried]` are folded into the style string. At most one cue per line, never in a `REGULAR_ANCHOR` explanation.
 5. **style_instructions are directions, not speech.** No age, gender or accent in them, no imitation of a celebrity, film or TV voice, and technical English terms stay English in the Telugu line. The script sends the English style; the Telugu variant is used by the older director's-notes models only.
 6. **Two speakers per multi-speaker request at most**; production uses one WAV per turn (`skit`), measured by the real waveform length.
-7. **Tail check.** The script appends 300 ms of silence to each WAV (the speech is untouched), records `speech_seconds` and `tail50_db`, and flags `LISTEN` when the speech ends loud (above -40 dB). That flag is a heuristic: listen to the last syllable and regenerate the line when it is clipped.
-8. **Untagged lines** are inferred from cue words and the actor role (reported as "inferred"); tag every production line explicitly.
+7. **Tail check.** The script appends 300 ms of silence to each WAV (the speech is untouched), records `speech_seconds` and `tail50_db`, and flags `LISTEN` when the speech ends loud (above -40 dB). That flag is a heuristic. `verify <dir>` transcribes every WAV with Gemini and compares the last letters with the script (`ok` / `CHECK` / `CLIPPED?`); it is a machine check, not listening: a person must still listen to the last syllable and regenerate a clipped line.
+8. **Untagged lines** are inferred from cue words and the actor role (reported as "inferred"); tag every production line explicitly. The v1 tag names are still accepted as aliases (table above).
 
 ### Category defaults (A = setup line, B = punch reply)
 
 | Patterns | Category | A default | B default |
 |---|---|---|---|
-| #1-#16 | Audition / judge banter | `COMEDIC_JOVIAL` | `CHALLENGING_ARGUING` |
-| #17-#32 | Signature interruptions / creator hooks | `COMEDIC_JOVIAL` | `CHALLENGING_ARGUING` |
-| #33-#48 | Method acting / grounded situational comedy | `COMEDIC_JOVIAL` | `REGULAR_ORIGINAL` |
-| #49-#64 | Rivalry / reversal / trap (Tom & Jerry banter) | `COMEDIC_JOVIAL` | `COMEDIC_JOVIAL` |
-| #65-#72 | Short-form hook formats | `COMEDIC_JOVIAL` | `REGULAR_ORIGINAL` |
-| #73-#88 | Rapid wordplay / deadpan / scorecards | `COMEDIC_JOVIAL` | `FEMALE_WITTY` |
-| #89-#104 | Absurd-to-useful logic | `COMEDIC_JOVIAL` | `COMEDIC_JOVIAL` |
-| #105-#120 | Interactive retention / proof / payoffs | `COMEDIC_JOVIAL` | `REGULAR_ORIGINAL` |
-| #121-#150 | New stage-banter-inspired originals | `COMEDIC_JOVIAL` | `REGULAR_ORIGINAL` |
+| #1-#16 | Audition / judge banter | `COMEDIC_PLAYFUL` | `CHALLENGING_RIVALRY` |
+| #17-#32 | Signature interruptions / creator hooks | `COMEDIC_PLAYFUL` | `CHALLENGING_RIVALRY` |
+| #33-#48 | Method acting / grounded situational comedy | `COMEDIC_PLAYFUL` | `REGULAR_ANCHOR` |
+| #49-#64 | Rivalry / reversal / trap (Tom & Jerry banter) | `COMEDIC_PLAYFUL` | `COMEDIC_PLAYFUL` |
+| #65-#72 | Short-form hook formats | `COMEDIC_PLAYFUL` | `REGULAR_ANCHOR` |
+| #73-#88 | Rapid wordplay / deadpan / scorecards | `COMEDIC_PLAYFUL` | `FEMALE_INTERFERENCE/WITTY` |
+| #89-#104 | Absurd-to-useful logic | `COMEDIC_PLAYFUL` | `COMEDIC_PLAYFUL` |
+| #105-#120 | Interactive retention / proof / payoffs | `COMEDIC_PLAYFUL` | `REGULAR_ANCHOR` |
+| #121-#150 | New stage-banter-inspired originals | `COMEDIC_PLAYFUL` | `REGULAR_ANCHOR` |
 
-Per-pattern overrides (everything not listed uses its category default; the owner-named routes are #17 `CHALLENGING_ARGUING` on B, #41 `EMOTIONAL_SAD`, #49-#64 and #89-#104 `COMEDIC_JOVIAL`):
+Per-pattern overrides (everything not listed uses its category default; the owner-named routes are #17 `CHALLENGING_RIVALRY` on B, #41 `SAD_HEARTBROKEN`, #49-#64 and #89-#104 `COMEDIC_PLAYFUL`):
 
-- #2: B=`FEMALE_STRICT` (judge demands proof)
-- #5: B=`FEMALE_STRICT` (judge versus contestant)
-- #7: A=`EMOTIONAL_SAD` (overdramatic entry)
-- #8: B=`FEMALE_STRICT` (scorecard)
-- #10: B=`REGULAR_ORIGINAL` (anchor interruption)
-- #11: B=`FEMALE_WITTY` (quiz host)
-- #15: B=`FEMALE_YOUTHFUL` (audience pick)
-- #16: B=`FEMALE_WITTY` (co-host mic twist)
-- #20: B=`REGULAR_ORIGINAL` (calm quick test)
-- #26: B=`FEMALE_YOUTHFUL` (audience on stage)
-- #30: B=`FEMALE_WITTY` (host steals spotlight)
-- #31: B=`FEMALE_STRICT` (asks for evidence)
-- #39: B=`FEMALE_EMOTIONAL` (warm shop-owner gift)
-- #40: B=`FEMALE_EMOTIONAL` (festival warmth)
-- #41: B=`EMOTIONAL_SAD` (sincere gift (owner-named))
-- #47: B=`FEMALE_WITTY` (railway-address quip)
-- #48: B=`FEMALE_STRICT` (proof, not guarantee)
-- #54: B=`CHALLENGING_ARGUING` (credit-steal challenge)
-- #56: B=`CHALLENGING_ARGUING` (speed-race challenge)
-- #67: A=`FEMALE_EMOTIONAL`, B=`REGULAR_ORIGINAL` (A is the print-shop owner)
-- #74: B=`REGULAR_ORIGINAL` (deadpan stare)
-- #77: B=`FEMALE_STRICT` (scoreboard verdict)
-- #83: B=`FEMALE_STRICT` (scoreboard verdict)
-- #84: B=`REGULAR_ORIGINAL` (slow calm result)
-- #88: B=`REGULAR_ORIGINAL` (calm resolution)
-- #107: B=`CHALLENGING_ARGUING` (timer race)
-- #108: B=`FEMALE_YOUTHFUL` (viewer poll)
-- #115: A=`EMOTIONAL_SAD` (file will not open: frustration)
-- #117: B=`CHALLENGING_ARGUING` (one-tap challenge)
-- #118: B=`FEMALE_STRICT` (real-result scoring)
-- #121: B=`CHALLENGING_ARGUING` (fake-link trap)
-- #122: B=`CHALLENGING_ARGUING` (melt-the-stone challenge)
-- #123: A=`EMOTIONAL_SAD`, B=`COMEDIC_JOVIAL` (A: losing a 5,000 bill (owner-named); B: emoji joke)
-- #125: B=`FEMALE_WITTY` (rapid quiz host)
-- #126: B=`CHALLENGING_ARGUING` (timed edit challenge)
-- #127: B=`FEMALE_STRICT` (no promise without a test)
-- #129: B=`FEMALE_YOUTHFUL` (balloon curiosity)
-- #132: A=`EMOTIONAL_SAD` (over-immersed acting)
-- #133: A=`EMOTIONAL_SAD` (billing frustration)
-- #135: B=`FEMALE_WITTY` (empty host seat quip)
-- #137: B=`CHALLENGING_ARGUING` (studio versus mobile)
-- #139: B=`FEMALE_EMOTIONAL` (reassuring about free)
-- #141: B=`FEMALE_YOUTHFUL` (viewer is the star)
-- #144: B=`FEMALE_STRICT` (show proof)
-- #146: B=`FEMALE_STRICT` (no fake clickbait)
-- #148: B=`FEMALE_WITTY` (comments quip)
+- #2: B=`FEMALE_INTERFERENCE/STRICT` (judge demands proof)
+- #5: B=`FEMALE_INTERFERENCE/STRICT` (judge versus contestant)
+- #7: A=`SAD_HEARTBROKEN` (overdramatic entry)
+- #8: B=`FEMALE_INTERFERENCE/STRICT` (scorecard)
+- #10: B=`REGULAR_ANCHOR` (anchor interruption)
+- #11: B=`FEMALE_INTERFERENCE/WITTY` (quiz host)
+- #15: B=`FEMALE_INTERFERENCE/CURIOUS` (audience pick)
+- #16: B=`FEMALE_INTERFERENCE/WITTY` (co-host mic twist)
+- #20: B=`REGULAR_ANCHOR` (calm quick test)
+- #26: B=`FEMALE_INTERFERENCE/CURIOUS` (audience on stage)
+- #30: B=`FEMALE_INTERFERENCE/WITTY` (host steals spotlight)
+- #31: B=`FEMALE_INTERFERENCE/STRICT` (asks for evidence)
+- #39: B=`EMPATHY_SUPPORT/F` (warm shop-owner gift)
+- #40: B=`EMPATHY_SUPPORT/F` (festival warmth)
+- #41: B=`SAD_HEARTBROKEN` (sincere gift (owner-named))
+- #47: B=`FEMALE_INTERFERENCE/WITTY` (railway-address quip)
+- #48: B=`FEMALE_INTERFERENCE/STRICT` (proof, not guarantee)
+- #54: B=`CHALLENGING_RIVALRY` (credit-steal challenge)
+- #56: B=`CHALLENGING_RIVALRY` (speed-race challenge)
+- #67: A=`EMPATHY_SUPPORT/F`, B=`REGULAR_ANCHOR` (A is the print-shop owner)
+- #74: B=`REGULAR_ANCHOR` (deadpan stare)
+- #77: B=`FEMALE_INTERFERENCE/STRICT` (scoreboard verdict)
+- #83: B=`FEMALE_INTERFERENCE/STRICT` (scoreboard verdict)
+- #84: B=`REGULAR_ANCHOR` (slow calm result)
+- #88: B=`REGULAR_ANCHOR` (calm resolution)
+- #107: B=`CHALLENGING_RIVALRY` (timer race)
+- #108: B=`FEMALE_INTERFERENCE/CURIOUS` (viewer poll)
+- #115: A=`SAD_HEARTBROKEN` (file will not open: frustration)
+- #117: B=`CHALLENGING_RIVALRY` (one-tap challenge)
+- #118: B=`FEMALE_INTERFERENCE/STRICT` (real-result scoring)
+- #121: B=`CHALLENGING_RIVALRY` (fake-link trap)
+- #122: B=`CHALLENGING_RIVALRY` (melt-the-stone challenge)
+- #123: A=`SAD_HEARTBROKEN`, B=`COMEDIC_PLAYFUL` (A: losing a 5,000 bill (owner-named); B: emoji joke)
+- #125: B=`FEMALE_INTERFERENCE/WITTY` (rapid quiz host)
+- #126: B=`CHALLENGING_RIVALRY` (timed edit challenge)
+- #127: B=`FEMALE_INTERFERENCE/STRICT` (no promise without a test)
+- #129: B=`FEMALE_INTERFERENCE/CURIOUS` (balloon curiosity)
+- #132: A=`SAD_HEARTBROKEN` (over-immersed acting)
+- #133: A=`SAD_HEARTBROKEN` (billing frustration)
+- #135: B=`FEMALE_INTERFERENCE/WITTY` (empty host seat quip)
+- #137: B=`CHALLENGING_RIVALRY` (studio versus mobile)
+- #139: B=`EMPATHY_SUPPORT/F` (reassuring about free)
+- #141: B=`FEMALE_INTERFERENCE/CURIOUS` (viewer is the star)
+- #144: B=`FEMALE_INTERFERENCE/STRICT` (show proof)
+- #146: B=`FEMALE_INTERFERENCE/STRICT` (no fake clickbait)
+- #148: B=`FEMALE_INTERFERENCE/WITTY` (comments quip)
 
-Tally of lines per tag across the 150 patterns (A + B): REGULAR_ORIGINAL 52, COMEDIC_JOVIAL 175, CHALLENGING_ARGUING 29, EMOTIONAL_SAD 6, FEMALE_STRICT 11, FEMALE_WITTY 18, FEMALE_YOUTHFUL 5, FEMALE_EMOTIONAL 4.
+Tally of lines per tag across the 150 patterns (A + B): REGULAR_ANCHOR 52, SAD_HEARTBROKEN 6, EMPATHY_SUPPORT 4, CHALLENGING_RIVALRY 29, COMEDIC_PLAYFUL 175, FEMALE_INTERFERENCE 34.
 
 Patterns with a female line: #2, #5, #8, #11, #15, #16, #26, #30, #31, #39, #40, #47, #48, #67, #73, #75, #76, #77, #78, #79, #80, #81, #82, #83, #85, #86, #87, #108, #118, #125, #127, #129, #135, #139, #141, #144, #146, #148.
 
 ### Skit file and commands
 ```json
 { "model": "gemini-3.8-flash-tts",
+  "voice_lock": {},
   "lines": [
-    { "id": "E1-01", "actor": "A", "emotion_tag": "COMEDIC_JOVIAL", "text": "..." },
-    { "id": "E1-02", "actor": "B", "emotion_tag": "FEMALE_STRICT", "text": "...", "cues": ["short pause"] },
-    { "id": "E1-03", "actor": "H", "emotion_tag": "REGULAR_ORIGINAL", "text": "..." } ] }
+    { "id": "C01-01", "actor": "A", "emotion_tag": "SAD_HEARTBROKEN", "text": "[sigh] ..." },
+    { "id": "C01-02", "actor": "B", "emotion_tag": "EMPATHY_SUPPORT", "text": "..." },
+    { "id": "C03-02", "actor": "F", "emotion_tag": "FEMALE_INTERFERENCE", "persona": "STRICT", "text": "..." },
+    { "id": "C01-04", "actor": "H", "emotion_tag": "REGULAR_ANCHOR", "text": "..." } ] }
 ```
-`node scripts/gemini-api.mjs voices` (matrix) | `route skit.json` (dry run, no network) | `skit skit.json --out <dir>` (WAV per line + `manifest.json`) | `keys` (masked key status). Keys: `GEMINI_API_KEY_1..5`, rotating on HTTP 429.
+`node scripts/gemini-api.mjs voices` (matrix) | `route skit.json` (dry run, no network) | `skit skit.json --out <dir>` (WAV per line + `manifest.json`) | `verify <dir>` (transcript check of every ending) | `keys` (masked key status). Keys: `GEMINI_API_KEY_1..5`, rotating on HTTP 429.
 
 ### Status of this routing
-The tags above were assigned from the pattern titles and a read of the A/B lines, not from listening. Only a 4-line sample (Charon, Fenrir, Enceladus, Kore) was synthesised; Telugu pronunciation, the emotional delivery and the final syllable of each take still need a listening check before any episode ships.
+The tags above were assigned from the pattern titles and a read of the A/B lines, not from listening. Telugu pronunciation, the emotional delivery and the final syllable of each take still need a listening check before any episode ships.
 
 ## Full dialogue library
 Every numbered item below has all five required fields. The reusable JSON is derived from the same source TSV. Timings are in milliseconds relative to `A_END`, `B_START`, `B_END`. `reaction_cut` = visual-only 700ms. Snap zoom is visual-only. Sound names are logical IDs, not cleared files.
@@ -133,9 +164,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** గొప్ప ఆడిషన్ ఇచ్చావు, కానీ రిజల్ట్ ఇంకా స్టేజ్ మీదకు రాలేదు! {SMART_TOOL} తెరిచి {LIVE_STEP} చేసి చూద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -145,10 +176,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** బోర్డుకు పది మార్కులు, పనికి ఇంకా సున్నా! {LIVE_STEP} చూపిస్తేనే స్కోరు పెరుగుతుంది.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #3 — Applause before action
@@ -157,9 +189,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందు పని పూర్తి చెయ్యి, తర్వాత చప్పట్లు! {SMART_TOOL}లో రిజల్ట్ వచ్చాక సెలబ్రేట్ చేద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -169,9 +201,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఆడిషన్‌కు వచ్చి హాల్ టికెట్ మర్చిపోయావా? {LIVE_STEP}తో అసలు ప్రాజెక్ట్ తెరువు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -181,10 +213,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కష్టానికి అవార్డు కాదు, ఉపయోగానికి మార్కులు! {SMART_TOOL}లో {LIVE_STEP} చూపించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #6 — One more take
@@ -193,9 +226,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కెమెరాకు కాస్త విశ్రాంతి ఇవ్వు! {LIVE_STEP} నిజంగా చేసి ఒక్క క్లియర్ టేక్ చాలు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -205,10 +238,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సెట్‌కు బడ్జెట్ ఎందుకు? అసలు పని {SMART_TOOL}లోనే కనిపిస్తుంది. {LIVE_STEP} మొదలు!
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** EMOTIONAL_SAD
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Enceladus (EMOTIONAL_SAD); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[sigh]; B=[excited].
+- **EMOTION_TAG_A:** SAD_HEARTBROKEN
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Enceladus (SAD_HEARTBROKEN); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[sigh]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #8 — Scorecard surprise
@@ -217,10 +250,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఫైల్ లేకుండా మార్కులా? ముందు {LIVE_STEP}; తర్వాత నిజమైన స్కోర్‌కార్డ్!
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #9 — Confused applause
@@ -229,9 +263,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రైలు టికెట్ తీసుకున్నంత మాత్రాన ఊరు చేరవు! {LIVE_STEP} కూడా చేయాలి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -241,9 +275,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఒక గంట లెక్చర్‌కు కాదు, పని చూడటానికి వచ్చారు! {SMART_TOOL}లో {LIVE_STEP} చూపిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -253,9 +287,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** స్క్రీన్‌షాట్ జ్ఞాపకం, ప్రాజెక్ట్ మాత్రం ఎడిటింగ్! {LIVE_STEP}తో తేడా చూపిస్తా.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -265,9 +300,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఇంట్రోలకు సెలవు! {SMART_TOOL}లో తదుపరి ఉపయోగకరమైన స్టెప్ చూపిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -277,9 +312,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందు అవసరం ఏంటో చూడు. {LIVE_STEP} చేసి సరిపోతే అదనపు ఖర్చు అవసరం లేదు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -289,9 +324,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పేరులో కాదు, పనిలో నిపుణత్వం! {SMART_TOOL}లో సరైన ఫైల్ ఎంచుకుని {LIVE_STEP} చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -301,9 +336,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అభిప్రాయాలకు ముందు రెండు పద్ధతుల ఫలితాలు చూపిద్దాం. {LIVE_STEP} చూసి వాళ్లే నిర్ణయిస్తారు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_YOUTHFUL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Leda (FEMALE_YOUTHFUL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** CURIOUS
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Leda (FEMALE_INTERFERENCE/CURIOUS); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -313,9 +349,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మైక్‌కు శబ్దం ఉంది, నీ సమాధానానికి డెమో కావాలి! {LIVE_STEP} రెడీ.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -327,9 +364,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఓయ్ సాంబా... ఆ... రాసుకోరా! ఈ ఐడియాకి నోటుబుక్‌లో చోటుంది, ఫైనల్ డిజైన్‌లో కాదు. {SMART_TOOL}లో {LIVE_STEP} చేసి అసలు తేడా చూడు!
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -339,9 +376,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందు ఒక లేయర్ సరిగ్గా ఎంచుకో మాస్టారూ! {LIVE_STEP} పూర్తి చేశాక క్లాస్ మొదలు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -351,9 +388,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ట్రోఫీ తర్వాత, ప్రాజెక్ట్ ముందు! {LIVE_STEP} చూపించి స్కోరు సంపాదించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -363,9 +400,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అది మెనూ కార్డు కాదు, ట్యుటోరియల్! {LIVE_STEP} ఒక్కో దశగా చూపిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -375,9 +412,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** గ్లోలు పండుగ చేసుకున్నాయి, టెక్స్ట్ మాత్రం కనిపించట్లేదు! {LIVE_STEP}తో క్లారిటీ పెంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -387,9 +424,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** స్పీచ్‌కు బదులు రిజల్ట్ చూపు. {SMART_TOOL}లో {LIVE_STEP} అసలు సాక్ష్యం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -399,9 +436,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఫైల్ రకం మారితే ఆప్షన్లు మారతాయి! {LIVE_STEP} చేసి ప్రాజెక్ట్, ప్రివ్యూ తేడా చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -411,9 +448,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ప్రాక్టీస్‌కు పాస్, పబ్లిష్‌కు చెక్ కావాలి! {LIVE_STEP} తర్వాత రెండర్‌ని తనిఖీ చేద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -423,9 +460,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ప్రపంచం కొలవలేదు కదా! {LIVE_STEP} నిజంగా చూపించి ఉపయోగం చెప్పు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -435,9 +472,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** వాళ్ల ప్రశ్నలే మన తదుపరి స్టెప్! {LIVE_STEP} చూపి వాళ్ల ఎంపిక అడుగు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_YOUTHFUL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Leda (FEMALE_YOUTHFUL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** CURIOUS
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Leda (FEMALE_INTERFERENCE/CURIOUS); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -447,9 +485,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** క్యారెక్టర్‌కు బ్రేక్, స్క్రీన్‌కు ఫోకస్! {LIVE_STEP} ఇప్పుడు చూపించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -459,9 +497,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అదే సరైన సవాల్! {LIVE_STEP} స్పష్టంగా చూపు, అవసరమైన చోట మాత్రమే వివరిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -471,9 +509,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** చదవలేని సమాచారం పెట్టడం దేనికి? {LIVE_STEP} చేసి సైజు, గ్యాప్ సరిచూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -483,9 +521,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నువ్వు కాదు, ఎడిటింగ్ హీరో! {LIVE_STEP} సమయంలో స్క్రీన్‌కు పూర్తి స్థలం ఇవ్వు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -495,10 +534,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఊహకు విరామం! {SMART_TOOL}లో {LIVE_STEP} చేసి కనబడినదే చెప్పు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #32 — Grand finale before start
@@ -507,9 +547,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందు {LIVE_STEP}, తర్వాత ఫైనల్! ఫైల్ పనిచేసినప్పుడు మాత్రమే విజయ సౌండ్.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -521,9 +561,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పేరు మార్చితే పరికరం మారదు! {LIVE_STEP}తో నిజమైన లేయర్ మార్పు చూపించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -533,9 +573,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఒకటో తేదీ కోసం ఎదురు చూడకు! ఈరోజే {LIVE_STEP} చేసి సేవ్ చేసుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -545,9 +585,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** దుమ్ము తుడిచినట్టు ట్రాన్సిషన్ పెట్టు; కానీ కొత్త రిజల్ట్ మాత్రం {LIVE_STEP}తో నిజంగా చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 40 ms: ui_whoosh (180 ms max, audio); B_END + 50 ms: ui_pop (110 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -557,9 +597,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** టిఫిన్ తర్వాత! ఈ రౌండ్‌లో విన్నర్ అవ్వాలంటే {LIVE_STEP} పూర్తి చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -569,9 +609,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రోజూ ఫోన్ ఓపెన్ చేస్తున్నావు కదా! అదే ఫోన్‌లో {LIVE_STEP}తో నేరుగా మొదలు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -581,9 +621,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అరే, నీ ఫస్ట్ రిజల్ట్ క్లియర్‌గా ఉంది! ఇప్పుడు ఒరిజినల్‌తో పోల్చి సేవ్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -593,10 +633,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ప్రతి ఒక్కరికీ వారి పేరు ఉంటే ప్రత్యేకంగా ఉంటుంది! {LIVE_STEP}తో కస్టమ్ వెర్షన్ చేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_EMOTIONAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Callirrhoe (FEMALE_EMOTIONAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: warm and emotional, gentle and sincere, genuine worry that softens into delight. Cues (optional, one per line): A=[laughs]; B=[sigh].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** EMPATHY_SUPPORT
+- **GENDER_B:** F
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Callirrhoe (EMPATHY_SUPPORT/F); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice. Cues (optional, one per line): A=[laughs]; B=[sigh].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #40 — Festival elevation
@@ -605,10 +646,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పండుగ రోజు పని కాదు, సంతోషం ఉండాలి! ఇప్పుడే {LIVE_STEP} చేసి పెట్టుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_EMOTIONAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Callirrhoe (FEMALE_EMOTIONAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: warm and emotional, gentle and sincere, genuine worry that softens into delight. Cues (optional, one per line): A=[laughs]; B=[sigh].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** EMPATHY_SUPPORT
+- **GENDER_B:** F
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Callirrhoe (EMPATHY_SUPPORT/F); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice. Cues (optional, one per line): A=[laughs]; B=[sigh].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #41 — Sincere gift
@@ -617,10 +659,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కాదు, ఎవరికైనా ఉపయోగపడితేనే విలువ. {LIVE_STEP} చేసి నచ్చిన వారికి పంచుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** EMOTIONAL_SAD
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Enceladus (EMOTIONAL_SAD); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. Cues (optional, one per line): A=[laughs]; B=[sigh].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** SAD_HEARTBROKEN
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Enceladus (SAD_HEARTBROKEN); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. Cues (optional, one per line): A=[laughs]; B=[sigh].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #42 — Innocent rhyme
@@ -629,9 +671,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రైమ్ బాగుంది, అలైన్‌మెంట్ కూడా కావాలి! {LIVE_STEP} చూపించు, తర్వాత చప్పట్లు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -641,9 +683,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** దాన్ని దాచొద్దు, సొల్యూషన్ నేర్పుదాం! {LIVE_STEP}తో సరిచేసే దశ చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -653,9 +695,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** యాక్టింగ్‌కు మార్కులు తర్వాత! {LIVE_STEP} అసలు స్క్రీన్‌లో చూపించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -665,9 +707,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** లంచ్ బ్రేక్‌కు ముందు ఒక మార్గం చూద్దాం! {SMART_TOOL}లో {LIVE_STEP} పని చేస్తుందో పరీక్షించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (100 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 240 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -677,9 +719,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ప్యాకెట్ తెరవకుండా లోపలి వస్తువు ఎలా దొరుకుతుంది? {LIVE_STEP} చేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -689,9 +731,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అది చిరునామా కాదు, రైలుబండి! {LIVE_STEP}తో చిన్న క్లియర్ బ్రాండింగ్ లైన్ తయారు చేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -701,10 +744,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మాటతో కాదు, టెస్ట్‌తో నమ్మకం! {LIVE_STEP} చూపి ఏ పరిమితులు ఉన్నాయో కూడా చెప్పు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ## Category 4 — Rivalry / reversal / trap comedy
@@ -715,9 +759,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నీ సవాల్ నీకే తిరిగొచ్చింది! {SMART_TOOL}లో {LIVE_STEP} చేసి తప్పించుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -727,9 +771,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఫినిష్ కాదు, ఫ్రీజ్! {LIVE_STEP} నిజంగా చేసి చూపిస్తా.
 - **SFX_AND_CUT_CUE:** B starts A_END + 500 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -739,9 +783,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కాపీకి లేయర్ల సర్టిఫికెట్ లేదు! {LIVE_STEP}తో ఒక్కొక్క టెక్స్ట్ సెలెక్ట్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -751,9 +795,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పెద్ద సెటప్ ఉంటే బాగానే ఉంటుంది; ఈ పనికి {SMART_TOOL}లో {LIVE_STEP} సరిపోతుందో చూద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -763,9 +807,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** డిగ్రీ తర్వాత చూద్దాం! {LIVE_STEP}తో మొదటి ఫైల్ తెరువు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -775,9 +819,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** క్రెడిట్ అసలు సృష్టికర్తకే! {LIVE_STEP} చేసి నీ మార్పును మాత్రమే చూపించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -787,9 +831,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** లాక్ గుర్తు చూడకుండా హామీ ఇచ్చావు! {LIVE_STEP} చేసి స్థానం మళ్లీ సరిచూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -799,9 +843,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** స్పీడ్‌తో పాటు క్వాలిటీకి కూడా మార్కులు! {LIVE_STEP} చేసి నిజమైన టైమ్ నమోదు చేద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (100 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 240 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -811,9 +855,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అదే నేర్చుకునే అవకాశం! {LIVE_STEP}తో undo ప్రయత్నించు; సేవ్ చేసిన కాపీ కూడా ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -823,9 +867,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అదే లూప్ నుంచి బయటపడదాం! {SMART_TOOL}లో {LIVE_STEP} చేసి రీయూజ్ చేయగల కాపీ ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -835,9 +879,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అందుకే డూప్లికేట్ ముందు! {LIVE_STEP} చేసి కొత్త కాపీలో ప్రయోగం చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -847,9 +891,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పోజ్‌కు ఫిల్టర్ అవసరం లేదు, డిజైన్‌కు ప్రూఫ్ అవసరం! {LIVE_STEP} చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -859,9 +903,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నిజమైన లింక్, ఫైల్ వివరాలు ముందే చూపుదాం. {CTA} స్పష్టంగా ఇవ్వాలి; {LIVE_STEP} చూసి నిర్ణయించుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -871,9 +915,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సరే, ఒక్కసారి వెనక్కి వెళ్దాం! {LIVE_STEP} పూర్తి చేసి మళ్లీ ప్రయత్నించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -883,9 +927,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** జాలితో పాటు అలైన్‌మెంట్ కూడా ఇస్తా! {LIVE_STEP} చేసి టెక్స్ట్‌కు స్థలం ఇవ్వు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -895,9 +939,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** గెలిచేది పని నేర్చుకున్న వ్యూయర్! {LIVE_STEP} తర్వాత {CTA} క్లియర్‌గా చూపిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -909,9 +953,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నువ్వొక్కడివి కాదు! ఈసారి {LIVE_STEP} చూసి ఎడిటబుల్ పద్ధతి నేర్చుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -921,9 +965,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అందరి గురించి ఊహించొద్దు! ఒక సాధారణ తప్పు చూపించి {LIVE_STEP}తో సరిచేద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -933,10 +977,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అవసరం లేదు, సరైన లేయర్ ఉంటే {LIVE_STEP}తో డూప్లికేట్‌లో పేరు మార్చవచ్చు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** FEMALE_EMOTIONAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Callirrhoe (FEMALE_EMOTIONAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: warm and emotional, gentle and sincere, genuine worry that softens into delight. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh]; B=none.
+- **EMOTION_TAG_A:** EMPATHY_SUPPORT
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **GENDER_A:** F
+- **VOICE_ASSIGNMENT:** A=Callirrhoe (EMPATHY_SUPPORT/F); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #68 — Demo first three seconds
@@ -945,9 +990,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మొదటి ఫ్రేమ్‌లో రిజల్ట్! వెంటనే {LIVE_STEP}తో అది ఎలా వచ్చిందో చూపిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -957,9 +1002,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అంచనా ఒకటి, నిజమైన ఫలితం ఇంకొకటి! {LIVE_STEP} చేసి రెండూ సమాన జూమ్‌లో పోల్చు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_whoosh (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -969,9 +1014,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందే ఫలితం చూపు, తర్వాత మార్పు ఎలా చేశామో నేర్పు! {LIVE_STEP} తర్వాత ఫైనల్ పోలిక.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 40 ms: ui_whoosh (180 ms max, audio); B_END + 50 ms: ui_pop (110 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -981,9 +1026,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** దాగినవి అనకుండా మనకు ఉపయోగపడే మూడు ఆప్షన్లు చూద్దాం. మొదట {LIVE_STEP}.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -993,9 +1038,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఒక్క పదం సరిపోతుంది! {LIVE_STEP} చూసి మీ ఎంపిక చెప్పండి. {CTA} కూడా అందరికీ అందుబాటులో ఉంటుంది.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1007,9 +1052,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పేరు పక్కన, పోజ్ పక్కన, పని ముందున! {SMART_TOOL}లో {LIVE_STEP} చేసి రిజల్ట్ తెచ్చుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1019,9 +1065,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** చదవడానికి అక్షరాలు కావాలి కదా! {LIVE_STEP}తో స్పష్టత చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1031,9 +1077,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** తెలుగులో చెప్తే పని సులువు! {LIVE_STEP} అంటే స్క్రీన్‌పై ఇదే దశ.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1043,9 +1090,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** జూమ్‌తో కొత్త వివరాలు పుట్టవు! {LIVE_STEP} చేసి అసలు రిజల్యూషన్ వద్ద చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1055,10 +1103,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** బోర్డు కాదు, మూడు టెస్టులు! {LIVE_STEP} పూర్తి చేసిన రౌండ్‌కే పాయింట్.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #78 — 400 percent crop reality
@@ -1067,9 +1116,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** జూమ్ అంటే పెద్దగా కనిపించడం మాత్రమే! {LIVE_STEP} చేసి ఎక్స్‌పోర్ట్ కొలతలు చెక్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1079,9 +1129,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఇంటర్వెల్‌కు ముందు ఉపయోగం ఇవ్వు! {LIVE_STEP} పూర్తి అయ్యాక చిన్న ట్రాన్సిషన్.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1091,9 +1142,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కనుబొమ్మలు పైకి లేపడం కాదు, బటన్ పని తెలుసుకో! {LIVE_STEP} చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1103,9 +1155,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పదాలు మారాయి, పని మారలేదు! {SMART_TOOL}లో {LIVE_STEP}తో తేడా చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1115,9 +1168,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** హీరో పేరు చిన్నగా, ప్రాజెక్ట్ పెద్దగా! {LIVE_STEP} వద్ద UI క్లియర్‌గా చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 40 ms: ui_whoosh (180 ms max, audio); B_END + 50 ms: ui_pop (110 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1127,10 +1181,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రెండు వేరు, మార్కులు కూడా వేరు! {LIVE_STEP} చేసి ఒక్కో ఆప్షన్ చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #84 — Fast talk slow result
@@ -1139,9 +1194,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మాటలు పరుగెత్తితే వ్యూయర్ వెనకపడతాడు! {LIVE_STEP}ను చదవగలిగే వేగంలో చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (100 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 240 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1151,9 +1206,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** జాకెట్‌కు కాదు, {LIVE_STEP}కు స్కోరు! పని చేసి చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1163,9 +1219,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందు సేవ్ అయిందో లేదో చూడు! {LIVE_STEP} తర్వాత చిన్న విజయ సౌండ్.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1175,9 +1232,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఎక్కువ రంగులు కాదు, సరైన కాంట్రాస్ట్ ముఖ్యం! {LIVE_STEP} చేసి చదవగలిగేలా ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1187,9 +1245,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సమస్యతో ఆపొద్దు! {LIVE_STEP}తో పరిష్కారం కూడా అదే వీడియోలో చూపుదాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1201,9 +1259,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రంగు ఒక గుర్తు మాత్రమే! {LIVE_STEP} చేసి తేదీ రంగు ఎలా మార్చాలో చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1213,9 +1271,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సంఖ్యను తిప్పడం తేదీ మార్చడం కాదు! {LIVE_STEP}లో సరైన 2027 అమరిక చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1225,9 +1283,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** బ్యాగ్ కాదు, ఫైల్ ఆర్కైవ్! {LIVE_STEP}తో లోపలి ప్రాజెక్ట్ తెరువు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1237,9 +1295,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఫొటో నీ ఎంపిక, పండుగ తేదీ మాత్రం నిజమైనది కావాలి! {LIVE_STEP} చేసి తేదీలు మార్చకుండా ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1249,9 +1307,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** బరువు కాదు, స్టోరేజ్ ఉపయోగం మారుతుంది! {LIVE_STEP}తో ఫైల్ సైజు చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1261,9 +1319,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సీక్రెట్ కాదు, కనిపించని అక్షరాలు! {LIVE_STEP} చేసి కాంట్రాస్ట్ సరిచేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1273,9 +1331,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రోజులు నీ ఇష్టానికి మారవు! {LIVE_STEP}లో క్యాలెండర్ క్రమాన్ని అలాగే ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1285,9 +1343,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** చూడటానికి పెద్దగా అయింది, లేయర్ సైజు కాదు! {LIVE_STEP}లో టెక్స్ట్ సైజు చెక్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1297,9 +1355,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కాపీలు డబుల్, క్వాలిటీ కాదు! {LIVE_STEP}తో ఎక్స్‌పోర్ట్ రిజల్యూషన్ చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1309,9 +1367,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** బ్యాటరీ వేరు, ప్రాజెక్ట్ వేరు! {LIVE_STEP} పూర్తి చేసి సేవ్ చేసుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1321,9 +1379,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మినిమల్ అంటే తగ్గించడం, మాయం చేయడం కాదు! {LIVE_STEP}తో క్లియర్ టైపోగ్రఫీ చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1333,9 +1391,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సాగదీస్తే నిష్పత్తి తప్పుతుంది! {LIVE_STEP}లో ఫిట్, మార్జిన్ చెక్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 30 ms: snap_zoom (240 ms max, visual); B_END + 80 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1345,9 +1403,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పేరు మార్చితే లోపలి లేయర్లు రావు! {LIVE_STEP}తో అసలు ప్రాజెక్ట్ తెరువు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1357,9 +1415,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రంగుతో సెలవు రాదు! {LIVE_STEP} చేసి ప్రత్యేక రోజులకు మాత్రమే సరైన హైలైట్ ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1369,9 +1427,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** వెనక్కి జరిగిన మార్పులే తిరుగుతాయి! {LIVE_STEP} చేసి సరైన దశ దగ్గర ఆపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1381,9 +1439,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అందమైన ఫొటో తప్పు తేదీని సరిచేయదు! {LIVE_STEP}తో డేటాను ముందుగా చెక్ చేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Zephyr (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Zephyr (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1395,9 +1453,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మొత్తం చెప్పం, అసలు రిజల్ట్ చూపిస్తాం! తర్వాత {LIVE_STEP}తో ఎలా చేశామో నేర్పుతాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1407,9 +1465,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** వాళ్ల సమయం విలువైనది! అవసరమైతే {CTA} దగ్గర స్పష్టంగా ఇచ్చి {LIVE_STEP} నేర్పుదాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1419,9 +1477,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** టైమర్ నిజంగా నడపుదాం; ఎంత పట్టిందో అంతే చూపుదాం. {LIVE_STEP} మొదలు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (100 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 240 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1431,9 +1489,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** వ్యూయర్స్ నిర్ణయించాలి! {LIVE_STEP} తర్వాత నిజమైన ఫలితాలు పోల్చుదాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_YOUTHFUL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Leda (FEMALE_YOUTHFUL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** CURIOUS
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Leda (FEMALE_INTERFERENCE/CURIOUS); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1443,9 +1502,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సైజు, నిష్పత్తి, రిజల్యూషన్ చూడు! {LIVE_STEP} చేసి పేపర్ ఫిట్ చూపిస్తా.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1455,9 +1514,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ప్రివ్యూ త్వరగా చూడొచ్చు, చదవగలిగేదే ఎంచుకో! {LIVE_STEP}లో అసలు ఫాంట్ చెక్ చేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1467,9 +1526,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఒక క్లియర్ చీట్‌షీట్ చూపిస్తా! {LIVE_STEP}తో మొదలుపెట్టి సేవ్ చేసుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1479,9 +1538,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పెద్ద శబ్దం కాదు, సరైన క్లిక్ టైమింగ్! {LIVE_STEP} వద్ద చిన్న UI పాప్ చాలు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1491,9 +1550,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రెండింటికీ ఒకే జూమ్, ఒకే షార్ప్‌నెస్! {LIVE_STEP}తో నిజమైన తేడా చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_whoosh (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1503,9 +1562,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మూడు ముఖ్యమైన పనులు రీక్యాప్ చేద్దాం! {LIVE_STEP} చివరిసారి చూపించి ముందుకు వెళ్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1515,10 +1574,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఆ సమస్యే ఉపయోగకరమైన పాఠం! {LIVE_STEP} ప్రయత్నించి పనిచేయకపోతే నిజంగా చెప్పు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** EMOTIONAL_SAD
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Enceladus (EMOTIONAL_SAD); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh] [frustrated]; B=none.
+- **EMOTION_TAG_A:** SAD_HEARTBROKEN
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Enceladus (SAD_HEARTBROKEN); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh] [frustrated]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #116 — Show free link early
@@ -1527,9 +1586,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అవసరమైన లింక్ ముందే ఇవ్వు! తర్వాత {LIVE_STEP} నేర్చుకోవాలనుకునేవాళ్లు చూస్తారు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1539,9 +1598,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఏది ఒక్క ట్యాప్‌లో అవుతుందో అదే చూపు! {LIVE_STEP} మొత్తం స్టెప్స్ దాచొద్దు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1551,10 +1610,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నిజమైన మూడు ప్రమాణాలు వాడదాం: చదవగలగడం, ఎడిట్ అవ్వడం, సేవ్ అవ్వడం. {LIVE_STEP}తో చెక్.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #119 — Viewer pause point
@@ -1563,9 +1623,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మళ్లీ చూడమని ఇబ్బంది పెట్టకు! {LIVE_STEP} దగ్గర ఆపి చదవగలిగేలా ఉంచు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1575,9 +1635,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అదే ఇప్పుడు తేల్చేద్దాం! {LIVE_STEP} రిజల్ట్‌తో స్కోరు చూపి {CTA} చెప్పుదాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1589,9 +1649,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** గేట్ల రేస్ కాదు ఇది! {CTA} దగ్గర సరైన లింక్ చూపించి {LIVE_STEP} నేరుగా మొదలుపెడదాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1601,9 +1661,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రాయిని మార్చే మ్యాజిక్ లేదు; ఎడిటబుల్ లేయర్ ఉంటే చాలు! {LIVE_STEP} చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: cartoon_boing (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1613,10 +1673,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఆ బిల్లు చూసి ఎమోజీ కూడా కన్ఫ్యూజ్ అయింది! ఖర్చు ఊహించకుండా {SMART_TOOL}లో {LIVE_STEP} ప్రయత్నిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** EMOTIONAL_SAD
-- **EMOTION_TAG_B:** COMEDIC_JOVIAL
-- **VOICE_ASSIGNMENT:** A=Enceladus (EMOTIONAL_SAD); B=Puck (COMEDIC_JOVIAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[sigh] [frustrated]; B=[laughs].
+- **EMOTION_TAG_A:** SAD_HEARTBROKEN
+- **EMOTION_TAG_B:** COMEDIC_PLAYFUL
+- **VOICE_ASSIGNMENT:** A=Enceladus (SAD_HEARTBROKEN); B=Puck (COMEDIC_PLAYFUL); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. Cues (optional, one per line): A=[sigh] [frustrated]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #124 — Letter-logic formula
@@ -1625,9 +1685,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అక్షరాల లెక్క సరదా; సక్సెస్‌కు పని కావాలి! {LIVE_STEP} చేసి రిజల్ట్ నిర్ధారించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1637,9 +1697,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** కష్టానికి జవాబు సరైన పద్ధతి! {SMART_TOOL}లో {LIVE_STEP} చేసి సులువు అవుతుందో చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1649,9 +1710,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మొత్తం కాదు, ఒక చిన్న మార్పుతో మొదలు! {LIVE_STEP} నిజమైన టైమర్‌తో కొలుద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (100 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 240 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1661,10 +1722,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** టెస్ట్ చేయక హామీ ఇవ్వకు! అదే డివైస్‌లో {LIVE_STEP} ప్రయత్నించి పని చేస్తేనే చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: wrong_buzzer (140 ms max, audio); B_END + 80 ms: ui_pop (140 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #128 — Hindolam versus Andolam
@@ -1673,9 +1735,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** రాగం ఆనందం ఇస్తుంది, లేయర్ ఎడిటింగ్ పని చేస్తుంది! {SMART_TOOL}లో {LIVE_STEP} చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1685,9 +1747,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఒక UI పాప్ చాలు! {LIVE_STEP}లో లేయర్ తెరుచుకునే క్షణాన్నే హైలైట్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_YOUTHFUL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Leda (FEMALE_YOUTHFUL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** CURIOUS
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Leda (FEMALE_INTERFERENCE/CURIOUS); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1697,9 +1760,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నవ్వుతూ దారి చూపుదాం! {CTA} దగ్గర వివరాలు చదివి {LIVE_STEP} మళ్లీ ప్రయత్నించండి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (170 ms max, audio); B_END + 70 ms: ui_whoosh (160 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1709,9 +1772,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** సంవత్సరం మారింది, ఫైల్ కూడా సరిచూడు! {LIVE_STEP}తో సరైన కొత్త వెర్షన్ రెడీ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1721,10 +1784,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** క్యారెక్టర్‌కు కట్, అసలు స్క్రీన్‌కు యాక్షన్! {LIVE_STEP} చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** EMOTIONAL_SAD
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Enceladus (EMOTIONAL_SAD); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh]; B=none.
+- **EMOTION_TAG_A:** SAD_HEARTBROKEN
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Enceladus (SAD_HEARTBROKEN); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #133 — Writing bills forever
@@ -1733,10 +1796,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అవసరమైనప్పుడు సేవ తీసుకో, నేర్చుకోగల పని నేర్చుకో! {LIVE_STEP}తో మొదటి కస్టమ్ కాపీ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** EMOTIONAL_SAD
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Enceladus (EMOTIONAL_SAD); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh] [frustrated]; B=none.
+- **EMOTION_TAG_A:** SAD_HEARTBROKEN
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Enceladus (SAD_HEARTBROKEN); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[sigh] [frustrated]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #134 — Glasses and link
@@ -1745,9 +1808,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** లింక్ దాచే ఆట లేదు! {CTA} స్పష్టంగా చూపించి {LIVE_STEP} మొదలుపెడదాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1757,9 +1820,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఆ సీటులోకి ఉపయోగకరమైన ట్యుటోరియల్ వస్తుంది! {SMART_TOOL}లో {LIVE_STEP} చూపిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1769,9 +1833,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఈ పనికి మొబైల్ సరిపోతుందో లైవ్‌లో చూద్దాం! {LIVE_STEP} ఫోన్‌లో పూర్తి చేసి ఫలితం చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1781,9 +1845,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పరికరం కన్నా పని ముఖ్యం! {SMART_TOOL}లో {LIVE_STEP} చేసి నీకు సాధ్యమైనది చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** CHALLENGING_ARGUING
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Fenrir (CHALLENGING_ARGUING); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** CHALLENGING_RIVALRY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Fenrir (CHALLENGING_RIVALRY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1793,9 +1857,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** లభ్యమైన అన్ని భాగాలు లిస్ట్‌లో చూపిస్తా. {CTA} నుంచి సరైన ప్యాక్ తీసుకుని {LIVE_STEP} కొనసాగించు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 70 ms: ui_pop (100 ms max, audio); B_END + 80 ms: ui_whoosh (180 ms max, audio); B_END + 300 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1805,10 +1869,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** లభ్యత, ధర, షరతులు ముందే చెప్తాం! {CTA} చెక్ చేసి {LIVE_STEP} చూడు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (130 ms max, audio); B_END + 40 ms: pen_scribble (220 ms max, audio); B_END + 280 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_EMOTIONAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Callirrhoe (FEMALE_EMOTIONAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: warm and emotional, gentle and sincere, genuine worry that softens into delight. Cues (optional, one per line): A=[laughs]; B=[sigh].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** EMPATHY_SUPPORT
+- **GENDER_B:** F
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Callirrhoe (EMPATHY_SUPPORT/F); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice. Cues (optional, one per line): A=[laughs]; B=[sigh].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #140 — Instant side switch
@@ -1817,9 +1882,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అది ఓటమి కాదు, కొత్తది నేర్చుకోవడం! {LIVE_STEP} చేసి నీకు సరిపోయేది ఎంచుకో.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: ui_whoosh (180 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1829,9 +1894,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** చేసి నేర్చుకునే వ్యూయరే స్టార్! {LIVE_STEP} ట్రై చేసి వారి రిజల్ట్ పంచుకోవచ్చు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_YOUTHFUL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Leda (FEMALE_YOUTHFUL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** CURIOUS
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Leda (FEMALE_INTERFERENCE/CURIOUS); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder. Cues (optional, one per line): A=[laughs]; B=[excited].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1841,9 +1907,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** పేరుతో కాదు, ఎక్స్‌పోర్ట్ సెట్టింగుతో! {LIVE_STEP}లో నిజమైన కొలతలు చెక్ చెయ్యి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 80 ms: snap_zoom (160 ms max, visual); B_END + 50 ms: rimshot (180 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1853,9 +1919,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అవసరం లేదు, సరైన లేయర్ ఎంచుకో! {LIVE_STEP} చేసి రంగు మార్పు మాత్రమే చూపు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 40 ms: ui_whoosh (180 ms max, audio); B_END + 50 ms: ui_pop (110 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1865,10 +1931,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** మాటలు చాలూ, అసలు స్క్రీన్ చూద్దాం! {LIVE_STEP} పూర్తయ్యే వరకు కట్ చేయొద్దు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: vinyl_record_scratch (140 ms max, audio); B_START + 0 ms: snap_zoom (180 ms max, visual); B_END + 60 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #145 — Black and white royal contrast
@@ -1877,9 +1944,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** నలుపు తెలుపులో కూడా చక్కని కాంట్రాస్ట్ ఉంటుంది! {LIVE_STEP} తర్వాత ప్రింట్ ప్రివ్యూ పోల్చు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_whoosh (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1889,10 +1956,11 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** టైటిల్ వాగ్దానం ముందే నెరవేర్చాలి! {LIVE_STEP} అసలు స్క్రీన్‌లో చూపి {CTA} ఇవ్వు.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: wrong_buzzer (180 ms max, audio); B_END + 70 ms: ui_pop (120 ms max, audio); B_END + 250 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_STRICT
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Kore (FEMALE_STRICT); Anchor=Charon (REGULAR_ORIGINAL, locked).
-- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof. Cues (optional, one per line): A=[laughs]; B=[short pause].
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** STRICT
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Kore (FEMALE_INTERFERENCE/STRICT); Anchor=Charon (REGULAR_ANCHOR, locked).
+- **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit. Cues (optional, one per line): A=[laughs]; B=[short pause].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
 ### #147 — First-of-month ready check
@@ -1901,9 +1969,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందే రెడీ అయితే సులువు! {LIVE_STEP} చేసి తేదీలు, సేవ్ రెండూ చెక్ చేయి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (100 ms max, audio); B_END + 60 ms: ui_pop (100 ms max, audio); B_END + 240 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1913,9 +1981,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ఏ దశలో సమస్య వచ్చిందో కామెంట్స్ చెప్తాయి! {LIVE_STEP} చూసి డౌట్ ఉంటే అడగండి.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** FEMALE_WITTY
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Aoede (FEMALE_WITTY); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** FEMALE_INTERFERENCE
+- **PERSONA_B:** WITTY
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Aoede (FEMALE_INTERFERENCE/WITTY); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel. Cues (optional, one per line): A=[laughs]; B=[laughs].
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1925,9 +1994,9 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** ముందే రిజల్ట్, చిన్న పంచ్, వెంటనే {LIVE_STEP}! పరిచయం పనిలోనే వస్తుంది.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 0 ms: snap_zoom (160 ms max, visual); B_END + 60 ms: rimshot (160 ms max, audio); B_END + 260 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
 
@@ -1937,8 +2006,8 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **PUNCH_REPLY_B:** అసలు పని, తప్పు సొల్యూషన్, సేవ్ అన్నీ చూపించాం! {LIVE_STEP} రిజల్ట్ రీక్యాప్ చేసి {CTA} అందిద్దాం.
 - **SFX_AND_CUT_CUE:** B starts A_END + 280 ms; A_END + 50 ms: ui_pop (90 ms max, audio); B_END + 80 ms: reaction_cut (700 ms max, visual). Audio requires verified manifest.
 - **SIDE_FLIP_MODE:** A_NAIVE_VS_B_PRO ↔ A_OVERCONFIDENT_VS_B_DEADPAN; role-swap B_NAIVE_VS_A_PRO / B_OVERCONFIDENT_VS_A_DEADPAN; left↔right and pan ±0.12 independently.
-- **EMOTION_TAG_A:** COMEDIC_JOVIAL
-- **EMOTION_TAG_B:** REGULAR_ORIGINAL
-- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_JOVIAL); B=Charon (REGULAR_ORIGINAL); Anchor=Charon (REGULAR_ORIGINAL, locked).
+- **EMOTION_TAG_A:** COMEDIC_PLAYFUL
+- **EMOTION_TAG_B:** REGULAR_ANCHOR
+- **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.

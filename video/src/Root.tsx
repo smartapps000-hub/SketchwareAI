@@ -2,6 +2,7 @@ import React from "react";
 import { Composition, type CalculateMetadataFunction } from "remotion";
 import { ShortsFrame, Teaser } from "./Teaser";
 import { Storyboard, STORYBOARD_DEFAULT, storyboardSize } from "./Storyboard";
+import { RivalryPreview, PREVIEW_DEFAULT, previewMetadata } from "./engine/RivalryPreview";
 import { DEFAULT_PROPS, DURATION_S, FPS, H, STING, W, type TeaserProps } from "./data/videoData";
 
 // 35 s = 2,100 frames; the optional Jai Hind sting adds its own length at the end.
@@ -40,6 +41,17 @@ export const RemotionRoot: React.FC = () => (
       height={700}
       defaultProps={STORYBOARD_DEFAULT}
       calculateMetadata={storyboardSize}
+    />
+    {/* Draft animatic of a rivalry / tutorial episode: --props=<out>/remotion-props.json from engine/rivalry/assemble.py */}
+    <Composition
+      id="RivalryPreview"
+      component={RivalryPreview}
+      durationInFrames={60}
+      fps={FPS}
+      width={1280}
+      height={720}
+      defaultProps={PREVIEW_DEFAULT}
+      calculateMetadata={previewMetadata}
     />
   </>
 );

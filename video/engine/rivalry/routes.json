@@ -1,0 +1,121 @@
+{
+ "routes": {
+  "REGULAR_ANCHOR": {
+   "voices": [
+    "Charon"
+   ],
+   "locked": true,
+   "use": "regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs, the anchor; also the original pattern",
+   "style_en": "calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names",
+   "style_te": "ప్రశాంతంగా, స్పష్టంగా, స్టెప్ బై స్టెప్ ట్యుటోరియల్ శైలిలో"
+  },
+  "SAD_HEARTBROKEN": {
+   "voices": [
+    "Enceladus"
+   ],
+   "use": "opening hook beat 1A, walk-outs, frustration / sadness over a lost print-shop payment, sincere heartfelt moments (#41)",
+   "style_en": "soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic",
+   "style_te": "మెల్లగా, బరువైన భావంతో, గుండె బాధతో, సానుభూతితో"
+  },
+  "EMPATHY_SUPPORT": {
+   "voices": [
+    "Achird",
+    "Callirrhoe"
+   ],
+   "by_gender": {
+    "M": "Achird",
+    "F": "Callirrhoe"
+   },
+   "use": "opening hook beat 1B (Chitti asks why and promises to fix it), a friend or mentor who listens and supports",
+   "style_en": "warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice",
+   "style_te": "ఆప్యాయంగా, భరోసా ఇస్తూ, శ్రద్ధగా వింటూ"
+  },
+  "CHALLENGING_RIVALRY": {
+   "voices": [
+    "Fenrir",
+    "Algenib"
+   ],
+   "use": "rivalry arguments, competitive challenges, the #17 signature punch",
+   "style_en": "bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch",
+   "style_te": "ధైర్యంగా, సవాలు విసురుతున్నట్టు, గట్టి శక్తితో - స్నేహపూర్వక పోటీగా మాత్రమే"
+  },
+  "COMEDIC_PLAYFUL": {
+   "voices": [
+    "Puck",
+    "Zephyr"
+   ],
+   "use": "funny beginner setups, playful teasing, absurd logic (#89-#104), fast Tom & Jerry banter (#49-#64)",
+   "style_en": "upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word",
+   "style_te": "ఉత్సాహంగా, సరదాగా, వేగమైన కామెడీ టైమింగ్‌తో"
+  },
+  "FEMALE_INTERFERENCE": {
+   "voices": [
+    "Kore",
+    "Aoede",
+    "Leda"
+   ],
+   "default_persona": "STRICT",
+   "use": "female actor F steps in: a strict superior / committee scolding careless edits, a witty comedian, a shop owner, a curious student",
+   "style_en": "clear and expressive",
+   "style_te": "స్పష్టంగా, భావయుక్తంగా",
+   "personas": {
+    "STRICT": {
+     "voice": "Kore",
+     "use": "strict superior / church committee / print-shop boss scolding careless un-locked edits, demanding live proof",
+     "style_en": "firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit",
+     "style_te": "దృఢంగా, అధికారంతో, ప్రశాంతమైన నియంత్రణతో"
+    },
+    "WITTY": {
+     "voice": "Aoede",
+     "use": "witty comedian / sharp co-host delivering dry counter-punches",
+     "style_en": "expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel",
+     "style_te": "చురుకుగా, చమత్కారంతో, చిన్న వ్యంగ్యంతో"
+    },
+    "SHOP": {
+     "voice": "Leda",
+     "use": "relatable shop owner / homemaker: genuine worry, then delight when the calendar works on her phone",
+     "style_en": "warm and lively, genuine worry that softens into delight, natural and unhurried",
+     "style_te": "ఆప్యాయంగా, ఆందోళన నుంచి ఆనందంగా"
+    },
+    "CURIOUS": {
+     "voice": "Leda",
+     "use": "curious beginner / student asking rapid mobile-app and editing questions",
+     "style_en": "energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder",
+     "style_te": "ఉత్సాహంగా, ఆసక్తిగా, వేగంగా ప్రశ్నలు అడుగుతున్నట్టు"
+    }
+   }
+  }
+ },
+ "aliases": {
+  "REGULAR_ORIGINAL": {
+   "tag": "REGULAR_ANCHOR"
+  },
+  "EMOTIONAL_SAD": {
+   "tag": "SAD_HEARTBROKEN"
+  },
+  "CHALLENGING_ARGUING": {
+   "tag": "CHALLENGING_RIVALRY"
+  },
+  "COMEDIC_JOVIAL": {
+   "tag": "COMEDIC_PLAYFUL"
+  },
+  "FEMALE_STRICT": {
+   "tag": "FEMALE_INTERFERENCE",
+   "persona": "STRICT"
+  },
+  "FEMALE_WITTY": {
+   "tag": "FEMALE_INTERFERENCE",
+   "persona": "WITTY"
+  },
+  "FEMALE_YOUTHFUL": {
+   "tag": "FEMALE_INTERFERENCE",
+   "persona": "CURIOUS"
+  },
+  "FEMALE_EMOTIONAL": {
+   "tag": "EMPATHY_SUPPORT",
+   "gender": "F"
+  }
+ },
+ "anchor_tag": "REGULAR_ANCHOR",
+ "anchor_voice": "Charon"
+}

@@ -1,0 +1,535 @@
+{
+ "title": "Telugu Christian Calendar 2027 | Mobile Editing Challenge | 6 Editable PLP Designs",
+ "episode": "christian-2027-standalone",
+ "language": "te",
+ "fps": 60,
+ "cast": {
+  "A": {
+   "rig": "USER_CREATOR",
+   "role": "the creator"
+  },
+  "B": {
+   "rig": "CHITTI",
+   "role": "Chitti, the mascot"
+  },
+  "F": {
+   "rig": "FEMALE_SUPERIOR_OR_COMEDIAN",
+   "role": "church-committee / print-shop superior and witty comedian"
+  },
+  "H": {
+   "rig": null,
+   "role": "anchor voice-over (Charon, locked); shown through the phone capture"
+  }
+ },
+ "captures": {
+  "CAP-01": "ZArchiver: tap the downloaded ZIP, choose the extract option, show the new folder with the six PLP files",
+  "CAP-02": "PixelLab: open the January-February PLP from inside the app and wait until it has loaded (test 1)",
+  "CAP-03": "PixelLab Layers panel (222 layers): show the lock icon, lock the header-art layer, then select a layer from the panel instead of tapping the canvas",
+  "CAP-04": "Edit the church-name layer in the middle box and in the footer, then \"పాస్టర్ పేరు\", \"చర్చి చిరునామా\", \"సంప్రదింపు నంబరు\" and the footer strip, with SAMPLE data only; dates stay put (test 2)",
+  "CAP-05": "Telugu font, size and colour change on the name layer; check letters fit the box and contrast on the background",
+  "CAP-06": "Add an APPROVED church photo (own or licensed) into the middle box (\"ఫొటో ఇక్కడ చేర్చుకోండి\") only; then the full-page view",
+  "CAP-07": "Save a copy under a new name, unlock the header-art layer, replace it with a 2:1 image; original file untouched",
+  "CAP-08": "save as project, close the app, reopen, my projects, open it: name, photo and dates unchanged (test 3)",
+  "CAP-09": "save as image: format png, quality, dimensions (canvas is 4500 x 6000); then the exported file info with the real pixel size",
+  "CAP-10": "Six authentic previews: each of the six V5 sheets on the phone (Jan-Feb ... Nov-Dec); the six header arts are already in the PLP files"
+ },
+ "rules": [
+  "no software UI or tool logo before the end of beat 1C (scene S01D is the first UI frame)",
+  "jokes only about the software and the workflow, never about worship, people or beliefs",
+  "no ripped film / TV audio; the #17 catchphrase is not used in this episode",
+  "results are shown only if they happen on the capture; a failed step is shown with its recovery"
+ ],
+ "scenes": [
+  {
+   "id": "S01A",
+   "beat": "1A",
+   "kind": "hook",
+   "duration_sec": 12,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-01",
+     "actor": "A",
+     "emotion_tag": "SAD_HEARTBROKEN"
+    }
+   ],
+   "note": "rig only: creator sags, Chitti off to the side or absent; no software UI, no tool logo"
+  },
+  {
+   "id": "S01B",
+   "beat": "1B",
+   "kind": "hook",
+   "duration_sec": 10,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-02",
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT"
+    }
+   ],
+   "note": "Chitti appears and leans in; still no software UI"
+  },
+  {
+   "id": "S01C",
+   "beat": "1C",
+   "kind": "hook",
+   "duration_sec": 13,
+   "editorial_text": "₹5,000+  ·  6 designs  ·  no laptop",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-03",
+     "actor": "A",
+     "emotion_tag": "SAD_HEARTBROKEN"
+    }
+   ],
+   "note": "the pain, told by the creator; the quote text card is plain text, not a UI"
+  },
+  {
+   "id": "S01D",
+   "beat": "1C",
+   "kind": "hook",
+   "duration_sec": 9,
+   "editorial_text": "3 tests · live on a phone",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C01-04",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-01",
+   "note": "Charon walks into the live phone: first UI frame of the episode (real home-screen shot of the tool folder)"
+  },
+  {
+   "id": "S02S",
+   "beat": "seq02",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "ROUND 1 · ZIP → 6 PLP",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C02-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C02-02",
+     "actor": "B",
+     "emotion_tag": "CHALLENGING_RIVALRY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S02D",
+   "beat": "seq02",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "ROUND 1 · ZIP → 6 PLP",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C02-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-01",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S03S",
+   "beat": "seq03",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "TEST 1 · Open the .plp",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C03-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C03-02",
+     "actor": "B",
+     "emotion_tag": "CHALLENGING_RIVALRY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S03D",
+   "beat": "seq03",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "TEST 1 · Open the .plp",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C03-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-02",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S04S",
+   "beat": "seq04",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "LAYERS · Lock / Unlock",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C04-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C04-02",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "STRICT"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S04D",
+   "beat": "seq04",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "LAYERS · Lock / Unlock",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C04-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-03",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S05S",
+   "beat": "seq05",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "TEST 2 · Name + contact, dates stay",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C05-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C05-02",
+     "actor": "B",
+     "emotion_tag": "CHALLENGING_RIVALRY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S05D",
+   "beat": "seq05",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "TEST 2 · Name + contact, dates stay",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C05-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-04",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S06S",
+   "beat": "seq06",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "Telugu font · contrast",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C06-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C06-02",
+     "actor": "B",
+     "emotion_tag": "CHALLENGING_RIVALRY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S06D",
+   "beat": "seq06",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "Telugu font · contrast",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C06-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-05",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S07S",
+   "beat": "seq07",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "Approved church photo",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C07-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C07-02",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "WITTY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S07D",
+   "beat": "seq07",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "Approved church photo",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C07-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-06",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S08S",
+   "beat": "seq08",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "Duplicate · swap the header art",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C08-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C08-02",
+     "actor": "B",
+     "emotion_tag": "CHALLENGING_RIVALRY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S08D",
+   "beat": "seq08",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "Duplicate · swap the header art",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C08-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-07",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S09S",
+   "beat": "seq09",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "TEST 3 · Save + reopen",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C09-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C09-02",
+     "actor": "B",
+     "emotion_tag": "CHALLENGING_RIVALRY"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S09D",
+   "beat": "seq09",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "TEST 3 · Save + reopen",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C09-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-08",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S10S",
+   "beat": "seq10",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "4K PNG · real pixel size",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C10-01",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    },
+    {
+     "id": "C10-02",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "STRICT"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S10D",
+   "beat": "seq10",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "4K PNG · real pixel size",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C10-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-09",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S11S",
+   "beat": "seq11",
+   "kind": "situation",
+   "duration_sec": 12,
+   "editorial_text": "All 6 designs on one phone",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C11-01",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "SHOP"
+    },
+    {
+     "id": "C11-02",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    }
+   ],
+   "note": "Situation / Challenge: characters on the stage; a tool mascot appears while its name is spoken"
+  },
+  {
+   "id": "S11D",
+   "beat": "seq11",
+   "kind": "demo",
+   "duration_sec": 16,
+   "editorial_text": "All 6 designs on one phone",
+   "ui_on_screen": true,
+   "turns": [
+    {
+     "id": "C11-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "capture": "CAP-10",
+   "note": "Option Demo: Charon over the phone capture"
+  },
+  {
+   "id": "S12A",
+   "beat": "payoff",
+   "kind": "payoff",
+   "duration_sec": 9,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C12-01",
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT"
+    },
+    {
+     "id": "C12-02",
+     "actor": "A",
+     "emotion_tag": "COMEDIC_PLAYFUL"
+    }
+   ],
+   "note": "emotional payoff: the creator who quit is back; stage only"
+  },
+  {
+   "id": "S12B",
+   "beat": "outro",
+   "kind": "outro",
+   "duration_sec": 24,
+   "editorial_text": "Next: B&W Panchangam 2027",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C12-03",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    },
+    {
+     "id": "C12-04",
+     "actor": "H",
+     "emotion_tag": "REGULAR_ANCHOR"
+    }
+   ],
+   "note": "CTA over the end card (no fake UI); description holds the real link"
+  }
+ ]
+}

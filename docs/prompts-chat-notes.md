@@ -78,3 +78,10 @@ Source of truth: `scripts/gemini-api.mjs` (`ROUTES`) and `.claude/skills/rivalry
 - A 4-line multi-voice sample was generated with `gemini-3.8-flash-tts` (one WAV per line, 24 kHz mono): H = Charon `REGULAR_ORIGINAL`, B = Fenrir `CHALLENGING_ARGUING`, A = Enceladus `EMOTIONAL_SAD` (starts with `[sigh]`), Judge = Kore `FEMALE_STRICT`. All four calls were served by key 1; no rotation was needed.
 - Objective checks only: format, length, characters per second, a rough median pitch per voice (autocorrelation: Kore about 212 Hz, the highest of the four; Fenrir 159, Charon 147, Enceladus 87, a possibly octave-low estimate) and the level of the last 50 ms. Nobody listened to it in this session: Telugu pronunciation, whether the style text is read aloud, the emotional delivery and the final syllable of each take are **unverified** until a person listens. The helper appends 300 ms of silence and flags a loud tail as `LISTEN`.
 - The sample audio is under `video/out/tts-gemini-test/` (git-ignored); it was not added to any episode.
+
+## Video #1 audio run (14 Dec 2026): what happened
+- 38 turns of "2027 Telugu Christian Bible Calendar" were generated with `gemini-3.8-flash-tts` (router v2, `video/out/tts-v2/christian/`, git-ignored), **390.6 s including a 300 ms pad per turn**.
+- The free tier of the TTS model allows about **10 requests per window shared by all five keys** (HTTP 429 `limit: 10 requests per day on Free Tier`, "retry in 11m25s"). Rotation could not help; waiting did. Re-generating a changed turn costs one request from that allowance, so scripts were fixed against the owner's real calendar files *before* the last generations.
+- The real rotation against a 429 has now been exercised (it cools every key down and, in `skit`, waits for the time Google names).
+- `verify` transcribes each WAV with `gemini-flash-latest` and compares the Telugu letters; it is a machine check, not listening. A person still has to listen before the episode is published.
+- Roman captions are rule-based transliteration; their timing is syllable-proportional inside the measured speech span and snapped to measured pauses (not forced alignment).

@@ -10,8 +10,11 @@
  *     in ~/.cache/aitechapp/gemini-key-state.json (hashes only, no keys).
  *  2. EMOTION -> VOICE ROUTING for the 150-pattern comedy engine (.claude/skills/rivalry-comedy-engine).
  *     Each dialogue line carries an EMOTION_TAG; the tag picks the Google TTS voice and the
- *     style instructions. `Charon` is LOCKED to REGULAR_ORIGINAL (host / tutorial narration).
- *  3. Per-turn WAV output (one request per line) with the real waveform duration.
+ *     style instructions. `Charon` is LOCKED to REGULAR_ANCHOR (host / tutorial narration). v2 tag set:
+ *     REGULAR_ANCHOR, SAD_HEARTBROKEN, EMPATHY_SUPPORT, CHALLENGING_RIVALRY, COMEDIC_PLAYFUL, FEMALE_INTERFERENCE
+ *     (the v1 names still work as aliases).
+ *  3. Per-turn WAV output (one request per line) with the real waveform duration, a silent tail pad, and a
+ *     `verify` step that transcribes every WAV with Gemini and checks that the last words were spoken.
  *
  *  CLI:  node scripts/gemini-api.mjs help
  */
@@ -97,13 +100,19 @@ function writeState(s) {
     fs.writeFileSync(STATE_FILE, JSON.stringify(s), { mode: 0o600 });
   } catch { /* best effort */ }
 }
-function retryDelayMs(json, text) {
+/** "Please retry in 11m25s", "retry in 7.5s", "1h2m" or the RetryInfo detail -> milliseconds (null when the answer names none). */
+export function parseDuration(str) {
+  const m = /(?:(\d+(?:\.\d+)?)h)?\s*(?:(\d+(?:\.\d+)?)m(?!s))?\s*(?:(\d+(?:\.\d+)?)s)?/i.exec(String(str ?? ''));
+  if (!m || (m[1] === undefined && m[2] === undefined && m[3] === undefined)) return null;
+  return Math.ceil(((+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0)) * 1000) + 500;
+}
+export function retryDelayMs(json, text) {
   for (const d of json?.error?.details ?? []) {
-    const m = /([\d.]+)s/.exec(String(d.retryDelay ?? ''));
-    if (m) return Math.ceil(parseFloat(m[1]) * 1000) + 500;
+    const v = parseDuration(d.retryDelay);
+    if (v) return v;
   }
-  const m = /retry in ([\d.]+)s/i.exec(text || '');
-  return m ? Math.ceil(parseFloat(m[1]) * 1000) + 500 : null;
+  const m = /retry in\s+((?:\d+(?:\.\d+)?[hms]\s*)+)/i.exec(text || '');
+  return m ? parseDuration(m[1]) : null;
 }
 
 export class AllKeysFailed extends Error {
@@ -172,9 +181,10 @@ export async function apiRequest(pathPart, { method = 'POST', body, keys } = {})
           'Keys were not marked bad.');
       }
       if (res.status === 429 || st === 'RESOURCE_EXHAUSTED' || /quota/i.test(msg)) {
-        state.cooldown[k.id] = Date.now() + Math.min(retryDelayMs(json, text) ?? 60_000, 3_600_000);
+        const waitMs = retryDelayMs(json, text);
+        state.cooldown[k.id] = Date.now() + Math.min(waitMs ?? 60_000, 3_600_000);
         writeState(state);
-        attempts.push({ ...tag, status: res.status, detail: 'quota/rate limit, rotating' });
+        attempts.push({ ...tag, status: res.status, detail: 'quota/rate limit, rotating', retryMs: waitMs, perDay: /per day/i.test(msg) });
         break;
       }
       if (res.status === 401 || res.status === 403 ||
@@ -208,6 +218,7 @@ export async function generateText(prompt, { model = DEFAULT_TEXT_MODEL, system,
 /* ------------------------------------------------------- emotion -> voice routing */
 
 export const CHARON = 'Charon';
+export const ANCHOR_TAG = 'REGULAR_ANCHOR';
 
 const COMMON_RULES =
   'Speak only the transcript. Do not read these directions aloud. Do not translate technical English terms. ' +
@@ -215,111 +226,188 @@ const COMMON_RULES =
   'Never imitate a real actor or celebrity.';
 
 /**
- * EMOTION_TAG -> voices + style. `style_en` is the short turn-level delivery string (Gemini 3.8
- * `speech_metadata.style`); `style_te` is the same in Telugu for the director's notes of older models.
- * Voice names are Google's 30 prebuilt voices. Persona traits such as age or gender are NOT put
- * in the style text (Google: those belong to the voice, not the style).
+ * EMOTION_TAG -> voices + style (v2 tag set, owner's matrix of 14 Dec 2026).
+ *  REGULAR_ANCHOR      Charon (LOCKED: no other tag may use it)
+ *  SAD_HEARTBROKEN     Enceladus
+ *  EMPATHY_SUPPORT     Achird (male speaker) / Callirrhoe (female speaker)
+ *  CHALLENGING_RIVALRY Fenrir (2nd actor on the tag: Algenib); also the #17 punch
+ *  COMEDIC_PLAYFUL     Puck (2nd actor on the tag: Zephyr)
+ *  FEMALE_INTERFERENCE actor "F": Kore (STRICT boss / committee), Aoede (WITTY comedian), Leda (SHOP owner, CURIOUS student)
+ * `style_en` is the short turn-level delivery string (Gemini 3.8 `speech_metadata.style`); `style_te` is
+ * the same in Telugu for the director's notes of older models. Persona traits such as age or gender are
+ * NOT put in the style text (Google: those belong to the voice, not the style).
  */
 export const ROUTES = {
-  REGULAR_ORIGINAL: {
+  REGULAR_ANCHOR: {
     voices: ['Charon'], locked: true,
-    use: 'AiTechApp original pattern, regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs',
+    use: 'regular narration, calm explanations, live PixelLab / Sketchware AI walkthroughs, the anchor; also the original pattern',
     style_en: 'calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names',
     style_te: 'ప్రశాంతంగా, స్పష్టంగా, స్టెప్ బై స్టెప్ ట్యుటోరియల్ శైలిలో',
   },
-  COMEDIC_JOVIAL: {
-    voices: ['Puck', 'Zephyr'],
-    use: 'funny beginner setups, jovial teasing, absurd logic (#89-#104), fast Tom & Jerry banter (#49-#64)',
-    style_en: 'upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word',
-    style_te: 'ఉత్సాహంగా, సరదాగా, వేగమైన కామెడీ టైమింగ్‌తో',
+  SAD_HEARTBROKEN: {
+    voices: ['Enceladus'],
+    use: 'opening hook beat 1A, walk-outs, frustration / sadness over a lost print-shop payment, sincere heartfelt moments (#41)',
+    style_en: 'soft, heavy, heartbroken and empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic',
+    style_te: 'మెల్లగా, బరువైన భావంతో, గుండె బాధతో, సానుభూతితో',
   },
-  CHALLENGING_ARGUING: {
+  EMPATHY_SUPPORT: {
+    voices: ['Achird', 'Callirrhoe'], by_gender: { M: 'Achird', F: 'Callirrhoe' },
+    use: 'opening hook beat 1B (Chitti asks why and promises to fix it), a friend or mentor who listens and supports',
+    style_en: 'warm, caring and reassuring, gentle but confident, leaning in to listen, a promise to help in the voice',
+    style_te: 'ఆప్యాయంగా, భరోసా ఇస్తూ, శ్రద్ధగా వింటూ',
+  },
+  CHALLENGING_RIVALRY: {
     voices: ['Fenrir', 'Algenib'],
     use: 'rivalry arguments, competitive challenges, the #17 signature punch',
     style_en: 'bold, confrontational but friendly rivalry, high energy, punchy emphasis on the key word, short confident pause before the counter-punch',
     style_te: 'ధైర్యంగా, సవాలు విసురుతున్నట్టు, గట్టి శక్తితో - స్నేహపూర్వక పోటీగా మాత్రమే',
   },
-  EMOTIONAL_SAD: {
-    voices: ['Enceladus', 'Achird'],
-    use: 'dramatic walk-outs, frustration / sadness over a lost print-shop payment, sincere heartfelt moments (#41)',
-    style_en: 'soft, heavy, empathetic, slower pace and lower energy, breathy pauses, sincere and never melodramatic',
-    style_te: 'మెల్లగా, బరువైన భావంతో, సానుభూతితో',
+  COMEDIC_PLAYFUL: {
+    voices: ['Puck', 'Zephyr'],
+    use: 'funny beginner setups, playful teasing, absurd logic (#89-#104), fast Tom & Jerry banter (#49-#64)',
+    style_en: 'upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word',
+    style_te: 'ఉత్సాహంగా, సరదాగా, వేగమైన కామెడీ టైమింగ్‌తో',
   },
-  FEMALE_STRICT: {
-    voices: ['Kore'],
-    use: 'firm judge / mentor who stops the argument and demands live proof',
-    style_en: 'firm, authoritative, calm control, crisp and clear, professional rather than harsh, asking for live proof',
-    style_te: 'దృఢంగా, అధికారంతో, ప్రశాంతమైన నియంత్రణతో',
-  },
-  FEMALE_WITTY: {
-    voices: ['Aoede'],
-    use: 'smart co-host / sharp creator delivering witty counter-punches',
-    style_en: 'expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel',
-    style_te: 'చురుకుగా, చమత్కారంతో, చిన్న వ్యంగ్యంతో',
-  },
-  FEMALE_YOUTHFUL: {
-    voices: ['Leda'],
-    use: 'curious beginner / student asking rapid mobile-app and editing questions',
-    style_en: 'energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder',
-    style_te: 'ఉత్సాహంగా, ఆసక్తిగా, వేగంగా ప్రశ్నలు అడుగుతున్నట్టు',
-  },
-  FEMALE_EMOTIONAL: {
-    voices: ['Callirrhoe'],
-    use: 'relatable shop owner / homemaker: genuine worry, then delight when the calendar works on her phone',
-    style_en: 'warm and emotional, gentle and sincere, genuine worry that softens into delight',
-    style_te: 'ఆప్యాయంగా, భావోద్వేగంతో; ఆందోళన నుంచి ఆనందంగా',
+  FEMALE_INTERFERENCE: {
+    voices: ['Kore', 'Aoede', 'Leda'], default_persona: 'STRICT',
+    use: 'female actor F steps in: a strict superior / committee scolding careless edits, a witty comedian, a shop owner, a curious student',
+    style_en: 'clear and expressive',
+    style_te: 'స్పష్టంగా, భావయుక్తంగా',
+    personas: {
+      STRICT: {
+        voice: 'Kore',
+        use: 'strict superior / church committee / print-shop boss scolding careless un-locked edits, demanding live proof',
+        style_en: 'firm, authoritative, calm control, crisp and clear, professional rather than harsh, scolding a careless edit',
+        style_te: 'దృఢంగా, అధికారంతో, ప్రశాంతమైన నియంత్రణతో',
+      },
+      WITTY: {
+        voice: 'Aoede',
+        use: 'witty comedian / sharp co-host delivering dry counter-punches',
+        style_en: 'expressive, witty, quick-thinking, dry counter-punch with light sarcasm that is never cruel',
+        style_te: 'చురుకుగా, చమత్కారంతో, చిన్న వ్యంగ్యంతో',
+      },
+      SHOP: {
+        voice: 'Leda',
+        use: 'relatable shop owner / homemaker: genuine worry, then delight when the calendar works on her phone',
+        style_en: 'warm and lively, genuine worry that softens into delight, natural and unhurried',
+        style_te: 'ఆప్యాయంగా, ఆందోళన నుంచి ఆనందంగా',
+      },
+      CURIOUS: {
+        voice: 'Leda',
+        use: 'curious beginner / student asking rapid mobile-app and editing questions',
+        style_en: 'energetic, eager and curious, quick rapid questions, rising intonation on questions, a little wonder',
+        style_te: 'ఉత్సాహంగా, ఆసక్తిగా, వేగంగా ప్రశ్నలు అడుగుతున్నట్టు',
+      },
+    },
   },
 };
 export const EMOTION_TAGS = Object.keys(ROUTES);
+export const PERSONAS = Object.keys(ROUTES.FEMALE_INTERFERENCE.personas);
+
+/** v1 tag names (150-pattern SKILL.md of 13 Dec, earlier scripts) keep working. */
+export const TAG_ALIASES = {
+  REGULAR_ORIGINAL: { tag: 'REGULAR_ANCHOR' },
+  EMOTIONAL_SAD: { tag: 'SAD_HEARTBROKEN' },
+  CHALLENGING_ARGUING: { tag: 'CHALLENGING_RIVALRY' },
+  COMEDIC_JOVIAL: { tag: 'COMEDIC_PLAYFUL' },
+  FEMALE_STRICT: { tag: 'FEMALE_INTERFERENCE', persona: 'STRICT' },
+  FEMALE_WITTY: { tag: 'FEMALE_INTERFERENCE', persona: 'WITTY' },
+  FEMALE_YOUTHFUL: { tag: 'FEMALE_INTERFERENCE', persona: 'CURIOUS' },
+  FEMALE_EMOTIONAL: { tag: 'EMPATHY_SUPPORT', gender: 'F' },
+};
 
 for (const [tag, r] of Object.entries(ROUTES)) {
-  if (tag !== 'REGULAR_ORIGINAL' && r.voices.includes(CHARON)) {
-    throw new Error(`Routing table error: ${CHARON} is locked to REGULAR_ORIGINAL (found in ${tag})`);
+  const all = [...r.voices, ...Object.values(r.personas || {}).map((p) => p.voice)];
+  if (tag !== ANCHOR_TAG && all.includes(CHARON)) {
+    throw new Error(`Routing table error: ${CHARON} is locked to ${ANCHOR_TAG} (found in ${tag})`);
   }
 }
 
 /** Default tag per cast role when a line has no EMOTION_TAG (fallback only; explicit tags always win). */
 const ACTOR_DEFAULT_TAG = {
-  ANCHOR: 'REGULAR_ORIGINAL', HOST: 'REGULAR_ORIGINAL', H: 'REGULAR_ORIGINAL',
-  A: 'COMEDIC_JOVIAL', B: 'CHALLENGING_ARGUING',
-  JUDGE_F: 'FEMALE_STRICT', COHOST_F: 'FEMALE_WITTY', STUDENT_F: 'FEMALE_YOUTHFUL', SHOP_F: 'FEMALE_EMOTIONAL',
+  ANCHOR: 'REGULAR_ANCHOR', HOST: 'REGULAR_ANCHOR', H: 'REGULAR_ANCHOR',
+  A: 'COMEDIC_PLAYFUL', B: 'CHALLENGING_RIVALRY',
+  F: 'FEMALE_INTERFERENCE', JUDGE_F: 'FEMALE_INTERFERENCE', COHOST_F: 'FEMALE_INTERFERENCE',
+  STUDENT_F: 'FEMALE_INTERFERENCE', SHOP_F: 'FEMALE_INTERFERENCE',
 };
+const ACTOR_PERSONA = { F: 'STRICT', JUDGE_F: 'STRICT', COHOST_F: 'WITTY', STUDENT_F: 'CURIOUS', SHOP_F: 'SHOP' };
 const INFER_RULES = [
-  ['EMOTIONAL_SAD', /\[(sigh|sad|cry|sob|frustrated)\]|మానేస్తున్నా|బాధగా|నష్టపోయ/i],
-  ['CHALLENGING_ARGUING', /\[(angry|shout)\]|అలా కాదు|ఇలా చేయాలి|ఓయ్|సవాల్|ఛాలెంజ్/i],
-  ['COMEDIC_JOVIAL', /\[(laughs?|giggles?|excited)\]|హహ|హా హా/i],
+  ['SAD_HEARTBROKEN', /\[(sigh|sad|cry|sob|frustrated)\]|మానేస్తున్నా|వదిలేస్తున్నా|బాధగా|నష్టపోయ/i],
+  ['CHALLENGING_RIVALRY', /\[(angry|shout)\]|అలా కాదు|ఇలా చేయాలి|ఓయ్|సవాల్|ఛాలెంజ్/i],
+  ['COMEDIC_PLAYFUL', /\[(laughs?|giggles?|excited)\]|హహ|హా హా/i],
 ];
 /** Heuristic fallback (cue words, a few Telugu phrases, then the actor's default). Reported as "inferred". */
 export function inferEmotion(line) {
   for (const [tag, re] of INFER_RULES) if (re.test(line.text || '')) return tag;
-  return ACTOR_DEFAULT_TAG[String(line.actor || '').toUpperCase()] || 'REGULAR_ORIGINAL';
+  return ACTOR_DEFAULT_TAG[String(line.actor || '').toUpperCase()] || 'REGULAR_ANCHOR';
+}
+
+const isFemaleActor = (actor) => /^(F|FEMALE.*|.*_F)$/i.test(String(actor || ''));
+const normGender = (g) => (/^(f|female|woman)$/i.test(String(g || '')) ? 'F' : /^(m|male|man)$/i.test(String(g || '')) ? 'M' : null);
+
+/** Canonical tag (+ persona / gender implied by an old alias) for any spelling of a tag. */
+export function resolveTag(raw) {
+  const t = String(raw || '').trim().toUpperCase();
+  if (ROUTES[t]) return { tag: t, alias: null };
+  const a = TAG_ALIASES[t];
+  if (a) return { ...a, alias: t };
+  throw new Error(`Unknown EMOTION_TAG "${raw}" (valid: ${EMOTION_TAGS.join(', ')}; old names: ${Object.keys(TAG_ALIASES).join(', ')})`);
 }
 
 /**
- * Pick voice + style for one line. `cast` remembers "actor|TAG" -> voice so a character keeps the
- * same voice for the same tag across the whole episode; the first actor to use a tag gets the
- * first voice of that tag, the next different actor the second, and so on. Pass a prefilled cast
- * (e.g. {"A|COMEDIC_JOVIAL":"Puck"}) or `line.voice` to override.
+ * Pick voice + style for one line.
+ *  - REGULAR_ANCHOR is always Charon; no other tag may ever return Charon (also for `line.voice` and `voice_lock`).
+ *  - EMPATHY_SUPPORT: Achird for a male speaker, Callirrhoe for a female one (`line.gender` "M"/"F", else the actor name).
+ *  - FEMALE_INTERFERENCE: the persona decides (`line.persona` STRICT / WITTY / SHOP / CURIOUS, else the actor's
+ *    default: F / JUDGE_F strict, COHOST_F witty, SHOP_F shop, STUDENT_F curious).
+ *  - Other tags: `cast` remembers "actor|TAG" -> voice so a character keeps the same voice for the same tag; the
+ *    first actor on a tag gets its first voice, the next different actor the second.
+ *  - `opts.voiceLock` {actor: voice} pins an actor to one voice on every tag except REGULAR_ANCHOR.
+ * Pass a prefilled cast (e.g. {"A|COMEDIC_PLAYFUL":"Puck"}) or `line.voice` to override.
  */
-export function routeLine(line, cast = {}) {
-  let tag = line.emotion_tag;
+export function routeLine(line, cast = {}, opts = {}) {
+  let given = line.emotion_tag;
   let inferred = false;
-  if (!tag) { tag = inferEmotion(line); inferred = true; }
+  if (!given) { given = inferEmotion(line); inferred = true; }
+  const res = resolveTag(given);
+  const tag = res.tag;
   const route = ROUTES[tag];
-  if (!route) throw new Error(`Unknown EMOTION_TAG "${tag}" (valid: ${EMOTION_TAGS.join(', ')})`);
   const actor = String(line.actor || 'X');
-  const slot = `${actor}|${tag}`;
-  let voice = line.voice || cast[slot];
-  if (!voice) {
-    const used = new Set(Object.entries(cast).filter(([k]) => k.endsWith(`|${tag}`)).map(([, v]) => v));
-    voice = route.voices.find((v) => !used.has(v)) || route.voices[Object.keys(cast).filter((k) => k.endsWith(`|${tag}`)).length % route.voices.length];
+  let persona = null; let gender = null;
+  let voice; let style_en = route.style_en; let style_te = route.style_te;
+
+  if (tag === 'FEMALE_INTERFERENCE') {
+    persona = String(line.persona || res.persona || ACTOR_PERSONA[actor.toUpperCase()] || route.default_persona).toUpperCase();
+    const p = route.personas[persona];
+    if (!p) throw new Error(`Unknown persona "${persona}" on ${line.id || '?'} (valid: ${PERSONAS.join(', ')})`);
+    voice = p.voice; style_en = p.style_en; style_te = p.style_te;
+  } else if (tag === 'EMPATHY_SUPPORT') {
+    gender = normGender(line.gender) || res.gender || (isFemaleActor(actor) ? 'F' : 'M');
+    voice = route.by_gender[gender];
   }
-  if (voice === CHARON && tag !== 'REGULAR_ORIGINAL') {
-    throw new Error(`${CHARON} is locked to REGULAR_ORIGINAL (line ${line.id || '?'} asked for ${tag})`);
+
+  const slot = `${actor}|${tag}${persona ? `|${persona}` : ''}`;
+  const lock = opts.voiceLock?.[actor];
+  if (tag === ANCHOR_TAG) voice = CHARON;
+  else if (line.voice) voice = line.voice;
+  else if (lock) voice = lock;
+  else if (!voice) {
+    voice = cast[slot];
+    if (!voice) {
+      const used = new Set(Object.entries(cast).filter(([k]) => k.split('|')[1] === tag).map(([, v]) => v));
+      voice = route.voices.find((v) => !used.has(v)) || route.voices[Object.keys(cast).filter((k) => k.split('|')[1] === tag).length % route.voices.length];
+    }
+  }
+  if (voice === CHARON && tag !== ANCHOR_TAG) {
+    throw new Error(`${CHARON} is locked to ${ANCHOR_TAG} (line ${line.id || '?'} asked for ${tag})`);
   }
   cast[slot] = voice;
-  const style_en = line.style_instructions ? `${route.style_en}; ${line.style_instructions}` : route.style_en;
-  return { id: line.id, actor, emotion_tag: tag, inferred, voice, style_en, style_te: route.style_te, text: line.text, cues: line.cues || [] };
+  if (line.style_instructions) style_en = `${style_en}; ${line.style_instructions}`;
+  return {
+    id: line.id, actor, emotion_tag: tag, alias_of: res.alias, persona, gender, inferred, voice,
+    voice_locked: Boolean(lock) && tag !== ANCHOR_TAG && !line.voice,
+    style_en, style_te, text: line.text, cues: line.cues || [],
+  };
 }
 
 /* ------------------------------------------------------------- cues and TTS call */
@@ -407,7 +495,24 @@ function findAudio(node) {
  * speech_metadata, voice in generation_config.speech_config); older preview models
  * use generateContent with a director's-notes prompt.
  */
-export async function ttsLine(routed, { model = DEFAULT_TTS_MODEL, keys } = {}) {
+export /** A rate limit hits every key together (the free tier of the TTS model allows only a handful of requests per window, shared by the
+ *  keys): wait as long as Google says ("retry in 11m25s", capped at 20 min, at least 30 s) and try the same turn again.
+ *  Only a pure rate-limit failure waits; an auth error, a bad request or a network failure still throws at once. */
+async function ttsLineWaiting(routed, opts, tries = 8) {
+  for (let n = 1; ; n++) {
+    try { return await ttsLine(routed, opts); } catch (e) {
+      const limited = e instanceof AllKeysFailed && e.attempts.length > 0 && e.attempts.every((a) => Number(a.status) === 429);
+      if (!limited || n >= tries) throw e;
+      const told = e.attempts.map((a) => a.retryMs).filter(Boolean);
+      const waitMs = Math.min(1_200_000, Math.max(30_000, told.length ? Math.min(...told) : 65_000));
+      const perDay = e.attempts.some((a) => a.perDay) ? ' (Google reports a per-day limit on this tier)' : '';
+      console.log(`  ${routed.id}: every key is rate-limited${perDay}, waiting ${Math.round(waitMs / 1000)} s (try ${n}/${tries - 1})`);
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
+}
+
+async function ttsLine(routed, { model = DEFAULT_TTS_MODEL, keys } = {}) {
   const { spoken, styleExtra } = applyCues(routed.text, routed.cues, model);
   const style = [routed.style_en, styleExtra].filter(Boolean).join(', ');
   let audioB64; let mime; let key; let backend;
@@ -444,6 +549,52 @@ export async function ttsLine(routed, { model = DEFAULT_TTS_MODEL, keys } = {}) 
   return { wav: buf, seconds: info.seconds, rate: info.rate, mime, key, model, backend, transcript: spoken, style };
 }
 
+/* ------------------------------------------------- transcript check (clipped endings) */
+
+/** Telugu letters/marks only (U+0C00-0C7F), NFC, joiners removed: ASR spelling of English words and digits is ignored. */
+export function teluguCore(text) {
+  return [...String(text || '').normalize('NFC').replace(/[‌‍]/g, '')].filter((c) => /[ఀ-౿]/.test(c)).join('');
+}
+function lcsLen(a, b) {
+  if (!a.length || !b.length) return 0;
+  let prev = new Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [0];
+    for (let j = 1; j <= b.length; j++) cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/**
+ * Expected script text vs what Gemini heard. `coverage` = share of the expected Telugu letters found in order in the
+ * transcript (extra words in the transcript do not hurt); `tail_coverage` = the same for the last ~16 letters against
+ * the transcript's last 2K+12 letters. A low tail with a fine total = the last word(s) were not spoken (clipped).
+ */
+export function compareTranscript(expected, transcript) {
+  const exp = teluguCore(String(expected || '').replace(/\[[^\]]*\]|<[^>]*>/g, ' '));
+  const got = teluguCore(transcript);
+  if (!exp.length) return { verdict: 'n/a', coverage: null, tail_coverage: null, note: 'no Telugu letters in the script line' };
+  const cov = lcsLen(exp, got) / exp.length;
+  const k = Math.min(16, exp.length);
+  const tailExp = [...exp].slice(-k).join('');
+  const tailGot = [...got].slice(-(2 * k + 12)).join('');
+  const tcov = lcsLen(tailExp, tailGot) / k;
+  let verdict = 'ok';
+  if (cov < 0.5 || tcov < 0.5) verdict = 'CLIPPED?';
+  else if (cov < 0.75 || tcov < 0.7) verdict = 'CHECK';
+  return { verdict, coverage: Number(cov.toFixed(2)), tail_coverage: Number(tcov.toFixed(2)) };
+}
+const TRANSCRIBE_PROMPT =
+  'Transcribe this audio exactly as spoken. It is Telugu: write Telugu words in Telugu script and English technical words ' +
+  '(for example PixelLab, ZArchiver, PNG) in English letters. Output only the transcript, no notes, no translation. ' +
+  'Do not repair or complete a sentence: if the speech stops in the middle of a word, write only what is audible.';
+/** Send one WAV to Gemini and return its transcript. */
+export async function transcribeWav(buf, { model = DEFAULT_TEXT_MODEL, keys } = {}) {
+  const body = { contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'audio/wav', data: buf.toString('base64') } }, { text: TRANSCRIBE_PROMPT }] }] };
+  const r = await apiRequest(`models/${model}:generateContent`, { body, keys });
+  return { text: (r.json?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text || '').join('').trim(), key: r.key };
+}
+
 function writeAtomic(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
@@ -456,10 +607,10 @@ const speechChars = (t) => [...t.replace(/<[^>]+>|\[[^\]]+\]/g, '').replace(/\s+
 
 const SAMPLE_SKIT = {
   lines: [
-    { id: 'S1', actor: 'H', emotion_tag: 'REGULAR_ORIGINAL', text: 'ఈరోజు PixelLab లో క్యాలెండర్ ఎలా ఎడిట్ చేయాలో స్టెప్ బై స్టెప్ చూద్దాం.' },
-    { id: 'S2', actor: 'B', emotion_tag: 'CHALLENGING_ARGUING', text: 'అలా కాదురా, ఇలా చేయాలి! ముందు లేయర్ సెలెక్ట్ చెయ్, తర్వాత పేరు టైప్ చెయ్!' },
-    { id: 'S3', actor: 'A', emotion_tag: 'EMOTIONAL_SAD', text: '[sigh] నేను డిజైనింగ్ మానేస్తున్నా... ప్రింట్ షాపులో ఐదు వేల రూపాయలు పోయాయి.' },
-    { id: 'S4', actor: 'JUDGE_F', emotion_tag: 'FEMALE_STRICT', text: 'ఆగండి! మాటలు వద్దు, లైవ్‌లో ప్రూఫ్ చూపించండి.' },
+    { id: 'S1', actor: 'A', emotion_tag: 'SAD_HEARTBROKEN', text: '[sigh] ఇక నా వల్ల కాదురా... నేను ఇప్పటికి ఈ డిజైనింగ్ వదిలేస్తున్నాను...' },
+    { id: 'S2', actor: 'B', emotion_tag: 'EMPATHY_SUPPORT', text: 'ఆ... ఎందుకు వదిలేస్తున్నావు? ఏంటి కారణం? నీకేంటి సమస్య? చెప్పు - నీ సమస్య నేను తీరుస్తాను!' },
+    { id: 'S3', actor: 'H', emotion_tag: 'REGULAR_ANCHOR', text: 'ఈరోజు PixelLab లో క్యాలెండర్ ఎలా ఎడిట్ చేయాలో స్టెప్ బై స్టెప్ చూద్దాం.' },
+    { id: 'S4', actor: 'F', emotion_tag: 'FEMALE_INTERFERENCE', persona: 'STRICT', text: 'ఆగండి! లేయర్ లాక్ చేయకుండా ఎడిట్ చేశారా? మళ్ళీ మొదటి నుంచి చేయండి.' },
   ],
 };
 
@@ -484,9 +635,11 @@ const pick = (flags) => {
 const loadSkit = (file) => (file ? JSON.parse(fs.readFileSync(file, 'utf8')) : SAMPLE_SKIT);
 
 function printRoutes(routed) {
-  console.log('id   | actor    | EMOTION_TAG          | voice      | how');
+  console.log('id      | actor    | EMOTION_TAG          | voice      | persona/gender | how');
   for (const r of routed) {
-    console.log(`${String(r.id).padEnd(4)} | ${r.actor.padEnd(8)} | ${r.emotion_tag.padEnd(20)} | ${r.voice.padEnd(10)} | ${r.inferred ? 'inferred' : 'explicit tag'}`);
+    const extra = r.persona || r.gender || '-';
+    const how = [r.inferred ? 'inferred' : 'explicit tag', r.alias_of ? `alias of ${r.alias_of}` : '', r.voice_locked ? 'voice_lock' : ''].filter(Boolean).join(', ');
+    console.log(`${String(r.id).padEnd(7)} | ${r.actor.padEnd(8)} | ${r.emotion_tag.padEnd(20)} | ${r.voice.padEnd(10)} | ${extra.padEnd(14)} | ${how}`);
   }
 }
 
@@ -544,23 +697,31 @@ async function main() {
       console.log(r.text.trim());
       break;
     }
+    case 'routes': { // machine-readable snapshot for video/engine/rivalry/engine.py (routes.json)
+      console.log(JSON.stringify({ routes: ROUTES, aliases: TAG_ALIASES, anchor_tag: ANCHOR_TAG, anchor_voice: CHARON }, null, 1));
+      break;
+    }
     case 'voices':
     case 'matrix': {
       for (const [tag, r] of Object.entries(ROUTES)) {
-        console.log(`${tag.padEnd(20)} ${r.voices.join(' / ').padEnd(20)} ${r.locked ? '[LOCKED] ' : ''}${r.use}`);
+        console.log(`${tag.padEnd(20)} ${r.voices.join(' / ').padEnd(26)} ${r.locked ? '[LOCKED] ' : ''}${r.use}`);
+        if (r.by_gender) console.log(`${''.padEnd(20)} male ${r.by_gender.M} / female ${r.by_gender.F}`);
+        for (const [pn, p] of Object.entries(r.personas || {})) console.log(`${''.padEnd(20)} persona ${pn.padEnd(8)} ${p.voice.padEnd(8)} ${p.use}`);
       }
+      console.log('aliases (v1 names): ' + Object.entries(TAG_ALIASES).map(([k, v]) => `${k}->${v.tag}${v.persona ? '/' + v.persona : ''}${v.gender ? '/' + v.gender : ''}`).join(', '));
       break;
     }
     case 'route': {
       const cast = {};
-      const routed = loadSkit(pos[1]).lines.map((l) => routeLine(l, cast));
+      const skitR = loadSkit(pos[1]);
+      const routed = skitR.lines.map((l) => routeLine(l, cast, { voiceLock: skitR.voice_lock }));
       printRoutes(routed);
       break;
     }
     case 'tts': {
       const text = String(flags.text || '');
-      if (!text) throw new Error('usage: tts --text "..." [--emotion TAG] [--actor A] [--voice Name] [--out file.wav] [--model m] [--key N]');
-      const routed = routeLine({ id: 'tts', actor: flags.actor || 'A', emotion_tag: flags.emotion, voice: flags.voice, text }, {});
+      if (!text) throw new Error('usage: tts --text "..." [--emotion TAG] [--actor A] [--persona STRICT|WITTY|SHOP|CURIOUS] [--gender M|F] [--voice Name] [--out file.wav] [--model m] [--key N]');
+      const routed = routeLine({ id: 'tts', actor: flags.actor || 'A', emotion_tag: flags.emotion, voice: flags.voice, persona: flags.persona, gender: flags.gender, text }, {});
       const r = await ttsLine(routed, { model: String(flags.model || DEFAULT_TTS_MODEL), keys: pick(flags) });
       const out = String(flags.out || path.join(REPO_ROOT, 'video', 'out', 'tts-gemini', 'tts.wav'));
       writeAtomic(out, padSilence(r.wav, Number(flags['pad-ms'] ?? 300)));
@@ -572,28 +733,69 @@ async function main() {
       const model = String(flags.model || skit.model || DEFAULT_TTS_MODEL);
       const outDir = String(flags.out || path.join(REPO_ROOT, 'video', 'out', 'tts-gemini'));
       const cast = { ...(skit.cast || {}) };
-      const routed = skit.lines.map((l) => routeLine(l, cast));
+      const routed = skit.lines.map((l) => routeLine(l, cast, { voiceLock: skit.voice_lock }));
       printRoutes(routed);
       if (flags['dry-run']) break;
+      const padMs = Number(flags['pad-ms'] ?? 300);
+      const manFile = path.join(outDir, 'manifest.json');
+      // --resume keeps finished turns whose id, voice, tag and text are unchanged (the manifest is written after every turn)
+      // --only id,id regenerates just those turns and keeps the rest of an existing manifest
+      let old = [];
+      try { old = JSON.parse(fs.readFileSync(manFile, 'utf8')); } catch { /* none */ }
+      const only = flags.only ? new Set(String(flags.only).split(',')) : null;
+      const same = (o, r) => o && o.voice === r.voice && o.emotion_tag === r.emotion_tag && o.text === r.text && o.model === model &&
+        o.pad_ms === padMs && fs.existsSync(o.wav);
+      const byId = new Map(old.map((o) => [o.id, o]));
       const manifest = [];
       for (const r of routed) {
-        const t = await ttsLine(r, { model, keys: pick(flags) });
+        const prev = byId.get(r.id);
+        if ((flags.resume || only) && same(prev, r) && !(only && only.has(r.id))) { manifest.push(prev); console.log(`  ${r.id}: kept (${prev.seconds} s)`); continue; }
+        if (only && !only.has(r.id) && prev) { manifest.push(prev); console.log(`  ${r.id}: kept (not in --only)`); continue; }
+        const t = await ttsLineWaiting(r, { model, keys: pick(flags) }, Number(flags['wait-tries'] ?? 8));
         const file = path.join(outDir, `${r.id}.wav`);
         const tail = tailStats(t.wav);
-        const padMs = Number(flags['pad-ms'] ?? 300);
         const wav = padSilence(t.wav, padMs);
         writeAtomic(file, wav);
         const row = {
-          id: r.id, actor: r.actor, emotion_tag: r.emotion_tag, voice: r.voice, model, backend: t.backend,
+          id: r.id, actor: r.actor, emotion_tag: r.emotion_tag, persona: r.persona, gender: r.gender, voice: r.voice, voice_locked: r.voice_locked, model, backend: t.backend,
           speech_seconds: Number(t.seconds.toFixed(3)), seconds: Number(wavInfo(wav).seconds.toFixed(3)), pad_ms: padMs,
           chars_per_sec: Number((speechChars(t.transcript) / t.seconds).toFixed(1)),
           ...tail, tail_check: tail && tail.tail50_db > -40 ? 'LISTEN: speech ends loud (possible clipped last syllable)' : 'ok',
           key: t.key.label, sha256: crypto.createHash('sha256').update(wav).digest('hex'), wav: file, text: r.text,
         };
         manifest.push(row);
-        console.log(`  ${r.id}: ${r.voice} (${r.emotion_tag}) speech ${row.speech_seconds} s (+${padMs} ms pad), ${row.chars_per_sec} chars/s, tail ${row.tail50_db} dB ${row.tail_check}, key ${row.key}, ${file}`);
+        writeAtomic(manFile, JSON.stringify([...manifest, ...routed.slice(manifest.length).map((x) => byId.get(x.id)).filter(Boolean)], null, 1));
+        console.log(`  ${r.id}: ${r.voice} (${r.emotion_tag}) speech ${row.speech_seconds} s (+${padMs} ms pad), ${row.chars_per_sec} chars/s, tail ${row.tail50_db} dB ${row.tail_check}, key ${row.key}`);
       }
-      writeAtomic(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 1));
+      writeAtomic(manFile, JSON.stringify(manifest, null, 1));
+      const total = manifest.reduce((a, m) => a + m.seconds, 0);
+      console.log(`manifest: ${manifest.length} turn(s), ${total.toFixed(1)} s of audio incl. ${padMs} ms pads -> ${manFile}`);
+      break;
+    }
+    case 'verify': {
+      const target = pos[1];
+      if (!target) throw new Error('usage: verify <tts dir | manifest.json> [--only id,id] [--model m] [--key N]');
+      const man = fs.statSync(target).isDirectory() ? path.join(target, 'manifest.json') : target;
+      const rows = JSON.parse(fs.readFileSync(man, 'utf8'));
+      const only = flags.only ? new Set(String(flags.only).split(',')) : null;
+      const model = String(flags.model || DEFAULT_TEXT_MODEL);
+      const report = [];
+      for (const row of rows) {
+        if (only && !only.has(row.id)) continue;
+        const file = fs.existsSync(row.wav) ? row.wav : path.join(path.dirname(man), `${row.id}.wav`);
+        const t = await transcribeWav(fs.readFileSync(file), { model, keys: pick(flags) });
+        const c = compareTranscript(row.text, t.text);
+        const tail = [...teluguCore(t.text)].slice(-18).join('');
+        report.push({ id: row.id, ...c, heard_tail: tail, transcript: t.text, key: t.key.label });
+        console.log(`  ${String(row.id).padEnd(7)} ${c.verdict.padEnd(9)} coverage ${c.coverage} tail ${c.tail_coverage}  ...${tail}`);
+      }
+      const out = path.join(path.dirname(man), 'verify.json');
+      writeAtomic(out, JSON.stringify(report, null, 1));
+      const bad = report.filter((r) => r.verdict === 'CLIPPED?').length;
+      const chk = report.filter((r) => r.verdict === 'CHECK').length;
+      console.log(`verified ${report.length} WAV(s) with ${model}: ${report.length - bad - chk} ok, ${chk} CHECK, ${bad} CLIPPED? -> ${out}`);
+      console.log('Note: a Gemini transcript is a machine check of the ending, not listening; a person must still listen.');
+      if (bad) process.exitCode = 2;
       break;
     }
     default:
@@ -605,9 +807,12 @@ async function main() {
   generate --prompt "..."      text generation with rotation
   models [--filter tts]        list models the keys can see
   voices                       print the EMOTION_TAG -> voice matrix
+  routes                       the same matrix as JSON (snapshot for video/engine/rivalry/routes.json)
   route [skit.json]            dry-run routing (no network); built-in 4-line sample without a file
   tts --text "..." [--emotion TAG --actor A --voice V --out f.wav --model m]
-  skit [skit.json] [--dry-run --out dir --model m --pad-ms 300]   one WAV per line + manifest.json (tail check, silent pad)
+  skit [skit.json] [--dry-run --resume --only id,id --out dir --model m --pad-ms 300]   one WAV per line + manifest.json (tail check, silent pad;
+                               skit.voice_lock {actor: voice} pins an actor to one voice except on REGULAR_ANCHOR)
+  verify <dir|manifest.json> [--only id,id]   transcribe every WAV with ${DEFAULT_TEXT_MODEL} and flag clipped endings
 TTS default model: ${DEFAULT_TTS_MODEL}`);
   }
 }
