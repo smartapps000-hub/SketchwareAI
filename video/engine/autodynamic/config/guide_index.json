@@ -1,0 +1,56 @@
+[
+  {
+    "version": "V1",
+    "name": "AiTechApp_Character_Animation_Production_Guide.pdf",
+    "pages": 11,
+    "extract_chars": 19093
+  },
+  {
+    "version": "V2",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V2.pdf",
+    "pages": 39,
+    "extract_chars": 43200
+  },
+  {
+    "version": "V3",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V3.pdf",
+    "pages": 48,
+    "extract_chars": 53308
+  },
+  {
+    "version": "V4",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V4.pdf",
+    "pages": 57,
+    "extract_chars": 63208
+  },
+  {
+    "version": "V5",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V5.pdf",
+    "pages": 70,
+    "extract_chars": 81901
+  },
+  {
+    "version": "V6",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V6.pdf",
+    "pages": 82,
+    "extract_chars": 98434
+  },
+  {
+    "version": "V7",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V7.pdf",
+    "pages": 92,
+    "extract_chars": 112168
+  },
+  {
+    "version": "V8",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V8.pdf",
+    "pages": 102,
+    "extract_chars": 123106
+  },
+  {
+    "version": "V9",
+    "name": "AiTechApp_Cinematic_Character_Production_Guide_V9.pdf",
+    "pages": 26,
+    "extract_chars": 22404
+  }
+]

@@ -38,6 +38,24 @@ else
   echo "WARNING: $PACK is missing (the private branch has no character-pack-v4 yet): the stage shows ART SLOT cards" >&2
 fi
 
+# Master Pack V9.2 (the owner's, private): checked against its SHA256SUMS, then the media the Remotion stage needs is copied into
+# video/public/v9/ (git-ignored: it holds the owner's likeness (rigs/samba) and third-party logos). NOT copied: v9/voice (eSpeak demos)
+# and v9/bgm (procedurally synthesized beds: the owner's rule forbids synthesized BGM). Inventory and blockers:
+# video/docs/character-pack-v9-2/README.md.
+P92="$SRC/sources/character-pack-v9-2"
+if [ -d "$P92" ]; then
+  (cd "$P92" && sha256sum -c SHA256SUMS --quiet) || { echo "Master Pack V9.2 failed its checksum" >&2; exit 1; }
+  mkdir -p "$VIDEO/public/v9"
+  for d in rigs logos reference backgrounds; do rm -rf "$VIDEO/public/v9/$d"; cp -r "$P92/pack/v9/$d" "$VIDEO/public/v9/$d"; done
+  cp -p "$P92/pack/v9/rig_pivots.json" "$VIDEO/public/v9/rig_pivots.json"
+  mkdir -p "$VIDEO/public/v9/sfx"; cp -p "$P92"/pack/v9/sfx/*.wav "$P92/pack/v9/sfx/sfx-manifest.json" "$VIDEO/public/v9/sfx/"
+  echo "Master Pack V9.2: rigs, logos, reference, backgrounds, CC0 sfx staged in public/v9 (voices and synthesized BGM left out on purpose)"
+  python3 -I "$VIDEO/scripts/stage-cc0-sfx.py" || echo "WARNING: stage-cc0-sfx.py failed" >&2
+  python3 -I "$VIDEO/scripts/fetch-navarasa-bgm.py" || echo "WARNING: the Navarasa BGM beds could not all be fetched: the mix runs without those beds and says so" >&2
+else
+  echo "WARNING: $P92 is missing (the private branch has no character-pack-v9-2 yet): the rigs of Video #1 will not draw" >&2
+fi
+
 MEMES="$VIDEO/public/assets/sfx/telugu-memes"
 mkdir -p "$MEMES"
 cp -p "$SRC"/sources/memes/*.mp3 "$MEMES"/

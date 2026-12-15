@@ -1,0 +1,106 @@
+{
+  "suit_jacket": {
+    "color": "#152747",
+    "roughness": 0.66
+  },
+  "trousers": {
+    "color": "#152747",
+    "roughness": 0.68
+  },
+  "shirt": {
+    "color": "#F4F3EF",
+    "roughness": 0.72
+  },
+  "tie": {
+    "color": "#1B3259",
+    "roughness": 0.5
+  },
+  "pocket_square": {
+    "color": "#FFFFFF",
+    "roughness": 0.62
+  },
+  "buttons": {
+    "color": "#1D2027",
+    "roughness": 0.4
+  },
+  "belt": {
+    "color": "#17181B",
+    "roughness": 0.43
+  },
+  "belt_buckle": {
+    "color": "#C9A34E",
+    "metallic": 0.85
+  },
+  "shoes": {
+    "color": "#15171A",
+    "roughness": 0.34
+  },
+  "watch_case": {
+    "color": "#C9A34E",
+    "metallic": 0.85
+  },
+  "watch_strap": {
+    "color": "#16171A",
+    "roughness": 0.55
+  },
+  "cufflinks": {
+    "color": "#C9A34E",
+    "metallic": 0.85
+  },
+  "skin": {
+    "source": "approved actor material",
+    "roughness": 0.48
+  },
+  "head_shell": {
+    "color": "#171719",
+    "roughness": 0.38
+  },
+  "head_rim": {
+    "color": "#F78A20",
+    "emission_strength": 0.15
+  },
+  "chair_shell": {
+    "color": "#A91620",
+    "roughness": 0.34
+  },
+  "chair_seat": {
+    "color": "#B91C26",
+    "roughness": 0.38
+  },
+  "chair_back": {
+    "color": "#A91620",
+    "roughness": 0.38
+  },
+  "chair_arms": {
+    "color": "#B91C26",
+    "roughness": 0.36
+  },
+  "chair_stitch": {
+    "color": "#6E121A",
+    "roughness": 0.72
+  },
+  "chair_legs": {
+    "color": "#C9A34E",
+    "metallic": 0.86
+  },
+  "chair_badge_ring": {
+    "color": "#C9A34E",
+    "metallic": 0.86
+  },
+  "chair_year_text": {
+    "color": "#FFFFFF"
+  },
+  "phone_case": {
+    "color": "#17191E",
+    "roughness": 0.4
+  },
+  "key_light": {
+    "color": "#FFF1DC"
+  },
+  "fill_light": {
+    "color": "#DCE8FF"
+  },
+  "rim_light": {
+    "color": "#FFB15C"
+  }
+}

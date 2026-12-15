@@ -1,0 +1,2 @@
+Original procedural audio in v9/sfx and v9/bgm: CC0 1.0 Universal dedication, to the extent rights exist. https://creativecommons.org/publicdomain/zero/1.0/
+No license claim is made over trademarks, generated character likenesses, source references, or third-party software. Synthetic demo speech is generated with eSpeak; consult eSpeak and voice-specific terms for use. No original film or meme tracks are included.

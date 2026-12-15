@@ -1,0 +1,101 @@
+{
+  "title": "Multiscript handwriting proof",
+  "mode": "demo",
+  "shots": [
+    {
+      "id": "writing",
+      "frames": 1800,
+      "appId": "sketchware_ai",
+      "environmentId": "white_grid",
+      "propId": "board",
+      "rasa": "shanta",
+      "actors": [],
+      "board": {
+        "surface": "writing",
+        "rect": [
+          270,
+          100,
+          1400,
+          870
+        ]
+      },
+      "events": [
+        {
+          "id": "english",
+          "kind": "write",
+          "text": "Calendar 2027",
+          "script": "english",
+          "at": 0,
+          "frames": 300,
+          "rect": [
+            70,
+            70,
+            1000,
+            120
+          ],
+          "pen": "marker"
+        },
+        {
+          "id": "telugu",
+          "kind": "write",
+          "text": "తెలుగు",
+          "script": "telugu",
+          "at": 320,
+          "frames": 350,
+          "rect": [
+            70,
+            240,
+            700,
+            125
+          ],
+          "pen": "pen",
+          "allowApproximateSkeleton": true
+        },
+        {
+          "id": "hindi",
+          "kind": "write",
+          "text": "हिन्दी",
+          "script": "hindi",
+          "at": 690,
+          "frames": 350,
+          "rect": [
+            70,
+            420,
+            700,
+            125
+          ],
+          "pen": "stylus",
+          "allowApproximateSkeleton": true
+        },
+        {
+          "id": "math",
+          "kind": "write",
+          "text": "\\frac{x^2+y^2}{2}",
+          "script": "math",
+          "at": 1060,
+          "frames": 400,
+          "rect": [
+            70,
+            610,
+            850,
+            180
+          ],
+          "pen": "marker"
+        },
+        {
+          "id": "math_highlight",
+          "kind": "highlight",
+          "at": 1490,
+          "frames": 80,
+          "rect": [
+            70,
+            610,
+            260,
+            180
+          ],
+          "pen": "highlighter"
+        }
+      ]
+    }
+  ]
+}

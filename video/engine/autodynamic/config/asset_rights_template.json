@@ -1,0 +1,16 @@
+{
+  "assets": [],
+  "required_fields": [
+    "asset_id",
+    "local_path",
+    "source_url",
+    "creator",
+    "license",
+    "download_date",
+    "attribution",
+    "commercial_use_ok",
+    "license_evidence_path",
+    "sha256"
+  ],
+  "rule": "Unknown or unverified rights = blocked; never guess licenses."
+}

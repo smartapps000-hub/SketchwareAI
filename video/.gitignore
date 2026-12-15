@@ -21,3 +21,10 @@ __pycache__/
 
 # Character Pack V4 sprites: the owner's likeness and third-party head logos (private; scripts/fetch-sources.sh makes them)
 public/characters/v4/
+
+# Character Pack V9.2 media (rigs = the owner's likeness, third-party logos, eSpeak demo voices, procedural demo BGM): private; scripts/fetch-sources.sh makes it
+public/v9/
+
+# Navarasa BGM: third-party tracks (Mixkit); engine/rivalry/sfx-manifest.json "_bgm" has the source URL, licence and sha256; scripts/fetch-navarasa-bgm.py restores them
+public/audio/bgm/navarasa/
+public/plp-pages/

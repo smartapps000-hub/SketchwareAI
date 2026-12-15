@@ -1,0 +1,170 @@
+{
+ "spans": [
+  [
+   1.0,
+   3.0,
+   "emotional"
+  ],
+  [
+   3.5,
+   5.0,
+   "tutorial"
+  ]
+ ],
+ "rows": [
+  {
+   "t": 0,
+   "punch": false,
+   "w": 0.0,
+   "kind": null,
+   "level": 0.05
+  },
+  {
+   "t": 0,
+   "punch": true,
+   "w": 0.0,
+   "kind": null,
+   "level": 0.12
+  },
+  {
+   "t": 0.95,
+   "punch": false,
+   "w": 0.5,
+   "kind": "emotional",
+   "level": 0.04
+  },
+  {
+   "t": 0.95,
+   "punch": true,
+   "w": 0.5,
+   "kind": "emotional",
+   "level": 0.075
+  },
+  {
+   "t": 1.0,
+   "punch": false,
+   "w": 1.0,
+   "kind": "emotional",
+   "level": 0.03
+  },
+  {
+   "t": 1.0,
+   "punch": true,
+   "w": 1.0,
+   "kind": "emotional",
+   "level": 0.03
+  },
+  {
+   "t": 2.0,
+   "punch": false,
+   "w": 1.0,
+   "kind": "emotional",
+   "level": 0.03
+  },
+  {
+   "t": 2.0,
+   "punch": true,
+   "w": 1.0,
+   "kind": "emotional",
+   "level": 0.03
+  },
+  {
+   "t": 3.2,
+   "punch": false,
+   "w": 0.104,
+   "kind": "emotional",
+   "level": 0.04792
+  },
+  {
+   "t": 3.2,
+   "punch": true,
+   "w": 0.104,
+   "kind": "emotional",
+   "level": 0.11064
+  },
+  {
+   "t": 3.45,
+   "punch": false,
+   "w": 0.5,
+   "kind": "tutorial",
+   "level": 0.035
+  },
+  {
+   "t": 3.45,
+   "punch": true,
+   "w": 0.5,
+   "kind": "tutorial",
+   "level": 0.07
+  },
+  {
+   "t": 3.5,
+   "punch": false,
+   "w": 1.0,
+   "kind": "tutorial",
+   "level": 0.02
+  },
+  {
+   "t": 3.5,
+   "punch": true,
+   "w": 1.0,
+   "kind": "tutorial",
+   "level": 0.02
+  },
+  {
+   "t": 4.0,
+   "punch": false,
+   "w": 1.0,
+   "kind": "tutorial",
+   "level": 0.02
+  },
+  {
+   "t": 4.0,
+   "punch": true,
+   "w": 1.0,
+   "kind": "tutorial",
+   "level": 0.02
+  },
+  {
+   "t": 5.1,
+   "punch": false,
+   "w": 0.648,
+   "kind": "tutorial",
+   "level": 0.03056
+  },
+  {
+   "t": 5.1,
+   "punch": true,
+   "w": 0.648,
+   "kind": "tutorial",
+   "level": 0.0552
+  },
+  {
+   "t": 5.4,
+   "punch": false,
+   "w": 0.0,
+   "kind": null,
+   "level": 0.05
+  },
+  {
+   "t": 5.4,
+   "punch": true,
+   "w": 0.0,
+   "kind": null,
+   "level": 0.12
+  },
+  {
+   "t": 6.0,
+   "punch": false,
+   "w": 0.0,
+   "kind": null,
+   "level": 0.05
+  },
+  {
+   "t": 6.0,
+   "punch": true,
+   "w": 0.0,
+   "kind": null,
+   "level": 0.12
+  }
+ ]
+}

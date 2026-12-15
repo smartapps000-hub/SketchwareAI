@@ -1,0 +1,83 @@
+[
+  {
+    "id": "appreciation",
+    "rasa": "Shringara",
+    "search": "warm piano, light strings",
+    "bpm_hint": "72-95",
+    "acting": "welcoming and admiring design; no romantic subplot",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "humor",
+    "rasa": "Hasya",
+    "search": "pizzicato, light percussion",
+    "bpm_hint": "100-125",
+    "acting": "pause, side-eye, playful reaction, then resume",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "empathy",
+    "rasa": "Karuna",
+    "search": "felt piano, restrained cello",
+    "bpm_hint": "55-75",
+    "acting": "soft voice, space, helpful response",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "frustration",
+    "rasa": "Raudra",
+    "search": "muted pulse, low strings",
+    "bpm_hint": "85-110",
+    "acting": "short tension; calm down instead of aggression",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "courage",
+    "rasa": "Vira",
+    "search": "original brass, drums, rising strings",
+    "bpm_hint": "95-125",
+    "acting": "earned hero entry or verified solution",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "apprehension",
+    "rasa": "Bhayanaka",
+    "search": "soft suspense drone, sparse pulse",
+    "bpm_hint": "55-85",
+    "acting": "uncertain result; no jump scares",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "rejection",
+    "rasa": "Bibhatsa",
+    "search": "brief dry pluck, low accent",
+    "bpm_hint": "70-95",
+    "acting": "wrong export or layout, show correction",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "wonder",
+    "rasa": "Adbhuta",
+    "search": "celesta, airy arpeggio, warm swell",
+    "bpm_hint": "80-115",
+    "acting": "discovery, successful preview",
+    "asset": null,
+    "license_status": "pending"
+  },
+  {
+    "id": "calm",
+    "rasa": "Shanta",
+    "search": "ambient pad, gentle acoustic",
+    "bpm_hint": "55-80",
+    "acting": "recap and friendly close",
+    "asset": null,
+    "license_status": "pending"
+  }
+]

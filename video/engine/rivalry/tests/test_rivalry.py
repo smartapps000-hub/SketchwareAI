@@ -81,47 +81,63 @@ class EpisodeRules(unittest.TestCase):
     def test_the_christian_episode_passes(self):
         self.assertEqual(episode.check(self.tl, self.turns, self.owner, self.routes), [])
 
-    def test_the_hook_opens_sad_then_empathy_then_samba_and_the_anchor_opens_the_first_ui_scene(self):
+    def test_the_hook_is_the_owners_thirteen_lines_and_the_anchor_opens_the_first_ui_scene(self):
         turns = [t for s in self.tl['scenes'] for t in s['turns']]
-        self.assertEqual([t['emotion_tag'] for t in turns[:3]], ['SAD_HEARTBROKEN', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY'])
-        self.assertEqual([t['actor'] for t in turns[:3]], ['A', 'B', 'S'])
+        self.assertEqual([t['id'] for t in turns[:13]], ['C01-%02d' % n for n in range(1, 14)])
+        self.assertEqual([t['actor'] for t in turns[:13]], list('AFABABSABASAS'))
+        self.assertEqual([t['emotion_tag'] for t in turns[:13]], [
+            'SAD_HEARTBROKEN', 'FEMALE_INTERFERENCE', 'SAD_HEARTBROKEN', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY', 'EMPATHY_SUPPORT', 'REGULAR_ANCHOR',
+            'CHALLENGING_RIVALRY', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY', 'REGULAR_ANCHOR', 'CHALLENGING_RIVALRY', 'REGULAR_ANCHOR'])
         first_ui = next(s for s in self.tl['scenes'] if s['ui_on_screen'])
         self.assertEqual(first_ui['turns'][0]['emotion_tag'], 'REGULAR_ANCHOR')
+        self.assertEqual(first_ui['turns'][0]['actor'], 'S')
 
-    def test_samba_is_the_rivalry_voice_and_the_creator_uses_it_only_for_the_catchphrase(self):
-        by = {}
+    def test_samba_is_the_only_regular_anchor_and_speaks_only_in_it(self):
         for s in self.tl['scenes']:
             for t in s['turns']:
-                if t['emotion_tag'] == 'CHALLENGING_RIVALRY': by.setdefault(t['actor'], []).append(t['id'])
-        self.assertEqual(set(by), {'S', 'A'})
-        for i in by['A']:
-            self.assertIn(CATCHPHRASE, self.turns[i], i)   # a creator line in the rivalry voice is the signature catchphrase, nothing else
+                self.assertEqual(t['emotion_tag'] == 'REGULAR_ANCHOR', t['actor'] == 'S', t['id'])   # Charon is locked to the anchor and Samba never leaves it
 
     def test_the_signature_catchphrase_is_used_twice_in_our_own_voice(self):
         hits = [i for i, t in self.turns.items() if CATCHPHRASE in t]
-        self.assertEqual(hits, ['C05-03', 'C12-02'])   # the bet, and the bet settled
+        self.assertEqual(hits, ['C05-01', 'C12-02'])   # the bet, and the bet settled
+        owner = {t['id']: t for s in self.tl['scenes'] for t in s['turns']}
+        for i in hits:
+            self.assertEqual(owner[i]['actor'], 'A'); self.assertEqual(owner[i]['emotion_tag'], 'CHALLENGING_RIVALRY')
+
+    def test_the_stage_data_the_renderer_relies_on(self):
+        scenes = {s['id']: s for s in self.tl['scenes']}
+        memes = {s['id']: s['stage']['meme']['pattern'] for s in self.tl['scenes'] if (s.get('stage') or {}).get('meme')}
+        self.assertEqual(memes, {'S01A': 13, 'S01G': 18, 'S02S': 4, 'S03S': 9, 'S06S': 94, 'S10S': 96})
+        for n in memes.values():
+            self.assertTrue(n < 100 and n not in (17, 46, 47, 55, 78))
+        self.assertTrue(scenes['S01B']['stage']['flashback'] and scenes['S01B']['stage']['shake'])
+        self.assertEqual(scenes['S01F']['stage']['enter'], 'S')
+        self.assertEqual({s['stage'].get('hold_s') for s in self.tl['scenes'] if s['kind'] == 'demo'}, {christian_script.DEMO_HOLD_S})
+        self.assertEqual(scenes['S12B']['stage']['hold_s'], christian_script.END_HOLD_S)
+        self.assertEqual(scenes['S10D']['stage']['broll'][0]['kind'], 'zoom_split')
+        self.assertEqual(scenes['S12A']['stage']['broll'][0]['kind'], 'price_vs_free')
 
     def test_no_bookish_telugu_is_left(self):
         every = ' '.join(self.turns.values())
         for w in episode.BOOKISH:
             self.assertNotIn(w, every, w)
-        turns = dict(self.turns); turns['C03-04'] += ' \u0c05\u0c28\u0c41\u0c38\u0c30\u0c3f\u0c02\u0c1a\u0c02\u0c21\u0c3f'
+        turns = dict(self.turns); turns['C03-03'] += ' \u0c05\u0c28\u0c41\u0c38\u0c30\u0c3f\u0c02\u0c1a\u0c02\u0c21\u0c3f'
         self.assertTrue(any('bookish' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
 
-    def test_nine_capture_clips_cover_the_nine_demo_blocks_and_the_head_follows_the_tool(self):
+    def test_nine_capture_clips_cover_the_nine_demo_blocks(self):
         self.assertEqual(list(self.tl['captures']), ['CAP-%02d' % n for n in range(1, 10)])
         scenes = {s['id']: s for s in self.tl['scenes']}
         self.assertEqual([scenes['S%02dD' % n].get('capture') for n in range(2, 11)], ['CAP-%02d' % n for n in range(1, 10)])
-        self.assertIsNone(scenes['S01D'].get('capture')); self.assertIsNone(scenes['S11D'].get('capture'))
-        self.assertEqual(scenes['S02D']['stage']['head'], 'za')
-        self.assertEqual({scenes['S%02dD' % n]['stage']['head'] for n in range(3, 11)}, {'pixellab_original'})
-        self.assertNotIn('head', scenes['S12A'].get('stage', {}))   # our own mark outside the tool blocks
+        self.assertIsNone(scenes['S11D'].get('capture'))
 
-    def test_every_block_has_a_counter_punch_before_the_demo(self):
-        for s in self.tl['scenes']:
-            if s['kind'] == 'situation':
-                self.assertGreaterEqual(len(s['turns']), 3, s['id'])
-                self.assertIn('S', [t['actor'] for t in s['turns']] + ['S'] if s['id'] == 'S11S' else [t['actor'] for t in s['turns']], s['id'])
+    def test_every_block_is_a_doubt_then_a_counter_and_then_samba_teaches(self):
+        for n in range(2, 12):
+            sit = next(s for s in self.tl['scenes'] if s['id'] == 'S%02dS' % n)
+            demo = next(s for s in self.tl['scenes'] if s['id'] == 'S%02dD' % n)
+            self.assertEqual(len(sit['turns']), 2, sit['id'])
+            self.assertEqual([t['actor'] for t in demo['turns']], ['S'], demo['id'])
+            self.assertEqual(sit['kind'], 'situation'); self.assertTrue(demo['ui_on_screen'])
+        self.assertEqual([t['actor'] for t in next(s for s in self.tl['scenes'] if s['id'] == 'S11S')['turns']], ['F', 'A'])   # block 11 opens with Madam
 
     def test_the_sign_off_keeps_600_ms_of_silence(self):
         last = [t for s in self.tl['scenes'] for t in s['turns']][-1]
@@ -148,9 +164,9 @@ class EpisodeRules(unittest.TestCase):
         self.assertTrue(any('names a tool' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
 
     def test_a_latin_word_or_a_digit_in_tts_text_is_refused(self):
-        turns = dict(self.turns); turns['C02-04'] += ' PNG'
+        turns = dict(self.turns); turns['C02-03'] += ' PNG'
         self.assertTrue(any('Latin letters' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
-        turns = dict(self.turns); turns['C02-04'] += ' 2027'
+        turns = dict(self.turns); turns['C02-03'] += ' 2027'
         self.assertTrue(any('digits' in p for p in episode.check(self.tl, turns, self.owner, self.routes)))
 
     def test_ui_before_the_pain_reveal_is_refused(self):
@@ -240,6 +256,22 @@ class Analysis(unittest.TestCase):
         finally:
             shutil.rmtree(d)
 
+    def test_mouth_shapes_one_letter_per_frame_from_loudness_and_zero_crossings(self):
+        d = Path(tempfile.mkdtemp())
+        try:
+            tone_wav(d / 'm.wav', [(0.4, 0), (0.2, 0.15), (0.2, 0.4), (0.2, 0.9), (0.2, 0.25), (0.2, 0.7), (0.4, 0)])
+            s, rate = analyze.read_wav(d / 'm.wav')
+            r = analyze.analyse(s, rate, 60)
+            self.assertEqual(len(r['mouth']), len(r['envelope']))
+            self.assertTrue(set(r['mouth']) <= set(analyze.VISEME_CODES))
+            self.assertEqual(r['mouth'][:20], 'r' * 20)                   # silence: the mouth rests
+            self.assertEqual(r['mouth'][-20:], 'r' * 20)
+            self.assertIn('a', r['mouth'])                                # the loudest part opens the mouth
+            self.assertIn('m', r['mouth'])                                # the quietest speech closes the lips
+            self.assertIn('amplitude', r['mouth_note'])                   # and the note says what it is NOT: a phoneme alignment
+        finally:
+            shutil.rmtree(d)
+
     def test_silence_has_no_speech(self):
         d = Path(tempfile.mkdtemp())
         try:
@@ -265,6 +297,16 @@ class RomanCaptions(unittest.TestCase):
     def test_known_words(self):
         for te, ro in self.CASES.items():
             self.assertEqual(captions.romanize(te), ro, te)
+
+    def test_brand_names_stay_whole_and_take_their_telugu_suffix_with_a_hyphen(self):
+        self.assertEqual(captions.romanize('\u0c2a\u0c3f\u0c15\u0c4d\u0c38\u0c46\u0c32\u0c4d \u0c32\u0c4d\u0c2f\u0c3e\u0c2c\u0c4d\u200c\u0c24\u0c4b'), 'Pixel Lab-to')
+        self.assertEqual(captions.romanize('\u0c1c\u0c46\u0c21\u0c4d \u0c06\u0c30\u0c4d\u0c15\u0c48\u0c35\u0c30\u0c4d'), 'ZArchiver')
+        self.assertEqual(captions.romanize('\u0c2a\u0c3f \u0c0e\u0c28\u0c4d \u0c1c\u0c3f'), 'PNG')
+        self.assertEqual(captions.romanize('\u0c21\u0c3f \u0c2a\u0c3f \u0c10'), 'DPI')
+
+    def test_a_glued_brand_name_is_one_caption_word(self):
+        words = captions.words_of('\u0c2a\u0c3f\u0c15\u0c4d\u0c38\u0c46\u0c32\u0c4d \u0c32\u0c4d\u0c2f\u0c3e\u0c2c\u0c4d \u0c13\u0c2a\u0c46\u0c28\u0c4d')
+        self.assertEqual(len(words), 2)                                    # "Pixel Lab" + "open"
 
     def test_no_telugu_script_is_left(self):
         for t in json.loads((REPO / 'video/engine/rivalry/patterns.json').read_text(encoding='utf-8'))[:40]:
@@ -316,9 +358,43 @@ class Assembly(unittest.TestCase):
     def test_frames_follow_the_measured_audio(self):
         asm, track, problems = self.run_build()
         self.assertEqual(problems, [])
-        self.assertEqual([(s['start_f'], s['end_f']) for s in asm['scenes']], [(0, 60), (60, 150)])
-        self.assertEqual(asm['total_frames'], 150)
-        self.assertEqual(asm['scenes'][1]['turns'][0]['start_f'], 60)
+        s1, s2 = asm['scenes']
+        t1, t2 = s1['turns'][0], s2['turns'][0]
+        self.assertEqual(t1['speech_start_f'], 24)                                   # the 400 ms lead-in before the first word
+        self.assertEqual(t1['gap_kind'], 'lead-in')
+        gap_f = t2['speech_start_f'] - t1['speech_end_f'] - 1
+        self.assertEqual(gap_f, int(round(t2['gap_before_ms'] * 60 / 1000.0)))      # the silence between the measured speech spans is the stated gap
+        self.assertEqual(s1['start_f'], 0)
+        self.assertEqual(s1['end_f'], s2['start_f'])                                 # scenes tile
+        self.assertEqual(s2['start_f'], max(t1['speech_end_f'] + 1, t2['speech_start_f'] - assemble.SCENE_LEAD_F))   # a few frames before the first word, never inside the line before
+        self.assertEqual(asm['total_frames'], s2['end_f'])
+        self.assertEqual(asm['total_frames'], t2['end_f'])
+
+    def test_a_hold_after_a_scene_adds_silence_before_the_next_line_and_a_last_scene_hold_extends_the_end(self):
+        asm0, _, _ = self.run_build()
+        self.tl['scenes'][0]['stage'] = {'hold_s': 2.0}
+        self.tl['scenes'][1]['stage'] = {'hold_s': 3.0}
+        asm1, _, _ = self.run_build()
+        t0, t1 = asm0['scenes'][1]['turns'][0], asm1['scenes'][1]['turns'][0]
+        self.assertEqual(t1['speech_start_f'] - t0['speech_start_f'], 120)
+        self.assertEqual(t1['gap_before_ms'], t0['gap_before_ms'] + 2000)
+        self.assertTrue(t1['gap_kind'].endswith('+hold'))
+        self.assertEqual(asm1['total_frames'], asm1['scenes'][1]['turns'][0]['end_f'] + 180)
+
+    def test_gap_table_matches_the_golden_file_the_typescript_director_is_tested_against(self):
+        g = json.loads((HERE / 'dialogue-gaps-golden.json').read_text(encoding='utf-8'))
+        for r in g['rows']:
+            got = assemble.pick_gap(r['prev'], {'emotion_tag': r['cur']['emotion_tag']}, {'actor': r['cur']['actor']}, r['pair'], r['changed'])
+            self.assertEqual(got, (r['ms'], r['why']), r)
+
+    def test_dialogue_gap_rules(self):
+        T = lambda actor, tag: {'actor': actor, 'emotion_tag': tag}
+        pick = assemble.pick_gap
+        self.assertEqual(pick(T('A', 'SAD_HEARTBROKEN'), T('B', 'EMPATHY_SUPPORT'), {'actor': 'B'}, False, False), (-80, 'lcut'))   # an L-cut: the comfort starts early
+        self.assertEqual(pick(T('A', 'CHALLENGING_RIVALRY'), T('S', 'REGULAR_ANCHOR'), {'actor': 'S'}, False, False), (100, 'snap'))
+        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, True, False), (280, 'pair'))
+        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, False, True), (520, 'punch'))
+        self.assertEqual(pick(T('B', 'x'), T('A', 'x'), {'actor': 'A'}, False, False), (150, 'react'))
 
     def test_a_scene_with_a_stage_map_uses_the_layout_map_until_its_capture_exists(self):
         self.tl['scenes'][1]['stage'] = {'highlight': ['page'], 'callouts': [{'target': 'page', 'text': 'x'}]}
@@ -364,22 +440,13 @@ class Assembly(unittest.TestCase):
         self.assertEqual([m[2] for m in missing], ['developer/D01.png', 'v4/mascot/za_front.png'])
         self.assertIn('art_states', cast['A'])   # the timeline itself is not changed
 
-    def test_christian_cast_names_exactly_the_files_the_v4_sprite_maker_writes(self):
-        import importlib.util, christian_script
-        spec = importlib.util.spec_from_file_location('make_v4_sprites', str(REPO / 'video' / 'scripts' / 'make-v4-sprites.py'))
-        mk = importlib.util.module_from_spec(spec); spec.loader.exec_module(mk)
+    def test_christian_cast_names_rigs_the_autodynamic_engine_knows(self):
         cast = christian_script.build()['cast']
-        heads = {'sketchware_ai', 'pixellab_original', 'za', 'aitechapp', 'green_pixel_app'}
-        self.assertEqual(set(cast['B']['head_files']), heads)
-        self.assertEqual(cast['B']['head_default'], 'sketchware_ai')            # V4: the default mascot head is Sketchware AI
-        for h, rel in cast['B']['head_files'].items():
-            self.assertEqual(rel, 'v4/mascot/%s_front.png' % h)
-        slugs = {Path(rel).stem for rel in cast['A']['art_states'].values()}
-        self.assertTrue(slugs <= set(mk.SLUGS), slugs - set(mk.SLUGS))
-        self.assertTrue(all(rel.startswith('v4/developer/actions/') for rel in cast['A']['art_states'].values()))
-        for sc in christian_script.build()['scenes']:                           # every head a scene names is one the cast can draw
-            self.assertIn(sc.get('stage', {}).get('head', 'sketchware_ai'), heads)
-            self.assertIn(sc.get('stage', {}).get('action', 'explain'), set(mk.SLUGS))
+        pivots = json.loads((RIV.parent / 'autodynamic' / 'rig_pivots.json').read_text(encoding='utf-8'))
+        self.assertEqual({k: v['rig'] for k, v in cast.items()}, {'A': 'editor', 'B': 'chitti', 'S': 'samba', 'F': 'ananya'})
+        for v in cast.values():
+            self.assertIn(v['rig'], pivots)
+        self.assertEqual(set(pivots['editor']['layers']) >= {'body_base', 'head_base', 'mouth_rest', 'mouth_aa', 'eyes_closed'}, True)
 
     def test_v4_sprite_maker_cuts_the_ten_busts_from_a_synthetic_sheet(self):
         import importlib.util
@@ -414,7 +481,7 @@ class Assembly(unittest.TestCase):
         asm, track, _ = self.run_build()
         samples, peak_db, _ = assemble.mix(track, asm['total_frames'], 60, asm['sample_rate'])
         self.assertLessEqual(max(abs(v) for v in samples) / 32768.0, 0.9)
-        self.assertEqual(len(samples), int(math.ceil(150 * 24000 / 60)))
+        self.assertEqual(len(samples), int(math.ceil(asm['total_frames'] * 24000 / 60)))
 
 
 if __name__ == '__main__':

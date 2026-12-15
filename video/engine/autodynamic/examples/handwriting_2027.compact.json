@@ -1,0 +1,56 @@
+{
+  "title": "Ordered handwriting proof",
+  "fps": 60,
+  "mode": "demo",
+  "shots": [
+    {
+      "id": "handwriting",
+      "frames": 600,
+      "beat": "explain",
+      "propId": "board",
+      "actors": [],
+      "board": {
+        "surface": "handwriting",
+        "rect": [
+          260,
+          150,
+          1400,
+          740
+        ]
+      },
+      "events": [
+        {
+          "id": "calendar",
+          "kind": "write",
+          "script": "english",
+          "text": "Calendar 2027",
+          "handwritingStyle": "natural",
+          "at": 30,
+          "frames": 390,
+          "rect": [
+            110,
+            150,
+            1180,
+            175
+          ],
+          "pen": "marker"
+        },
+        {
+          "id": "underline",
+          "kind": "underline",
+          "variant": "double",
+          "at": 440,
+          "frames": 65,
+          "rect": [
+            105,
+            150,
+            1120,
+            190
+          ],
+          "color": "#DF142A",
+          "pen": "pen"
+        }
+      ]
+    }
+  ]
+}

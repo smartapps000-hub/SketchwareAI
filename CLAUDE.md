@@ -1462,3 +1462,56 @@ shows the mascot or the developer reads it first. Index: `video/docs/character-p
 - **Honest state:** the pack is flat illustrations + JSON, **not a rig**. The Remotion engine uses the 2D proxies
   `previews/<head>_front.png` for `mascot` and ten cut-outs of D03 (about 128 px wide: small busts only) for `developer`.
   There is no Blender project, no skinned mesh and no Cycles render in this repository yet.
+
+---
+
+## 16. Video #1 unified overhaul (script v1.5.0), Master Pack V9.2, Navarasa BGM rule (owner's directives, 15 Dec 2026)
+
+**Navarasa BGM rule (permanent, owner's word).** *Never generate, synthesize or AI-compose background music.* Only cleared
+tracks from a licensed library, and for every track the repository records the **source URL, the licence and the SHA-256** in
+`video/engine/rivalry/sfx-manifest.json` (`_bgm`: `source_url`, `license`, `sha256`, `human_license_review`, `human_listened`).
+A track without that record is not used. The nine rasas (karuna, raudra, bhayanaka, shringara, vira, bibhatsa, hasya, shanta,
+adbhuta) each have one scene role. The bed starts **1.0 s before the scene's first word** (`scene_start - 1000 ms`, the
+"pre-rise"), rises strongly in the **0.5-1.0 s punch gap** that precedes the next line (the gap before a new rasa is 520 ms; a
+long silent hold uses its last 1.0 s), then **ducks under speech to 2-3 %**: 0.02 for tutorial scenes (`REGULAR_ANCHOR`), 0.03
+for emotional ones, 0.05 in pauses, idle 0.012. Where a document gives two numbers, the owner's 2-3 % ducking governs. Peak 0.12
+is the author's choice (twice the guide's 6 % cap): say so in the report. Bibhatsa is a 3 s sting. The numbers live in
+`video/engine/rivalry/audio-profile.json` (Python mix, `audio_mix.py`) and `video/engine/autodynamic/audioProfile.ts`; tests
+`test_audio_mix.py` and `test-audio-profile.cjs` compare both with golden rows. Mixkit beds ("Mixkit Stock Music Free License")
+are local and git-ignored (`video/public/audio/bgm/navarasa/`, restored by `video/scripts/fetch-navarasa-bgm.py`); their licence
+wording is a modal a scraper does not receive and **nobody has listened to them**: both stay open until a person does. The V9.2
+pack's nine `v9/bgm/*.wav` are procedurally synthesized: **refused**. Accent SFX are CC0 only (`video/public/sfx/cc0/`, made by
+`video/scripts/stage-cc0-sfx.py`); no ripped movie / TV audio, ever.
+
+**Master Pack V9.2** (`AiTechApp_Full_Complete_Master_Pack_V9_2.zip`, 212,981,651 bytes, sha256 `050080d2...340b69`).
+Inventory, privacy classes and the list of what is *not* in it: `video/docs/character-pack-v9-2/README.md` (public text: the
+master prompt, the V9 guide, `VERIFICATION.md`, `LICENSE_AUDIO.txt`; the owner's full name is replaced by "Samba (owner)").
+Media is private: `smartapps000-hub/Telugu-voice-apk`, branch `video-project-sources`, `sources/character-pack-v9-2/` (`PACK.md`,
+`SHA256SUMS`, `pack/`); Drive id and links only in the private `PACK.md` / `sources/links.md`. A fresh session: `add_repo
+smartapps000-hub/Telugu-voice-apk`, then `bash video/scripts/fetch-sources.sh` (verifies the checksums, fills the git-ignored
+`video/public/v9/`); no Drive access problem exists that this cannot route around; if `add_repo` is refused use the Google Drive
+connector or the `curl` line in `PACK.md`. Never in this public repository: `v9/rigs/samba/*`, `samba_concept.png` (the owner's
+likeness), the PixelLab / Green Pixel App / ZA logos, `human_reference/H01-H03` (his photographs, only in the private V4 folder,
+never sent to an online image or video service), the Drive ids. The pack holds **no** `.blend / .fbx / .glb`, no `.plp`, no real
+voice (eSpeak demos), no cleared BGM, no facial rig, no real Friend B: never claim otherwise. Its rigs are layered 2D photo puppets
+(six mouth shapes chosen by loudness, not phonemes; blink; segmented arms); some cut-outs show white slivers; whole-body editor
+poses are static pictures.
+
+**Four engines** (`video/engine/autodynamic/`, run `npm run test:engines` and `npm run test:rivalry` in `video/`):
+1 `AutoBoardEngine.tsx` (ordered Latin handwriting; unit-tested, not rendered in video #1); 2 `AutoActorRig.tsx` +
+`RigPuppet.tsx` (video #1 puppet); 3 `AutoDialogueDirector.ts` (gap kinds: -80 ms L-cut for an empathy reply, +100 ms snap for a
+counter, 520 ms punch at a rasa change, listener interruption at 60 % of the clause; 768 golden rows equal `assemble.pick_gap`);
+4 `AutoStageDirector.ts` (open-floor seats, speaker 100 % / listeners 85 %, antics, camera, one-line captions). Stage:
+`video/src/engine/RivalryStage.tsx` + `PixelPhone.tsx`; mix: `audio_mix.py`.
+
+**Video #1 `christian-2027-standalone`, script v1.5.0** (supersedes v1.4.0's hook): cast `S` = Samba = AiTechApp Creator = the
+live teacher = Charon (`REGULAR_ANCHOR`), `A` = Editor A (Enceladus when he cries, Fenrir when irritated, Puck when cheeky),
+`B` = Friend B = Chitti (Achird), `F` = Madam (Kore, STRICT), flashback two seconds with a small camera shake. The 13-turn
+opening (C01-01 ... C01-13) is the owner's text word for word. Captions: bare black kinetic Roman Telugu, one line, word-synced,
+no card; white feature chips on the side at option mentions; open studio floor, no character boxes; the phone alternates left /
+right and is drawn in code, labelled "illustrative UI" until the nine real captures CAP-01 to CAP-09 exist; five fresh meme cards
+(#13, #18, #4, #9, #96 and #94: the owner named six numbers) drawn as original pictograms (the 79 clips stay private); b-roll
+cards `price_vs_free` and `zoom_split`; silent picture holds (3.6 s after each demo, 7 s on the end card) bring 346 s of speech to
+6:29. Brief: `video/docs/christian-2027-standalone.md` (generated by `episode_doc.py`). Every TTS turn so far ran on
+`gemini-3.8-flash-lite-tts`; rerun `skit --resume` on `gemini-3.8-flash-tts` when its window reopens, and never mix models in a final.
+Samba (the owner's likeness) appears only because the owner asked for him in this video.

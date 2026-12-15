@@ -1,12 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Source of video/scripts/christian-TTS-{A,B,H,F,S}.txt and christian-timeline.json (Video #1, v1.4.0 script: spoken Telugu, catchphrase, nine capture clips).
+"""Source of video/scripts/christian-TTS-{A,B,F,S}.txt and christian-timeline.json (Video #1, v1.5.0 script: the owner's 13-turn opening,
+Samba = the AiTechApp Creator = Charon, Madam = Kore, open-floor stage, side chips, five-plus-one fresh meme cards, Navarasa BGM plan).
 
-Cast: A = the creator, B = Chitti (the mascot), S = Samba (rivalry friend), F = the female voice, H = the anchor (Charon, locked).
+Cast (v1.5.0, owner's unified master overhaul of 15 Dec 2026):
+  A = Editor A, the panicked printing-shop editor (Enceladus when he cries, Fenrir when he is irritated, Puck when he is cheeky)
+  B = Friend B, Chitti (Achird, EMPATHY_SUPPORT)
+  S = Samba = the AiTechApp Creator = the live-tutorial voice = Charon (REGULAR_ANCHOR, locked): he teaches the PixelLab steps himself
+  F = Madam, the strict boss in A's flashback and the committee voice (Kore, FEMALE_INTERFERENCE / STRICT only)
+  (H, the old separate anchor, is retired: its demo lines are Samba's now.)
 Rules baked in here (checked by episode.py):
-  * TTS text is Telugu letters only: no Latin letters, no digits, no currency sign. App names are spelled the way they sound
-    ("పిక్సెల్ ల్యాబ్", "జెడ్ ఆర్కైవర్", "పి ఎల్ పి"); numbers are words. This also removes the English-sentence artifact of the first animatic.
-  * Hook = three beats and no software UI / tool name before Charon opens the first UI scene (1A creator, 1B Chitti, 1C Samba + counter).
-  * Every 25-30 s block is: a short skeptic line, Samba's / a female voice's counter-punch, a comeback, then the live demo (Charon).
+  * TTS text is Telugu letters only: no Latin letters, no digits, no currency sign (the rupee amount is "రెండు వేలు", twelve is "పన్నెండు").
+    App names are spelled the way they sound ("పిక్సెల్ ల్యాబ్", "జెడ్ ఆర్కైవర్", "పి ఎల్ పి").
+  * The opening is the owner's text word for word (C01-01 ... C01-13); no software UI and no tool name before it ends.
+  * Every block is: Editor A's doubt, a counter (Samba or Madam), then Samba's live demo in short, crisp Charon sentences.
   * Jokes are about the software and the workflow only. Dialogue is original; no film / TV lines, no voice imitation.
 
     python3 christian_script.py --out ../../scripts
@@ -25,85 +31,84 @@ def t(i, actor, tag, text, persona=None, pad_ms=None, style=None):
 
 
 CRISP = 'start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses'
+CALM = 'calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences'
 
-# ------------------------------------------------------------------ opening hook (no software UI, no tool name)
-t('C01-01', 'A', SAD, 'అరేయ్... నేను ఈ డిజైనింగ్ వదిలేస్తున్నా రా... ఇక నా వల్ల కాదు! ప్రింటింగ్ షాప్‌లో పని చేస్తూ, కస్టమర్ అడిగిన రెండు వేల ఇరవై ఏడు క్రిస్టియన్ క్యాలెండర్ కోసం '
-                         'బయట అడిగితే, ఒక్క డిజైన్‌కే రెండు వేల రూపాయలు అడుగుతున్నాడురా! నా దగ్గర ల్యాప్‌టాప్ లేదు, అంత డబ్బు ఎక్కడి నుంచి తేవాలి? '
-                         'ఇన్ని డబ్బులు బయట వాళ్లకు ఇస్తే నాకేం మిగులుతుందిరా బాబూ!', style=CRISP + '; heartbroken but quick')
-t('C01-02', 'B', EMP, 'అరేయ్ ఆగురా! ఎందుకురా అలా కంగారుపడి ఏడుస్తున్నావు? రెండు వేల రూపాయలు బయట ఇవ్వాల్సిన అవసరమే లేదు — మన దగ్గర ఒకడున్నాడు, వాడు చిటికెలో చేస్తాడు! '
-                         'అరే సాంబా... రారా ఇటు!', style=CRISP)
-t('C01-03', 'S', RIV, 'ఆ... ఏంట్రా అంటున్నావు? క్యాలెండర్ డిజైనింగ్ ఏదో ఇష్యూ ఉందట, రెండు వేల రూపాయలు అడుగుతున్నారట కదా? ఒరేయ్ బాబూ, నేను చెప్తాను చూడు — చూసిన తర్వాత అప్పుడు మాట్లాడు! '
-                         'ఎందుకు అలా కంగారు పడిపోతావు?', style=CRISP + '; burst in confidently')
-t('C01-04', 'A', PLAY, 'నువ్వా? ఫోన్‌లో క్యాలెండర్ డిజైనా? ఇది పనికిరాదురా, ఫోన్‌లో అసలు అవ్వదు!', style=CRISP)
-t('C01-05', 'S', RIV, 'ఒరేయ్ నీతో వాదించడం ఎందుకురా — నేనే లైవ్‌లో ఇక్కడే చేసి చూపిస్తా చూడు!', style=CRISP)
-t('C01-06', 'H', ANC, 'చూడండి, ఈ ఫోన్‌లోనే పిక్సెల్ ల్యాబ్‌తో ఈ క్యాలెండర్ ఎడిట్ చేసి చూపిస్తా. మూడు పరీక్షలు, ప్రతిదీ లైవ్‌లో కనిపిస్తేనే పాస్!')
+# ------------------------------------------------------------------ the owner's opening (his words; the rupee amount and the number are spelled as words)
+t('C01-01', 'A', SAD, 'అరేయ్... నా వల్ల కాదురా! ప్రింటింగ్ షాప్‌లో క్లైంట్ అర్జెంట్‌గా ఒక్క రోజులోనే క్యాలెండర్ కావాలంటుండు... నాకు చేయాలంటే వన్ వీక్ పడుతది! '
+                         'బయట వాడిని అడిగితే రెండు వేలు అడుగుతాండు!', style=CRISP + '; panicked, close to tears')
+t('C01-02', 'F', FEM, 'నువ్వేం పీకావు అనుకున్నావ్?! కస్టమర్ అడిగిన క్యాలెండర్ కూడా చేయలేకపోతావు ఏంటి?', 'STRICT')
+t('C01-03', 'A', SAD, 'ఇప్పటికిప్పుడు నేను ఎక్కడ చేసేస్తానురా? నాకు అసలు బుర్ర పని చేయట్లేదు, ఎలా చేయాలో అర్థం కావట్లేదు... నేను ఈ జాబ్ మానేస్తున్నానురా!',
+  style=CRISP + '; crying, voice breaking')
+t('C01-04', 'B', EMP, 'అరేయ్ ఆగురా, ఎందుకురా అలా ఏడుస్తావు? నాకు ఒకడు తెలిసిన వాడు ఉన్నాడురా — ఆడు నీకు మంచి సొల్యూషన్ ఇస్తాడు!', style=CRISP)
+t('C01-05', 'A', RIV, 'ఎవడైనా ఒక్క రోజులోపు క్యాలెండర్ చేయలేడురా! నువ్వు ఈ సోల్లు వేయకు — ఇప్పటికే మా మేడం నన్ను తిడుతుంది!', style=CRISP + '; irritated and skeptical')
+t('C01-06', 'B', EMP, 'ఒరేయ్ కాదురా, ఒక్కసారి వినరా... అరేయ్ సాంబా, ఇటు రారా!', style=CRISP)
+t('C01-07', 'S', ANC, 'ఏంటి, ఏమైంది? ఏంటి సమస్య?', style=CALM)
+t('C01-08', 'A', RIV, 'నువ్వు తీసేయ్ వెళ్ళిపో! నీకేం తెలుసు ఎడిటింగ్ గురించి తొక్కు తోలు!', style=CRISP + '; dismissive and sharp')
+t('C01-09', 'B', EMP, 'ఏయ్ ఒక్కసారి వినరా! వాడు వచ్చాడు కదా, ఏం సొల్యూషన్ చెప్తాడో విను!', style=CRISP)
+t('C01-10', 'A', RIV, 'ఏహే చెప్పలేడు ఆడు!', style=CRISP + '; waving it away')
+t('C01-11', 'S', ANC, 'ఏంటి అన్నా, నీకేంటి ప్రాబ్లం చెప్పు — నేను వెంటనే ఒక్క నిమిషంలో తేల్చేస్తా!', style=CALM)
+t('C01-12', 'A', RIV, 'నువ్వు బిల్డప్ ఇవ్వద్దు కానీ... నాకు ఒక్క రోజులోనే క్యాలెండర్ టెంప్లేట్స్ కావాలి, మొత్తం పన్నెండు నెలలవి!', style=CRISP + '; cranky')
+t('C01-13', 'S', ANC, 'ఆ... ఇంతేనా?! ఇది ఎలాగో ఈజీగా మనం మొబైల్ లోనే చేయొచ్చు — అది కూడా ప్రింటింగ్ హై క్వాలిటీలోనే! లైవ్‌లో చూడు!', style=CALM)
 
-# ------------------------------------------------------------------ block 2: ZIP -> six PLP files
-t('C02-01', 'A', PLAY, 'ఏంట్రా బాబూ ఇది? జిప్ నొక్కాను, క్యాలెండర్ రాలేదు! చెప్పానా, ఇది ఫోన్‌లో అవ్వదని!')
-t('C02-02', 'S', RIV, 'ఆగు ఆగు ఆగు! జిప్ అంటే తాళం వేసిన పెట్టెరా. పెట్టె మూత మీద కూర్చుని ఊపితే లోపలి క్యాలెండర్ ఎలా వస్తుంది?')
-t('C02-03', 'B', EMP, 'కంగారు వద్దు రా. తాళం ఎలా తీయాలో చూద్దాం, నేనున్నాగా!')
-t('C02-04', 'H', ANC, 'జెడ్ ఆర్కైవర్ తెరిచి, జిప్ ఫైల్ మీద నొక్కండి. ఎక్స్‌ట్రాక్ట్ నొక్కితే చాలు, ఆరు పి ఎల్ పి ఫైల్స్ వచ్చేస్తాయి. బటన్ పేరు కొంచెం వేరుగా ఉన్నా, అదే నొక్కండి.')
-# ------------------------------------------------------------------ block 3: open the .plp inside the app
-t('C03-01', 'A', PLAY, 'ఆరు ఫైల్స్ వచ్చేశాయ్ రా! ఇక ఒక్కటి నొక్కితే చాలు, పని అయిపోతుంది కదా?')
-t('C03-02', 'S', RIV, 'నొక్కితే అవ్వదురా తింగరోడా! ఫైల్ మీద కాదు, యాప్ లోపలికి వెళ్లి ఓపెన్ చేయాలి. ఒక్క నిమిషం వినురా!')
-t('C03-03', 'A', PLAY, 'ఓహో! తాళం చెవి యాప్ దగ్గరే ఉందన్నమాట! ఇంత సులువా!')
-t('C03-04', 'H', ANC, 'పిక్సెల్ ల్యాబ్ తెరిచి, ప్రాజెక్ట్ ఓపెన్ నొక్కి, జనవరి ఫిబ్రవరి ఫైల్ ఎంచుకోండి. లోడ్ అవ్వనివ్వండి. ఇదే మొదటి పరీక్ష: ప్రాజెక్ట్ ఓపెన్ అయిందా చూడండి.')
-# ------------------------------------------------------------------ block 4: layers panel (female strict interference)
-t('C04-01', 'A', PLAY, 'నాకు తెలుసురా! తేదీల మీదే నొక్కి, అక్కడే మా చర్చి పేరు టైప్ చేసేస్తా!')
-t('C04-02', 'F', FEM, 'ఆగండి ఆగండి! కాన్వాస్ మీద తేదీలను నొక్కితే అవి కదిలిపోతాయి, నెలంతా గందరగోళం! ముందు లేయర్స్ ప్యానెల్ తెరవండి!', 'STRICT')
-t('C04-03', 'S', RIV, 'అదే కదా మేడమ్ నేను చెప్పేది! కాన్వాస్ మీద కాదురా, ప్యానెల్‌లో ఎంచుకో!')
-t('C04-04', 'H', ANC, 'లేయర్స్ ప్యానెల్ తెరవండి. ప్రతి లేయర్ పక్కన లాక్ గుర్తు ఉంటుంది. లేయర్లు రెండు వందలకు పైగా ఉన్నా, మార్చాల్సినవి కొన్నే. పైన ఉన్న ఆర్ట్‌వర్క్ లాంటివి లాక్ చేసి, మార్చాల్సిన లేయర్‌ను ప్యానెల్‌లోనే ఎంచుకోండి.')
-# ------------------------------------------------------------------ block 5: names and contact; the dates stay; the signature catchphrase (#17)
-t('C05-01', 'A', PLAY, 'లాక్ చేసేశా! ఇక పేర్లు, నంబర్ మార్చేస్తా. తేదీలు కదిలితే నీదే బాధ్యత, సరేనా?')
-t('C05-02', 'S', RIV, 'కదిలితే టీ కొనిపెడతా, పో! కానీ ప్రతి పేరు ఒక్కో లేయర్ రా బాబూ, విడివిడిగా ఎంచుకుని టైప్ చెయ్యి!')
-t('C05-03', 'A', RIV, 'పందెం! ఓయ్ సాంబా... ఆ... రాసుకోరా! తేదీలు కదిలితే టీ, సమోసా కూడా నీ ఖాతాలో!', style='loud, cocky and playful, calling out to a friend to note the bet down')
-t('C05-04', 'H', ANC, 'లేయర్స్ ప్యానెల్‌లో చర్చి పేరు లేయర్ ఎంచుకుని టైప్ చేయండి; మధ్య బాక్స్‌లో ఒకటి, ఫుటర్‌లో ఒకటి, రెండూ మార్చండి. పాస్టర్ పేరు, చిరునామా, ఫోన్ నంబర్ కూడా విడివిడిగా. ఇవి నమూనా వివరాలే. రెండో పరీక్ష: తేదీలు కదలలేదు కదా? కదిలితే అన్‌డూ నొక్కండి.')
-# ------------------------------------------------------------------ block 6: Telugu font, size, readability, reading-reference disclosure
-t('C06-01', 'A', PLAY, 'ఫాంట్ మారిస్తే ఏమవుతుందిరా? అక్షరాలు బాక్స్‌లో పట్టకపోతే ఏం చేయాలి?')
-t('C06-02', 'S', RIV, 'పట్టకపోతే సైజు కొంచెం తగ్గించు! రంగు కూడా చూడు, పసుపు మీద తెలుపు రాస్తే ఎవడికి కనిపిస్తుందిరా?')
-t('C06-03', 'B', EMP, 'ప్రింట్ చేశాక దూరం నుంచి కూడా చదవగలగాలి, అదే ముఖ్యం.')
-t('C06-04', 'H', ANC, 'తెలుగు ఫాంట్ ఎంచుకుని, సైజు, రంగు మార్చండి; అక్షరాలు బాక్స్‌లో స్పష్టంగా కనిపించాలి. బైబిల్ రీడింగ్స్ వివరాలు కేథలిక్ గ్యాలరీ పట్టిక నుంచి తీసుకున్నవి, మూలం షీట్ కింద ఉంది; మీ చర్చి పద్ధతి వేరైతే ప్రింట్ ముందు సరిచూసుకోండి.')
-# ------------------------------------------------------------------ block 7: approved church photo (female witty)
-t('C07-01', 'A', PLAY, 'చర్చి పేరు మార్చేశా. ఇప్పుడు ఫొటో పెడితే తేదీలన్నీ కదిలిపోతాయేమో రా!')
-t('C07-02', 'F', FEM, 'ఫొటో తేదీల మీద కూర్చుంటే లెక్కలే తప్పుతాయి సార్! మధ్య బాక్స్‌లో కూర్చోబెట్టండి, క్యాలెండర్ నవ్వుతుంది!', 'WITTY')
-t('C07-03', 'S', RIV, 'ఇది పనికిరాదురా అన్నావు కదా? ఇప్పుడు చూడు, ఫొటో సరైన చోటే ఎలా కూర్చుందో!')
-t('C07-04', 'H', ANC, 'గ్యాలరీ నుంచి మీ చర్చి ఫొటో ఎంచుకోండి; అది మీ సొంతదైనా కావాలి, వాడే హక్కు మీకు ఉండాలి. ఫొటోని మధ్య బాక్స్‌లో మాత్రమే పెట్టి, క్రాప్, రీసైజ్‌తో సరిగ్గా కూర్చోబెట్టండి. తేదీలు కనిపించేలా చూడండి.')
+# ------------------------------------------------------------------ block 2: ZIP -> six PLP files (meme #4 Wrong audition entry)
+t('C02-01', 'A', RIV, 'అరేయ్ జిప్ నొక్కాను, ఏమీ రాలేదు! చూశావా, ఫోన్‌లో అవ్వదని చెప్పానా!', style=CRISP)
+t('C02-02', 'S', ANC, 'ఆగు ఆగు! జిప్ అంటే తాళం వేసిన పెట్టె. తాళం ఎలా తీయాలో చూపిస్తా!', style=CALM)
+t('C02-03', 'S', ANC, 'జెడ్ ఆర్కైవర్ తెరిచి, జిప్ ఫైల్ నొక్కండి. ఎక్స్‌ట్రాక్ట్ నొక్కితే చాలు. ఆరు పి ఎల్ పి ఫైల్స్ వచ్చేస్తాయి.', style=CALM)
+# ------------------------------------------------------------------ block 3: open the .plp inside the app (meme #9 Confused applause)
+t('C03-01', 'A', RIV, 'ఆరు ఫైల్స్ వచ్చేశాయ్! ఇక ఒకటి నొక్కితే క్యాలెండర్ రెడీ కదా?', style=CRISP)
+t('C03-02', 'S', ANC, 'ఫైల్ నొక్కితే కాదు, యాప్ లోపల ఓపెన్ చేయాలి. ఒక్కసారి చూడు!', style=CALM)
+t('C03-03', 'S', ANC, 'పిక్సెల్ ల్యాబ్ తెరవండి. ప్రాజెక్ట్ ఓపెన్ నొక్కండి. జనవరి ఫిబ్రవరి ఫైల్ ఎంచుకోండి. ఇదే మొదటి పరీక్ష: ప్రాజెక్ట్ ఓపెన్ అయిందా చూడండి.', style=CALM)
+# ------------------------------------------------------------------ block 4: layers panel (Madam interrupts)
+t('C04-01', 'A', RIV, 'ఓపెన్ అయింది! తేదీల మీదే నొక్కి, అక్కడే చర్చి పేరు టైప్ చేసేస్తా!', style=CRISP)
+t('C04-02', 'F', FEM, 'ఆగండి! కాన్వాస్ మీద తేదీలను నొక్కితే అవి కదిలిపోతాయి! ముందు లేయర్స్ ప్యానెల్ తెరవండి!', 'STRICT')
+t('C04-03', 'S', ANC, 'లేయర్స్ ప్యానెల్ తెరవండి. ప్రతి లేయర్ పక్కన లాక్ గుర్తు ఉంటుంది. ఆర్ట్‌వర్క్ లేయర్ లాక్ చేయండి. మార్చాల్సిన లేయర్ ప్యానెల్‌లోనే ఎంచుకోండి.', style=CALM)
+# ------------------------------------------------------------------ block 5: names and contact; the dates stay; the signature catchphrase (#17), first time
+t('C05-01', 'A', RIV, 'లాక్ చేసేశా! తేదీలు కదిలితే టీ, సమోసా నా ఖాతాలో — ఓయ్ సాంబా... ఆ... రాసుకోరా!', style='loud, cocky and playful, calling out to a friend to note the bet down')
+t('C05-02', 'S', ANC, 'రాసుకున్నా! కానీ ప్రతి పేరు ఒక్కో లేయర్ రా. విడివిడిగా ఎంచుకో!', style=CALM)
+t('C05-03', 'S', ANC, 'చర్చి పేరు లేయర్ ఎంచుకుని టైప్ చేయండి. మధ్యలో ఒకటి, ఫుటర్‌లో ఒకటి. పాస్టర్ పేరు, చిరునామా, ఫోన్ నంబర్ విడివిడిగా. ఇవి నమూనా వివరాలే. రెండో పరీక్ష: తేదీలు కదలలేదు కదా?', style=CALM)
+# ------------------------------------------------------------------ block 6: Telugu font, size, readability (meme #94 Invisible ink), reading-reference disclosure
+t('C06-01', 'A', PLAY, 'అక్షరాలు బాక్స్‌లో పట్టలేదు! పసుపు మీద తెలుపు రాస్తే స్టైల్‌గా ఉంటుంది కదా?', style=CRISP)
+t('C06-02', 'S', ANC, 'అది స్టైల్ కాదు, ఇన్విజిబుల్ ఇంక్! ఎవడికీ కనిపించదు. చూడు!', style=CALM)
+t('C06-03', 'S', ANC, 'తెలుగు ఫాంట్ ఎంచుకోండి. సైజు, రంగు మార్చండి. అక్షరాలు బాక్స్‌లో స్పష్టంగా కనిపించాలి. బైబిల్ రీడింగ్స్ కేథలిక్ గ్యాలరీ పట్టిక నుంచి తీసుకున్నవి. '
+                         'మూలం షీట్ కింద ఉంది. మీ చర్చి పద్ధతి వేరైతే ప్రింట్ ముందు సరిచూసుకోండి.', style=CALM)
+# ------------------------------------------------------------------ block 7: approved church photo (Madam)
+t('C07-01', 'A', PLAY, 'చర్చి పేరు మార్చేశా! ఫొటో పెడితే తేదీలన్నీ కదిలిపోతాయేమో!', style=CRISP)
+t('C07-02', 'F', FEM, 'ఫొటో తేదీల మీద కూర్చుంటే లెక్కలే తప్పుతాయి! మధ్య బాక్స్‌లో మాత్రమే పెట్టండి!', 'STRICT')
+t('C07-03', 'S', ANC, 'గ్యాలరీ నుంచి మీ చర్చి ఫొటో ఎంచుకోండి. వాడే హక్కు మీకు ఉండాలి. మధ్య బాక్స్‌లో మాత్రమే పెట్టండి. క్రాప్, రీసైజ్‌తో సరిగ్గా కూర్చోబెట్టండి.', style=CALM)
 # ------------------------------------------------------------------ block 8: duplicate the project, swap the header artwork
-t('C08-01', 'A', PLAY, 'పైన ఆర్ట్‌వర్క్ బాగుంది, కానీ ఇంకో బొమ్మ కావాలంటే మళ్లీ మొత్తం చేయాలా? అయ్యయ్యో!')
-t('C08-02', 'S', RIV, 'మళ్లీ చేయడమా! ఆర్ట్‌వర్క్ ఒక్క లేయర్ రా బాబూ! ముందు కాపీ తీసుకో, కాపీలో మార్చు, అసలు ఫైల్ సేఫ్!')
-t('C08-03', 'A', PLAY, 'అబ్బా! నేను మొదటి నుంచి చేసేద్దామనుకున్నానురా!')
-t('C08-04', 'H', ANC, 'ప్రాజెక్ట్‌ను కొత్త పేరుతో సేవ్ చేసి కాపీ తీసుకోండి. హెడర్ ఆర్ట్‌వర్క్ లేయర్ లాక్ తీసి, రెండుకు ఒకటి నిష్పత్తి ఉన్న బొమ్మతో మార్చండి. టైటిల్, సంవత్సరం ఆ బొమ్మలోనే ఉంటాయి, కాబట్టి సరైన సంవత్సరం చూసుకోండి.')
+t('C08-01', 'A', PLAY, 'పైన ఆర్ట్‌వర్క్ బాగుంది, కానీ ఇంకో బొమ్మ కావాలంటే మళ్లీ మొత్తం చేయాలా? అయ్యయ్యో!', style=CRISP)
+t('C08-02', 'S', ANC, 'ఆర్ట్‌వర్క్ ఒక్క లేయర్ రా! ముందు కాపీ తీసుకో, అసలు ఫైల్ సేఫ్!', style=CALM)
+t('C08-03', 'S', ANC, 'ప్రాజెక్ట్‌ను కొత్త పేరుతో సేవ్ చేయండి. హెడర్ ఆర్ట్‌వర్క్ లేయర్ లాక్ తీయండి. రెండుకు ఒకటి నిష్పత్తి ఉన్న బొమ్మతో మార్చండి. టైటిల్, సంవత్సరం ఆ బొమ్మలోనే ఉంటాయి, సరైన సంవత్సరం చూసుకోండి.', style=CALM)
 # ------------------------------------------------------------------ block 9: save as project, close, reopen
-t('C09-01', 'A', PLAY, 'అయిపోయింది రా! ఇక ఈ యాప్ మూసేస్తున్నా!')
-t('C09-02', 'S', RIV, 'అరేయ్ అరేయ్ ఆగరా! సేవ్ యాస్ ప్రాజెక్ట్ చేశావా? మూసేసి, మళ్లీ తెరిచి చూస్తేనే అసలు పరీక్ష!')
-t('C09-03', 'A', PLAY, 'చేశానురా... అనుకుంటున్నా! చూద్దాం ఏమవుతుందో!')
-t('C09-04', 'H', ANC, 'సేవ్ గుర్తు నొక్కి, సేవ్ యాస్ ప్రాజెక్ట్ ఎంచుకోండి. యాప్ మూసేసి, మళ్లీ తెరిచి, మై ప్రాజెక్ట్స్ నుంచి ఓపెన్ చేయండి. పేరు, ఫొటో, తేదీలు అలాగే ఉన్నాయా? ఇదే మూడో పరీక్ష.')
-# ------------------------------------------------------------------ block 10: PNG export, real pixel size (female strict)
-t('C10-01', 'A', PLAY, 'నాలుగు రెట్లు జూమ్ చేస్తే చిన్న ఇమేజ్ కూడా ఫోర్ కె అవుతుంది కదరా?')
-t('C10-02', 'F', FEM, 'జూమ్ చేసిన ఫొటోని ప్రింట్ షాపులో వెనక్కి పంపేస్తారు! అసలు కొలతలు ఫైల్ ఇన్ఫోలో చూడండి!', 'STRICT')
-t('C10-03', 'S', RIV, 'చూశావా? నేను చెప్పడం కాదు రా, కొలతలు లైవ్‌లోనే చూద్దాం!')
-t('C10-04', 'H', ANC, 'సేవ్ యాస్ ఇమేజ్ నొక్కి, ఫార్మాట్ పి ఎన్ జి ఎంచుకోండి. ఈ షీట్ నాలుగు వేల ఐదు వందల బై ఆరు వేల పిక్సెల్స్, మూడు వందల డి పి ఐ వద్ద పదిహేను బై ఇరవై అంగుళాల ప్రింట్. యాప్ చూపే కొలతలు వేరైతే, ఫైల్ ఇన్ఫోలో అసలు కొలతలు చూడండి.')
-# ------------------------------------------------------------------ block 11: six designs on one phone (female shop owner)
-t('C11-01', 'F', FEM, 'ఆరు డిజైన్లూ ఫోన్‌లోనే చూసేశానండి! మా చర్చి కమిటీకి ఇవి చూపించొచ్చా?', 'SHOP')
-t('C11-02', 'A', PLAY, 'ఇప్పుడు ఆరు డిజైన్లూ నా ఫోన్‌లోనే ఉన్నాయి! ఇంకా ఇది పనికిరాదంటావా రా?')
-t('C11-03', 'S', RIV, 'ఇప్పుడెవరన్నారు పనికిరాదని? పద, ఆరు షీట్లూ ఒక్కొక్కటి చూద్దాం!')
-t('C11-04', 'H', ANC, 'ఆరు షీట్లు: జనవరి ఫిబ్రవరిలో యేసు బాప్తిస్మం, మార్చి ఏప్రిల్‌లో ఖాళీ సమాధి, మే జూన్‌లో పెంతెకొస్తు, జులై ఆగస్టులో మంచి కాపరి, సెప్టెంబర్ అక్టోబర్‌లో ప్రార్థన, నవంబర్ డిసెంబర్‌లో క్రిస్మస్. అన్నిటిలో చర్చి పేరు, చిరునామా మీరే పెట్టుకోవచ్చు.')
-# ------------------------------------------------------------------ outro (the bet is settled, the catchphrase comes back)
-t('C12-01', 'B', EMP, 'చూశావా? ల్యాప్‌టాప్ లేకుండానే, రెండు వేల రూపాయలు ఇవ్వకుండానే నీ సమస్య తీరిపోయింది!')
-t('C12-02', 'A', RIV, 'సరే సరే! ఓయ్ సాంబా... ఆ... రాసుకోరా! టీ, సమోసా నా ఖాతాలో! నేను డిజైనింగ్ వదలట్లేదు, ఆరు షీట్లూ నా ఫోన్‌లోనే ఉన్నాయి!', style='loud, cheerful and proud, calling out to a friend, laughing at himself')
-t('C12-03', 'S', RIV, 'అదీ లెక్క! ఇంకెప్పుడైనా ఇది పనికిరాదంటే ఈ వీడియో చూపించు!')
-t('C12-04', 'H', ANC, 'ఈ క్యాలెండర్ ఉపయోగపడితే, డిస్క్రిప్షన్‌లోని లింక్ నుంచి ప్రాజెక్ట్ తీసుకోండి. ఏ స్టెప్ బాగా పనిచేసిందో, ఎక్కడ ఇబ్బంది వచ్చిందో కామెంట్‌లో చెప్పండి, నచ్చిన షీట్ నంబర్ కూడా రాయండి. వచ్చే వీడియోలో సంప్రదాయ తెలుగు బ్లాక్ అండ్ వైట్ క్యాలెండర్. అందరికీ క్రిస్మస్, నూతన సంవత్సర శుభాకాంక్షలు!')
-t('C12-05', 'H', ANC, 'మీ ఏ ఐ టెక్ యాప్. జై హింద్, జై భారత్!', pad_ms=600)   # 600 ms of silence after the last word
+t('C09-01', 'A', PLAY, 'అయిపోయింది రా! ఇక ఈ యాప్ మూసేస్తున్నా!', style=CRISP)
+t('C09-02', 'S', ANC, 'ఆగాగు! సేవ్ యాస్ ప్రాజెక్ట్ చేశావా? మూసేసి, తెరిచి చూస్తేనే అసలు పరీక్ష!', style=CALM)
+t('C09-03', 'S', ANC, 'సేవ్ గుర్తు నొక్కండి. సేవ్ యాస్ ప్రాజెక్ట్ ఎంచుకోండి. యాప్ మూసేసి, మళ్లీ తెరిచి, మై ప్రాజెక్ట్స్ నుంచి ఓపెన్ చేయండి. పేరు, ఫొటో, తేదీలు అలాగే ఉన్నాయా? ఇదే మూడో పరీక్ష.', style=CALM)
+# ------------------------------------------------------------------ block 10: PNG export, real pixel size (Madam; meme #96 Zoom equals font)
+t('C10-01', 'A', PLAY, 'నాలుగు రెట్లు జూమ్ చేస్తే చిన్న ఇమేజ్ కూడా ఫోర్ కె అయిపోతుంది కదరా?', style=CRISP)
+t('C10-02', 'F', FEM, 'జూమ్ చేసిన ఫొటోని ప్రింట్ షాపులో వెనక్కి పంపేస్తారు! అసలు కొలతలు చూడండి!', 'STRICT')
+t('C10-03', 'S', ANC, 'సేవ్ యాస్ ఇమేజ్ నొక్కండి. ఫార్మాట్ పి ఎన్ జి ఎంచుకోండి. ఈ షీట్ నాలుగు వేల ఐదు వందల బై ఆరు వేల పిక్సెల్స్. మూడు వందల డి పి ఐ వద్ద పదిహేను బై ఇరవై అంగుళాల ప్రింట్. కొలతలు ఫైల్ ఇన్ఫోలో చూడండి.', style=CALM)
+# ------------------------------------------------------------------ block 11: six designs on one phone (Madam approves)
+t('C11-01', 'F', FEM, 'ఆరు డిజైన్లూ చూసేశాను! ఇవి మన చర్చి కమిటీకి చూపించొచ్చు!', 'STRICT')
+t('C11-02', 'A', PLAY, 'ఇప్పుడు ఆరు డిజైన్లూ నా ఫోన్‌లోనే ఉన్నాయి! జాబ్ సేఫ్!', style=CRISP + '; relieved and delighted')
+t('C11-03', 'S', ANC, 'ఆరు షీట్లు. జనవరి ఫిబ్రవరిలో యేసు బాప్తిస్మం. మార్చి ఏప్రిల్‌లో ఖాళీ సమాధి. మే జూన్‌లో పెంతెకొస్తు. జులై ఆగస్టులో మంచి కాపరి. '
+                         'సెప్టెంబర్ అక్టోబర్‌లో ప్రార్థన. నవంబర్ డిసెంబర్‌లో క్రిస్మస్. అన్నిటిలో చర్చి పేరు, చిరునామా మీరే పెట్టుకోవచ్చు.', style=CALM)
+# ------------------------------------------------------------------ outro (the bet is settled, the catchphrase comes back, second time)
+t('C12-01', 'B', EMP, 'చూశావా? ల్యాప్‌టాప్ లేకుండానే, రెండు వేలు ఇవ్వకుండానే నీ సమస్య తీరిపోయింది!', style=CRISP)
+t('C12-02', 'A', RIV, 'సరే సరే! ఓయ్ సాంబా... ఆ... రాసుకోరా! టీ, సమోసా నా ఖాతాలో! నేను జాబ్ వదలట్లేదు, ఆరు షీట్లూ నా ఫోన్‌లోనే ఉన్నాయి!',
+  style='loud, cheerful and proud, calling out to a friend, laughing at himself')
+t('C12-03', 'S', ANC, 'అదీ లెక్క! ఇంకెప్పుడైనా ఇది పనికిరాదంటే ఈ వీడియో చూపించు!', style=CALM)
+t('C12-04', 'S', ANC, 'ఈ క్యాలెండర్ ఉపయోగపడితే, డిస్క్రిప్షన్‌లోని లింక్ నుంచి ప్రాజెక్ట్ తీసుకోండి. ఏ స్టెప్ బాగా పనిచేసిందో కామెంట్‌లో చెప్పండి, నచ్చిన షీట్ నంబర్ కూడా రాయండి. '
+                       'వచ్చే వీడియోలో సంప్రదాయ తెలుగు బ్లాక్ అండ్ వైట్ క్యాలెండర్. అందరికీ క్రిస్మస్, నూతన సంవత్సర శుభాకాంక్షలు!', style=CALM)
+t('C12-05', 'S', ANC, 'మీ ఏ ఐ టెక్ యాప్. జై హింద్, జై భారత్!', pad_ms=600, style=CALM)   # 600 ms of silence after the last word
 
 HEAD = {
-    'A': '# christian-TTS-A: actor A = USER_CREATOR. SAD_HEARTBROKEN (Enceladus) in the hook, COMEDIC_PLAYFUL (Puck) as the skeptic in the blocks. Telugu letters only.',
-    'B': '# christian-TTS-B: actor B = CHITTI. EMPATHY_SUPPORT (Achird) in the hook, the calming lines and the payoff. Telugu letters only.',
-    'S': '# christian-TTS-S: actor S = SAMBA, the only CHALLENGING_RIVALRY speaker (Fenrir): the counter-punch in every block. Telugu letters only.',
-    'H': '# christian-TTS-H: actor H = anchor, REGULAR_ANCHOR = Charon (locked). Live walkthrough voice-over; UI steps hedge to the version on screen. Telugu letters only.',
-    'F': '# christian-TTS-F: actor F = FEMALE_SUPERIOR_OR_COMEDIAN. FEMALE_INTERFERENCE personas: STRICT = Kore, WITTY = Aoede, SHOP = Leda (set per turn in the timeline).',
+    'A': '# christian-TTS-A: actor A = Editor A, the printing-shop editor. SAD_HEARTBROKEN (Enceladus) when he cries, CHALLENGING_RIVALRY (Fenrir) when irritated, COMEDIC_PLAYFUL (Puck) when cheeky. Telugu letters only.',
+    'B': '# christian-TTS-B: actor B = Friend B (Chitti). EMPATHY_SUPPORT (Achird): comforts, calls Samba, closes the payoff. Telugu letters only.',
+    'S': '# christian-TTS-S: actor S = Samba = the AiTechApp Creator = REGULAR_ANCHOR = Charon (locked). Every line, counters and live PixelLab steps; crisp, six to nine words a sentence. Telugu letters only.',
+    'F': '# christian-TTS-F: actor F = Madam. FEMALE_INTERFERENCE, persona STRICT = Kore, for every line (the flashback and the committee voice). Telugu letters only.',
 }
 
-# On-screen helpers per scene (Latin letters only): feature pills and, in demo scenes, which real layers of the .plp the callouts point at.
+# On-screen helpers per scene (Latin letters only): which real layers of the .plp the callouts point at.
 # Slot ids are the roles written by plp_layers.py; "page" regions are the header art, the date grid and the centre box.
 CAP = {
     'CAP-01': 'ZArchiver on the phone: tap the downloaded ZIP, tap Extract, wait for the folder: the six PLP files are listed. Start on the file list so the ZIP is visible, end on the six files.',
@@ -135,66 +140,120 @@ def S(id_, beat, kind, dur, editorial, turns, ui=False, stage=None, cap=None, no
     return s
 
 
+# Silent result holds (seconds). After the voice finishes a phone step the viewer needs a moment to READ the result on the phone; after the last
+# line the end card stays up. These are picture-only holds under the music bed: the measured voice itself is 5:46, the holds bring the cut to
+# about 6:30 (the owner's 6:30-7:00 window); a real phone recording replaces the drawn phone and may change them.
+DEMO_HOLD_S = 3.6
+END_HOLD_S = 7.0
+
+
+def ch(text, turn_id, word):
+    """A white side feature chip: it pops up on the first word of the turn that contains `word` (Telugu letters), 4 frames early."""
+    return {'text': text, 'turn': turn_id, 'word': word}
+
+
+def tap(turn_id, word, target):
+    """A fingertip tap on the phone: the click and the ripple land 200 ms after the voice says `word`."""
+    return {'turn': turn_id, 'word': word, 'target': target}
+
+
 def build():
+    # ------------- hook: the owner's 13 turns, split by rasa so the BGM and the stage can change with the emotion (no UI, no tool name)
     scenes = [
-        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'pills': ['Rs. 2,000 per design', 'No laptop']}, note='the creator tells the pain at once; no software UI, no tool logo'),
-        S('S01B', '1B', 'hook', 10, '', ['C01-02'], stage={'pills': ['Chitti']}, note='Chitti stops him and calls Samba; still no software UI'),
-        S('S01C', '1C', 'hook', 18, '', ['C01-03', 'C01-04', 'C01-05'], stage={'pills': ['Samba', 'Live on a phone']}, note='Samba enters; the skeptic line and Samba\'s counter-punch'),
-        S('S01D', '1D', 'hook', 9, '3 tests', ['C01-06'], ui=True, stage={'pills': ['3 live tests'], 'highlight': ['page'], 'head': 'pixellab_original'}, note='Charon opens the first live phone scene: first UI frame of the episode'),
+        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01'}, 'floor': 'shop'},
+          note='Editor A tells the pain: one day, a week of work, a rupee quote from outside (meme card #13 Budget audition after his line)'),
+        S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'flashback': True, 'shake': True, 'cue': 'error_tick'},
+          note='two-second flashback: Madam scolds, error tick, subtle camera shake'),
+        S('S01C', '1C', 'hook', 10, '', ['C01-03'], stage={'rasa': 'bhayanaka'}, note='Editor A cries and says he will quit'),
+        S('S01D', '1D', 'hook', 8, '', ['C01-04'], stage={'rasa': 'shringara'}, note='Friend B comforts him and promises a solution'),
+        S('S01E', '1E', 'hook', 10, '', ['C01-05', 'C01-06'], stage={'rasa': 'raudra'}, note='Editor A snaps; B calls Samba'),
+        S('S01F', '1F', 'hook', 3, '', ['C01-07'], stage={'rasa': 'vira', 'enter': 'S'}, note='Samba (the Creator) walks in from the right and asks what is wrong'),
+        S('S01G', '1G', 'hook', 12, '', ['C01-08', 'C01-09', 'C01-10'], stage={'rasa': 'bibhatsa', 'meme': {'pattern': 18, 'turn': 'C01-08'}, 'cue': 'record_scratch'},
+          note='Editor A dismisses Samba ("fake expert", meme card #18); B pleads; A waves it away'),
+        S('S01H', '1H', 'hook', 18, '', ['C01-11', 'C01-12', 'C01-13'], stage={'rasa': 'vira'}, note='Samba takes the challenge: twelve months of templates in one day, live on a phone'),
     ]
+    # ------------- blocks 2-11: A's doubt + the counter (situation), then Samba's live steps (demo)
     seq = [
-        ('02', ['C02-01', 'C02-02', 'C02-03'], 'C02-04', ['Zip file', 'ZArchiver', '6 PLP files'], ['page'], [('page', 'The zip holds 6 sheets: Jan-Feb ... Nov-Dec')]),
-        ('03', ['C03-01', 'C03-02', 'C03-03'], 'C03-04', ['Open inside the app', 'Test 1: it opens'], ['page'], [('page', 'Open the .plp from inside the app')]),
-        ('04', ['C04-01', 'C04-02', 'C04-03'], 'C04-04', ['Layers panel', 'Lock what stays'], ['dates', 'header_art'],
+        # id, situation turns, demo turn, title, memes, chips, taps, phone, layer focus, callouts
+        ('02', ['C02-01', 'C02-02'], 'C02-03', 'Zip to 6 files', {'pattern': 4, 'turn': 'C02-01'},
+         [ch('+ Zip File', 'C02-03', 'జిప్'), ch('+ ZArchiver', 'C02-03', 'జెడ్'), ch('+ 6 PLP Files', 'C02-03', 'ఆరు')],
+         [tap('C02-03', 'తెరిచి', 'app'), tap('C02-03', 'నొక్కండి', 'zip'), tap('C02-03', 'ఎక్స్‌ట్రాక్ట్', 'extract')],
+         {'view': 'files', 'zoom': 1.0}, ['page'], [('page', 'The zip holds 6 sheets: Jan-Feb ... Nov-Dec')]),
+        ('03', ['C03-01', 'C03-02'], 'C03-03', 'Test 1', {'pattern': 9, 'turn': 'C03-01'},
+         [ch('+ Open .plp File', 'C03-03', 'ప్రాజెక్ట్'), ch('+ Jan-Feb Sheet', 'C03-03', 'జనవరి'), ch('+ Test 1: It Opens', 'C03-03', 'మొదటి')],
+         [tap('C03-03', 'తెరవండి', 'app'), tap('C03-03', 'ఓపెన్', 'open'), tap('C03-03', 'ఎంచుకోండి', 'file')],
+         {'view': 'editor', 'zoom': 1.0}, ['page'], [('page', 'Open the .plp from inside the app')]),
+        ('04', ['C04-01', 'C04-02'], 'C04-03', 'Layers', None,
+         [ch('+ Layers Panel', 'C04-03', 'లేయర్స్'), ch('+ Lock Layers', 'C04-03', 'లాక్'), ch('+ Select In The Panel', 'C04-03', 'ఎంచుకోండి')],
+         [tap('C04-03', 'తెరవండి', 'layers'), tap('C04-03', 'లాక్', 'lock'), tap('C04-03', 'ఎంచుకోండి', 'row')],
+         {'view': 'editor', 'zoom': 1.0, 'panel': 'layers'}, ['dates', 'header_art'],
          [('dates', '200+ date layers: do not tap them on the canvas'), ('header_art', 'Header art: lock it if you will not change it')]),
-        ('05', ['C05-01', 'C05-02', 'C05-03'], 'C05-04', ['Church name', 'Pastor name', 'Address', 'Phone number'],
+        ('05', ['C05-01', 'C05-02'], 'C05-03', 'Test 2', None,
+         [ch('+ Church Name', 'C05-03', 'చర్చి'), ch('+ Pastor, Address, Phone', 'C05-03', 'పాస్టర్'), ch('+ Test 2: Dates Stay', 'C05-03', 'రెండో')],
+         [tap('C05-03', 'ఎంచుకుని', 'row'), tap('C05-03', 'టైప్', 'keyboard')],
+         {'view': 'editor', 'zoom': 1.9, 'focus': 'center', 'panel': 'layers'},
          ['church_name', 'footer_name', 'pastor_name', 'church_address', 'contact_number', 'footer_strip', 'dates'],
          [('church_name', 'Church name: the middle box'), ('pastor_name', 'Pastor, address, phone: one layer each'), ('footer_name', 'Church name again in the footer'), ('dates', 'Test 2: dates stay put')]),
-        ('06', ['C06-01', 'C06-02', 'C06-03'], 'C06-04', ['Telugu font', 'Size', 'Colour contrast'], ['church_name', 'reading_note', 'source_line'],
+        ('06', ['C06-01', 'C06-02'], 'C06-03', 'Font and contrast', {'pattern': 94, 'turn': 'C06-01'},
+         [ch('+ Telugu Font', 'C06-03', 'ఫాంట్'), ch('+ Size + Colour', 'C06-03', 'సైజు'), ch('+ Reading Source', 'C06-03', 'బైబిల్')],
+         [tap('C06-03', 'ఎంచుకోండి', 'font'), tap('C06-03', 'మార్చండి', 'color')],
+         {'view': 'editor', 'zoom': 1.9, 'focus': 'center'}, ['church_name', 'reading_note', 'source_line'],
          [('church_name', 'Font, size, colour: stay inside the box'), ('source_line', 'Reading references come from Catholic Gallery')]),
-        ('07', ['C07-01', 'C07-02', 'C07-03'], 'C07-04', ['Church photo', 'Middle box only'], ['photo'], [('photo', 'Photo goes in the middle box only')]),
-        ('08', ['C08-01', 'C08-02', 'C08-03'], 'C08-04', ['Save a copy first', 'Header art swap'], ['header_art'], [('header_art', 'One layer, 2:1 picture. Title and year are inside it')]),
-        ('09', ['C09-01', 'C09-02', 'C09-03'], 'C09-04', ['Save as project', 'Test 3: reopen'], ['page'], [('page', 'Close the app, reopen, check name, photo and dates')]),
-        ('10', ['C10-01', 'C10-02', 'C10-03'], 'C10-04', ['PNG', '4500 x 6000 px', '300 DPI = 15 x 20 in'], ['page'], [('page', 'The real size is in the file info, not in the zoom')]),
-        ('11', ['C11-01', 'C11-02', 'C11-03'], 'C11-04', ['6 designs', 'One phone'], ['page'], [('page', 'Six sheets: Jan-Feb ... Nov-Dec')]),
+        ('07', ['C07-01', 'C07-02'], 'C07-03', 'Photo', None,
+         [ch('+ Church Photo', 'C07-03', 'ఫొటో'), ch('+ Middle Box Only', 'C07-03', 'మధ్య'), ch('+ Crop + Resize', 'C07-03', 'క్రాప్')],
+         [tap('C07-03', 'గ్యాలరీ', 'gallery'), tap('C07-03', 'క్రాప్', 'crop')],
+         {'view': 'editor', 'zoom': 1.6, 'focus': 'photo'}, ['photo'], [('photo', 'Photo goes in the middle box only')]),
+        ('08', ['C08-01', 'C08-02'], 'C08-03', 'Header art', None,
+         [ch('+ Save A Copy', 'C08-03', 'కొత్త'), ch('+ Header Art Layer', 'C08-03', 'హెడర్'), ch('+ 2:1 Picture', 'C08-03', 'రెండుకు')],
+         [tap('C08-03', 'సేవ్', 'save'), tap('C08-03', 'లాక్', 'lock')],
+         {'view': 'editor', 'zoom': 1.5, 'focus': 'header', 'panel': 'layers'}, ['header_art'], [('header_art', 'One layer, 2:1 picture. Title and year are inside it')]),
+        ('09', ['C09-01', 'C09-02'], 'C09-03', 'Test 3', None,
+         [ch('+ Save As Project', 'C09-03', 'సేవ్'), ch('+ Close + Reopen', 'C09-03', 'మూసేసి'), ch('+ Test 3: Same As Before', 'C09-03', 'మూడో')],
+         [tap('C09-03', 'గుర్తు', 'save'), tap('C09-03', 'ఎంచుకోండి', 'saveas'), tap('C09-03', 'ఓపెన్', 'open')],
+         {'view': 'editor', 'zoom': 1.0}, ['page'], [('page', 'Close the app, reopen, check name, photo and dates')]),
+        ('10', ['C10-01', 'C10-02'], 'C10-03', 'PNG size', {'pattern': 96, 'turn': 'C10-01'},
+         [ch('+ Save As Image', 'C10-03', 'ఇమేజ్'), ch('+ PNG Format', 'C10-03', 'పి'), ch('+ 4K Ultra PNG', 'C10-03', 'నాలుగు'), ch('+ 300 DPI', 'C10-03', 'మూడు')],
+         [tap('C10-03', 'నొక్కండి', 'saveas'), tap('C10-03', 'ఎంచుకోండి', 'png')],
+         {'view': 'editor', 'zoom': 1.0, 'info': True}, ['page'], [('page', 'The real size is in the file info, not in the zoom')]),
+        ('11', ['C11-01', 'C11-02'], 'C11-03', 'Six sheets', None,
+         [ch('+ 6 Designs', 'C11-03', 'ఆరు'), ch('+ Church Name Yours', 'C11-03', 'చర్చి'), ch('+ Christmas Sheet', 'C11-03', 'క్రిస్మస్')],
+         [], {'view': 'sheets', 'zoom': 1.0}, ['page'], [('page', 'Six sheets: Jan-Feb ... Nov-Dec')]),
     ]
     caps = {'02': 'CAP-01', '03': 'CAP-02', '04': 'CAP-03', '05': 'CAP-04', '06': 'CAP-05', '07': 'CAP-06', '08': 'CAP-07', '09': 'CAP-08', '10': 'CAP-09', '11': None}
-    # the mascot's head shows the tool a block talks about: ZArchiver in block 2, PixelLab in 3-10, otherwise our own mark
-    heads = {'02': 'za', **{'%02d' % n: 'pixellab_original' for n in range(3, 11)}}
-    titles = {'02': 'Zip to 6 files', '03': 'Test 1', '04': 'Layers', '05': 'Test 2', '06': 'Font and contrast', '07': 'Photo', '08': 'Header art', '09': 'Test 3', '10': 'PNG size', '11': 'Six sheets'}
-    for n, sit, demo, pills, highlight, callouts in seq:
-        scenes.append(S('S%sS' % n, 'seq' + n, 'situation', 12, titles[n], sit, stage={'pills': pills[:1], **({'head': heads[n]} if n in heads else {})}, note='Situation: skeptic, counter-punch, comeback'))
-        scenes.append(S('S%sD' % n, 'seq' + n, 'demo', 16, titles[n], [demo], ui=True,
-                        stage={'pills': pills, 'highlight': highlight, 'callouts': [{'target': a, 'text': b} for a, b in callouts], **({'cycle_sheets': True} if n == '11' else {}), **({'head': heads[n]} if n in heads else {})}, cap=caps[n],
-                        note='Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)'))
-    scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'pills': ['No laptop', 'No Rs. 2,000'], 'action': 'success'}, note='payoff: the creator who quit is back'))
-    scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'pills': ['Comment your sheet number', 'Next: B&W Panchangam 2027']}, note='CTA over the end card (no fake UI)'))
+    # the demo rasa follows the block: calm tutorial bed, wonder at the reveals (4K PNG, six sheets)
+    demo_rasa = {'10': 'adbhuta', '11': 'adbhuta'}
+    situ_rasa = {'02': 'hasya', '03': 'hasya', '04': 'raudra', '05': 'hasya', '06': 'hasya', '07': 'raudra', '08': 'hasya', '09': 'bhayanaka', '10': 'raudra', '11': 'shringara'}
+    for n, sit, demo, title, meme, chips, taps_, phone, highlight, callouts in seq:
+        sstage = {'rasa': situ_rasa[n], 'floor': 'shop'}
+        if meme: sstage['meme'] = meme
+        scenes.append(S('S%sS' % n, 'seq' + n, 'situation', 10, title, sit, stage=sstage, note='Situation: the doubt and the counter'))
+        scenes.append(S('S%sD' % n, 'seq' + n, 'demo', 14, title, [demo], ui=True,
+                        stage={'rasa': demo_rasa.get(n, 'shanta'), 'highlight': highlight, 'chips': chips, 'taps': taps_, 'phone': phone,
+                               'callouts': [{'target': a, 'text': b} for a, b in callouts], 'hold_s': DEMO_HOLD_S, **({'cycle_sheets': True} if n == '11' else {}),
+                               **({'broll': [{'kind': 'zoom_split', 'turn': 'C10-03', 'word': 'నాలుగు'}]} if n == '10' else {})},
+                        cap=caps[n], note='Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)'))
+    scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'rasa': 'hasya', 'action': 'success', 'celebrate': True, 'cue': 'rimshot', 'broll': [{'kind': 'price_vs_free', 'turn': 'C12-01', 'word': 'రెండు'}]}, note='payoff: the editor who wanted to quit is back (catchphrase, second time)'))
+    scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'rasa': 'shanta', 'hold_s': END_HOLD_S, 'chips': [ch('+ Comment Your Sheet Number', 'C12-04', 'కామెంట్'), ch('+ Next: B&W Panchangam 2027', 'C12-04', 'వచ్చే')]}, note='CTA over the end card (no fake UI)'))
     return {
         'title': 'Telugu Christian Calendar 2027 | Mobile Editing Challenge | 6 Editable PLP Designs',
-        'episode': 'christian-2027-standalone', 'language': 'te', 'fps': 60, 'script_version': '1.4.0',
+        'episode': 'christian-2027-standalone', 'language': 'te', 'fps': 60, 'script_version': '1.5.0',
         'cast': {
-            # Character Pack V4 (video/docs/character-pack-v4/README.md): the files are looked up under public/characters/v4
-            # (assemble.py --characters; fetch-sources.sh makes them from the owner's private pack). A missing file leaves a
+            # v1.5.0 cast (owner, 15 Dec 2026). Rigs come from the V9.2 pack's layered 2D puppets (video/public/v9, fetched from the private repo):
+            # S = samba (owner's photo puppet), F = ananya, A = editor (expression poses), B = chitti (own AiTechApp head). A missing file leaves a
             # labelled art slot and is listed in the report: nothing is drawn or invented.
-            'A': {'rig': 'USER_CREATOR', 'role': 'AiTechApp Creator (V4 developer: maroon knit sweater), shown as a D03 bust that fits the line',
-                  'art_states': {'default': 'v4/developer/actions/explain.png', 'SAD_HEARTBROKEN': 'v4/developer/actions/problem.png',
-                                 'COMEDIC_PLAYFUL': 'v4/developer/actions/compare.png', 'CHALLENGING_RIVALRY': 'v4/developer/actions/show_point.png',
-                                 'EMPATHY_SUPPORT': 'v4/developer/actions/welcome.png',
-                                 **{k: 'v4/developer/actions/%s.png' % k for k in ('welcome', 'show_point', 'success', 'solution', 'step_by_step', 'click_tap', 'call_to_action')}}},
-            'B': {'rig': 'CHITTI', 'role': 'Chitti in the story; drawn as the V4 mascot (navy suit): the head shows the tool a block talks about',
-                  'head_files': {h: 'v4/mascot/%s_front.png' % h for h in ('sketchware_ai', 'pixellab_original', 'za', 'aitechapp', 'green_pixel_app')},
-                  'head_default': 'sketchware_ai'},
-            'S': {'rig': 'SAMBA', 'role': 'Samba, the rivalry friend who answers every doubt with a live demo'},
-            'F': {'rig': 'FEMALE_SUPERIOR_OR_COMEDIAN', 'role': 'church-committee / print-shop voice and witty comedian'},
-            'H': {'rig': None, 'role': 'anchor voice-over (Charon, locked); shown through the phone'},
+            'A': {'rig': 'editor', 'role': 'Editor A, the panicked printing-shop editor (V9 editor poses: crying / irritated / celebrating)'},
+            'B': {'rig': 'chitti', 'role': 'Friend B = Chitti, navy suit, AiTechApp head variant 2'},
+            'S': {'rig': 'samba', 'role': 'Samba = AiTechApp Creator = Charon; the live PixelLab teacher (owner photo puppet; only because the owner asked for it in this video)'},
+            'F': {'rig': 'ananya', 'role': 'Madam: the strict boss (Kore), flashback and committee voice'},
         },
         'captures': CAP,
-        'rules': ['no software UI or tool logo before the end of beat 1C (scene S01D is the first UI frame)',
+        'rules': ['no software UI or tool logo before the end of the hook (scene S02D is the first UI frame)',
                   'jokes only about the software and the workflow, never about worship, people or beliefs',
                   'no ripped film / TV audio; no voice imitation; the #17 catchphrase "ఓయ్ సాంబా... ఆ... రాసుకోరా!" is voiced by our own TTS, twice (the bet in block 5, the settled bet in the payoff)',
-                  'spoken Telugu, not textbook Telugu: short punchy lines, interjections, callbacks (the tea bet, "ఇది పనికిరాదురా"); only the software and the workflow are the joke',
+                  'spoken Telugu, not textbook Telugu: short punchy lines, interjections, callbacks (the tea bet); only the software and the workflow are the joke',
                   'TTS text is Telugu letters only; app names spelled as they sound; numbers as words',
-                  'results are shown only if they happen on the capture; until a clip is recorded the phone shows the layout map drawn from the .plp file, labelled as such'],
+                  'BGM is never generated or synthesised: only cleared tracks from sfx-manifest.json (_bgm), one rasa per scene, 1.0 s pre-rise, speech ducking 2-3 %',
+                  'results are shown only if they happen on the capture; until a clip is recorded the phone shows the full page drawn from the supplied files, labelled as such'],
         'scenes': scenes,
     }
 
@@ -204,9 +263,12 @@ def main():
     ap.add_argument('--out', default=str(Path(__file__).resolve().parents[2] / 'scripts'))
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    for actor in 'ABHFS':
+    for actor in 'ABFS':
         body = '\n\n'.join('%s\n%s' % (i, v['text']) for i, v in T.items() if v['actor'] == actor)
         (out / ('christian-TTS-%s.txt' % actor)).write_text(HEAD[actor] + '\n\n' + body + '\n', encoding='utf-8')
+    h = out / 'christian-TTS-H.txt'
+    if h.exists():
+        h.unlink()   # the separate anchor is retired in v1.5.0 (Samba speaks as REGULAR_ANCHOR)
     (out / 'christian-timeline.json').write_text(json.dumps(build(), ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print('wrote %d turns, %d scenes -> %s' % (len(T), len(build()['scenes']), out))
 

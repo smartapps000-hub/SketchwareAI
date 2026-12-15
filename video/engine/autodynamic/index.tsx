@@ -1,0 +1,11 @@
+import React from 'react';
+import {Composition,registerRoot} from 'remotion';
+import {AutoStageEngine} from './AutoStageEngine';
+import type {Project} from './types';
+import calendar from './examples/calendar_2027.compiled.json';
+import sketchware from './examples/sketchware_ai.compiled.json';
+import multiscript from './examples/multiscript.compiled.json';
+import handwriting from './examples/handwriting_2027.compiled.json';
+const Stage:React.FC<{project:Project}>=({project})=><AutoStageEngine project={project}/>;
+const Root:React.FC=()=> <>{[['AiTechAppCalendar2027',calendar],['AiTechAppSketchwareAI',sketchware],['AiTechAppMultiscript',multiscript],['AiTechAppHandwriting',handwriting]].map(([id,raw])=>{const project=raw as unknown as Project;return <Composition key={String(id)} id={String(id)} component={Stage} durationInFrames={project.durationFrames} fps={project.fps} width={project.width} height={project.height} defaultProps={{project}} calculateMetadata={({props})=>({durationInFrames:props.project.durationFrames,fps:props.project.fps,width:props.project.width,height:props.project.height})}/>;})}</>;
+registerRoot(Root);

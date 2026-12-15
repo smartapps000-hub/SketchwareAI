@@ -1,0 +1,143 @@
+{
+  "title": "Sketchware AI — silent board proof; supply approved voice",
+  "mode": "demo",
+  "fps": 60,
+  "width": 1920,
+  "height": 1080,
+  "shots": [
+    {
+      "id": "intro",
+      "frames": 420,
+      "appId": "sketchware_ai",
+      "environmentId": "white_grid",
+      "propId": "board",
+      "cameraId": "medium",
+      "rasa": "adbhuta",
+      "actors": [
+        {
+          "id": "mascot",
+          "x": 390,
+          "y": 930,
+          "height": 760,
+          "pose": "Explaining",
+          "gaze": 1
+        }
+      ],
+      "board": {
+        "surface": "lesson",
+        "rect": [
+          790,
+          110,
+          1030,
+          710
+        ]
+      },
+      "events": [
+        {
+          "id": "title",
+          "kind": "write",
+          "text": "Sketchware AI",
+          "script": "english",
+          "at": 5,
+          "frames": 220,
+          "rect": [
+            70,
+            65,
+            850,
+            110
+          ],
+          "pen": "marker"
+        },
+        {
+          "id": "title_underline",
+          "kind": "underline",
+          "variant": "double",
+          "at": 235,
+          "frames": 50,
+          "rect": [
+            70,
+            65,
+            850,
+            110
+          ],
+          "pen": "pen",
+          "color": "#E58A28"
+        },
+        {
+          "id": "idea",
+          "kind": "write",
+          "text": "Idea → App",
+          "script": "english",
+          "at": 290,
+          "frames": 125,
+          "rect": [
+            70,
+            260,
+            650,
+            100
+          ],
+          "pen": "stylus"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "frames": 480,
+      "appId": "sketchware_ai",
+      "environmentId": "dark_grid",
+      "propId": "board",
+      "cameraId": "medium",
+      "rasa": "vira",
+      "actors": [
+        {
+          "id": "mascot",
+          "x": 390,
+          "y": 930,
+          "height": 760,
+          "pose": "Pointing",
+          "gaze": 1
+        }
+      ],
+      "board": {
+        "surface": "lesson",
+        "rect": [
+          790,
+          110,
+          1030,
+          710
+        ]
+      },
+      "events": [
+        {
+          "id": "math",
+          "kind": "write",
+          "text": "x^2 + y^2",
+          "script": "math",
+          "at": 0,
+          "frames": 220,
+          "rect": [
+            70,
+            400,
+            550,
+            100
+          ],
+          "pen": "pen"
+        },
+        {
+          "id": "formula",
+          "kind": "circle",
+          "at": 230,
+          "frames": 60,
+          "rect": [
+            50,
+            375,
+            590,
+            150
+          ],
+          "color": "#E58A28",
+          "pen": "marker"
+        }
+      ]
+    }
+  ]
+}

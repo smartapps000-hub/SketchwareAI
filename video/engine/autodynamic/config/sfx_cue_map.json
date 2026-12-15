@@ -1,0 +1,84 @@
+{
+  "version": 5,
+  "units": "frames at scene fps; gain is starting dB relative to normalized clip",
+  "rights": "Only locally supplied cleared audio. Never fetch copyrighted dialogue or music automatically. Unknown rights => mute or original foley.",
+  "cues": [
+    {
+      "id": "tap",
+      "trigger": "physical screen contact",
+      "sound": "short dry click",
+      "offsetFramesAt60": 0,
+      "gainDb": -19
+    },
+    {
+      "id": "text_pop",
+      "trigger": "caption appears",
+      "sound": "soft tick",
+      "offsetFramesAt60": 0,
+      "gainDb": -24
+    },
+    {
+      "id": "idea",
+      "trigger": "head lifts / idea reveal",
+      "sound": "light chime",
+      "offsetFramesAt60": 0,
+      "gainDb": -19
+    },
+    {
+      "id": "error",
+      "trigger": "actual error UI",
+      "sound": "soft low beep",
+      "offsetFramesAt60": 0,
+      "gainDb": -20
+    },
+    {
+      "id": "success",
+      "trigger": "checkmark / resolved state",
+      "sound": "two-note chime",
+      "offsetFramesAt60": 0,
+      "gainDb": -18
+    },
+    {
+      "id": "swipe",
+      "trigger": "gesture release",
+      "sound": "short airy whoosh",
+      "offsetFramesAt60": -2,
+      "gainDb": -24
+    },
+    {
+      "id": "step",
+      "trigger": "heel or sole contact",
+      "sound": "soft shoe foley",
+      "offsetFramesAt60": 0,
+      "gainDb": -25
+    },
+    {
+      "id": "chair",
+      "trigger": "hip contact / settle",
+      "sound": "leather creak",
+      "offsetFramesAt60": 0,
+      "gainDb": -27
+    },
+    {
+      "id": "cloth",
+      "trigger": "arm reversal",
+      "sound": "quiet fabric rustle",
+      "offsetFramesAt60": 1,
+      "gainDb": -30
+    },
+    {
+      "id": "meme_reaction",
+      "trigger": "comic beat after failure",
+      "sound": "cleared local meme clip",
+      "offsetFramesAt60": 0,
+      "gainDb": -20
+    },
+    {
+      "id": "reveal",
+      "trigger": "hero reveal apex",
+      "sound": "short tonal rise",
+      "offsetFramesAt60": -6,
+      "gainDb": -24
+    }
+  ]
+}

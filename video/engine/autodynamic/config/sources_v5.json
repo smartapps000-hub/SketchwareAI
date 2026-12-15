@@ -1,0 +1,54 @@
+[
+  {
+    "title": "Weta FX - Avatar: The Way of Water",
+    "url": "https://www.wetafx.co.nz/films/filmography/avatar-sequels"
+  },
+  {
+    "title": "Weta FX - production breakdown",
+    "url": "https://www-ext.wetafx.co.nz/articles/our-work-on-avatar-the-way-of-water"
+  },
+  {
+    "title": "ASC - virtual cinematography and lighting",
+    "url": "https://theasc.com/article/avatar-the-way-of-water/"
+  },
+  {
+    "title": "Disney - performance capture and virtual camera",
+    "url": "https://thewaltdisneycompany.org/news/how-avatar-the-way-of-water-revolutionizes-underwater-cinematography/index.html"
+  },
+  {
+    "title": "Indian Express - Makuta Baahubali VFX breakdown",
+    "url": "https://indianexpress.com/article/entertainment/bollywood/watch-video-baahubalis-vfx-breakdown-is-as-mesmerising-as-the-movie/"
+  },
+  {
+    "title": "Blender - Cycles sampling",
+    "url": "https://docs.blender.org/manual/en/5.3/render/cycles/render_settings/sampling.html"
+  },
+  {
+    "title": "Blender - render passes",
+    "url": "https://docs.blender.org/manual/en/latest/render/layers/passes.html"
+  },
+  {
+    "title": "Remotion - renderFrames",
+    "url": "https://www.remotion.dev/docs/renderer/render-frames"
+  },
+  {
+    "title": "Remotion - flicker prevention",
+    "url": "https://www.remotion.dev/docs/flickering"
+  },
+  {
+    "title": "Remotion - audio",
+    "url": "https://www.remotion.dev/docs/media/audio"
+  },
+  {
+    "title": "Claude Sonnet 5.5 - model guide",
+    "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview"
+  },
+  {
+    "title": "Claude - prompt caching",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
+  },
+  {
+    "title": "Claude - structured outputs",
+    "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  }
+]

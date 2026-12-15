@@ -74,13 +74,33 @@ def romanize_word(w):
     return ''.join(out)
 
 
+# Brand / format names the viewer must recognise: the spoken Telugu-letter spelling (what the TTS reads) -> the name on screen.
+LEX = [
+    (re.compile('పిక్సెల్[\\s\u00a0]+ల్యాబ్'), 'Pixel Lab'),
+    (re.compile('జెడ్[\\s\u00a0]+ఆర్కైవర్'), 'ZArchiver'),
+    (re.compile('పి[\\s\u00a0]+ఎల్[\\s\u00a0]+పి'), 'PLP'),
+    (re.compile('పి[\\s\u00a0]+ఎన్[\\s\u00a0]+జి'), 'PNG'),
+    (re.compile('డి[\\s\u00a0]+పి[\\s\u00a0]+ఐ'), 'DPI'),
+    (re.compile('ఏ[\\s\u00a0]+ఐ[\\s\u00a0]+టెక్[\\s\u00a0]+యాప్'), 'AI Tech App'),
+    (re.compile('ఫోర్[\\s\u00a0]+కె'), '4K'),
+]
+
+
+def apply_lex(text):
+    for rx, latin in LEX:
+        glued = latin.replace(' ', '\u00a0')
+        text = re.sub(rx.pattern + '([\u200c\u200d])?', lambda m, g=glued: g + ('-' if m.group(1) else ''), text)
+    return text
+
+
 def romanize(text):
+    text = apply_lex(text)
     parts = []
     for m in WORD.finditer(text):
         tok = m.group(0)
-        parts.append(romanize_word(tok) if TELUGU_RANGE.match(tok) else tok)
+        parts.append(romanize_word(tok) if TELUGU_RANGE.match(tok.lstrip(''.join(IGNORE))) else tok)
     s = ''.join(parts)
-    s = s.replace('₹', 'Rs. ')
+    s = s.replace('₹', 'Rs. ').replace('\u00a0', ' ')
     return re.sub(r'[ \t]+', ' ', s).strip()
 
 
@@ -117,7 +137,8 @@ def syllables(s):
 
 
 def words_of(phrase):
-    return [w for w in phrase.split(' ') if w]
+    """Caption words: a brand name that is several Telugu words (Pixel Lab, ZArchiver, PLP ...) stays one caption word."""
+    return [w for w in apply_lex(phrase).split(' ') if w]
 
 
 # --- timing ---------------------------------------------------------------------------------------------------------------------

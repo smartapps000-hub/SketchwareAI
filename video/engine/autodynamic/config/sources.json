@@ -1,0 +1,50 @@
+[
+  {
+    "name": "YouTube Audio Library",
+    "url": "https://studio.youtube.com/",
+    "license_or_docs": "https://support.google.com/youtube/answer/3376882",
+    "note": "Prefer attribution-not-required or include exact required credits."
+  },
+  {
+    "name": "Mixkit music",
+    "url": "https://mixkit.co/free-stock-music/",
+    "license_or_docs": "https://mixkit.co/license/",
+    "note": "Check item-level music license and permitted platform."
+  },
+  {
+    "name": "Pixabay music",
+    "url": "https://pixabay.com/music/",
+    "license_or_docs": "https://pixabay.com/service/license-summary/",
+    "note": "Check track and keep license record; Content ID may still claim."
+  },
+  {
+    "name": "Freesound",
+    "url": "https://freesound.org/",
+    "license_or_docs": "https://freesound.org/help/faq/",
+    "note": "Prefer CC0; CC BY requires attribution; avoid NC for monetization."
+  },
+  {
+    "name": "Pexels videos",
+    "url": "https://www.pexels.com/videos/",
+    "license_or_docs": "https://www.pexels.com/license/",
+    "note": "Use permitted B-roll; do not imply identifiable people endorse or caused errors."
+  },
+  {
+    "name": "Mixkit stock video",
+    "url": "https://mixkit.co/free-stock-video/",
+    "license_or_docs": "https://mixkit.co/license/",
+    "note": "Only select item license permitting intended use."
+  },
+  {
+    "name": "Remotion alpha",
+    "url": "https://www.remotion.dev/docs/transparent-videos",
+    "license_or_docs": "https://www.remotion.dev/docs/audio/volume",
+    "note": "Transparent video import and frame-based gain."
+  },
+  {
+    "name": "Blender passes",
+    "url": "https://docs.blender.org/manual/en/latest/render/layers/passes.html",
+    "license_or_docs": "https://docs.blender.org/manual/en/latest/",
+    "note": "Beauty, shadow catcher, depth and masks."
+  }
+]

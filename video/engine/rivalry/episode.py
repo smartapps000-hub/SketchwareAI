@@ -1,4 +1,4 @@
-"""Episode glue: christian-TTS-{A,B,H,F}.txt (the words) + christian-timeline.json (scenes, tags, personas) -> skit.json for
+"""Episode glue: christian-TTS-{A,B,F,S}.txt (the words) + christian-timeline.json (scenes, tags, personas) -> skit.json for
 `node scripts/gemini-api.mjs skit`. Standard library only. Also enforces the opening-hook rule.
 
     python3 episode.py skit  --timeline ../../scripts/christian-timeline.json --scripts ../../scripts --prefix christian --out skit.json
@@ -33,7 +33,7 @@ def read_turn_file(path):
     return out
 
 
-def load_turns(scripts_dir, prefix, actors='ABHFS'):
+def load_turns(scripts_dir, prefix, actors='ABFS'):
     turns, owner = {}, {}
     for a in actors:
         f = Path(scripts_dir) / ('%s-TTS-%s.txt' % (prefix, a))
@@ -78,21 +78,53 @@ def check(timeline, turns, owner, routes):
             if t['emotion_tag'] in ('REGULAR_ANCHOR', 'REGULAR_ORIGINAL') and t['actor'] not in ('H', 'ANCHOR', 'HOST'):
                 pass  # an actor may speak in the anchor voice on purpose (pattern B lines); only the voice is locked
             if t['actor'] == 'F' and t['emotion_tag'] != 'FEMALE_INTERFERENCE': problems.append('%s: actor F must use FEMALE_INTERFERENCE' % t['id'])
-    # opening hook: 1A (sad) -> 1B (empathy) -> 1C pain, and zero software UI / tool mascot before the first UI scene
+    # v1.5.0 cast rules: Samba (S) is the only speaker of REGULAR_ANCHOR (Charon, locked); Madam (F) is always STRICT (Kore)
+    for s in timeline['scenes']:
+        for t in s['turns']:
+            if t['emotion_tag'] in ('REGULAR_ANCHOR', 'REGULAR_ORIGINAL') and t['actor'] != 'S':
+                problems.append('%s: REGULAR_ANCHOR (Charon) belongs to Samba (actor S) only' % t['id'])
+            if t['actor'] == 'S' and t['emotion_tag'] not in ('REGULAR_ANCHOR', 'REGULAR_ORIGINAL'):
+                problems.append('%s: Samba speaks as REGULAR_ANCHOR (Charon) in every line' % t['id'])
+            if t['actor'] == 'F' and t.get('persona') not in (None, 'STRICT'):
+                problems.append('%s: Madam is STRICT (Kore) in every line' % t['id'])
+    # opening hook (owner's 15 Dec 2026 text): Editor A cries first (SAD_HEARTBROKEN), Madam's flashback, B comforts (EMPATHY_SUPPORT),
+    # Samba enters; zero software UI and no tool name before the first UI scene, which Samba opens as REGULAR_ANCHOR
     sc = timeline['scenes']
     first_ui = next((k for k, s in enumerate(sc) if s.get('ui_on_screen')), None)
     if first_ui is None: problems.append('no scene has UI on screen')
     else:
         pre = sc[:first_ui]
-        beats = [s.get('beat') for s in pre]
-        if beats[:3] != ['1A', '1B', '1C']: problems.append('the scenes before the first UI scene must be beats 1A, 1B, 1C (got %s)' % beats)
-        tags = [t['emotion_tag'] for s in pre for t in s['turns']]
-        if tags[:2] != ['SAD_HEARTBROKEN', 'EMPATHY_SUPPORT']: problems.append('hook must open SAD_HEARTBROKEN then EMPATHY_SUPPORT, got %s' % tags[:2])
+        hook = []
+        for s in pre:
+            if s.get('kind') != 'hook': break
+            hook.append(s)
+        if not hook: problems.append('the episode must open with scenes of kind "hook"')
+        hook_ids = [t['id'] for s in hook for t in s['turns']]
+        if hook_ids != ['C01-%02d' % n for n in range(1, 14)]: problems.append('the hook must be the owner\'s 13 opening turns C01-01 ... C01-13 in order (got %s)' % hook_ids)
+        tags = [t['emotion_tag'] for s in hook for t in s['turns']]
+        if not tags or tags[0] != 'SAD_HEARTBROKEN': problems.append('the hook must open with SAD_HEARTBROKEN, got %s' % tags[:1])
+        if 'EMPATHY_SUPPORT' not in tags: problems.append('the hook needs an EMPATHY_SUPPORT beat (Friend B comforts)')
+        if 'FEMALE_INTERFERENCE' not in tags[:3]: problems.append('Madam\'s flashback (FEMALE_INTERFERENCE) must come right after the first line')
         for s in pre:
             if s.get('mascots'): problems.append('%s: tool mascot before the pain reveal' % s['id'])
             for t in s['turns']:
-                if mascots_for(turns.get(t['id'], '')): problems.append('%s names a tool before the pain reveal' % t['id'])
+                if mascots_for(turns.get(t['id'], '')): problems.append('%s names a tool before the first UI scene' % t['id'])
         if sc[first_ui]['turns'][0]['emotion_tag'] != 'REGULAR_ANCHOR': problems.append('the first UI scene must be opened by REGULAR_ANCHOR (Charon)')
+    # stage data the renderer relies on
+    pids = set()
+    for s in sc:
+        st = s.get('stage') or {}
+        if st.get('meme'):
+            m = st['meme']
+            pids.add(m['pattern'])
+            if m['turn'] not in [t['id'] for t in s['turns']]: problems.append('%s: meme turn %s is not in the scene' % (s['id'], m['turn']))
+            if m['pattern'] in (17, 46, 47, 55, 78, 100) or m['pattern'] >= 100: problems.append('%s: meme #%s is reserved or above 99' % (s['id'], m['pattern']))
+        for c in st.get('chips', []):
+            if c['turn'] not in [t['id'] for t in s['turns']]: problems.append('%s: chip "%s" names turn %s outside the scene' % (s['id'], c['text'], c['turn']))
+            if re.search(r'[\u0c00-\u0c7f]', c['text']): problems.append('%s: chip "%s" holds Telugu script (write it in English letters)' % (s['id'], c['text']))
+        for b in st.get('broll', []):
+            if b['kind'] not in ('price_vs_free', 'zoom_split'): problems.append('%s: unknown b-roll kind %s' % (s['id'], b['kind']))
+            if b['turn'] not in [t['id'] for t in s['turns']]: problems.append('%s: b-roll names turn %s outside the scene' % (s['id'], b['turn']))
     return problems
 
 

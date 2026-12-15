@@ -1,0 +1,143 @@
+{
+  "version": "6.0",
+  "source": {
+    "file": "1004501748.mp4",
+    "durationSeconds": 10.411,
+    "width": 960,
+    "height": 540,
+    "fps": 60,
+    "backgroundCornerMedianRGB": [
+      238,
+      237,
+      240
+    ],
+    "gridSpacingPxAt960": 28,
+    "crossSpacingPxAt960": 112,
+    "note": "Grid dimensions visually estimated from frame 0; not an exact source project. Dark-background preset is new, not observed in the supplied clip."
+  },
+  "actors": {
+    "default": "mascot",
+    "mascot": {
+      "name": "Chitti",
+      "headLogoId": "sketchware_ai",
+      "wardrobe": "navy_suit"
+    },
+    "developer": {
+      "name": "Samba (owner)",
+      "activation": "explicit_only",
+      "faceMode": "approved_identity_lock",
+      "wardrobe": "maroon_sweater",
+      "privateReferences": [
+        "human_reference/H01_front_high_angle.png",
+        "human_reference/H02_rear_close.png",
+        "human_reference/H03_rear_medium.png"
+      ]
+    }
+  },
+  "studio": {
+    "white_reference": {
+      "bg": "#EEEdf0",
+      "center": "#F5F5F7",
+      "text": "#151619",
+      "grid": "#292B32",
+      "gridOpacity": 0.13,
+      "crossOpacity": 0.22,
+      "accent": "#E58A28",
+      "gridPxAt1080p": 56,
+      "crossEvery": 4,
+      "gridCenter": [
+        0.34,
+        0.52
+      ],
+      "gridRadius": [
+        0.33,
+        0.44
+      ],
+      "keyKelvin": 5400,
+      "fillRelative": 0.45,
+      "rimRelative": 0.25
+    },
+    "dark_grid": {
+      "bg": "#111318",
+      "center": "#242830",
+      "text": "#F4F5F7",
+      "grid": "#D9DDE5",
+      "gridOpacity": 0.12,
+      "crossOpacity": 0.2,
+      "accent": "#E58A28",
+      "gridPxAt1080p": 56,
+      "crossEvery": 4,
+      "gridCenter": [
+        0.34,
+        0.52
+      ],
+      "gridRadius": [
+        0.33,
+        0.44
+      ],
+      "keyKelvin": 5200,
+      "fillRelative": 0.28,
+      "rimRelative": 0.38
+    }
+  },
+  "world": {
+    "units": "meters",
+    "up": "Z",
+    "floorZ": 0,
+    "cameraSensorMm": 36,
+    "stageWidthM": 8,
+    "stageDepthM": 10,
+    "gridLayer": "graphic_backdrop_only_unless_world_grid_requested",
+    "colorPipeline": "scene-linear composite -> single AgX display transform -> SDR video encode; preserve display-space UI"
+  },
+  "cameraPresets": {
+    "wide": {
+      "lensMm": 35,
+      "elevationDeg": 5
+    },
+    "medium": {
+      "lensMm": 50,
+      "elevationDeg": 0
+    },
+    "close": {
+      "lensMm": 85,
+      "elevationDeg": 0
+    },
+    "high": {
+      "lensMm": 45,
+      "elevationDeg": 35
+    },
+    "low": {
+      "lensMm": 45,
+      "elevationDeg": -12
+    },
+    "top": {
+      "lensMm": 50,
+      "elevationDeg": 80
+    },
+    "ots": {
+      "lensMm": 55,
+      "elevationDeg": 5
+    },
+    "profile": {
+      "lensMm": 50,
+      "azimuthDeg": 90
+    },
+    "rear": {
+      "lensMm": 50,
+      "azimuthDeg": 180
+    },
+    "orbit": {
+      "lensMm": 50,
+      "azimuthStartDeg": 0,
+      "azimuthEndDeg": 360
+    }
+  },
+  "qaTargets": {
+    "footSlidePxAt1080p": 3,
+    "contactSfxFrameTolerance": 1,
+    "logoAspectRatioErrorPct": 1,
+    "noMissingFrames": true,
+    "note": "Suggested inspection targets, not measured results. Review at native resolution."
+  }
+}

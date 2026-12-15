@@ -1,0 +1,8 @@
+import {smooth,clamp} from './core';
+import type {MotionKey,Shot,Actor,Pose,Rect,Point} from './types';
+export const evaluateKeys=(keys:MotionKey[],f:number):Required<Omit<MotionKey,'frame'|'ease'>>=>{const defaults={x:0,y:0,z:0,scale:1,rx:0,ry:0,rz:0,blur:0,opacity:1};if(!keys.length)return defaults;let prev={...defaults,...keys[0]};for(const k of keys.slice(1)){const next={...prev,...k};if(f<=next.frame){const t=clamp((f-prev.frame)/Math.max(1,next.frame-prev.frame));const u=k.ease==='linear'?t:k.ease==='hold'?Number(t>=1):smooth(t);return Object.fromEntries(Object.keys(defaults).map(key=>{const q=key as keyof typeof defaults;return [q,prev[q]+(next[q]-prev[q])*u]})) as typeof defaults;}prev=next;}return Object.fromEntries(Object.keys(defaults).map(k=>[k,prev[k as keyof typeof defaults]])) as typeof defaults;};
+export const transformOf=(v:ReturnType<typeof evaluateKeys>)=>`translate3d(${v.x}px,${v.y}px,${v.z}px) rotateX(${v.rx}deg) rotateY(${v.ry}deg) rotateZ(${v.rz}deg) scale(${v.scale})`;
+export const mapPhone=(uv:Point,rect:Rect):Point=>[uv[0]*rect[2],uv[1]*rect[3]];
+export const poseAt=(a:Actor,s:Shot,f:number):Pose=>{let p=a.pose;for(const k of a.poseKeys??[]){if(f<k.frame)break;p=k.pose;}return p;};
+export const cameraKeys=(s:Shot):MotionKey[]=>s.cameraKeys??[{frame:s.start,scale:1},{frame:s.end-1,scale:s.cameraMove==='push'?1.035:1,x:s.cameraMove==='pan_left'?-20:s.cameraMove==='pan_right'?20:0}];
+export const shadowFor=(azimuth:number,elevation:number,h:number)=>{const r=azimuth*Math.PI/180;const extent=Math.min(.55,Math.max(.06,1/Math.tan(Math.max(12,elevation)*Math.PI/180)*.15));return {dx:-Math.sin(r)*h*extent,dy:Math.cos(r)*h*extent*.18,blur:h*.018};};

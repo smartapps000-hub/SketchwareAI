@@ -3,49 +3,23 @@
  "episode": "christian-2027-standalone",
  "language": "te",
  "fps": 60,
- "script_version": "1.4.0",
+ "script_version": "1.5.0",
  "cast": {
   "A": {
-   "rig": "USER_CREATOR",
-   "role": "AiTechApp Creator (V4 developer: maroon knit sweater), shown as a D03 bust that fits the line",
-   "art_states": {
-    "default": "v4/developer/actions/explain.png",
-    "SAD_HEARTBROKEN": "v4/developer/actions/problem.png",
-    "COMEDIC_PLAYFUL": "v4/developer/actions/compare.png",
-    "CHALLENGING_RIVALRY": "v4/developer/actions/show_point.png",
-    "EMPATHY_SUPPORT": "v4/developer/actions/welcome.png",
-    "welcome": "v4/developer/actions/welcome.png",
-    "show_point": "v4/developer/actions/show_point.png",
-    "success": "v4/developer/actions/success.png",
-    "solution": "v4/developer/actions/solution.png",
-    "step_by_step": "v4/developer/actions/step_by_step.png",
-    "click_tap": "v4/developer/actions/click_tap.png",
-    "call_to_action": "v4/developer/actions/call_to_action.png"
-   }
+   "rig": "editor",
+   "role": "Editor A, the panicked printing-shop editor (V9 editor poses: crying / irritated / celebrating)"
   },
   "B": {
-   "rig": "CHITTI",
-   "role": "Chitti in the story; drawn as the V4 mascot (navy suit): the head shows the tool a block talks about",
-   "head_files": {
-    "sketchware_ai": "v4/mascot/sketchware_ai_front.png",
-    "pixellab_original": "v4/mascot/pixellab_original_front.png",
-    "za": "v4/mascot/za_front.png",
-    "aitechapp": "v4/mascot/aitechapp_front.png",
-    "green_pixel_app": "v4/mascot/green_pixel_app_front.png"
-   },
-   "head_default": "sketchware_ai"
+   "rig": "chitti",
+   "role": "Friend B = Chitti, navy suit, AiTechApp head variant 2"
   },
   "S": {
-   "rig": "SAMBA",
-   "role": "Samba, the rivalry friend who answers every doubt with a live demo"
+   "rig": "samba",
+   "role": "Samba = AiTechApp Creator = Charon; the live PixelLab teacher (owner photo puppet; only because the owner asked for it in this video)"
   },
   "F": {
-   "rig": "FEMALE_SUPERIOR_OR_COMEDIAN",
-   "role": "church-committee / print-shop voice and witty comedian"
-  },
-  "H": {
-   "rig": null,
-   "role": "anchor voice-over (Charon, locked); shown through the phone"
+   "rig": "ananya",
+   "role": "Madam: the strict boss (Kore), flashback and committee voice"
   }
  },
  "captures": {
@@ -60,12 +34,13 @@
   "CAP-09": "Save as image, format PNG, then open the exported file's own info screen in the gallery or file manager so the real pixel size (4500 x 6000) is readable on screen."
  },
  "rules": [
-  "no software UI or tool logo before the end of beat 1C (scene S01D is the first UI frame)",
+  "no software UI or tool logo before the end of the hook (scene S02D is the first UI frame)",
   "jokes only about the software and the workflow, never about worship, people or beliefs",
   "no ripped film / TV audio; no voice imitation; the #17 catchphrase \"ఓయ్ సాంబా... ఆ... రాసుకోరా!\" is voiced by our own TTS, twice (the bet in block 5, the settled bet in the payoff)",
-  "spoken Telugu, not textbook Telugu: short punchy lines, interjections, callbacks (the tea bet, \"ఇది పనికిరాదురా\"); only the software and the workflow are the joke",
+  "spoken Telugu, not textbook Telugu: short punchy lines, interjections, callbacks (the tea bet); only the software and the workflow are the joke",
   "TTS text is Telugu letters only; app names spelled as they sound; numbers as words",
-  "results are shown only if they happen on the capture; until a clip is recorded the phone shows the layout map drawn from the .plp file, labelled as such"
+  "BGM is never generated or synthesised: only cleared tracks from sfx-manifest.json (_bgm), one rasa per scene, 1.0 s pre-rise, speech ducking 2-3 %",
+  "results are shown only if they happen on the capture; until a clip is recorded the phone shows the full page drawn from the supplied files, labelled as such"
  ],
  "scenes": [
   {
@@ -80,286 +55,485 @@
      "id": "C01-01",
      "actor": "A",
      "emotion_tag": "SAD_HEARTBROKEN",
-     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; heartbroken but quick"
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; panicked, close to tears"
     }
    ],
    "stage": {
-    "pills": [
-     "Rs. 2,000 per design",
-     "No laptop"
-    ]
+    "rasa": "karuna",
+    "meme": {
+     "pattern": 13,
+     "turn": "C01-01"
+    },
+    "floor": "shop"
    },
-   "note": "the creator tells the pain at once; no software UI, no tool logo"
+   "note": "Editor A tells the pain: one day, a week of work, a rupee quote from outside (meme card #13 Budget audition after his line)"
   },
   {
    "id": "S01B",
    "beat": "1B",
+   "kind": "hook",
+   "duration_sec": 5,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-02",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "STRICT"
+    }
+   ],
+   "stage": {
+    "rasa": "raudra",
+    "flashback": true,
+    "shake": true,
+    "cue": "error_tick"
+   },
+   "note": "two-second flashback: Madam scolds, error tick, subtle camera shake"
+  },
+  {
+   "id": "S01C",
+   "beat": "1C",
    "kind": "hook",
    "duration_sec": 10,
    "editorial_text": "",
    "ui_on_screen": false,
    "turns": [
     {
-     "id": "C01-02",
+     "id": "C01-03",
+     "actor": "A",
+     "emotion_tag": "SAD_HEARTBROKEN",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; crying, voice breaking"
+    }
+   ],
+   "stage": {
+    "rasa": "bhayanaka"
+   },
+   "note": "Editor A cries and says he will quit"
+  },
+  {
+   "id": "S01D",
+   "beat": "1D",
+   "kind": "hook",
+   "duration_sec": 8,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-04",
      "actor": "B",
      "emotion_tag": "EMPATHY_SUPPORT",
      "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     }
    ],
    "stage": {
-    "pills": [
-     "Chitti"
-    ]
+    "rasa": "shringara"
    },
-   "note": "Chitti stops him and calls Samba; still no software UI"
+   "note": "Friend B comforts him and promises a solution"
   },
   {
-   "id": "S01C",
-   "beat": "1C",
+   "id": "S01E",
+   "beat": "1E",
+   "kind": "hook",
+   "duration_sec": 10,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-05",
+     "actor": "A",
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; irritated and skeptical"
+    },
+    {
+     "id": "C01-06",
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
+    }
+   ],
+   "stage": {
+    "rasa": "raudra"
+   },
+   "note": "Editor A snaps; B calls Samba"
+  },
+  {
+   "id": "S01F",
+   "beat": "1F",
+   "kind": "hook",
+   "duration_sec": 3,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-07",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
+    }
+   ],
+   "stage": {
+    "rasa": "vira",
+    "enter": "S"
+   },
+   "note": "Samba (the Creator) walks in from the right and asks what is wrong"
+  },
+  {
+   "id": "S01G",
+   "beat": "1G",
+   "kind": "hook",
+   "duration_sec": 12,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-08",
+     "actor": "A",
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; dismissive and sharp"
+    },
+    {
+     "id": "C01-09",
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
+    },
+    {
+     "id": "C01-10",
+     "actor": "A",
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; waving it away"
+    }
+   ],
+   "stage": {
+    "rasa": "bibhatsa",
+    "meme": {
+     "pattern": 18,
+     "turn": "C01-08"
+    },
+    "cue": "record_scratch"
+   },
+   "note": "Editor A dismisses Samba (\"fake expert\", meme card #18); B pleads; A waves it away"
+  },
+  {
+   "id": "S01H",
+   "beat": "1H",
    "kind": "hook",
    "duration_sec": 18,
    "editorial_text": "",
    "ui_on_screen": false,
    "turns": [
     {
-     "id": "C01-03",
+     "id": "C01-11",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY",
-     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; burst in confidently"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     },
     {
-     "id": "C01-04",
+     "id": "C01-12",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL",
-     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; cranky"
     },
     {
-     "id": "C01-05",
+     "id": "C01-13",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY",
-     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Samba",
-     "Live on a phone"
-    ]
+    "rasa": "vira"
    },
-   "note": "Samba enters; the skeptic line and Samba's counter-punch"
-  },
-  {
-   "id": "S01D",
-   "beat": "1D",
-   "kind": "hook",
-   "duration_sec": 9,
-   "editorial_text": "3 tests",
-   "ui_on_screen": true,
-   "turns": [
-    {
-     "id": "C01-06",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
-    }
-   ],
-   "stage": {
-    "pills": [
-     "3 live tests"
-    ],
-    "highlight": [
-     "page"
-    ],
-    "head": "pixellab_original"
-   },
-   "note": "Charon opens the first live phone scene: first UI frame of the episode"
+   "note": "Samba takes the challenge: twelve months of templates in one day, live on a phone"
   },
   {
    "id": "S02S",
    "beat": "seq02",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Zip to 6 files",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C02-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C02-02",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
-    },
-    {
-     "id": "C02-03",
-     "actor": "B",
-     "emotion_tag": "EMPATHY_SUPPORT"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Zip file"
-    ],
-    "head": "za"
+    "rasa": "hasya",
+    "floor": "shop",
+    "meme": {
+     "pattern": 4,
+     "turn": "C02-01"
+    }
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S02D",
    "beat": "seq02",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Zip to 6 files",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C02-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C02-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Zip file",
-     "ZArchiver",
-     "6 PLP files"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "page"
     ],
+    "chips": [
+     {
+      "text": "+ Zip File",
+      "turn": "C02-03",
+      "word": "జిప్"
+     },
+     {
+      "text": "+ ZArchiver",
+      "turn": "C02-03",
+      "word": "జెడ్"
+     },
+     {
+      "text": "+ 6 PLP Files",
+      "turn": "C02-03",
+      "word": "ఆరు"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C02-03",
+      "word": "తెరిచి",
+      "target": "app"
+     },
+     {
+      "turn": "C02-03",
+      "word": "నొక్కండి",
+      "target": "zip"
+     },
+     {
+      "turn": "C02-03",
+      "word": "ఎక్స్‌ట్రాక్ట్",
+      "target": "extract"
+     }
+    ],
+    "phone": {
+     "view": "files",
+     "zoom": 1.0
+    },
     "callouts": [
      {
       "target": "page",
       "text": "The zip holds 6 sheets: Jan-Feb ... Nov-Dec"
      }
     ],
-    "head": "za"
+    "hold_s": 3.6
    },
    "capture": "CAP-01",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S03S",
    "beat": "seq03",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Test 1",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C03-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C03-02",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
-    },
-    {
-     "id": "C03-03",
-     "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Open inside the app"
-    ],
-    "head": "pixellab_original"
+    "rasa": "hasya",
+    "floor": "shop",
+    "meme": {
+     "pattern": 9,
+     "turn": "C03-01"
+    }
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S03D",
    "beat": "seq03",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Test 1",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C03-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C03-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Open inside the app",
-     "Test 1: it opens"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "page"
     ],
+    "chips": [
+     {
+      "text": "+ Open .plp File",
+      "turn": "C03-03",
+      "word": "ప్రాజెక్ట్"
+     },
+     {
+      "text": "+ Jan-Feb Sheet",
+      "turn": "C03-03",
+      "word": "జనవరి"
+     },
+     {
+      "text": "+ Test 1: It Opens",
+      "turn": "C03-03",
+      "word": "మొదటి"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C03-03",
+      "word": "తెరవండి",
+      "target": "app"
+     },
+     {
+      "turn": "C03-03",
+      "word": "ఓపెన్",
+      "target": "open"
+     },
+     {
+      "turn": "C03-03",
+      "word": "ఎంచుకోండి",
+      "target": "file"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.0
+    },
     "callouts": [
      {
       "target": "page",
       "text": "Open the .plp from inside the app"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-02",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S04S",
    "beat": "seq04",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Layers",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C04-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C04-02",
      "actor": "F",
      "emotion_tag": "FEMALE_INTERFERENCE",
      "persona": "STRICT"
-    },
-    {
-     "id": "C04-03",
-     "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
     }
    ],
    "stage": {
-    "pills": [
-     "Layers panel"
-    ],
-    "head": "pixellab_original"
+    "rasa": "raudra",
+    "floor": "shop"
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S04D",
    "beat": "seq04",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Layers",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C04-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C04-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Layers panel",
-     "Lock what stays"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "dates",
      "header_art"
     ],
+    "chips": [
+     {
+      "text": "+ Layers Panel",
+      "turn": "C04-03",
+      "word": "లేయర్స్"
+     },
+     {
+      "text": "+ Lock Layers",
+      "turn": "C04-03",
+      "word": "లాక్"
+     },
+     {
+      "text": "+ Select In The Panel",
+      "turn": "C04-03",
+      "word": "ఎంచుకోండి"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C04-03",
+      "word": "తెరవండి",
+      "target": "layers"
+     },
+     {
+      "turn": "C04-03",
+      "word": "లాక్",
+      "target": "lock"
+     },
+     {
+      "turn": "C04-03",
+      "word": "ఎంచుకోండి",
+      "target": "row"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.0,
+     "panel": "layers"
+    },
     "callouts": [
      {
       "target": "dates",
@@ -370,65 +544,55 @@
       "text": "Header art: lock it if you will not change it"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-03",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S05S",
    "beat": "seq05",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Test 2",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C05-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "CHALLENGING_RIVALRY",
+     "style_instructions": "loud, cocky and playful, calling out to a friend to note the bet down"
     },
     {
      "id": "C05-02",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
-    },
-    {
-     "id": "C05-03",
-     "actor": "A",
-     "emotion_tag": "CHALLENGING_RIVALRY",
-     "style_instructions": "loud, cocky and playful, calling out to a friend to note the bet down"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Church name"
-    ],
-    "head": "pixellab_original"
+    "rasa": "hasya",
+    "floor": "shop"
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S05D",
    "beat": "seq05",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Test 2",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C05-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C05-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Church name",
-     "Pastor name",
-     "Address",
-     "Phone number"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "church_name",
      "footer_name",
@@ -438,6 +602,41 @@
      "footer_strip",
      "dates"
     ],
+    "chips": [
+     {
+      "text": "+ Church Name",
+      "turn": "C05-03",
+      "word": "చర్చి"
+     },
+     {
+      "text": "+ Pastor, Address, Phone",
+      "turn": "C05-03",
+      "word": "పాస్టర్"
+     },
+     {
+      "text": "+ Test 2: Dates Stay",
+      "turn": "C05-03",
+      "word": "రెండో"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C05-03",
+      "word": "ఎంచుకుని",
+      "target": "row"
+     },
+     {
+      "turn": "C05-03",
+      "word": "టైప్",
+      "target": "keyboard"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.9,
+     "focus": "center",
+     "panel": "layers"
+    },
     "callouts": [
      {
       "target": "church_name",
@@ -456,68 +655,98 @@
       "text": "Test 2: dates stay put"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-04",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S06S",
    "beat": "seq06",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Font and contrast",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C06-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "COMEDIC_PLAYFUL",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C06-02",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
-    },
-    {
-     "id": "C06-03",
-     "actor": "B",
-     "emotion_tag": "EMPATHY_SUPPORT"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Telugu font"
-    ],
-    "head": "pixellab_original"
+    "rasa": "hasya",
+    "floor": "shop",
+    "meme": {
+     "pattern": 94,
+     "turn": "C06-01"
+    }
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S06D",
    "beat": "seq06",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Font and contrast",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C06-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C06-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Telugu font",
-     "Size",
-     "Colour contrast"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "church_name",
      "reading_note",
      "source_line"
     ],
+    "chips": [
+     {
+      "text": "+ Telugu Font",
+      "turn": "C06-03",
+      "word": "ఫాంట్"
+     },
+     {
+      "text": "+ Size + Colour",
+      "turn": "C06-03",
+      "word": "సైజు"
+     },
+     {
+      "text": "+ Reading Source",
+      "turn": "C06-03",
+      "word": "బైబిల్"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C06-03",
+      "word": "ఎంచుకోండి",
+      "target": "font"
+     },
+     {
+      "turn": "C06-03",
+      "word": "మార్చండి",
+      "target": "color"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.9,
+     "focus": "center"
+    },
     "callouts": [
      {
       "target": "church_name",
@@ -528,279 +757,405 @@
       "text": "Reading references come from Catholic Gallery"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-05",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S07S",
    "beat": "seq07",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Photo",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C07-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "COMEDIC_PLAYFUL",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C07-02",
      "actor": "F",
      "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "WITTY"
-    },
-    {
-     "id": "C07-03",
-     "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
+     "persona": "STRICT"
     }
    ],
    "stage": {
-    "pills": [
-     "Church photo"
-    ],
-    "head": "pixellab_original"
+    "rasa": "raudra",
+    "floor": "shop"
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S07D",
    "beat": "seq07",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Photo",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C07-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C07-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Church photo",
-     "Middle box only"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "photo"
     ],
+    "chips": [
+     {
+      "text": "+ Church Photo",
+      "turn": "C07-03",
+      "word": "ఫొటో"
+     },
+     {
+      "text": "+ Middle Box Only",
+      "turn": "C07-03",
+      "word": "మధ్య"
+     },
+     {
+      "text": "+ Crop + Resize",
+      "turn": "C07-03",
+      "word": "క్రాప్"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C07-03",
+      "word": "గ్యాలరీ",
+      "target": "gallery"
+     },
+     {
+      "turn": "C07-03",
+      "word": "క్రాప్",
+      "target": "crop"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.6,
+     "focus": "photo"
+    },
     "callouts": [
      {
       "target": "photo",
       "text": "Photo goes in the middle box only"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-06",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S08S",
    "beat": "seq08",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Header art",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C08-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "COMEDIC_PLAYFUL",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C08-02",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
-    },
-    {
-     "id": "C08-03",
-     "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Save a copy first"
-    ],
-    "head": "pixellab_original"
+    "rasa": "hasya",
+    "floor": "shop"
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S08D",
    "beat": "seq08",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Header art",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C08-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C08-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Save a copy first",
-     "Header art swap"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "header_art"
     ],
+    "chips": [
+     {
+      "text": "+ Save A Copy",
+      "turn": "C08-03",
+      "word": "కొత్త"
+     },
+     {
+      "text": "+ Header Art Layer",
+      "turn": "C08-03",
+      "word": "హెడర్"
+     },
+     {
+      "text": "+ 2:1 Picture",
+      "turn": "C08-03",
+      "word": "రెండుకు"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C08-03",
+      "word": "సేవ్",
+      "target": "save"
+     },
+     {
+      "turn": "C08-03",
+      "word": "లాక్",
+      "target": "lock"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.5,
+     "focus": "header",
+     "panel": "layers"
+    },
     "callouts": [
      {
       "target": "header_art",
       "text": "One layer, 2:1 picture. Title and year are inside it"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-07",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S09S",
    "beat": "seq09",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Test 3",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C09-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "COMEDIC_PLAYFUL",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C09-02",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
-    },
-    {
-     "id": "C09-03",
-     "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Save as project"
-    ],
-    "head": "pixellab_original"
+    "rasa": "bhayanaka",
+    "floor": "shop"
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S09D",
    "beat": "seq09",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Test 3",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C09-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C09-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Save as project",
-     "Test 3: reopen"
-    ],
+    "rasa": "shanta",
     "highlight": [
      "page"
     ],
+    "chips": [
+     {
+      "text": "+ Save As Project",
+      "turn": "C09-03",
+      "word": "సేవ్"
+     },
+     {
+      "text": "+ Close + Reopen",
+      "turn": "C09-03",
+      "word": "మూసేసి"
+     },
+     {
+      "text": "+ Test 3: Same As Before",
+      "turn": "C09-03",
+      "word": "మూడో"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C09-03",
+      "word": "గుర్తు",
+      "target": "save"
+     },
+     {
+      "turn": "C09-03",
+      "word": "ఎంచుకోండి",
+      "target": "saveas"
+     },
+     {
+      "turn": "C09-03",
+      "word": "ఓపెన్",
+      "target": "open"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.0
+    },
     "callouts": [
      {
       "target": "page",
       "text": "Close the app, reopen, check name, photo and dates"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6
    },
    "capture": "CAP-08",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S10S",
    "beat": "seq10",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "PNG size",
    "ui_on_screen": false,
    "turns": [
     {
      "id": "C10-01",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
+     "emotion_tag": "COMEDIC_PLAYFUL",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C10-02",
      "actor": "F",
      "emotion_tag": "FEMALE_INTERFERENCE",
      "persona": "STRICT"
-    },
-    {
-     "id": "C10-03",
-     "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
     }
    ],
    "stage": {
-    "pills": [
-     "PNG"
-    ],
-    "head": "pixellab_original"
+    "rasa": "raudra",
+    "floor": "shop",
+    "meme": {
+     "pattern": 96,
+     "turn": "C10-01"
+    }
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S10D",
    "beat": "seq10",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "PNG size",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C10-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C10-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "PNG",
-     "4500 x 6000 px",
-     "300 DPI = 15 x 20 in"
-    ],
+    "rasa": "adbhuta",
     "highlight": [
      "page"
     ],
+    "chips": [
+     {
+      "text": "+ Save As Image",
+      "turn": "C10-03",
+      "word": "ఇమేజ్"
+     },
+     {
+      "text": "+ PNG Format",
+      "turn": "C10-03",
+      "word": "పి"
+     },
+     {
+      "text": "+ 4K Ultra PNG",
+      "turn": "C10-03",
+      "word": "నాలుగు"
+     },
+     {
+      "text": "+ 300 DPI",
+      "turn": "C10-03",
+      "word": "మూడు"
+     }
+    ],
+    "taps": [
+     {
+      "turn": "C10-03",
+      "word": "నొక్కండి",
+      "target": "saveas"
+     },
+     {
+      "turn": "C10-03",
+      "word": "ఎంచుకోండి",
+      "target": "png"
+     }
+    ],
+    "phone": {
+     "view": "editor",
+     "zoom": 1.0,
+     "info": true
+    },
     "callouts": [
      {
       "target": "page",
       "text": "The real size is in the file info, not in the zoom"
      }
     ],
-    "head": "pixellab_original"
+    "hold_s": 3.6,
+    "broll": [
+     {
+      "kind": "zoom_split",
+      "turn": "C10-03",
+      "word": "నాలుగు"
+     }
+    ]
    },
    "capture": "CAP-09",
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S11S",
    "beat": "seq11",
    "kind": "situation",
-   "duration_sec": 12,
+   "duration_sec": 10,
    "editorial_text": "Six sheets",
    "ui_on_screen": false,
    "turns": [
@@ -808,57 +1163,73 @@
      "id": "C11-01",
      "actor": "F",
      "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "SHOP"
+     "persona": "STRICT"
     },
     {
      "id": "C11-02",
      "actor": "A",
-     "emotion_tag": "COMEDIC_PLAYFUL"
-    },
-    {
-     "id": "C11-03",
-     "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
+     "emotion_tag": "COMEDIC_PLAYFUL",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; relieved and delighted"
     }
    ],
    "stage": {
-    "pills": [
-     "6 designs"
-    ]
+    "rasa": "shringara",
+    "floor": "shop"
    },
-   "note": "Situation: skeptic, counter-punch, comeback"
+   "note": "Situation: the doubt and the counter"
   },
   {
    "id": "S11D",
    "beat": "seq11",
    "kind": "demo",
-   "duration_sec": 16,
+   "duration_sec": 14,
    "editorial_text": "Six sheets",
    "ui_on_screen": true,
    "turns": [
     {
-     "id": "C11-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "id": "C11-03",
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "6 designs",
-     "One phone"
-    ],
+    "rasa": "adbhuta",
     "highlight": [
      "page"
     ],
+    "chips": [
+     {
+      "text": "+ 6 Designs",
+      "turn": "C11-03",
+      "word": "ఆరు"
+     },
+     {
+      "text": "+ Church Name Yours",
+      "turn": "C11-03",
+      "word": "చర్చి"
+     },
+     {
+      "text": "+ Christmas Sheet",
+      "turn": "C11-03",
+      "word": "క్రిస్మస్"
+     }
+    ],
+    "taps": [],
+    "phone": {
+     "view": "sheets",
+     "zoom": 1.0
+    },
     "callouts": [
      {
       "target": "page",
       "text": "Six sheets: Jan-Feb ... Nov-Dec"
      }
     ],
+    "hold_s": 3.6,
     "cycle_sheets": true
    },
-   "note": "Option demo: Charon over the phone (the real clip once recorded, until then the layout map drawn from the .plp file)"
+   "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
   {
    "id": "S12A",
@@ -871,7 +1242,8 @@
     {
      "id": "C12-01",
      "actor": "B",
-     "emotion_tag": "EMPATHY_SUPPORT"
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C12-02",
@@ -882,17 +1254,24 @@
     {
      "id": "C12-03",
      "actor": "S",
-     "emotion_tag": "CHALLENGING_RIVALRY"
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "No laptop",
-     "No Rs. 2,000"
-    ],
-    "action": "success"
+    "rasa": "hasya",
+    "action": "success",
+    "celebrate": true,
+    "cue": "rimshot",
+    "broll": [
+     {
+      "kind": "price_vs_free",
+      "turn": "C12-01",
+      "word": "రెండు"
+     }
+    ]
    },
-   "note": "payoff: the creator who quit is back"
+   "note": "payoff: the editor who wanted to quit is back (catchphrase, second time)"
   },
   {
    "id": "S12B",
@@ -904,20 +1283,32 @@
    "turns": [
     {
      "id": "C12-04",
-     "actor": "H",
-     "emotion_tag": "REGULAR_ANCHOR"
+     "actor": "S",
+     "emotion_tag": "REGULAR_ANCHOR",
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     },
     {
      "id": "C12-05",
-     "actor": "H",
+     "actor": "S",
      "emotion_tag": "REGULAR_ANCHOR",
-     "pad_ms": 600
+     "pad_ms": 600,
+     "style_instructions": "calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences"
     }
    ],
    "stage": {
-    "pills": [
-     "Comment your sheet number",
-     "Next: B&W Panchangam 2027"
+    "rasa": "shanta",
+    "hold_s": 7.0,
+    "chips": [
+     {
+      "text": "+ Comment Your Sheet Number",
+      "turn": "C12-04",
+      "word": "కామెంట్"
+     },
+     {
+      "text": "+ Next: B&W Panchangam 2027",
+      "turn": "C12-04",
+      "word": "వచ్చే"
+     }
     ]
    },
    "note": "CTA over the end card (no fake UI)"

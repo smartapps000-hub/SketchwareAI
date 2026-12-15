@@ -1,0 +1,492 @@
+{
+  "title": "Christian Calendar 2027 — V9 demo audio",
+  "mode": "demo",
+  "fps": 60,
+  "width": 1920,
+  "height": 1080,
+  "audioProfile": "v9_pre_rise",
+  "shots": [
+    {
+      "id": "s00",
+      "frames": 379,
+      "appId": "pixellab_original",
+      "environmentId": "print_shop",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "karuna",
+      "actors": [
+        {
+          "id": "editor",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Crying/Panicked",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s00",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 48,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    },
+    {
+      "id": "s01",
+      "frames": 389,
+      "appId": "pixellab_original",
+      "environmentId": "print_shop",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "raudra",
+      "actors": [
+        {
+          "id": "co-presenter",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Pointing",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s01",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 427,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    },
+    {
+      "id": "s02",
+      "frames": 317,
+      "appId": "pixellab_original",
+      "environmentId": "print_shop",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "bibhatsa",
+      "actors": [
+        {
+          "id": "editor",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Frustrated",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s02",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 816,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        },
+        {
+          "frame": 1049,
+          "file": "error_tick.wav",
+          "gain": 0.16
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    },
+    {
+      "id": "s03",
+      "frames": 298,
+      "appId": "pixellab_original",
+      "environmentId": "print_shop",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "shanta",
+      "actors": [
+        {
+          "id": "mascot",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Neutral",
+          "gaze": 1
+        },
+        {
+          "id": "developer",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s03",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 1133,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    },
+    {
+      "id": "s04",
+      "frames": 411,
+      "appId": "pixellab_original",
+      "environmentId": "white_grid",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "vira",
+      "actors": [
+        {
+          "id": "developer",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Explaining",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s04",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 1431,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    },
+    {
+      "id": "s05",
+      "frames": 378,
+      "appId": "pixellab_original",
+      "environmentId": "white_grid",
+      "propId": "phone",
+      "cameraId": "medium",
+      "rasa": "adbhuta",
+      "actors": [
+        {
+          "id": "developer",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Pointing",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s05",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 1842,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        },
+        {
+          "frame": 2136,
+          "file": "tap.wav",
+          "gain": 0.18
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink.",
+      "phone": {
+        "kind": "image",
+        "rect": [
+          815,
+          110,
+          290,
+          620
+        ],
+        "scrollSettledFrame": 1829
+      }
+    },
+    {
+      "id": "s06",
+      "frames": 359,
+      "appId": "pixellab_original",
+      "environmentId": "white_grid",
+      "propId": "phone",
+      "cameraId": "medium",
+      "rasa": "hasya",
+      "actors": [
+        {
+          "id": "co-presenter",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Explaining",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s06",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 2220,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        },
+        {
+          "frame": 2495,
+          "file": "rimshot.wav",
+          "gain": 0.1
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink.",
+      "phone": {
+        "kind": "image",
+        "rect": [
+          815,
+          110,
+          290,
+          620
+        ],
+        "scrollSettledFrame": 2207
+      }
+    },
+    {
+      "id": "s07",
+      "frames": 472,
+      "appId": "pixellab_original",
+      "environmentId": "white_grid",
+      "propId": "phone",
+      "cameraId": "medium",
+      "rasa": "shanta",
+      "actors": [
+        {
+          "id": "developer",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Pointing",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s07",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 2579,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        },
+        {
+          "frame": 2967,
+          "file": "tap.wav",
+          "gain": 0.18
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink.",
+      "phone": {
+        "kind": "image",
+        "rect": [
+          815,
+          110,
+          290,
+          620
+        ],
+        "scrollSettledFrame": 2566
+      },
+      "events": [
+        {
+          "id": "grid_lock",
+          "surface": "phone",
+          "kind": "circle",
+          "at": 70,
+          "frames": 60,
+          "rect": [
+            35,
+            260,
+            215,
+            76
+          ],
+          "pen": "marker",
+          "color": "#E58A28"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "frames": 387,
+      "appId": "pixellab_original",
+      "environmentId": "white_grid",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "adbhuta",
+      "actors": [
+        {
+          "id": "editor",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Laughing/Celebrating",
+          "gaze": 1
+        },
+        {
+          "id": "mascot",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s08",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 3051,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        },
+        {
+          "frame": 3366,
+          "file": "success_chime.wav",
+          "gain": 0.22
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    },
+    {
+      "id": "s09",
+      "frames": 247,
+      "appId": "pixellab_original",
+      "environmentId": "white_grid",
+      "propId": "none",
+      "cameraId": "medium",
+      "rasa": "hasya",
+      "actors": [
+        {
+          "id": "mascot",
+          "x": 450,
+          "y": 910,
+          "height": 710,
+          "pose": "Neutral",
+          "gaze": 1
+        },
+        {
+          "id": "developer",
+          "x": 1480,
+          "y": 910,
+          "height": 650,
+          "pose": "Neutral",
+          "gaze": -1
+        }
+      ],
+      "speechRefs": [
+        {
+          "id": "s09",
+          "offset": 60
+        }
+      ],
+      "sfx": [
+        {
+          "frame": 3438,
+          "file": "whoosh.wav",
+          "gain": 0.12
+        }
+      ],
+      "resetReason": "Authored scene cut; preserve speaker identity and board ink."
+    }
+  ]
+}

@@ -1,0 +1,683 @@
+AITECHAPP / V9 FINAL / START HERE
+
+
+One final production contract
+V9 replaces competing older instructions. Earlier images are retained as design evidence, not proof of executable characters.
+
+
+   01 / Identity and reality
+   Chitti = default Sketchware AI mascot; Samba = Samba (owner), requested human lead; Ananya = fictional adult
+   co-presenter. Preserve wardrobe, full logos, natural proportions and face references. Never use concept PNGs as speaking human motion.
+
+
+
+
+   02 / Two improved systems
+   Physical performance + lighting/shadow coherence; speech + contact-driven Foley and voice intelligibility. Existing V7/V8 modules stay
+   useful but require actual rigs and real input audio.
+
+
+
+
+   03 / Four new modules
+   B1 Board and phone handwriting; B2 turn-taking and object interaction; B3 continuity and variation; B4 measured evidence and release
+   gate. Each module has concrete acceptance conditions.
+
+
+
+
+   04 / Deliverable status
+   Included: centerline board engine, frame JSON, Remotion component, Blender target adapter, numerical gate, 16 new unit tests and
+   rendered 8 s board-only proof. No human rig, real speech render, or Blender/Remotion execution in this environment.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                        PAGE 01
+AITECHAPP / V9 FINAL / AUDIT
+
+
+V1–V4 / What needed correction
+Reviewed supplied V1–V8 PDFs, master prompts, ZIP inventories and V6–V8 executable source files.
+
+
+   V1 / Reference-only (11 pages)
+   Character, gesture and render guidance existed. No supplied mesh/rig in the associated later archives. Keep movement principles and
+   audio-first workflow; discard still-image animation as the final human route.
+
+
+
+
+   V2 / Detailed atlas (39 pages)
+   21 actions and reference IDs help blocking. Generated turnarounds are not orthographic evidence or mesh topology. Use R00–R14 as
+   reference only, reject legacy logos that differ from exact source.
+
+
+
+
+   V3 / Materials and source registry (48 pages)
+   27 material slots and logo proxies are useful, but not editable materials on a mesh. Bind real named slots on import. Keep original source
+   hashes and replace generated logo proxies.
+
+
+
+
+   V4 / Human creator and studio (57 pages)
+   Face images and source video samples improve visual direction. They do not provide face reconstruction, facial rig or performance. Use
+   actual filmed likeness or approved sculpt and motion capture; protect private originals.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                          PAGE 02
+AITECHAPP / V9 FINAL / AUDIT
+
+
+V5–V8 / Actual implementation gaps
+Package inventory confirmed no .blend, .fbx, .glb, .mp4 or .wav in any V2–V8 ZIP.
+
+
+   V5 / Source and identity (70 pages)
+   Names, source logo hashes, cache and rights rules. Five registry hashes match actual bytes. Sketchware AI file is only 72×72 px; block
+   unsupported close-ups. Picsart and other named brands remain pending.
+
+
+
+
+   V6 / Studio starter (82 pages)
+   blender_studio_setup.py creates floor, lights and camera only, not characters. It sets RGBA but does not enable transparent film. Set
+   film_transparent and catcher passes intentionally when compositing. No Blender binary here.
+
+
+
+
+   V7 / Speech adapter (92 pages)
+   speech_engine.py maps approximate cues to 10 facial channels, not Telugu alignment or full facial capture. bake_face_blender.py requires
+   existing shape keys. body_controls_blender.py requires a clean control rig, not a locomotion/IK mixer. Three existing unit tests pass.
+
+
+
+
+   V8 / Stage planner (102 pages)
+   validate_scene.py tests static rectangles and repeated signatures, not rendered silhouettes. SceneLayers.tsx expects real pre-rendered
+   plates and audio. Alpha cutouts have transparent pixels but remain concept-only. Four existing tests pass. No actual runtime render
+   verified.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                          PAGE 03
+AITECHAPP / V9 FINAL / B1 / HANDWRITING
+
+
+One shared contact timeline
+Use actual pen motion, not a text fade, typewriter effect or outline trace masquerading as handwriting.
+
+
+   Authoring
+   Create centerline paths in board-local UV; preserve Telugu letter clusters and proper handwritten stroke order from a native writer. Split
+   strokes at every real pen lift. Use arc length and eased speed, not whole-word mask. The included sample uses simple original PLP/LOCK
+   English strokes.
+
+
+
+
+   Contact cycle
+   At 60 fps start with 8–15 f reach, 3–6 f align, variable draw, 3–5 f lift, 4–10 f travel. Retune to real handwriting speed. Ink is persistent; hand
+   must not move through board. Draw only where pen touches; allow partial stroke pause and resume.
+
+
+
+
+   Physical vs graphic mode
+   3D board: bind board-local surface to a calibrated pen-tip target, drive hand IK and render actual ink on plane with proper occlusion. Flat UI
+   annotation: render 2D strokes in screen coordinates; if showing a real hand, project its tip through same camera. No double ink layers.
+
+
+
+
+   Sound and style
+   Chalk: dry granular friction; marker: soft squeak; stylus: quiet glass contact. Match material, motion and pressure. Gate sound during
+   moving contact, fade 5–15 ms; silence on lifts. Choose original/rights-cleared Foley, not repeated loud loops.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                                PAGE 04
+AITECHAPP / V9 FINAL / B1 / RENDER PROOF
+
+
+Board-writing proof / frame sample
+8-second 960×540 60 fps H.264/AAC technical demo. No human actor or voice is shown.
+
+
+
+
+The included MP4 animates original centerline lettering and marker contact. This is an actual rendered 2D proof, not a completed Blender or Remotion human
+performance.
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                                           PAGE 05
+AITECHAPP / V9 FINAL / B1 / MOBILE ANNOTATIONS
+
+
+Teach on the real screen
+Use verified screen recordings and semantic anchors. The mark must follow the actual UI target.
+
+
+   Coordinate mapping
+   Record target rectangle in source screenshot coordinates. Transform with crop, viewport, scale, rotation, device mockup perspective and
+   scrolling. Draw circle/arrow after scroll settles; never place on a stale location.
+
+
+
+
+   Timing and layout
+   Frame sequence: explanation cue -> scroll -> settle -> contact tap -> response -> draw mark -> short hold -> fade/erase as appropriate.
+   Circle the specific button; keep text/target center readable. Give phone UI priority over presenters or B-roll.
+
+
+
+
+   Teacher hand and eyes
+   Use appropriate hand, wrist orientation, elbow bend and shoulder reach. Head/gaze follows tip briefly, then returns to audience. No floating
+   pen or hand through glass. Stylus annotations on a tutorial overlay are labeled graphic, not a fabricated app feature.
+
+
+
+
+   Handoff
+   Any actor may teach. Release tool, yield turn, second actor takes assigned tool or waits. A listener may ask at natural clause boundary;
+   pause stroke, retain ink, return to same coordinate when resuming.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                          PAGE 06
+AITECHAPP / V9 FINAL / UPGRADE 01
+
+
+Physical human movement
+Face, breath, gaze, fingers, limbs and props work together without overwriting the base rig.
+
+
+   Root and contact
+   Use actual skeleton with pelvis/root motion, foot IK and heel/toe contacts. Transfer weight before stepping, stagger opposite arm swing,
+   shoulders and hips, bend knees naturally, settle after stopping. Keep planted foot drift under 1 cm as an initial review threshold.
+
+
+
+
+   Micro-performance
+   Rib cage subtle breathing on phrase gaps; natural small weight shifts, non-synchronous blinks, occasional head nod, finger pressure
+   changes and gaze lead. Avoid scaling entire body, constant nods or identical loop on every actor. Match each actor personality.
+
+
+
+
+   Control ownership
+   Locomotion owns root and lower body; contact IK owns planted feet and constrained hands; gesture layer owns free upper body; face and
+   gaze channels separated. Use NLA/additive only where non-conflicting; bake on duplicate. Hair, tie, cloth follow-through secondary.
+
+
+
+
+   Object interaction
+   Pen, phone, chair and board share world coordinates. Use constraints/targets for grip and fingertip, check reach, collision and occlusion.
+   During seated action compress cushion and match contact shadows; release grip before moving object.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                           PAGE 07
+AITECHAPP / V9 FINAL / UPGRADE 01
+
+
+Shadow and lighting / one physical set
+Starting lighting values are suggestions; match the actual environment and camera instead of fixed decorative shadows.
+
+
+   Light geometry
+   Large area key at about 35–45° azimuth and 35–50° elevation; fill around 45% and rim around 25% of key as starting values. Tune
+   exposure, source size, distance, surface roughness and bounce against actual plates. Shadow falls away from key.
+
+
+
+
+   Micro shadows
+   Near shoe/board/hand contact use a tighter shadow core; penumbra grows with distance and light size. Soft area lights yield graduated
+   edges, not a black outline. Preserve under-chin and fabric-fold occlusion, pen-tip micro shadow, wall/floor bounce. Avoid double shadows.
+
+
+
+
+   Passes and color
+   Render cast and props together for interreflection/occlusion. Use film transparent RGBA and separate shadow catcher only for matching
+   plates; keep camera/lens, floor plane and lighting identical. Work scene-linear; one AgX or managed ACES display transform; avoid grading
+   logos twice.
+
+
+
+
+   Review
+   Compare white/gray/dark alpha composite; check shoe contact, shadow direction, board hand shadow, pen tip, exposure across all angles.
+   56px screen dots and 224px crosses at 1080p are decorative, not a ground grid. No unrelated glow or background mismatch.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                         PAGE 08
+AITECHAPP / V9 FINAL / UPGRADE 02
+
+
+Speech and body Foley
+The voice is the master clock. Human mouth and breathing follow the actual Telugu performance.
+
+
+   Speech alignment
+   Record approved Telugu voice per actor. Preserve syllables, stress and pauses; align actual audio then review phonemes and visemes.
+   Close M/B/P, round U/O, open A, spread I; tune coarticulation 20–40 ms as starting range. Do not map written characters directly to
+   timestamps.
+
+
+
+
+   Breathing and listening
+   Use natural inhale/exhale around phrases, chest/shoulder motion only as appropriate. Keep soft breath only if present/intentional; do not
+   add breath noise each word. Listener mouth stays at rest except genuine response; blink/gaze/nod selectively.
+
+
+
+
+   Physical Foley events
+   Heel/toe contact -> step sample; sole scuff -> brief friction; sleeve rub -> subtle cloth only if movement warrants; board contact -> writing;
+   phone tap -> dry click; chair load -> creak. Use room-matched perspective, pan mildly, avoid sound on every hand gesture.
+
+
+
+
+   Voice clarity
+   Use light noise cleanup, corrective EQ and gentle compression as required; do not remove syllables with gating. BGM 2% speech / 4–5% gap
+   / 6% cap starting convention. Target -14 to -16 LUFS integrated, <= -1 dBTP starting QA; measure actual mix and listen on phone.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                            PAGE 09
+AITECHAPP / V9 FINAL / B2 / INTERACTION
+
+
+Attention and turn ownership
+One spoken main line, one pen owner, one tutorial focus. Listeners must be alive, not distracting.
+
+
+   State machine
+   LISTEN -> REQUEST_TURN -> EXPLAIN -> DEMONSTRATE -> VERIFY -> YIELD. On interruption, finish clause or intentionally pause; record
+   paused stroke and current focus. Do not move both mouths unless actual overlapping speech is approved.
+
+
+
+
+   Attention graph
+   Each actor has gaze target (speaker, board, phone, B-roll or audience). Lead eyes before head, head before upper torso. Use 4–12 frames as
+   initial stagger, tune to performance. Listener reacts to meaning, not a fixed periodic loop.
+
+
+
+
+   Stage and camera
+   Side teacher/board, opposite listener, then center phone. Reframe or physically step aside; mini inset explicitly graphic. Keep all UI and
+   caption safe zones. Use wide establishing, medium explanation, OTS board, phone insert, reaction when meaningful.
+
+
+
+
+   Comedy and resolve
+   Original Telugu teasing, small mock protest, surprise, verbal disagreement, repair. Avoid hazardous stunts, contact fighting or destructive
+   behavior. Let Ananya/Samba/Chitti support one another and resume the tutorial; keep comedy off key instructional lines.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                            PAGE 10
+AITECHAPP / V9 FINAL / B3 / CONTINUITY
+
+
+Shot memory and variation
+Re-use approved rigs and actions; do not repeat entire creative beats or lose scene continuity.
+
+
+   Persist state
+   At cut store actor root position, facing, gaze, current hand/prop owner, board stroke IDs, phone crop/scroll, active speaker, emotion, lighting
+   ID and audio frame. Next shot inherits or explicitly resets. No disappearing ink/props or changing handedness.
+
+
+
+
+   Camera and timing
+   Use one 60 fps end-exclusive timeline; Blender frames 1-based, Remotion 0-based. Maintain 180° axis when useful. Board/camera
+   transform consistent across shot; no mirrored logo. Wide 28–35mm, medium 45–55mm, OTS 45–70mm, face 75–85mm as starting choices.
+
+
+
+
+   Variation and B-roll
+   Change pose, lens, reaction and B-roll only for a reason. Exact creative signature repetition <=5% target, excluding recurring identity, UI,
+   idle and motifs; never force novelty. Show print shop event when spoken meaning anchors it.
+
+
+
+
+   Cache and compact prompts
+   Hash rig, action, scene, camera, light, board strokes, materials, voice, assets, frame rate, resolution and software versions. Cache approved
+   renders and actions, send scene deltas. Measure cost/time; no guaranteed token savings.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                            PAGE 11
+AITECHAPP / V9 FINAL / B4 / EVIDENCE
+
+
+Fail-closed release gates
+The planner must never mark an actual performance as complete merely because JSON tests pass.
+
+
+   Gate 0 / Assets
+   Check original logo hashes, source rights, voice permissions, actual 3D rig with controls, video/audio files, Blender, FFmpeg and matching
+   Remotion version. Missing items => explicit blocker. Private face sources local.
+
+
+
+
+   Gate 1 / Contact and geometry
+   Export actual frame measurements: protected UI occlusion pixels (0), planted foot slip (<=1 cm), pen tip projection error (<=2 px at target
+   delivery size), board gap (<=3 mm starting tolerance). Verify all frames, not rectangles only. Thresholds adjustable to shot scale.
+
+
+
+
+   Gate 2 / Playback
+   6–12 s real shot with speaking human, listening actor, writing hand, board, shadow, Foley and voice. Check speech by a Telugu listener;
+   inspect full speed, slow motion, frames and audio. Reject identity drift, floating feet, tip mismatch, wrong mouth, clipping or distracting
+   music.
+
+
+
+
+   Gate 3 / Delivery
+   Render final MP4 only after approval; alpha intermediates separate. Deliver source code, actual video, rights manifest, QA measurements
+   and blockers. The V9 proof validates only board ink/audio. Test fixtures do not establish production quality.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                            PAGE 12
+AITECHAPP / V9 FINAL / SOUND / DIRECTION
+
+
+Navarasa, B-roll and mix
+Use licensed music and local approved meme cues; match the scene meaning and keep Telugu narration intelligible.
+
+
+   Emotion selection
+   Appreciation: warm strings; humor: light pizzicato; empathy: soft piano; frustration: restrained pulse; courage: restrained brass rise;
+   apprehension: sparse ambience; rejection: dry pluck; wonder: chimes; calm: soft pads. Use V8 music_presets.json; do not copy movie
+   music.
+
+
+
+
+   Tutorial continuity
+   One bed, phrase-aware changes, no arbitrary music drops. Avoid meme clips while key instructions are spoken. Match printer, paper, room
+   ambience to actual B-roll. Verify licenses per asset; keep creator, URL, license evidence, hash and credits.
+
+
+
+
+   Sources
+   YouTube Audio Library: studio.youtube.com (license details: support.google.com/youtube/answer/3376882). Mixkit: mixkit.co/license/;
+   Pixabay: pixabay.com/service/license-summary/; Freesound: freesound.org/help/faq/; Pexels: pexels.com/license/. No blanket copyright-free
+   guarantee.
+
+
+
+
+   Real performance tools
+   Remotion frame-based audio: remotion.dev/docs/audio/volume and /docs/html5-audio/. Blender motion paths:
+   docs.blender.org/manual/en/latest/animation/motion_paths.html. MediaPipe Face and Pose Landmarker:
+   developers.google.com/edge/mediapipe/solutions/vision/face_landmarker and /pose_landmarker. Tracking needs calibration and review.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                           PAGE 13
+AITECHAPP / V9 FINAL / EXAMPLE / 60 SECONDS
+
+
+Print shop to board to phone
+Illustrative schedule at 60 fps; retime to actual approved Telugu narration and contacts.
+
+
+   00–12 s / Ask and show
+   Ananya asks why a printed calendar grid is misaligned. Side actors + actual/clearly illustrative printing B-roll. Samba listens and points to
+   sample. Soft curiosity bed, real printer/paper Foley. Show the issue without invented calendar data.
+
+
+
+
+   12–28 s / Board teaching
+   Ananya writes PLP, Samba asks about grid; board pen owner pauses, answers, resumes and circles LOCK. Shot medium -> OTS; maintain
+   same board ink. Chitti listens, harmless confused head tilt. Marker friction on strokes only.
+
+
+
+
+   28–48 s / Solution
+   Samba introduces center phone; actual PLP screen recording, scroll -> tap -> screen update -> circle real lock control. Side characters step
+   aside or graphic inset. Avoid obstructing UI. Music under voice. Chitti notices result; short approved comic cue in gap.
+
+
+
+
+   48–60 s / Verify
+   Show actual exported preview and printing result, friendly acknowledgement, return to studio. Calm success cue. Confirm grid alignment
+   and UI, maintain character/voice continuity. Use original outro once.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                             PAGE 14
+AITECHAPP / V9 FINAL / IMPLEMENTATION
+
+
+Execution map / source files
+Read V9 master prompt once; previous versions are archival. All new code is in v9/.
+
+
+   Board engine
+   board_engine.py + board_example.json -> board_compiled.json. End-exclusive frame events, prefix polylines, exact tip, no pen contact
+   during lifts. BoardWriting.tsx consumes frame data in a Remotion composition. Requires installed project and matching API.
+
+
+
+
+   Blender and audio
+   bake_pen_blender.py drives a calibrated unparented pen-tip target empty. Requires approved board mesh, hand IK and collision review.
+   render_board_proof.py uses Pillow/NumPy and FFmpeg to demonstrate 2D strokes and synthetic marker friction; replace Foley for real
+   production.
+
+
+
+
+   Tests and limits
+   test_board.py 10 tests, test_interaction.py 6 tests; V7 three and V8 four historical tests re-run. Python syntax checked. No installed Blender
+   executable; Remotion TSX not compiled. No approved 3D cast or real Telugu audio supplied in ZIP.
+
+
+
+
+   Run order
+   Verify inputs -> record and align voice -> approve actual rig -> author board path -> animate contacts and dialogue -> render proof ->
+   measure/review -> final render. Use actual screen and B-roll only, keep source licenses. Run python -m unittest discover -s v9; read
+   START_HERE_V9.txt.
+
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                            PAGE 15
+AITECHAPP / V9 FINAL / ATLAS / IDENTITY
+
+
+Ananya / acting and mouth reference
+Concept art for wardrobe, silhouette, acting and viseme ideas. Not a facial rig.
+
+
+
+
+Use as artistic target only. Reconstruct approved mesh/face rig, then verify spoken performance; no static face replacement.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                   PAGE 16
+AITECHAPP / V9 FINAL / ATLAS / ORIGINAL LOGOS
+
+
+Original logo atlas
+Approved source artwork takes priority over generated coin or app-head mockups.
+
+
+
+
+Five source files and hash checks in logo_registry.json. Sketchware source 72 px; other pending brands require verified originals.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                         PAGE 17
+AITECHAPP / V9 FINAL / ATLAS / HISTORICAL
+
+
+R01 / Reference sheet
+Historical design reference only. V9 source, motion and logo rules override all artwork.
+
+
+
+
+Turnaround and rig reference; do not treat artwork as orthographic or animated.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                               PAGE 18
+AITECHAPP / V9 FINAL / ATLAS / HISTORICAL
+
+
+R02 / Reference sheet
+Historical design reference only. V9 source, motion and logo rules override all artwork.
+
+
+
+
+Action and emotion pose library; rebuild on actual rig.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                               PAGE 19
+AITECHAPP / V9 FINAL / ATLAS / HISTORICAL
+
+
+R05 / Reference sheet
+Historical design reference only. V9 source, motion and logo rules override all artwork.
+
+
+
+
+Navarasa visual references; use expression and body cues, not static swapping.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                               PAGE 20
+AITECHAPP / V9 FINAL / ATLAS / HISTORICAL
+
+
+R06 / Reference sheet
+Historical design reference only. V9 source, motion and logo rules override all artwork.
+
+
+
+
+Hand and finger references; calibrate pen grip, wrist rotation and contact.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                               PAGE 21
+AITECHAPP / V9 FINAL / ATLAS / HISTORICAL
+
+
+R07 / Reference sheet
+Historical design reference only. V9 source, motion and logo rules override all artwork.
+
+
+
+
+Chair materials and independent parts; use real geometry and contact shadows.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                               PAGE 22
+AITECHAPP / V9 FINAL / ATLAS / HISTORICAL
+
+
+R13 / Reference sheet
+Historical design reference only. V9 source, motion and logo rules override all artwork.
+
+
+
+
+Natural poses; preserve identity and use actual performance clips.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                               PAGE 23
+AITECHAPP / V9 FINAL / ATLAS / ALPHA
+
+
+Samba / Full-body concept
+Transparent reference for planning placement. Not a speaking or walking asset.
+
+
+
+
+Composite preview on neutral background. For final production, use approved actual rig or real filmed performance and physical shadows.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                              PAGE 24
+AITECHAPP / V9 FINAL / ATLAS / ALPHA
+
+
+Ananya / Full-body concept
+Transparent reference for planning placement. Not a speaking or walking asset.
+
+
+
+
+Composite preview on neutral background. For final production, use approved actual rig or real filmed performance and physical shadows.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                              PAGE 25
+AITECHAPP / V9 FINAL / ATLAS / ALPHA
+
+
+Chitti / Full-body concept
+Transparent reference for planning placement. Not a speaking or walking asset.
+
+
+
+
+Composite preview on neutral background. For final production, use approved actual rig or real filmed performance and physical shadows.
+
+
+
+15 DEC 2026 • AUTHORITATIVE V9 SPECIFICATION                                                                                              PAGE 26
+

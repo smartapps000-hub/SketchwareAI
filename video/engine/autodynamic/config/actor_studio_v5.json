@@ -1,0 +1,99 @@
+{
+  "version": "5.0",
+  "actors": {
+    "mascot": {
+      "default": true,
+      "headLogoId": "sketchware_ai",
+      "wardrobe": "navy_suit",
+      "faceMode": "logo",
+      "displayName": "Chitti"
+    },
+    "developer": {
+      "displayName": "Samba (owner)",
+      "default": false,
+      "faceMode": "human",
+      "wardrobe": "maroon_sweater_white_collar",
+      "referenceIds": [
+        "H01",
+        "H02",
+        "H03"
+      ],
+      "activation": "explicit_only",
+      "public_reference_images": false,
+      "shortName": "Samba",
+      "credit": "AiTechApp Creator"
+    }
+  },
+  "studio": {
+    "background": "#F5F5F7",
+    "text": "#151619",
+    "accent": "#E58A28",
+    "gridSpacingPx1080": 56,
+    "gridOpacity": 0.08,
+    "gridRadialMask": true,
+    "shadow": {
+      "x": 8,
+      "y": 16,
+      "blur": 32,
+      "opacity": 0.14
+    },
+    "key": {
+      "azimuth": -35,
+      "elevation": 45,
+      "kelvin": 5400
+    },
+    "fill": {
+      "relativePower": 0.45,
+      "kelvin": 5600
+    },
+    "rim": {
+      "relativePower": 0.25,
+      "kelvin": 5900
+    },
+    "look": "neutral_white_studio",
+    "fps": 60,
+    "width": 1920,
+    "height": 1080,
+    "gridModes": [
+      "off",
+      "radial_dots",
+      "radial_crosses"
+    ],
+    "gridOpacityRange": [
+      0.04,
+      0.08
+    ],
+    "headroomPercent": 7,
+    "renderProfiles": {
+      "preview": {
+        "width": 1280,
+        "height": 720,
+        "fps": 30,
+        "engine": "EEVEE"
+      },
+      "delivery": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 60,
+        "engine": "CYCLES"
+      },
+      "hero": {
+        "width": 3840,
+        "height": 2160,
+        "fps": 60,
+        "engine": "CYCLES"
+      }
+    }
+  },
+  "rules": [
+    "No generated logo substitutes.",
+    "No face or body identity swap between shots.",
+    "Developer is opt-in only.",
+    "Never mirror text or rear face.",
+    "No unlicensed assets.",
+    "Whole AiTechApp logo only; keep emblem and channel text together.",
+    "No logo redrawing; use supplied PNG as material.",
+    "Meme audio must be cleared for use.",
+    "Do not publish personal photo references."
+  ]
+}

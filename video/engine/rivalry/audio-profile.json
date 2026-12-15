@@ -1,0 +1,21 @@
+{
+  "version": "1.0.0",
+  "note": "Shared numbers of the BGM / ducking plan, read by audio_mix.py (Python) and engine/autodynamic/audioProfile.ts (TypeScript); tests/test_audio_mix.py and engine/autodynamic/tests/test-audio-profile.cjs check both against tests/audio-profile-golden.json. Gains multiply a track whose RMS was first brought to track_rms_dbfs.",
+  "pre_rise_ms": 1000,
+  "speech": { "tutorial": 0.02, "emotional": 0.03 },
+  "gap": 0.05,
+  "peak": 0.12,
+  "idle": 0.012,
+  "attack_ms": 100,
+  "release_ms": 250,
+  "punch_gap_ms": { "min": 400, "max": 1000 },
+  "track_rms_dbfs": -14,
+  "sting_gain": 0.28,
+  "sfx_gain": 0.55,
+  "limiter_peak": 0.92,
+  "owner_rules": {
+    "speech_ducking": "2-3 % (owner, V9.2 message; V9 guide: 2 % speech / 4-5 % gap / 6 % cap)",
+    "pre_rise": "1.0 s before the scene start (owner)",
+    "elevation": "strong in the 0.5-1.0 s punch gap, then duck to speech level (owner); peak 0.12 is this implementation's choice (2x the guide's 6 % cap), not a number the owner gave"
+  }
+}

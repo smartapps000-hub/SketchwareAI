@@ -1,7 +1,7 @@
 ---
 name: rivalry-comedy-engine
-description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15.
-version: 1.4.0-v4-characters-slang
+description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15. Also holds the Navarasa BGM rule (never synthesize BGM; cleared tracks only; 1.0 s pre-rise; 2-3 % ducking), script v1.5.0 cast and the V9.2 engines: see "Script v1.5.0, Navarasa BGM and the V9.2 engines" and CLAUDE.md section 16.
+version: 1.5.0-unified-overhaul-navarasa
 ---
 
 # 150-pattern master dialogue engine
@@ -195,6 +195,38 @@ engine mapping), then the master prompt in the same folder. Summary and the acce
   endings: the transcriber wrote loan words in Latin letters). C09-01 was reworded (`అయిపోయింది రా! ఇక ఈ యాప్ మూసేస్తున్నా!`) and
   regenerated because its first take was slurred. Pronunciation fixes in the text: `జెడ్ ఆర్కైవర్`, `బైబిల్ రీడింగ్స్`; the creator's first line has no `[sigh]` cue.
 - Nothing was listened to by a person.
+
+## Script v1.5.0, Navarasa BGM and the V9.2 engines (owner's unified overhaul, 15 Dec 2026; CLAUDE.md section 16)
+
+**Cast (locked):** `S` = Samba = AiTechApp Creator = the live tutorial teacher = **Charon** (`REGULAR_ANCHOR`; rig `samba`, the owner's photo puppet,
+only because he asked for it in this video); `A` = Editor A, the panicked printing-shop editor (Enceladus crying, Fenrir / Algenib irritated, Puck cheeky;
+rig `editor`, poses crying / irritated / celebrating); `B` = Friend B = Chitti (Achird, `EMPATHY_SUPPORT`; rig `chitti`); `F` = Madam (Kore, `FEMALE_INTERFERENCE`
+STRICT; rig `ananya`; the flashback is a 2-second beat with a subtle camera shake). The old separate anchor `H` is retired: its demo lines are Samba's.
+The opening is the owner's 13 turns C01-01 ... C01-13 **verbatim** (rupee amount and numbers spelled as Telugu words; no software UI or tool name before it ends);
+`episode.py check` enforces it.
+
+**Looks (RivalryStage.tsx):** no card behind captions: bare plain black kinetic Roman Telugu (`#222` base, bold `#111114` scale-up on emphasis words), strictly
+one line at a time, word-synced to the measured audio, on the `#F5F5F7` dot grid with one drifting glowing yellow `+` crosshair. White feature chips (`#FFFFFF`,
+soft contact shadow, gold `+` sparkle) pop at the side on the option mention, never over a character or the phone. Open studio floor, no character boxes,
+soft ground-contact shadows, speaker 100 % / listeners 85 % with Tom-and-Jerry antics, a jump for joy at the finale. Phone ~86 % of the screen height,
+alternating left / right per beat, UI drawn in code (`PixelPhone.tsx`, labelled "illustrative UI"), zoom, scrolling layers, fingertip tap ripples 200 ms after the
+voice instruction, side callout cards. B-roll cards `price_vs_free`, `zoom_split` (scene `stage.broll`). Five fresh meme cards below #100 and never #17 / #46 /
+#47 / #55 / #78 / #100: #13, #18, #4, #9, #96 and #94 (the owner named six numbers: say so); drawn as original pictograms, the 79 film clips stay private.
+Silent picture holds (`stage.hold_s`, 3.6 s after each demo, 7 s on the end card) take 346 s of speech to 6:29: never stretch the voice, and say so.
+
+**Navarasa BGM rule (permanent): never generate or synthesize BGM.** Only cleared tracks, each recorded in `video/engine/rivalry/sfx-manifest.json` `_bgm` with
+`source_url`, `license`, `sha256`, `human_license_review`, `human_listened`. Nine rasas (karuna, raudra, bhayanaka, shringara, vira, bibhatsa, hasya, shanta, adbhuta;
+scene `stage.rasa`). **1.0 s pre-rise** (`scene_start - 1000 ms`), strong elevation in the 0.5-1.0 s **punch gap** (520 ms at a rasa change; after a silent hold, its
+last 1.0 s), then **duck to 2-3 %** under speech (0.02 tutorial / `REGULAR_ANCHOR`, 0.03 emotional, 0.05 pauses; the owner's 2-3 % governs over any 6 % cap; peak 0.12 is
+the author's choice: disclose). Numbers: `audio-profile.json` + `engine/autodynamic/audioProfile.ts`, golden tests `test_audio_mix.py` / `test-audio-profile.cjs`.
+The V9.2 pack's synthesized beds are refused. Beds are git-ignored (`video/scripts/fetch-navarasa-bgm.py`); nobody has listened to them or read the licence body:
+keep both caveats in every report. Accent SFX: CC0 only (`video/scripts/stage-cc0-sfx.py`), cued from measured voice timings (`assemble.py`, `ui_pop` / `ui_whoosh` /
+`ui_tap` on b-roll, taps and chips); no ripped film or TV audio.
+
+**Engines and tests:** `video/engine/autodynamic/` (Board / Actor / Dialogue / Stage directors; Dialogue gaps: -80 ms L-cut for an empathy reply, +100 ms snap for a
+counter, 520 ms punch at a rasa change, listener interruption at 60 % of the clause). `npm run test:engines` and `npm run test:rivalry` in `video/`, plus
+`node --test scripts/gemini-api.test.mjs` and `python3 engine/rivalry/build_patterns.py --check`. Pack facts and the honest list of what V9.2 does not contain:
+`video/docs/character-pack-v9-2/README.md`.
 
 ## Full dialogue library
 Every numbered item below has all five required fields. The reusable JSON is derived from the same source TSV. Timings are in milliseconds relative to `A_END`, `B_START`, `B_END`. `reaction_cut` = visual-only 700ms. Snap zoom is visual-only. Sound names are logical IDs, not cleared files.

@@ -10,6 +10,8 @@
     "still": "remotion still",
     "render": "remotion render",
     "typecheck": "tsc --noEmit",
+    "test:engines": "node engine/autodynamic/tests/test-audio-profile.cjs && node engine/autodynamic/tests/test-dialogue-director.cjs && node engine/autodynamic/tests/test-stage-director.cjs && (cd /tmp && PATH=\"$OLDPWD/node_modules/.bin:$PATH\" node \"$OLDPWD/engine/autodynamic/tests/test-core.cjs\") && python3 -I engine/autodynamic/tests/test_ordered_handwriting.py",
+    "test:rivalry": "python3 -m unittest discover -s engine/rivalry/tests",
     "stills": "node scripts/stills.mjs",
     "sample": "bash scripts/sample.sh",
     "finish": "bash scripts/finish.sh"

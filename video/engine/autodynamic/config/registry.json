@@ -1,0 +1,9 @@
+{
+  "apps":{"sketchware_ai":{"logoId":"sketchware_ai","name":"Sketchware AI"},"pixellab_original":{"logoId":"pixellab_original","name":"PixelLab"},"green_pixel_app":{"logoId":"green_pixel_app","name":"Green Pixel App"},"aitechapp":{"logoId":"aitechapp","name":"AiTechApp"},"za":{"logoId":"za","name":"ZArchiver"}},
+  "actors":{"developer":{"display":"Samba","name":"(owner, name kept private)","rig":"samba","voicePreferences":["Charon"],"activation":"explicit"},"co-presenter":{"display":"Ananya","rig":"ananya","voicePreferences":["Kore","Aoede"]},"editor":{"display":"Editor A","rig":"editor","voicePreferences":["Enceladus","Fenrir"]},"friend_b":{"display":"Friend B","rig":"editor","status":"demo stand-in only; distinct approved rig needed","voicePreferences":["Achird"]},"mascot":{"display":"Chitti","rig":"chitti","faceMode":"logo body acting only"}},
+  "environments":{"white_grid":"procedural","dark_grid":"procedural","white_plain":"procedural","print_shop":"backgrounds/print_shop_interior_1080p.png"},
+  "props":["none","phone","board"],
+  "chairVariants":["2026_2027","2027_2028","plain"],
+  "materialPolicy":"27 legacy channels preserved. Chair SVG color channels implemented. Other surface recolors require approved pre-masked sprite variants; roughness/metallic/emission are metadata for 3D or pre-rendered sources, not CSS approximations of physical materials.",
+  "voicePolicy":"Voice labels are preferences only; no API call, TTS credentials, quota use or voice cloning in runtime. Supply approved WAV and actual aligned cues."
+}
