@@ -13,7 +13,7 @@ import { Img, staticFile } from "remotion";
 import { C, F } from "./tokens";
 import { clamp01, easeInOutCubic, easeOutExpo } from "./motion";
 
-export const PSCREEN = { w: 400, h: 860 };
+export const PSCREEN = { w: 400, h: 889 };   // v1.7.0: 1080 x 2400 (0.45), the proportion of the owner's real phone screenshots
 const BEZEL = 14;
 export const PHONE_BOX = { w: PSCREEN.w + BEZEL * 2, h: PSCREEN.h + BEZEL * 2 };
 export const PHONE_SCALE = 930 / PHONE_BOX.h;
@@ -25,11 +25,16 @@ export type SlotInfo = { role: string; x: number; y: number; size: number; chars
 
 /** Hotspots in screen px (400 x 860). */
 const HOT: Record<string, [number, number]> = {
-  app: [200, 430], zip: [170, 236], extract: [210, 372], open: [330, 40], file: [200, 300], layers: [66, 812], lock: [356, 520], row: [190, 600], keyboard: [200, 700],
-  font: [96, 112], color: [300, 112], gallery: [152, 812], crop: [262, 812], save: [366, 40], saveas: [200, 420], png: [200, 520],
+  // the home-screen folder (ZArchiver icon; PixelLab's is APP_PL), the code-drawn file list, and the REAL PixelLab toolbar / tray / tool bar (x 0.3704 of the 1080 px screenshots)
+  app: [160, 329], zip: [170, 236], extract: [210, 372], open: [46, 678], file: [178, 678], layers: [346, 122], lock: [156, 167], row: [96, 256], keyboard: [200, 700],
+  font: [118, 772], color: [200, 772], gallery: [54, 76], crop: [281, 772], save: [128, 76], saveas: [193, 159], png: [141, 607],
 };
+const APP_PL: [number, number] = [237, 329];   // the PixelLab icon in the same home-screen folder
+const K = 400 / 1080;                          // screenshot px -> screen px
+const CANVAS = { top: 386 * K, bot: 1728 * K };  // the real canvas rows between the toolbar and the "my projects" tray
+const PL = (f: string) => staticFile(`captures/pixellab/${f}`);
 const FOCUS: Record<string, [number, number]> = { center: [0.5, 0.52], photo: [0.5, 0.55], header: [0.5, 0.22], top: [0.5, 0.3] };
-const PAGE = { w: 340, h: 453 };   // the page at zoom 1 (3:4)
+const PAGE = { w: 366, h: 488 };   // the page at zoom 1 (3:4), filling the real canvas
 const MONTHS = ["Jan - Feb", "Mar - Apr", "May - Jun", "Jul - Aug", "Sep - Oct", "Nov - Dec"];
 
 const Icon: React.FC<{ d: string; size?: number; color?: string; stroke?: number; fill?: string }> = ({ d, size = 26, color = "#F5F5F7", stroke = 2.2, fill = "none" }) => (
@@ -89,6 +94,7 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
   if (cfg.view === "files") {
     const extracted = has("extract");
     const menu = has("zip") && !extracted;
+    const homeUntil = taps.some((t) => t.target === "app") && !has("app");
     body = (
       <>
         <TopBar title={extracted ? "Calendars_2027" : "Downloads"} sub={extracted ? "6 items · extracted" : "Files · 23 items"} mode="files" />
@@ -116,6 +122,7 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
             </div>
           ) : null}
         </div>
+        {homeUntil ? <Img src={PL("home_folder.jpg")} style={{ position: "absolute", left: 0, top: 0, width: PSCREEN.w, height: PSCREEN.h }} /> : null}
       </>
     );
   } else if (cfg.view === "sheets") {
@@ -137,69 +144,50 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
       </>
     );
   } else {
-    // editor: the complete page with inside-screen zoom, the layers sheet and the selection box
+    // editor (v1.7.0): the REAL PixelLab toolbar, tray and tool bar (the owner's own phone screenshots, staged by scripts/make-pixellab-frames.py) around
+    // the complete Christian page on the real white canvas; the real layers panel slides in from the left; the real save-as popup and export card appear
+    // on the taps. Before the first "open the app" tap the screen is the owner's real home-screen folder. Taps are choreography on real stills.
     const z0 = cfg.zoom ?? 1;
     const zIn = easeInOutCubic((frame - start - 8) / 36);
     const z = 1 + (z0 - 1) * zIn;
     const [fx, fy] = FOCUS[cfg.focus ?? "center"] ?? FOCUS.center;
     const fyEff = 0.5 + (fy - 0.5) * zIn;
     const fxEff = 0.5 + (fx - 0.5) * zIn;
-    const cyC = 80 + (PSCREEN.h - 80 - 76) / 2 - panelU * 170;
+    const cvH = CANVAS.bot - CANVAS.top;
     const pw = PAGE.w * z, ph = PAGE.h * z;
-    const px = PSCREEN.w / 2 - fxEff * pw, py = cyC - fyEff * ph;
+    const px = PSCREEN.w / 2 - fxEff * pw, py = cvH / 2 - fyEff * ph;
     const selected = has("row") || has("keyboard") || has("lock");
     const slot = slots?.find((s) => s.role === (cfg.focus === "photo" ? "photo_line_1" : cfg.focus === "header" ? "none" : "church_name"));
     const sel = slot && container && selected ? { x: (slot.x - 4) / container.w, y: (slot.y - 3) / container.h, w: (slot.chars * slot.size * 0.5 + 8) / container.w, h: (slot.size * 1.6) / container.h } : null;
-    const rowOff = Math.min(6, Math.max(0, (frame - start) / 55)) * 36;
+    const homeFirst = taps.some((t) => t.target === "app") && !has("app");   // the home-screen folder shows until the app is opened
+    const showHome = homeFirst || (taps.some((t) => t.target === "app") && frame < start + 4);
+    const dialogs = !!cfg.info && u <= 0.62;
+    const jpgK = dialogs && has("saveas") ? clamp01(since("saveas") / 8) : 0;
+    const pngK = dialogs && has("png") ? clamp01(since("png") / 8) : 0;
+    const menuK = !cfg.info && has("save") && !has("saveas") ? easeOutExpo(since("save") / 10) : 0;
+    const dlgW = 986 * K, dlgL = 47 * K;
     body = (
       <>
-        <TopBar title="Christian_01_Jan_Feb_V5" sub={`4500 × 6000 px · 222 layers`} mode="editor" />
-        <div style={{ position: "absolute", left: 0, right: 0, top: 80, bottom: 76, overflow: "hidden", background: "#2A2A30" }}>
-          <div style={{ position: "absolute", left: px, top: py - 80, width: pw, height: ph, boxShadow: "0 10px 30px rgba(0,0,0,0.5)", background: "#fff" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: CANVAS.top, height: cvH, overflow: "hidden", background: "#FAFAFA" }}>
+          <div style={{ position: "absolute", left: px, top: py, width: pw, height: ph, boxShadow: "0 2px 10px rgba(0,0,0,0.25)", background: "#fff" }}>
             <Img src={page(1)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             {sel ? <div style={{ position: "absolute", left: `${sel.x * 100}%`, top: `${sel.y * 100}%`, width: `${sel.w * 100}%`, height: `${sel.h * 100}%`, border: "2px dashed #FF7900", background: "rgba(255,121,0,0.10)", borderRadius: 3 }} /> : null}
             {has("lock") ? <div style={{ position: "absolute", left: "2%", top: "13%", width: "96%", height: "27%", border: "2.5px solid #FFC247", background: "rgba(255,194,71,0.12)", borderRadius: 3 }} /> : null}
           </div>
         </div>
-        {panelU > 0.01 ? (
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 76 - (1 - panelU) * 400, height: 360, background: "#1C1C20", borderTop: "1px solid rgba(255,255,255,0.1)", borderRadius: "22px 22px 0 0", boxShadow: "0 -10px 30px rgba(0,0,0,0.5)", overflow: "hidden" }}>
-            <div style={{ position: "absolute", left: 0, right: 0, top: 46, bottom: 0, overflow: "hidden" }}>
-            <div style={{ position: "absolute", left: 0, right: 0, top: 0, transform: `translateY(${-rowOff}px)` }}>
-              {LAYER_ROWS.map(([t, s, locked0], i) => {
-                const locked = locked0 || (i === 0 ? false : false) || (i === 0 && has("lock"));
-                const lockNow = i === 0 && (locked0 || has("lock"));
-                const hot = i === 1 && (has("row") || has("keyboard"));
-                return (
-                  <div key={i} style={{ height: 52, margin: "0 12px 6px", borderRadius: 12, background: hot ? "rgba(255,121,0,0.22)" : "rgba(255,255,255,0.05)", border: hot ? "1.5px solid #FF7900" : "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", padding: "0 12px", gap: 10 }}>
-                    <Icon d={t.startsWith("Photo") || t.startsWith("Header") ? I.image : I.text} size={20} color="#A1A1AA" />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontFamily: F.ui, fontWeight: 600, fontSize: 14, color: "#F5F5F7" }}>{t}</div>
-                      <div style={{ fontFamily: F.ui, fontWeight: 500, fontSize: 11, color: "#A1A1AA" }}>{s}</div>
-                    </div>
-                    <Icon d={lockNow || locked ? I.lock : I.unlock} size={22} color={lockNow || locked ? "#FFC247" : "#6B6B73"} />
-                  </div>
-                );
-              })}
-            </div>
-            </div>
-            <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 46, background: "#1C1C20", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 18px", fontFamily: F.ui, fontWeight: 700, fontSize: 16, color: "#F5F5F7", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
-              <span>Layers · 222</span><span style={{ color: "#A1A1AA", fontSize: 13, fontWeight: 600 }}>tap the lock to protect</span>
-            </div>
-          </div>
-        ) : null}
+        <Img src={PL("chrome.png")} style={{ position: "absolute", left: 0, top: 0, width: PSCREEN.w, height: PSCREEN.h }} />
+        {panelU > 0.01 ? <Img src={PL("layers_panel.png")} style={{ position: "absolute", left: -(1 - panelU) * 230, top: 396 * K, width: 592 * K, height: 1590 * K, boxShadow: "6px 0 18px rgba(0,0,0,0.35)" }} /> : null}
+        {menuK > 0.01 ? <Img src={PL("menu_save.png")} style={{ position: "absolute", left: 284 * K, top: 262 * K, width: 482 * K, height: 216 * K, opacity: menuK, scale: `${0.85 + 0.15 * menuK}`, transformOrigin: "20% 0%", boxShadow: "0 8px 18px rgba(0,0,0,0.35)" }} /> : null}
+        {jpgK > 0 || pngK > 0 ? <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)" }} /> : null}
+        {jpgK > 0 ? <Img src={PL("dlg_jpg.png")} style={{ position: "absolute", left: dlgL, top: 445 * K, width: dlgW, height: 1390 * K, opacity: jpgK * (1 - pngK) }} /> : null}
+        {pngK > 0 ? <Img src={PL("dlg_png.png")} style={{ position: "absolute", left: dlgL, top: 545 * K, width: dlgW, height: 1190 * K, opacity: pngK }} /> : null}
         {has("keyboard") ? (
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 250, background: "#232328", borderTop: "1px solid rgba(255,255,255,0.1)", opacity: clamp01(since("keyboard") / 6) }}>
             <div style={{ margin: 12, padding: "10px 14px", borderRadius: 12, background: "#141416", fontFamily: F.ui, fontWeight: 600, fontSize: 18, color: "#F5F5F7" }}>Mee Church Peru<span style={{ opacity: Math.floor(frame / 15) % 2 }}>|</span></div>
             {[0, 1, 2].map((r) => (<div key={r} style={{ display: "flex", gap: 6, margin: "8px 12px" }}>{Array.from({ length: 9 }).map((_, k) => <div key={k} style={{ flex: 1, height: 38, borderRadius: 8, background: "rgba(255,255,255,0.10)" }} />)}</div>))}
           </div>
         ) : null}
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 76, background: "#141416", borderTop: "1px solid rgba(255,255,255,0.07)", display: "flex", justifyContent: "space-around", alignItems: "center", opacity: has("keyboard") ? 0 : 1 }}>
-          {[["Layers", I.layers], ["Text", I.text], ["Image", I.image], ["Crop", I.crop], ["Save", I.save]].map(([n, d]) => (
-            <div key={n} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
-              <Icon d={d} size={26} color={n === "Layers" && panelU > 0.2 ? "#FFC247" : "#F5F5F7"} /><span style={{ fontFamily: F.ui, fontWeight: 600, fontSize: 11, color: "#A1A1AA" }}>{n}</span>
-            </div>
-          ))}
-        </div>
+        {showHome ? <Img src={PL("home_folder.jpg")} style={{ position: "absolute", left: 0, top: 0, width: PSCREEN.w, height: PSCREEN.h }} /> : null}
         {cfg.info && u > 0.62 ? (
           <div style={{ position: "absolute", left: 28, right: 28, top: 250, borderRadius: 22, background: "#26262B", border: "1px solid rgba(255,255,255,0.14)", boxShadow: "0 24px 60px rgba(0,0,0,0.6)", padding: 22, opacity: clamp01((u - 0.62) / 0.05), scale: `${0.9 + 0.1 * easeOutExpo((u - 0.62) / 0.06)}` }}>
             <div style={{ fontFamily: F.ui, fontWeight: 800, fontSize: 20, color: "#F5F5F7", marginBottom: 12 }}>File info</div>
@@ -218,9 +206,10 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
   const idx = ordered.findIndex((t) => frame < t.tap_f + 22);
   if (idx >= 0) {
     const t = ordered[idx];
-    const to = HOT[t.target] ?? [200, 600];
+    const hotOf = (name: string) => (name === "app" && cfg.view === "editor" ? APP_PL : HOT[name] ?? [200, 600]);
+    const to = hotOf(t.target);
     const prev = idx > 0 ? ordered[idx - 1] : null;
-    const from: [number, number] = prev ? (HOT[prev.target] ?? [200, 600]) : [330, 770];
+    const from: [number, number] = prev ? hotOf(prev.target) : [330, 770];
     const t0 = prev ? prev.tap_f + 10 : t.tap_f - 40;
     const k = easeInOutCubic((frame - t0) / Math.max(10, t.tap_f - 4 - t0));
     const x = from[0] + (to[0] - from[0]) * k, y = from[1] + (to[1] - from[1]) * k;
@@ -249,5 +238,5 @@ export const PhoneBody: React.FC<{ children: React.ReactNode }> = ({ children })
   </div>
 );
 
-export const PHONE_NOTE = "ILLUSTRATIVE UI · PAGE FROM THE SUPPLIED FILE";
+export const PHONE_NOTE = "ILLUSTRATIVE UI";   // v1.7.0: shown only under the code-drawn views (file list, project grid); the editor is the real PixelLab interface
 export { C };

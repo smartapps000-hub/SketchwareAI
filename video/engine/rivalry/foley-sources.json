@@ -1,0 +1,223 @@
+{
+ "_note": "Real recorded CC0 Foley from Openverse (api.openverse.org/v1/audio, license=cc0; each hit is a Freesound upload). Selected 16 Dec 2026 from the search results; `url` is Openverse's audio link = Freesound's 128 kbps HQ preview mp3, not the lossless original. `scripts/stage-openverse-foley.py` downloads each source, checks its sha256 against `originals_sha256` (written on the first run), cuts the windows below, fades the edges, scales the level and writes public/sfx/cc0/foley/<cue>.wav plus the engine/rivalry/sfx-manifest.json entry. Nobody has listened to these: titles and tags say what they are, the machine measured level and length. Whether a Freesound upload is a field recording or a designed sound is the uploader's word, not ours.",
+ "search_queries": [
+  "paper rustle",
+  "cloth rustle",
+  "clothing movement",
+  "receipt printer",
+  "thermal printer",
+  "phone screen tap",
+  "ui pop"
+ ],
+ "sources": {
+  "63d3d3a4-9ce8-41c2-ad4f-a34ccc6092c3": {
+   "title": "Mouth pop",
+   "creator": "jcallison",
+   "creator_url": "https://freesound.org/people/jcallison",
+   "foreign_landing_url": "https://freesound.org/people/jcallison/sounds/258269",
+   "url": "https://cdn.freesound.org/previews/258/258269_4824549-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 323,
+   "filetype": "mp3"
+  },
+  "2485943f-8c26-4537-a7c1-048f21a8ef86": {
+   "title": "UI Series: Hollow pop",
+   "creator": "brandondelehoy",
+   "creator_url": "https://freesound.org/people/brandondelehoy",
+   "foreign_landing_url": "https://freesound.org/people/brandondelehoy/sounds/333428",
+   "url": "https://cdn.freesound.org/previews/333/333428_4682121-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 505,
+   "filetype": "mp3"
+  },
+  "a2145471-c2f1-4ce9-aa62-06b30bf9011b": {
+   "title": "Thermal Receipt Print & Cut",
+   "creator": "twisterad3",
+   "creator_url": "https://freesound.org/people/twisterad3",
+   "foreign_landing_url": "https://freesound.org/people/twisterad3/sounds/413838",
+   "url": "https://cdn.freesound.org/previews/413/413838_6795702-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 1567,
+   "filetype": "mp3"
+  },
+  "6e15b31a-caf1-4e42-b2a4-a1de4c086c91": {
+   "title": "iPhone taps.aif",
+   "creator": "figgy78",
+   "creator_url": "https://freesound.org/people/figgy78",
+   "foreign_landing_url": "https://freesound.org/people/figgy78/sounds/171424",
+   "url": "https://cdn.freesound.org/previews/171/171424_553852-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 30258,
+   "filetype": "mp3"
+  },
+  "44b3d89a-f40e-4ab1-bbec-329f82fd51de": {
+   "title": "Tap_Tablet.wav",
+   "creator": "Harrisando",
+   "creator_url": "https://freesound.org/people/Harrisando",
+   "foreign_landing_url": "https://freesound.org/people/Harrisando/sounds/496456",
+   "url": "https://cdn.freesound.org/previews/496/496456_9855691-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 3933,
+   "filetype": "mp3"
+  },
+  "14eca5d3-825f-4280-91d9-1fc81a8f7d59": {
+   "title": "receipt printer.wav",
+   "creator": "cognito perceptu",
+   "creator_url": "https://freesound.org/people/cognito%20perceptu",
+   "foreign_landing_url": "https://freesound.org/people/cognito%20perceptu/sounds/16942",
+   "url": "https://cdn.freesound.org/previews/16/16942_57789-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 898,
+   "filetype": "mp3"
+  },
+  "feeb17ac-99a3-4309-bf95-af5d802cca90": {
+   "title": "Jacket/Cloth Rustle 4",
+   "creator": "brandondelehoy",
+   "creator_url": "https://freesound.org/people/brandondelehoy",
+   "foreign_landing_url": "https://freesound.org/people/brandondelehoy/sounds/494788",
+   "url": "https://cdn.freesound.org/previews/494/494788_4682121-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 944,
+   "filetype": "mp3"
+  },
+  "ec32ca20-0464-4f02-a7ae-80f93e7c057f": {
+   "title": "Jacket/Cloth Rustle 7",
+   "creator": "brandondelehoy",
+   "creator_url": "https://freesound.org/people/brandondelehoy",
+   "foreign_landing_url": "https://freesound.org/people/brandondelehoy/sounds/494793",
+   "url": "https://cdn.freesound.org/previews/494/494793_4682121-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 604,
+   "filetype": "mp3"
+  },
+  "910aa4c0-33ae-4002-ac78-f52b449a870c": {
+   "title": "Paper Rustle",
+   "creator": "BenjaminNelan",
+   "creator_url": "https://freesound.org/people/BenjaminNelan",
+   "foreign_landing_url": "https://freesound.org/people/BenjaminNelan/sounds/353125",
+   "url": "https://cdn.freesound.org/previews/353/353125_1196020-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 1129,
+   "filetype": "mp3"
+  },
+  "066a17f8-50ba-471d-a022-684df142fa48": {
+   "title": "Papers Flapping; Intense.wav",
+   "creator": "RossBell",
+   "creator_url": "https://freesound.org/people/RossBell",
+   "foreign_landing_url": "https://freesound.org/people/RossBell/sounds/389440",
+   "url": "https://cdn.freesound.org/previews/389/389440_5103176-hq.mp3",
+   "license": "cc0",
+   "license_version": "1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "provider": "freesound",
+   "source": "freesound",
+   "duration": 3666,
+   "filetype": "mp3"
+  }
+ },
+ "cues": {
+  "cloth_rustle": {
+   "src": "feeb17ac-99a3-4309-bf95-af5d802cca90",
+   "start": 0.0,
+   "dur": 0.94,
+   "gain_db": -2,
+   "what": "cloth / jacket movement (Editor A walking, Madam's lean, Chitti turning)"
+  },
+  "cloth_rustle_b": {
+   "src": "ec32ca20-0464-4f02-a7ae-80f93e7c057f",
+   "start": 0.0,
+   "dur": 0.6,
+   "gain_db": -2,
+   "what": "a shorter cloth rustle (the comforting hand landing on a shoulder)"
+  },
+  "paper_rustle": {
+   "src": "910aa4c0-33ae-4002-ac78-f52b449a870c",
+   "start": 0.0,
+   "dur": 1.13,
+   "gain_db": -2,
+   "what": "paper rustle (the receipt tearing off, sheets of the calendar)"
+  },
+  "ui_whoosh": {
+   "src": "066a17f8-50ba-471d-a022-684df142fa48",
+   "auto": "loudest",
+   "dur": 0.55,
+   "gain_db": -6,
+   "what": "papers flapping: the swish of a card or a layer view sliding in (replaces the synthesized whoosh)"
+  },
+  "receipt_print": {
+   "src": "a2145471-c2f1-4ce9-aa62-06b30bf9011b",
+   "start": 0.0,
+   "dur": 1.57,
+   "gain_db": -3,
+   "what": "a thermal receipt printer printing and cutting"
+  },
+  "touch_tap": {
+   "src": "44b3d89a-f40e-4ab1-bbec-329f82fd51de",
+   "auto": "onset",
+   "nth": 1,
+   "dur": 0.24,
+   "gain_db": -1,
+   "what": "a fingertip tap on a tablet screen (replaces the synthesized tap)"
+  },
+  "touch_tap_b": {
+   "src": "44b3d89a-f40e-4ab1-bbec-329f82fd51de",
+   "auto": "onset",
+   "nth": 3,
+   "dur": 0.24,
+   "gain_db": -1,
+   "what": "a second tap take (variation)"
+  },
+  "ui_pop": {
+   "src": "63d3d3a4-9ce8-41c2-ad4f-a34ccc6092c3",
+   "start": 0.0,
+   "dur": 0.32,
+   "gain_db": -4,
+   "what": "a small recorded pop (a chat bubble or card appearing; replaces the synthesized pop)"
+  }
+ },
+ "originals_sha256": {
+  "feeb17ac-99a3-4309-bf95-af5d802cca90": "cc03e1c08a05c750f1b60ac69c962943d47e27f591a9b763932b5cca70c1e8f1",
+  "ec32ca20-0464-4f02-a7ae-80f93e7c057f": "d913afbc9af085d6bc2017fdabc07a75946e56480dcb6028d1382aa3320e9076",
+  "910aa4c0-33ae-4002-ac78-f52b449a870c": "fbf05bd9ba67a9df8eff656e813881c7f1a754d7473388785b228b0ed62dc564",
+  "066a17f8-50ba-471d-a022-684df142fa48": "e3190c141ddcd5d10cbcb034ddb6deb8cf1d5281dfb20e26e482bb3cada36cdf",
+  "a2145471-c2f1-4ce9-aa62-06b30bf9011b": "caa47326a6a11c04e0edc2498f594581149a2c4aad5cd13d68623331056d4bc2",
+  "44b3d89a-f40e-4ab1-bbec-329f82fd51de": "5a070371b2e14cba459009a5e92fa833c4909658d576ff1355cd75dd24a29be0",
+  "63d3d3a4-9ce8-41c2-ad4f-a34ccc6092c3": "7d8a262c747a1733da0b6af232a6c3e2a00a63c353d81e6eca82eef398eaf737"
+ }
+}

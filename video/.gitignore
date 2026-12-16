@@ -28,3 +28,6 @@ public/v9/
 # Navarasa BGM: third-party tracks (Mixkit); engine/rivalry/sfx-manifest.json "_bgm" has the source URL, licence and sha256; scripts/fetch-navarasa-bgm.py restores them
 public/audio/bgm/navarasa/
 public/plp-pages/
+
+# Real PixelLab phone layers staged from the private sources repository (the owner's phone screenshots of a third-party app): never committed; scripts/make-pixellab-frames.py makes them
+public/captures/pixellab/

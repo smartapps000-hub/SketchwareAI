@@ -69,16 +69,20 @@ const Worker: React.FC<{ x: number; y: number; dir: number; step: number; k: num
 const Ticket: React.FC<{ x: number; y: number; label: string; level: number; pulse: number; calm: number }> = ({ x, y, label, level, pulse, calm }) => {
   const hot = level > 0.05;
   const base = hot ? (pulse > 0.55 ? '#E5483B' : '#FFB020') : '#2FAF6B';
+  const w = Math.max(96, label.length * 12.4 + 44), hw = w / 2;
   return (
     <g transform={`translate(${x},${y})`}>
-      {hot ? <circle cx={0} cy={0} r={34 + pulse * 22} fill={base} opacity={0.14 + pulse * 0.22} /> : null}
-      <rect x={-34} y={-15} width={68} height={30} rx={9} fill="#FFFFFF" stroke={base} strokeWidth={3} />
-      <rect x={-34} y={-15} width={14} height={30} rx={7} fill={base} />
-      <text x={6} y={5} textAnchor="middle" fontFamily={FONT.ui} fontWeight={800} fontSize={13} fill="#111114">{label}</text>
-      {!hot && calm > 0 ? <path d="M-30 0 l4 5 l8 -10" stroke="#FFFFFF" strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+      {hot ? <circle cx={0} cy={0} r={hw + pulse * 22} fill={base} opacity={0.14 + pulse * 0.22} /> : null}
+      <rect x={-hw} y={-21} width={w} height={42} rx={11} fill="#FFFFFF" stroke={base} strokeWidth={3.4} />
+      <rect x={-hw} y={-21} width={20} height={42} rx={10} fill={base} />
+      <text x={10} y={7} textAnchor="middle" fontFamily={FONT.ui} fontWeight={800} fontSize={19} letterSpacing={0.6} fill="#111114">{label}</text>
+      {!hot && calm > 0 ? <path d="M0 0 l5 6 l9 -12" transform={`translate(${-hw + 3},0)`} stroke="#FFFFFF" strokeWidth={2.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
     </g>
   );
 };
+
+/** The order board: real print-shop jobs (never traffic or issue-tracker words). */
+const BOARD = ['Christian calendar x12 · URGENT', 'Wedding cards x200 · PROOFING', 'Visiting cards x500 · PRINTING', 'Flex banner 6 ft · READY', 'Church posters x50 · 1 DAY'];
 
 export type FactoryProps = { frame: number; fps: number; rasa?: string; opacity?: number };
 
@@ -105,9 +109,10 @@ export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 
   });
   const dotCol = (v: number) => (level > 0.05 ? (v > 0.5 ? '#E5483B' : '#FFB020') : '#2FAF6B');
   return (
-    <svg width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0, opacity }}>
+    <svg width={1920} height={1080} style={{ position: 'absolute', left: 0, top: 0, opacity, filter: 'blur(2.5px) sepia(0.14) saturate(1.1)' }}>
       <defs>
         <radialGradient id="fx-halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#FF4A3A" stopOpacity="0.55" /><stop offset="0.55" stopColor="#FFB020" stopOpacity="0.22" /><stop offset="1" stopColor="#FFB020" stopOpacity="0" /></radialGradient>
+        <radialGradient id="fx-warm" cx="0.5" cy="0.42" r="0.75"><stop offset="0" stopColor="#FFD08A" stopOpacity="0.30" /><stop offset="0.6" stopColor="#FFB86B" stopOpacity="0.12" /><stop offset="1" stopColor="#E58A28" stopOpacity="0.18" /></radialGradient>
         <linearGradient id="fx-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ECECF0" stopOpacity="0" /><stop offset="1" stopColor="#E2E2E8" stopOpacity="0.85" /></linearGradient>
       </defs>
       {/* back wall: the shop sign, framed calendar proofs and the order board */}
@@ -123,15 +128,15 @@ export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 
           {Array.from({ length: 12 }).map((__, j) => <circle key={j} cx={12 + (j % 4) * 16} cy={52 + Math.floor(j / 4) * 14} r={2.2} fill="#9A9AA3" />)}
         </g>
       ))}
-      <rect x={110} y={190} width={400} height={190} rx={10} fill="#F8F8FA" stroke="#E0E0E6" strokeWidth={2} />
-      <text x={310} y={224} textAnchor="middle" fontFamily={FONT.mono} fontWeight={700} fontSize={15} letterSpacing={4} fill="#8A8A93">ORDER BOARD</text>
-      {Array.from({ length: 5 }).map((_, i) => {
+      <rect x={60} y={150} width={500} height={272} rx={12} fill="#FFFFFF" stroke="#D5D5DC" strokeWidth={2.4} />
+      <text x={310} y={186} textAnchor="middle" fontFamily={FONT.ui} fontWeight={800} fontSize={22} letterSpacing={5} fill="#5A5A63">ORDER BOARD</text>
+      {BOARD.map((row, i) => {
         const col = level > 0.05 && i < 3 ? dotCol([pulse, pulse2, pulse3][i]) : '#2FAF6B';
         return (
           <g key={i}>
-            <rect x={136} y={240 + i * 26} width={348} height={20} rx={6} fill="#FFFFFF" stroke={col} strokeWidth={2} />
-            <rect x={136} y={240 + i * 26} width={12} height={20} rx={6} fill={col} />
-            <rect x={160} y={247 + i * 26} width={[190, 150, 220, 120, 170][i]} height={6} rx={3} fill="#C9C9D0" />
+            <rect x={78} y={200 + i * 41} width={464} height={36} rx={9} fill="#FAFAFB" stroke={col} strokeWidth={2.4} />
+            <rect x={78} y={200 + i * 41} width={16} height={36} rx={8} fill={col} />
+            <text x={106} y={226 + i * 41} fontFamily={FONT.ui} fontWeight={800} fontSize={21} fill="#111114">{row}</text>
           </g>
         );
       })}
@@ -144,7 +149,7 @@ export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 
       <ProofStack x={290} y={606} n={3} w={60} />
       <Box x={372} y={610} w={70} h={4} d={20} tone={TONES.dark} />
       <rect x={374} y={546} width={66} height={44} rx={5} fill="#2F313B" /><rect x={378} y={550} width={58} height={34} rx={3} fill={level > 0.05 ? '#3A4A66' : '#4A7A5A'} />
-      <Ticket x={320} y={470} label="RUSH 12" level={level} pulse={pulse} calm={calm} />
+      <Ticket x={320} y={470} label="URGENT ORDER" level={level} pulse={pulse} calm={calm} />
 
       {/* centre: the counter with the register and the thermal receipt printer */}
       <Box x={600} y={640} w={700} h={96} d={62} tone={TONES.grey} />
@@ -153,7 +158,7 @@ export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 
       <rect x={800} y={494} width={26} height={22} fill="#FFFFFF" stroke="#D2D2D9" strokeWidth={1.4} transform="rotate(-4 812 505)" />
       <ProofStack x={960} y={548} n={4} />
       <ProofStack x={1070} y={546} n={5} w={64} />
-      <Ticket x={760} y={452} label="QUOTE" level={Math.min(1, level * 0.8)} pulse={pulse2} calm={calm} />
+      <Ticket x={760} y={452} label="1-DAY DEADLINE" level={Math.min(1, level * 0.8)} pulse={pulse2} calm={calm} />
 
       {/* right: the wide-format printer (the bottleneck), its belt and the packing table */}
       {printerGlow > 0.02 ? <ellipse cx={1580} cy={500} rx={340} ry={200} fill="url(#fx-halo)" opacity={printerGlow} /> : null}
@@ -164,16 +169,16 @@ export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 
       <rect x={1472} y={690} width={226} height={64} rx={3} fill="#FFFFFF" stroke="#E0E0E6" strokeWidth={2} />
       {Array.from({ length: 8 }).map((_, j) => <circle key={j} cx={1496 + (j % 4) * 44} cy={712 + Math.floor(j / 4) * 20} r={3} fill="#9A9AA3" opacity={0.6} />)}
       <circle cx={1730} cy={606} r={9} fill={dotCol(pulse)} /><circle cx={1730} cy={606} r={16} fill={dotCol(pulse)} opacity={0.2 + pulse * 0.25} />
-      <Ticket x={1560} y={474} label={level > 0.05 ? 'STUCK' : 'DONE'} level={level} pulse={pulse} calm={calm} />
-      <Ticket x={1700} y={500} label={level > 0.05 ? 'QUEUE 9' : 'PACKED'} level={Math.min(1, level * 0.9)} pulse={pulse3} calm={calm} />
+      <Ticket x={1560} y={474} label={level > 0.05 ? 'PROOFING' : 'READY'} level={level} pulse={pulse} calm={calm} />
+      <Ticket x={1700} y={500} label={level > 0.05 ? 'PRINTING' : 'PACKED'} level={Math.min(1, level * 0.9)} pulse={pulse3} calm={calm} />
       <Box x={1390} y={782} w={430} h={20} d={40} tone={TONES.dark} />
       {belt.map((b, i) => <Box key={i} x={b.x} y={776} z={20} w={44} h={30} d={26} tone={TONES.wood} />)}
       <Box x={1800} y={812} w={110} h={60} d={52} tone={TONES.orange} />
 
+      <rect x={0} y={0} width={1920} height={1080} fill="url(#fx-warm)" style={{ mixBlendMode: 'multiply' }} />
       {/* the miniature workers, nearest to the viewer drawn last */}
       {workers.sort((a, b) => a.p.y - b.p.y).map((w) => <Worker key={w.k} x={w.p.x} y={w.p.y} dir={w.p.dir} step={w.step} k={w.k} carry={w.carry} s={w.s} />)}
 
-      <text x={1880} y={1048} textAnchor="end" fontFamily={FONT.mono} fontWeight={700} fontSize={13} letterSpacing={3} fill={BRAND.ink} opacity={0.28}>ILLUSTRATIVE SHOP · DRAWN IN CODE</text>
     </svg>
   );
 };

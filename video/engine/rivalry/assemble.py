@@ -290,7 +290,11 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
             start = max(sc['start_f'], f - 4)
             secs = float(b.get('secs') or BROLL_SECS.get(b['kind'], BROLL_SECONDS))
             rolls.append({'kind': b['kind'], 'start_f': start, 'end_f': start + int(secs * fps), 'matched_word': exact})
-            add_sfx('ui_whoosh' if b['kind'] in ('zoom_split', 'exploded_layers') else 'ui_pop', ms(start), 300)
+            if b['kind'] == 'receipt':
+                add_sfx('receipt_print', ms(start), 1570)                 # v1.7.0: a real thermal printer (Openverse CC0)
+                add_sfx('paper_rustle', ms(start) + 1650, 1100)            # ... and the paper pulled off
+            else:
+                add_sfx('ui_whoosh' if b['kind'] in ('zoom_split', 'exploded_layers') else 'ui_pop', ms(start), 550 if b['kind'] in ('zoom_split', 'exploded_layers') else 320)
         st['broll'] = rolls
     for key in ('toggles', 'match_cut'):   # effect overlays that fire on a spoken word: apple-toggles ON, the match-cut's locked keyword
         if st.get(key):
@@ -313,8 +317,24 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
             f, exact = find_word(t, tp.get('word'), fallback=0.5)
             tap_f = f + int(round(TAP_DELAY_MS * fps / 1000.0))
             taps.append({'target': tp['target'], 'word_f': f, 'tap_f': tap_f, 'matched_word': exact})
-            add_sfx('ui_tap', ms(tap_f), 110)
+            add_sfx('touch_tap' if len(taps) % 2 else 'touch_tap_b', ms(tap_f), 240)   # v1.7.0: a recorded fingertip tap, two takes alternating
         st['taps'] = taps
+    # v1.7.0 Foley (real recorded CC0 cloth, Openverse): Editor A's walk forward, someone stepping in, the comforting hand, a scolding lean
+    spk = [t for t in sc['turns']]
+    if st.get('walk'):
+        add_sfx('cloth_rustle', ms(sc['start_f']) + 350, 940)
+        add_sfx('cloth_rustle_b', ms(sc['start_f']) + 1500, 600)
+    if st.get('enter') and sc['kind'] == 'hook':
+        arrive = 1700 if st['enter'] == 'B' else 1200
+        add_sfx('cloth_rustle_b', ms(sc['start_f']) + arrive, 600)
+    if st.get('comfort') and spk:
+        sp = ms(spk[0]['speech_start_f'])
+        add_sfx('cloth_rustle', sp + 120, 940)        # the hand lands on the shoulder
+        add_sfx('cloth_rustle_b', sp + 1250, 600)     # a second, softer pat
+    if st.get('scold') and spk:
+        sp = ms(spk[0]['speech_start_f'])
+        add_sfx('cloth_rustle' if st['scold'] != 'insult' else 'cloth_rustle_b', sp + 150, 700)   # her lean / lunge; Editor A flinches a beat later
+        add_sfx('cloth_rustle_b', sp + 520, 500)
     cue = st.get('cue')
     if cue:
         first = sc['turns'][0] if sc['turns'] else None

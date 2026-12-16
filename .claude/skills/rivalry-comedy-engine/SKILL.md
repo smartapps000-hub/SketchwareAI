@@ -1,6 +1,6 @@
 ---
 name: rivalry-comedy-engine
-description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15. Also holds the Navarasa BGM rule (never synthesize BGM; cleared tracks only; 1.0 s pre-rise; 2-3 % ducking), script v1.5.0 cast and the V9.2 engines: see "Script v1.5.0, Navarasa BGM and the V9.2 engines" and CLAUDE.md section 16; script v1.6.0 (no gaps, Madam opening-only, whole-body plates, effects modules): see "Script v1.6.0" and CLAUDE.md section 17.
+description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15. Also holds the Navarasa BGM rule (never synthesize BGM; cleared tracks only; 1.0 s pre-rise; 2-3 % ducking), script v1.5.0 cast and the V9.2 engines: see "Script v1.5.0, Navarasa BGM and the V9.2 engines" and CLAUDE.md section 16; script v1.6.0 (no gaps, Madam opening-only, whole-body plates, effects modules): see "Script v1.6.0" and CLAUDE.md section 17; v1.7.0 blocking, camera and Foley: see "Script v1.7.0" and CLAUDE.md section 18.
 version: 1.5.0-unified-overhaul-navarasa
 ---
 
@@ -2097,3 +2097,14 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - Scene data: `stage.floor 'shop'`, `scold`, `effects`, `toggles`, `match_cut`, `broll` kinds `order_chat receipt exploded_layers workflow
   chart_compare zoom_split price_vs_free`.
 - A 15 s proof goes to the owner before any full render.
+
+## Script v1.7.0: zero sway, walk-in and shoulder comfort, waist-up camera, real PixelLab frame, Openverse CC0 Foley (owner's directive, 16 Dec 2026; CLAUDE.md section 18)
+
+- Characters never rotate (scale + translate + a weight shift); the camera is scale + translate (wide / two-shot / close, 3-5 % push-in).
+- `stage.walk 'A'` (walk forward from the counter), `stage.enter 'B'` + `stage.comfort 'B'` (Chitti steps in at a 196 px gap, palm on A's shoulder),
+  `stage.spotlight` through `effects`; all pure helpers are in `AutoStageDirector.ts` and tested.
+- Print-shop labels: `URGENT ORDER`, `1-DAY DEADLINE`, `PROOFING`, `READY`; ORDER BOARD lists real print-shop jobs; no debug text, no "illustrative" strip.
+- Phone editor view = the owner's real PixelLab chrome (private, staged by `make-pixellab-frames.py`) around the real calendar page.
+- Foley: Openverse CC0 only (`stage-openverse-foley.py`, `foley-sources.json`, provenance in `sfx-manifest.json`); never synthetic beeps for cloth / paper /
+  taps / receipt / whoosh / pop; say plainly that nobody has listened. `real-sfx` is local-only (no licence), Earshot is a meter only.
+- Three proof windows (00:00, 00:15, 00:32); the full MP4 only after the owner approves.

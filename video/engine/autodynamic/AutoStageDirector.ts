@@ -144,7 +144,8 @@ export const chipTop = (i: number, y0 = 190, step = 104) => y0 + i * step;
 /** Which seats a scene needs: the speakers of its turns, plus who the script keeps on the floor (hook and payoff: A and B). */
 export function presentActors(sceneKind: string, turnActors: string[], enter?: string): ActorId[] {
   const set = new Set<string>(turnActors.filter((a) => a !== 'H'));
-  if (sceneKind === 'hook' || sceneKind === 'payoff' || sceneKind === 'outro') { set.add('A'); set.add('B'); }
+  if (sceneKind === 'hook') set.add('A');   // v1.7.0: Chitti is not on the floor until he steps in beside Editor A (stage.enter 'B' at the comfort line)
+  if (sceneKind === 'payoff' || sceneKind === 'outro') { set.add('A'); set.add('B'); }
   if (sceneKind === 'situation' || sceneKind === 'demo') set.add('A');
   if (sceneKind === 'demo') set.add('B');   // v1.6.0: during a tutorial Editor A and Chitti listen and react at the side while Samba teaches
   if (sceneKind === 'situation' || sceneKind === 'demo' || sceneKind === 'payoff' || sceneKind === 'outro') set.add('S');
@@ -254,3 +255,69 @@ export function pushScale(kind: PushKind | undefined, u: number): number {
 }
 /** The seats of a hook scene with Madam: she stands between Editor A and the door (right edge), Chitti on A's other side. */
 export const MADAM_DOOR_X = 1640;
+
+
+/* ------------------------------------------------------------------ v1.7.0: shop-floor blocking, camera shots, walk-forward (owner's realism overhaul, 16 Dec 2026)
+ * Pure functions behind RivalryStage.tsx; unit-tested in tests/test-stage-director.cjs. No rotation anywhere: a camera is a scale plus a translation,
+ * a walk is a translation plus a depth scale plus a vertical step bounce. */
+
+/** Seats on the print-shop floor: Editor A at the left with Chitti close beside him (centres PAIR_GAP apart: the bodies overlap), Madam and Samba on the
+ * right of them, so the right-centre of the picture stays open for the chat bubble and the receipt (INSERT_X is the first x an insert may use). */
+export const SHOP_X = { A: 470, PAIR_GAP: 196, F_WITH_PAIR: 930, F_ALONE: 780, S_WITH_F: 1230, S_ALONE: 1020 } as const;
+export const INSERT_X = 1090;
+export function shopSeats(present: ActorId[]): Record<string, number> {
+  const has = (a: ActorId) => present.includes(a);
+  const out: Record<string, number> = {};
+  if (has('A')) out.A = SHOP_X.A;
+  if (has('B')) out.B = has('A') ? SHOP_X.A + SHOP_X.PAIR_GAP : SHOP_X.A;
+  if (has('F')) out.F = has('B') ? SHOP_X.F_WITH_PAIR : SHOP_X.F_ALONE;
+  if (has('S')) out.S = has('F') ? SHOP_X.S_WITH_F : SHOP_X.S_ALONE;
+  return out;
+}
+
+/** A camera as `screen = s * world + t` (so a blend of two cameras is a real pan + zoom). */
+export type CamXf = { s: number; tx: number; ty: number };
+export const CAM_WIDE: CamXf = { s: 1, tx: 0, ty: 0 };
+export type ShotKind = 'wide' | 'two' | 'close';
+/** Focal lengths in the owner's words: close ~ 85 mm waist-up on one person, two ~ 50-70 mm on a pair, wide = the whole floor. */
+export const SHOT_ZOOM: Record<ShotKind, number> = { wide: 1, two: 1.85, close: 2.15 };
+export const SHOT_HEAD_Y: Record<ShotKind, number> = { wide: 0, two: 120, close: 70 };   // where the top of the head lands on the screen
+/** A camera framing `focusX` (world x) at screen x `screenX`, the head top (world y = FLOOR_Y - baseH) at SHOT_HEAD_Y. */
+export function shotCam(kind: ShotKind, focusX: number, screenX: number, baseH = 680): CamXf {
+  if (kind === 'wide') return CAM_WIDE;
+  const s = SHOT_ZOOM[kind];
+  return { s, tx: screenX - s * focusX, ty: SHOT_HEAD_Y[kind] - s * (FLOOR_Y - baseH) };
+}
+export const blendCam = (a: CamXf, b: CamXf, u: number): CamXf => ({ s: a.s + (b.s - a.s) * u, tx: a.tx + (b.tx - a.tx) * u, ty: a.ty + (b.ty - a.ty) * u });
+/** A slow push-in on a wide / two shot: 1 -> 1 + amount over the scene (owner: subtle 3-5 %). Zoom about the screen point (px, py). */
+export function pushCam(base: CamXf, u: number, amount = 0.04, px = 960, py = 540): CamXf {
+  const k = 1 + amount * ss(u);
+  return { s: base.s * k, tx: base.tx * k + px * (1 - k), ty: base.ty * k + py * (1 - k) };
+}
+/** Time (seconds) a camera takes to settle into the next scene's shot: eased, never a hard cut. */
+export const CAM_EASE_S = 0.6;
+/** Where on the screen the subject of a close shot is placed: the person on the left half of the floor goes to the left-centre, the other to the right. */
+export const closeScreenX = (focusX: number) => (focusX < 700 ? 700 : 1180);
+
+/** Walking forward from far (the counter) to near: x, depth 0..1 (a depth scale of 0.74 -> 1 and a rise of the feet), and the step bounce. */
+export const WALK_FAR_SCALE = 0.74;
+export const WALK_FAR_LIFT = 78;   // px the feet are higher on the floor while far away
+export function walkForward(t: number, secs: number, stepsPerSec = 2.2): { u: number; bob: number; depth: number; scale: number; lift: number; done: boolean } {
+  const k = Math.min(1, Math.max(0, t / secs));
+  const u = 1 - Math.pow(1 - k, 1.6);   // brisk start, a soft settle
+  const done = t >= secs;
+  const bob = done || t < 0 ? 0 : -Math.abs(Math.sin(Math.PI * stepsPerSec * t)) * 10 * (1 - 0.5 * k);
+  return { u, bob, depth: u, scale: WALK_FAR_SCALE + (1 - WALK_FAR_SCALE) * u, lift: WALK_FAR_LIFT * (1 - u), done };
+}
+/** Chitti's arrival beside Editor A: a quick "turning toward him" squash (the logo head is never mirrored, so he turns by a narrowing of the body). */
+export const turnSquash = (t: number, at: number, secs = 0.4): number => {
+  const u = (t - at) / secs;
+  return u <= 0 || u >= 1 ? 1 : 1 - 0.14 * Math.sin(Math.PI * u);
+};
+/** The comforting pat of Chitti's raised hand on Editor A's shoulder while he speaks: a small push toward A (px) and a touch downward (px). Zero when silent. */
+export function patMotion(t: number, level: number, dir: number): { dx: number; dy: number } {
+  const beat = Math.max(0, Math.sin(t * 2.4 * Math.PI)) * Math.min(1, level * 1.4 + 0.15);
+  return { dx: dir * beat * 7, dy: beat * 3 };
+}
+/** The warm rim light around the speaker while the spotlight effect runs (CSS drop-shadow; the plate keeps its own pixels). */
+export const rimLight = (w: number): string | undefined => (w > 0.02 ? `drop-shadow(0 0 ${(6 + 10 * w).toFixed(1)}px rgba(255,176,96,${(0.7 * w).toFixed(2)})) drop-shadow(0 0 2px rgba(255,214,150,${(0.8 * w).toFixed(2)}))` : undefined);

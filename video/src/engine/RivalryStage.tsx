@@ -55,6 +55,9 @@ export type StageInfo = {
   meme?: SMeme; broll?: SBroll[]; flashback?: boolean; shake?: boolean; enter?: string; celebrate?: boolean; action?: string; highlight?: string[];
   cycle_sheets?: boolean; floor?: string; head?: string;
   scold?: Dir.ScoldKind; effects?: string[]; toggles?: SToggle[]; match_cut?: SMatchCut;
+  comfort?: string;                                       // v1.7.0: the actor who stands beside Editor A with a hand on his shoulder
+  walk?: string;                                          // v1.7.0: this actor walks forward from the counter during the first seconds of the scene
+  cam?: { kind: Dir.ShotKind; focus?: string };            // v1.7.0: shot override (otherwise planned from the scene: scolds / crying = close, comfort = two-shot)
 };
 export type SShot =
   | { kind: "rig_placeholder" | "rig"; note?: string }
@@ -191,8 +194,8 @@ const CaptionLine: React.FC<{ line: Dir.CapLine; frame: number; fps: number; x: 
               style={{
                 display: "inline-block", marginRight: i < line.words.length - 1 ? BASE_PX * 0.24 : 0, visibility: spoken ? "visible" : "hidden",
                 fontFamily: F.ui, fontWeight: big ? 800 : 500, fontSize: size, letterSpacing: big ? -size * 0.025 : -size * 0.008, lineHeight: 1.05,
-                color: big ? INK : BASE_INK, scale: `${1 + (big ? 0.34 : 0.1) * (1 - pop)}`, transformOrigin: "50% 78%",
-                textShadow: "0 0 14px rgba(245,245,247,0.95), 0 2px 0 rgba(245,245,247,0.9)",
+                color: big ? INK : BASE_INK, scale: `${1 + (big ? 0.26 : 0.08) * (1 - pop)}`, transformOrigin: "0% 78%",
+                textShadow: "0 0 26px rgba(245,245,247,1), 0 0 12px rgba(245,245,247,0.95), 0 2px 0 rgba(245,245,247,0.9)",
               }}
             >
               {wd.roman}
@@ -333,6 +336,8 @@ const BrollCard: React.FC<{ b: SBroll; frame: number; fps: number; x: number; w:
 /* ------------------------------------------------------------------ the cast on the open floor */
 
 const BASE_H = 680;   // the speaker's height in px (feet on Dir.FLOOR_Y)
+const COMFORT_TALL = 1.064;
+const COUNTER_X = 880;   // v1.7.0: where Editor A starts his walk forward: behind the counter in the back of the shop
 type ActorId = Dir.ActorId;
 type Plan = { present: ActorId[]; x: Record<string, number>; phone: "left" | "right" | null };
 
@@ -347,7 +352,8 @@ const planScenes = (a: StageAssembly): Plan[] => {
     const present = Dir.SEAT_ORDER.filter((x) => set.has(x));
     const phone = s.kind === "demo" && s.ui_on_screen ? (s.stage?.phone_side ?? "left") : null;
     const chips = !phone && (s.stage?.chips?.length ?? 0) > 0;
-    const x = Dir.seats(present, Dir.characterArea(phone, chips), phone === "left");
+    const shop = s.stage?.floor === "shop" && !phone;
+    const x = shop ? Dir.shopSeats(present) : Dir.seats(present, Dir.characterArea(phone, chips), phone === "left");
     return { present, x, phone };
   });
 };
@@ -358,8 +364,8 @@ const speakerOf = (scene: SScene, frame: number): STurn | undefined => scene.tur
 
 const ActorView: React.FC<{
   actor: ActorId; a: StageAssembly; scene: SScene; si: number; plans: Plan[]; frame: number; fps: number;
-  turnNow: STurn | undefined; byActor: Record<string, STurn[]>; look: Look; dim: number;
-}> = ({ actor, a, scene, si, plans, frame, fps, turnNow, byActor, look, dim }) => {
+  turnNow: STurn | undefined; byActor: Record<string, STurn[]>; look: Look; dim: number; rim: number;
+}> = ({ actor, a, scene, si, plans, frame, fps, turnNow, byActor, look, dim, rim }) => {
   const t = frame / fps;
   const plan = plans[si];
   const prev = si > 0 ? plans[si - 1] : null;
@@ -369,10 +375,22 @@ const ActorView: React.FC<{
   const glide = Dir.ss(sf / 36);
   const edge = (x: number) => (x < 960 ? -280 : 2200);
   const st = scene.stage ?? {};
-  let x: number, bob = 0;
+  let x: number, bob = 0, depthScale = 1, lift = 0, arrived = Infinity;
+  const walkSecs = 2.6;
   if (curX !== undefined) {
-    if (prevX !== undefined || si === 0) x = lerp(prevX ?? curX, curX, glide);
-    else { const w = Dir.walkIn(edge(curX), curX, sf / fps, st.scold === "aggressive" && actor === "F" ? 0.55 : 1.2); x = w.x; bob = w.bob; }
+    if (st.walk === actor && curX !== undefined) {
+      // v1.7.0: Editor A comes forward from the counter in the back of the shop: x travels, the figure grows with depth, the feet step down, a step bounce
+      const wf = Dir.walkForward(sf / fps, walkSecs);
+      x = lerp(COUNTER_X, curX, wf.u); bob = wf.bob; depthScale = wf.scale; lift = wf.lift; arrived = walkSecs;
+    } else if (prevX !== undefined || si === 0) x = lerp(prevX ?? curX, curX, glide);
+    else {
+      // someone who walks in comes from the side they will stand on: Madam, Chitti and Samba from the right (the shop door), never across Editor A
+      const others = Object.entries(plan.x).filter(([k]) => k !== actor).map(([, v]) => v);
+      const fromRight = others.length ? curX > Math.max(...others) : curX >= 960;
+      const from = fromRight ? (actor === "B" ? 1360 : 2200) : -280;
+      const entrySecs = st.scold === "aggressive" && actor === "F" ? 0.55 : actor === "B" ? 1.7 : 1.2;
+      const w = Dir.walkIn(from, curX, sf / fps, entrySecs); x = w.x; bob = w.bob; arrived = entrySecs;
+    }
   } else {
     // leaving: slide to the nearest edge during the first 0.6 s of this scene (only drawn then)
     const from = prevX ?? 960;
@@ -386,8 +404,11 @@ const ActorView: React.FC<{
   const speakingTurn = turns.find((tr) => frame >= tr.start_f && frame < tr.end_f && frame <= tr.speech_end_f + 4);
   const level = speakingTurn ? Math.pow(speakingTurn.envelope[frame - speakingTurn.start_f] ?? 0, 0.55) : 0;
   const listenerScale = plan.phone ? Dir.DEMO_LISTENER_SCALE : Dir.LISTENER_SCALE;
-  const height = BASE_H * lerp(listenerScale, Dir.SPEAKER_SCALE, w);
-  const y = Dir.FLOOR_Y - (1 - w) * 14;
+  // the comfort scene: Chitti stands a little taller than Editor A, so that his raised palm lands on A's shoulder (hand = 0.755 of Chitti's height,
+  // shoulder line = 0.834 of the editor's: 0.755 * 1.064 * H = 0.80 * H), and he does not grow when he speaks
+  const comfortH = st.comfort === actor ? BASE_H * Dir.LISTENER_SCALE * COMFORT_TALL : undefined;
+  const height = (comfortH ?? BASE_H * lerp(listenerScale, Dir.SPEAKER_SCALE, w)) * depthScale;
+  const y = Dir.FLOOR_Y - (1 - w) * 14 - lift;
 
   const latest = [...turns].reverse().find((tr) => tr.start_f <= frame) ?? turns[0];
   const tag = (speakingTurn ?? latest)?.emotion_tag ?? "";
@@ -422,30 +443,35 @@ const ActorView: React.FC<{
   }
 
   // body language of the whole plate
-  let slump = 0, shakeX = 0, extraDx = 0, extraSx = 1, extraSy = 1, extraRot = 0, bodyLean = 0;
+  let slump = 0, shakeX = 0, extraDx = 0, extraDy = 0, extraSx = 1, extraSy = 1, bodyLean = 0;
   const crying = tag === "SAD_HEARTBROKEN" && rigKey === "editor";
   if (crying) { slump = 4 * -toward + Math.sin(t * 2.2) * 1.2; shakeX = Math.sin(t * 13.5) * (1.4 + level * 2.2); extraSy = 0.985; }
   if (st.scold && scene.turns.length) {
     const sp0 = here?.speech_start_f ?? scene.start_f;
     if (actor === "F" && speakingTurn) {
       const m = Dir.scoldMotion(st.scold, (frame - sp0) / fps, level, toward);
-      bodyLean += m.lean; extraDx += m.lunge + m.shakeX; extraRot += m.rot; extraSx *= m.sx; extraSy *= m.sy;
+      bodyLean += m.lean; extraDx += m.lunge + m.shakeX; extraSx *= m.sx; extraSy *= m.sy;
     } else if (actor === "A" && curX !== undefined && here?.actor === "F") {
       const f = Dir.flinch(st.scold, Math.pow(here.envelope[frame - here.start_f] ?? 0, 0.55)) * Dir.ss((frame - here.speech_start_f + 10) / 12);
       bodyLean += -toward * 6 * f; extraDx += -toward * 22 * f + Math.sin(t * 38) * 1.4 * f; extraSy *= 1 - 0.035 * f;
     }
   }
-  const sway = Math.sin(t * 1.35 + hash(actor)) * 1.6;
-  const nod = speakingTurn ? Math.sin(t * 5.4) * 2.2 * level : Math.sin(t * 1.1 + hash(actor)) * 0.8;
+  // v1.7.0: nothing sways or tilts. Chitti turns toward Editor A on arrival (a narrowing of the body: his logo head is never mirrored) and, while he
+  // comforts, his raised hand presses on A's shoulder in a slow pat; Editor A walks in hunched (a touch shorter) and stressed.
+  if (arrived < Infinity && actor === "B") extraSx *= Dir.turnSquash(sf / fps, arrived);
+  if (actor === "B" && speakingTurn?.emotion_tag === "EMPATHY_SUPPORT" && partnerX !== undefined) {
+    const pm = Dir.patMotion(t, level, partnerX > x ? 1 : -1); extraDx += pm.dx; extraDy += pm.dy;
+  }
+  if (actor === "A" && st.walk === actor) extraSy *= 0.99;
   const opacity = (curX === undefined ? 1 - Dir.ss((sf - 22) / 14) : 1) * look.opacity;
   const dimFilter = dim > 0.01 && w < 0.5 ? `brightness(${(1 - 0.22 * dim).toFixed(3)}) saturate(${(1 - 0.18 * dim).toFixed(3)})` : undefined;
 
   return (
     <RigPuppet
       rig={rigKey} x={x} y={y + bob} height={height} flip={flip} level={level}
-      lean={lean * 3 + nod + sway * 0.4 + bodyLean} slump={slump} breath={Math.sin(t * 1.9 + hash(actor)) * 1}
-      dx={pose.dx + lean * 14 + extraDx + shakeX} dy={pose.dy + (speakingTurn ? -level * 5 : 0)} rot={pose.rot + extraRot} sx={pose.sx * extraSx * (1 + level * 0.008)} sy={pose.sy * extraSy * (1 - level * 0.006)}
-      opacity={opacity} tint={[look.tint, dimFilter].filter(Boolean).join(" ") || undefined}
+      lean={lean * 3 + bodyLean} slump={slump} breath={Math.sin(t * 1.9 + hash(actor)) * 1}
+      dx={pose.dx + lean * 14 + extraDx + shakeX} dy={pose.dy + extraDy + (speakingTurn ? -level * 5 : 0)} sx={pose.sx * extraSx * (1 + level * 0.008)} sy={pose.sy * extraSy * (1 - level * 0.006)}
+      opacity={opacity} tint={[look.tint, dimFilter, Dir.rimLight(rim)].filter(Boolean).join(" ") || undefined}
     />
   );
 };
@@ -456,12 +482,35 @@ const PH_Y = 75;
 const findIn = <T extends { start_f: number; end_f: number }>(list: T[], f: number): T | undefined => list.find((x) => f >= x.start_f && f < x.end_f);
 
 const shopOf = (sc: SScene | undefined) => sc?.stage?.floor === "shop";
-/** The camera push-in plan of a scene: which kind, aimed at which actor (the speaker of the scene's emotional line). */
-const pushPlan = (scene: SScene): { kind: Dir.PushKind; actor: string } | null => {
+/** The shot of a scene (v1.7.0): scolds and crying lines are an 85 mm waist-up close shot on the speaker, the comfort line a two-shot of Editor A and
+ * Chitti, everything else the wide floor with a slow 4 % push-in. `stage.cam` overrides. */
+type Shot = { kind: Dir.ShotKind; focusX: number; screenX: number; push: boolean };
+const shotOf = (scene: SScene, plan: Plan): Shot => {
   const st = scene.stage ?? {};
-  if (st.scold) { const f = scene.turns.find((x) => x.actor === "F"); return f ? { kind: st.scold, actor: "F" } : null; }
-  if (st.effects?.includes("spotlight")) { const c = scene.turns.find((x) => x.emotion_tag === "SAD_HEARTBROKEN"); return c ? { kind: "cry", actor: c.actor } : null; }
-  return null;
+  const xs = Object.values(plan.x);
+  const mean = xs.length ? xs.reduce((p, q) => p + q, 0) / xs.length : 960;
+  const wide: Shot = { kind: "wide", focusX: mean, screenX: mean, push: scene.kind !== "demo" };
+  const close = (actor: string): Shot | null => { const fx = plan.x[actor]; return fx === undefined ? null : { kind: "close", focusX: fx, screenX: Dir.closeScreenX(fx), push: false }; };
+  if (st.cam) {
+    if (st.cam.kind === "wide") return wide;
+    if (st.cam.kind === "close" && st.cam.focus) return close(st.cam.focus) ?? wide;
+    const m = plan.x.A !== undefined && plan.x.B !== undefined ? (plan.x.A + plan.x.B) / 2 : mean;
+    return { kind: "two", focusX: m, screenX: 820, push: true };
+  }
+  if (st.scold) return close("F") ?? wide;
+  if (st.effects?.includes("spotlight")) { const c = scene.turns.find((x) => x.emotion_tag === "SAD_HEARTBROKEN"); const sh = c ? close(c.actor) : null; if (sh) return sh; }
+  if (plan.x.A !== undefined && plan.x.B !== undefined && scene.turns.some((x) => x.actor === "B" && x.emotion_tag === "EMPATHY_SUPPORT")) {
+    return { kind: "two", focusX: (plan.x.A + plan.x.B) / 2, screenX: 820, push: true };
+  }
+  return wide;
+};
+/** The camera of one scene at `frame`: its shot's framing plus the slow push-in over the scene. */
+const camOfScene = (scene: SScene, plan: Plan, frame: number): Dir.CamXf => {
+  const sh = shotOf(scene, plan);
+  const base = Dir.shotCam(sh.kind, sh.focusX, sh.screenX, BASE_H);
+  if (!sh.push) return base;
+  const u = (frame - scene.start_f) / Math.max(1, scene.end_f - scene.start_f);
+  return Dir.pushCam(base, Math.min(1, Math.max(0, u)), sh.kind === "two" ? 0.03 : 0.04, sh.screenX, 560);
 };
 
 export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
@@ -489,17 +538,11 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   const st = scene.stage ?? {};
   const sf = frame - scene.start_f;
 
-  // camera: meme / reaction punches and the shake of a scolding (UI layer), plus the push-in on the speaker (world layer)
+  // camera: meme / reaction punches and the shake of a scolding (outer layer), plus the shot of the scene (world layer): a real pan + zoom that eases
+  // from the previous scene's framing over CAM_EASE_S, never a hard cut
   const cam = Dir.camAt(allFx, frame, st.shake ? scene.start_f : null, fps);
-  const push = pushPlan(scene);
-  let pushScale = 1, pushX = 960, pushY = 520;
-  if (push) {
-    const tr = scene.turns.find((x) => x.actor === push.actor) ?? scene.turns[0];
-    const u = (frame - tr.speech_start_f) / Math.max(1, tr.speech_end_f - tr.speech_start_f);
-    const edge = Dir.ss(sf / (0.5 * fps)) * Dir.ss((scene.end_f - frame) / (0.5 * fps));   // eases in and out inside the scene: no jump at a boundary
-    pushScale = 1 + (Dir.pushScale(push.kind, u) - 1) * edge;
-    pushX = plan.x[push.actor] ?? 960; pushY = Dir.FLOOR_Y - 0.82 * BASE_H;
-  }
+  let wcam = camOfScene(scene, plan, frame);
+  if (prevPlan && si > 0) wcam = Dir.blendCam(camOfScene(a.scenes[si - 1], prevPlan, frame), wcam, Dir.ss(sf / (Dir.CAM_EASE_S * fps)));
 
   // phone: only in demo scenes, alternating sides; slides in at the start and out at the end
   const demo = scene.kind === "demo" && scene.ui_on_screen;
@@ -561,13 +604,15 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
       <StageBackground t={t} />
 
       {/* the world: the print shop and the cast, with the camera push-in on the speaker */}
-      <AbsoluteFill style={{ transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale * pushScale})`, transformOrigin: `${pushX}px ${pushY}px` }}>
-        {shopK > 0.01 ? <Factory frame={frame} fps={fps} rasa={shopRasa} opacity={shopK} /> : null}
-        {spotW > 0.01 ? <SpotlightVeil w={spotW} cx={spotX} cy={tFloor - 380} /> : null}
-        {drawn.map((ac) => (
-          <ActorView key={ac} actor={ac} a={a} scene={scene} si={si} plans={plans} frame={frame} fps={fps} turnNow={turn} byActor={byActor} look={look} dim={spk && spk.actor !== ac ? spotW : 0} />
-        ))}
-        {fx.has("orbit") && plan.x.S !== undefined ? <OrbitPreviews frame={frame} fps={fps} sceneStart={scene.start_f} cx={plan.x.S} cy={tFloor - 250} /> : null}
+      <AbsoluteFill style={{ transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 50%" }}>
+        <AbsoluteFill style={{ transform: `translate(${wcam.tx}px, ${wcam.ty}px) scale(${wcam.s})`, transformOrigin: "0px 0px" }}>
+          {shopK > 0.01 ? <Factory frame={frame} fps={fps} rasa={shopRasa} opacity={shopK} /> : null}
+          {spotW > 0.01 ? <SpotlightVeil w={spotW} cx={spotX} cy={tFloor - 380} /> : null}
+          {drawn.map((ac) => (
+            <ActorView key={ac} actor={ac} a={a} scene={scene} si={si} plans={plans} frame={frame} fps={fps} turnNow={turn} byActor={byActor} look={look} dim={spk && spk.actor !== ac ? spotW : 0} rim={spk && spk.actor === ac ? spotW : 0} />
+          ))}
+          {fx.has("orbit") && plan.x.S !== undefined ? <OrbitPreviews frame={frame} fps={fps} sceneStart={scene.start_f} cx={plan.x.S} cy={tFloor - 250} /> : null}
+        </AbsoluteFill>
       </AbsoluteFill>
 
       <AbsoluteFill style={{ transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 55%" }}>
@@ -583,7 +628,7 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
                 )}
               </PhoneBody>
             </div>
-            {shot.kind !== "capture" ? (
+            {shot.kind !== "capture" && st.phone?.view !== "editor" ? (
               <div style={{ position: "absolute", left: 0, right: 0, top: PHONE_PX.h + 6, textAlign: "center", fontFamily: F.mono, fontSize: 11, letterSpacing: 1.1, color: "rgba(17,17,20,0.42)", opacity: 1 - outP }}>{PHONE_NOTE}</div>
             ) : null}
           </div>
@@ -606,8 +651,8 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
         {brolls.filter((b) => frame >= b.start_f && frame <= b.end_f + 12).map((b, i) => {
           const bs = plans[b.si].phone;
           const px = bs === "left" ? 96 : 1920 - 96 - PHONE_PX.w;
-          if (b.kind === "order_chat") return <OrderChat key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={1250} y={40} />;
-          if (b.kind === "receipt") return <ThermalReceipt key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={150} y={52} />;
+          if (b.kind === "order_chat") return <OrderChat key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={Dir.INSERT_X + 120} y={86} />;
+          if (b.kind === "receipt") return <ThermalReceipt key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={Dir.INSERT_X + 400} y={120} />;
           if (b.kind === "exploded_layers") return <ExplodedLayers key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={px - 4} y={PH_Y + 40} w={PHONE_PX.w + 8} h={PHONE_PX.h - 120} />;
           if (b.kind === "workflow") return <WorkflowDiagram key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={bs === "left" ? 570 : 50} y={46} w={1290} h={160} />;
           if (b.kind === "chart_compare") return <CompareChart key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={330} y={120} w={1260} h={610} />;
@@ -623,15 +668,6 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
 
       {cam.flash > 0 ? <AbsoluteFill style={{ background: `rgba(255,255,255,${0.55 * cam.flash})` }} /> : null}
 
-      {a.mode === "draft" ? (
-        <>
-          <div style={{ position: "absolute", left: 28, top: 20, fontFamily: F.mono, fontSize: 14, letterSpacing: 1.2, color: "rgba(17,17,20,0.38)" }}>DRAFT PREVIEW · {a.episode}</div>
-          {turn ? (
-            <div style={{ position: "absolute", left: 28, bottom: 18, fontFamily: F.mono, fontSize: 13, color: "rgba(17,17,20,0.4)" }}>{turn.id} · {turn.actor} · {turn.voice} · {turn.emotion_tag}{st.rasa ? ` · ${st.rasa}` : ""}</div>
-          ) : null}
-        </>
-      ) : null}
-      <div style={{ position: "absolute", left: 0, bottom: 0, height: 6, width: `${(frame / a.total_frames) * 100}%`, background: `linear-gradient(90deg, ${C.accent}, ${C.accentGold})` }} />
     </AbsoluteFill>
   );
 };

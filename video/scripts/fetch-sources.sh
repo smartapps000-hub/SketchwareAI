@@ -50,6 +50,9 @@ if [ -d "$P92" ]; then
   cp -p "$P92/pack/v9/rig_pivots.json" "$VIDEO/public/v9/rig_pivots.json"
   mkdir -p "$VIDEO/public/v9/sfx"; cp -p "$P92"/pack/v9/sfx/*.wav "$P92/pack/v9/sfx/sfx-manifest.json" "$VIDEO/public/v9/sfx/"
   python3 -I "$VIDEO/scripts/make-plates.py" "$VIDEO/public"   # v1.6.0: whole-body plates (public/v9/plates, git-ignored)
+  # v1.7.0: the owner's real PixelLab phone screenshots become the layers of the tutorial phone (public/captures/pixellab, git-ignored)
+  PL="$SRC/sources/references/pixellab-ui-steps"
+  if [ -d "$PL/full_1080x2400" ]; then python3 -I "$VIDEO/scripts/make-pixellab-frames.py" "$PL" "$VIDEO/public"; else echo "note: $PL is missing: the phone falls back to a blank screen"; fi
   echo "Master Pack V9.2: rigs, logos, reference, backgrounds, CC0 sfx staged in public/v9 (voices and synthesized BGM left out on purpose)"
   python3 -I "$VIDEO/scripts/stage-cc0-sfx.py" || echo "WARNING: stage-cc0-sfx.py failed" >&2
   python3 -I "$VIDEO/scripts/fetch-navarasa-bgm.py" || echo "WARNING: the Navarasa BGM beds could not all be fetched: the mix runs without those beds and says so" >&2

@@ -105,3 +105,6 @@ release-private.pass
 *.keys.env
 gemini_keys.env
 /secrets/
+
+# real-sfx skill (Clipwing/skills): the upstream repository has no licence file, so it is installed for local use only and never committed
+/.claude/skills/real-sfx/

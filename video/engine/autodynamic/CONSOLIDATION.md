@@ -55,3 +55,11 @@ orbit, no walking, no phoneme lip-sync, no real hand-to-pen grip, no approved Fr
 All of it is **original code**: no third-party tool, template or asset was used or copied; the skill names in the brief describe a
 look, not a source. Not true of this repository either: no real 3D (the "3D" is 2.5D layering and CSS transforms), no phoneme lip-sync,
 no facial-expression plates.
+
+## v1.7.0 additions (16 Dec 2026)
+
+Camera and blocking helpers in `AutoStageDirector.ts` (all pure, tested in `tests/test-stage-director.cjs`): `shopSeats`, `SHOP_X`, `INSERT_X`,
+`CamXf`, `shotCam`, `blendCam`, `pushCam`, `walkForward`, `turnSquash`, `patMotion`, `rimLight`. `RigPuppet.tsx` no longer rotates (the test
+reads the file with comments removed and fails on `rotate(`). `Factory.tsx`: blurred and warm print shop, readable ORDER BOARD, labels
+`URGENT ORDER` / `1-DAY DEADLINE` / `PROOFING` / `READY`. Still true: no real 3D, no lip-sync, no facial-expression plates, and the comfort "hand"
+is the plate's raised palm placed on the shoulder, not an articulated arm.

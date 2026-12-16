@@ -170,12 +170,12 @@ def build():
     # Madam (F) is in the opening only and comes three times, three different ways: 1 insults him, 2 snaps and growls, 3 storms in aggressively.
     # Each visit is its own scene so she walks in from the shop door, scolds and walks out; she never says a date or a calendar detail.
     scenes = [
-        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01'}, 'floor': 'shop', 'broll': [{'kind': 'order_chat', 'turn': 'C01-01', 'word': 'ఈరోజు'}, {'kind': 'receipt', 'turn': 'C01-01', 'word': 'రెండు'}]},
+        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01'}, 'floor': 'shop', 'walk': 'A', 'broll': [{'kind': 'order_chat', 'turn': 'C01-01', 'word': 'ఈరోజు'}, {'kind': 'receipt', 'turn': 'C01-01', 'word': 'రెండు'}]},
           note='Editor A tells the pain in the print shop: client chat bubbles, the 2,000-rupee thermal receipt'),
         S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'insult', 'shake': True, 'cue': 'error_tick', 'effects': ['spotlight']},
           note='Madam walks in and INSULTS him (scolding 1 of 3): spotlight on her, the camera pushes in on Editor A'),
         S('S01C', '1C', 'hook', 10, '', ['C01-03'], stage={'rasa': 'bhayanaka', 'floor': 'shop', 'effects': ['spotlight']}, note='Editor A cries and says he will quit (spotlight on him, camera push-in)'),
-        S('S01D', '1D', 'hook', 8, '', ['C01-04'], stage={'rasa': 'shringara', 'floor': 'shop'}, note='Friend B (Chitti) comforts him and promises a solution on the mobile'),
+        S('S01D', '1D', 'hook', 8, '', ['C01-04'], stage={'rasa': 'shringara', 'floor': 'shop', 'enter': 'B', 'comfort': 'B'}, note='Friend B (Chitti) comforts him and promises a solution on the mobile'),
         S('S01E', '1E', 'hook', 6, '', ['C01-05'], stage={'rasa': 'raudra', 'floor': 'shop'}, note='Editor A snaps back'),
         S('S01E2', '1E2', 'hook', 5, '', ['C01-14'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'growl', 'cue': 'error_tick', 'effects': ['spotlight']},
           note='Madam SNAPS and GROWLS at him (scolding 2 of 3)'),

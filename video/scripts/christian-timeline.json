@@ -65,6 +65,7 @@
      "turn": "C01-01"
     },
     "floor": "shop",
+    "walk": "A",
     "broll": [
      {
       "kind": "order_chat",
@@ -149,7 +150,9 @@
    ],
    "stage": {
     "rasa": "shringara",
-    "floor": "shop"
+    "floor": "shop",
+    "enter": "B",
+    "comfort": "B"
    },
    "note": "Friend B (Chitti) comforts him and promises a solution on the mobile"
   },

@@ -9,6 +9,10 @@
 //   * a plate that has a person's face may be mirrored so the two people face each other; the Chitti plate carries the Sketchware AI mark as its
 //     head, and a logo is never mirrored (V4 rule): `flip` is ignored for it;
 //   * a soft three-layer contact shadow under the feet grounds every plate.
+// v1.7.0 (owner: "STOP the cardboard-cutout sway"): NOTHING in this file rotates. A flat plate tipping about its feet reads as a pendulum, so lean, slump,
+// nod and every antic are now TRANSLATIONS and squashes only (weight shift sideways, a settle in height, a chest rise), never a rotation. The props
+// `lean`, `slump` and `rot` keep their names so callers compile: `lean` / `slump` (degrees, as before) become a sideways weight shift of 0.45 % of the
+// body height per degree, and `rot` is ignored. tests/test-stage-director.cjs fails if this file ever contains a rotate( again.
 // Honest limit: there is no lip-sync and no facial expression change, because the pack holds no clean expression plates.
 import React from 'react';
 import { Img, staticFile } from 'remotion';
@@ -26,7 +30,7 @@ export type PuppetProps = {
   level?: number;                // 0..1 loudness of the line being spoken (drives the nod, lean and the little rise of the chest)
   lean?: number; slump?: number; // degrees about the feet: toward the partner, and the sag of a crying man
   breath?: number;               // -1..1
-  dx?: number; dy?: number; rot?: number; sx?: number; sy?: number;   // antics (applied about the feet)
+  dx?: number; dy?: number; rot?: number; sx?: number; sy?: number;   // antics (applied about the feet); `rot` is ignored since v1.7.0
   opacity?: number; shadow?: boolean; tint?: string;
 };
 
@@ -45,12 +49,16 @@ export const RigPuppet: React.FC<PuppetProps> = ({
   const [pw, ph] = PLATE_PX[rig];
   const w = (pw * height) / ph;
   const mirrored = flip && FLIPPABLE[rig];
-  // the antic transform is applied about the feet; the speech nod is a small rotation about the feet plus a rise of the chest (scaleY)
+  // the antic transform is applied about the feet; the speech nod is a small sideways weight shift plus a rise of the chest (scaleY)
+  void rot;   // ignored: no rotation anywhere (see the header)
   const wrap: React.CSSProperties = {
     position: 'absolute', left: 0, top: 0, width: 1920, height: 1080, transformOrigin: `${x}px ${y}px`,
-    transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${sx}, ${sy})`, opacity, filter: tint,
+    transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity, filter: tint,
   };
-  const body = `rotate(${lean + slump}deg) scale(${1 + breath * 0.004 + level * 0.006}, ${1 + breath * 0.006 + level * 0.012})`;
+  // weight shift: sideways travel of the whole body, a touch of squash when it sags (never a tilt)
+  const shift = (lean + slump) * height * 0.0045;
+  const sag = 1 - Math.min(0.03, Math.abs(slump) * 0.0045);
+  const body = `translateX(${shift}px) scale(${(1 + breath * 0.004 + level * 0.006) * (1 + Math.abs(slump) * 0.0015)}, ${(1 + breath * 0.006 + level * 0.012) * sag})`;
   return (
     <div style={wrap}>
       {shadow ? <ContactShadow x={x + dx} y={y} h={height} opacity={opacity} /> : null}

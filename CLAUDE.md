@@ -1556,3 +1556,54 @@ Tests: `npm run test:engines` (stage director v1.6.0 block), `npm run test:rival
 
 **Review rule:** a 15 s proof (`PROOF_SECS=15 bash scripts/preview-rivalry.sh out/preview/christian6` -> `proof.mp4`) goes to the owner
 first; the full MP4 is rendered only after he approves it.
+
+
+---
+
+## 18. Video #1 v1.7.0: zero sway, walk-in / shoulder comfort blocking, waist-up camera, real PixelLab frame, Openverse CC0 Foley (owner's three-block directive, 16 Dec 2026)
+
+**What the owner asked, and which block governs.** One message, three blocks. Block 1 ("switch to a zero-cut-out 3D / cartoon + Chitti
+pipeline, remove all real-person cut-outs") contradicts Blocks 2-3 (keep the human cast, fix the blocking). Block 3 is the latest and the
+most specific, so it governs: **the cartoon switch was not built** (offer it as a separate decision; it would redraw every character).
+Multi-pose expression switching (D01-D05, A01) was not built either: D01-D05 are the owner's private developer studies (about 128 px
+busts, `explicit_only`) and no clean expression plates exist for the editor, Madam or Samba; the variety comes from shots instead.
+
+- **No rotation anywhere for a character** (`RigPuppet.tsx`: scale + translate only; a weight shift of 0.45 % of body height per degree
+  replaces the old sway; `AutoStageDirector.ts` test strips comments and fails if `rotate(` ever returns). The camera is
+  `translate + scale` only (`CamXf {s, tx, ty}`, `shotCam`, `blendCam`, `pushCam`, `CAM_EASE_S` 0.6 s): wide, two-shot (1.85x) and
+  close (2.15x) shots, a 4 % push-in on wide shots, none in demo scenes. Madam's scold and a crying speaker get the close shot.
+- **Blocking** (`shopSeats`, `SHOP_X`, `walkForward`, `turnSquash`, `patMotion`, `rimLight`): Editor A walks forward from the counter
+  (`stage.walk 'A'`, depth scale 0.74 -> 1, feet lift, step bounce); Chitti steps in at his right (`stage.enter 'B'`) at a centre gap of
+  196 px (< 160 px between the bodies) and turns toward A; `stage.comfort 'B'` makes him 1.064x taller than A so his raised palm lands on A's
+  near shoulder (checked in stills); the "hand" is the plate's own raised palm plus a pat bob, **not an articulated arm**. People are
+  mirrored to face each other, Chitti never (his logo).
+- **Backdrop**: the print shop is blurred (2.5 px) and warm-graded; the strings `TRAFFIC` and `ISSUES` never existed in the code (the
+  old labels were RUSH / QUOTE / STUCK / DONE / QUEUE / PACKED): the labels are now `URGENT ORDER`, `1-DAY DEADLINE`, `PROOFING`, `READY`,
+  `PRINTING`, `PACKED`, and a larger ORDER BOARD lists five print-shop jobs (readable at wide shots; at the close zoom it is blurred by
+  design). The chat bubble and the Rs 2,000 receipt sit in the open upper-centre / upper-right (`INSERT_X`), never over A's head.
+- **Debug text removed**: `DRAFT PREVIEW`, the `C01-01 · A · Enceladus` turn label, the bottom progress bar, `ILLUSTRATIVE SHOP`,
+  `ILLUSTRATIVE CHAT`, `ILLUSTRATIVE · MADE UP` (the receipt keeps "SAMPLE RECEIPT"). The phone keeps a small "ILLUSTRATIVE UI" tag only
+  for views drawn in code (not in the editor view).
+- **Real PixelLab frame** (`PixelPhone.tsx`, `scripts/make-pixellab-frames.py`): the editor view uses the owner's own phone
+  screenshots (toolbar `+` save layers 3-dots, bottom tool bar, real layers panel with lock icons, save-as popup, JPG / PNG export
+  dialogs) around the real 2027 Christian calendar page (`plp-pages/christian_01.jpg`). The screenshots are private: staged into the
+  git-ignored `video/public/captures/pixellab/` by `fetch-sources.sh`, never committed. The layers panel is from a sibling project
+  (June 2027), not the Christian file. Taps are choreography. The ZArchiver file list and the project grid are still drawn in code.
+- **C01-01 regenerated** (19.11 s, `gemini-3.8-flash-lite-tts`, voice Enceladus): the old take had a splice near "kaavaalantundu". The
+  transcript check (`gemini-3.x`) found the full text with no English word. **Nobody has listened** to it.
+- **Foley from Openverse (CC0)**: `engine/rivalry/foley-sources.json` + `scripts/stage-openverse-foley.py` download ten Freesound
+  previews through `api.openverse.org` (`license=cc0`), lock each by SHA-256, cut and fade them into `public/sfx/cc0/foley/*.wav` and write
+  full provenance (title, creator, URL, licence, sha256, `recorded_claim`, `human_listened:false`) into `sfx-manifest.json`:
+  cloth rustle x2, paper rustle, whoosh (Papers Flapping), thermal receipt print, tablet taps x2, mouth pop. They are **128 kbps preview mp3s**,
+  chosen by title and tags: **nobody has listened to them** and the claim "human recorded" is the uploader's. The synthesized V9.2
+  accents are still used for: record scratch, rim shot, error tick, success chime, low pulse, wrong buzzer, pen scribble.
+- **Earshot** (`github.com/Leonxlnx/earshot`, MIT, code read before use) is installed only with its `[measure]` extra in a throw-away venv
+  and used as a meter (`earshot measure --light`: LUFS, peak, attack, noise floor). Its own sounds are computed (synthesized), so they are
+  not used as accent SFX. **Real SFX** (`github.com/Clipwing/skills`, `skills/real-sfx`) has **no licence file**: it is copied to
+  `.claude/skills/real-sfx/` for local use and git-ignored (not redistributed); its pipeline (HuggingFace model download, torch venv) was not run.
+- **Captions**: the word pop grows from the left edge (no overlap with the previous word) and the light halo is stronger for close shots.
+- Proof windows (comfort beat is outside 0-15 s): `PROOF_SECS=15 bash scripts/preview-rivalry.sh out/preview/christian7` (00:00),
+  `PROOF_FROM=15` (receipt + Madam's insult), `PROOF_FROM=32` (Chitti's arrival and shoulder). **The full MP4 is not rendered** until the owner approves.
+- Unchanged and still open: no lip-sync, no facial-expression change (the plates are single poses); the BGM punch-gap swell never fires with
+  120 ms gaps; the BGM licence wording and listening are still open; the V4 Drive file is still shared "anyone with the link: editor" and holds
+  private photographs (restrict it); `vidIQ` tools and the protected video `M0jnoB1Ovh4` were never touched.

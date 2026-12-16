@@ -8,7 +8,8 @@
 #      CRF (default 30), ONLY_CHUNK (render just that chunk number, for tracked background jobs),
 #      COMP (composition, default RivalryStage = the Part 1 look designed at 1920x1080; RivalryPreview = the plain 1280x720 animatic),
 #      SCALE (default 0.6666666666666666: renders the 1920x1080 stage as 1280x720 for the preview; use 1 for the full-size final),
-#      PROOF_SECS (render only the first N seconds to <folder>/proof.mp4, with that much of the audio, e.g. PROOF_SECS=15).
+#      PROOF_SECS (render only N seconds to <folder>/proof.mp4, with that much of the audio, e.g. PROOF_SECS=15), PROOF_FROM (start of that window in seconds, default 0;
+#      the file is then <folder>/proof_<from>s.mp4)
 # Audio: the BGM + accent mix episode-mix.wav (48 kHz stereo, engine/rivalry/audio_mix.py) when it exists, else the bare voice track.
 # Needs the character plates in public/v9/plates (bash scripts/fetch-sources.sh restores them from the private source repository) and, for the phone,
 # public/plp-pages (made from the owner's .plp files, git-ignored).
@@ -29,12 +30,15 @@ if [ -d "$OUT/captures" ]; then mkdir -p "$PUB/captures"; cp "$OUT/captures/"* "
 if [ -d public/characters ]; then mkdir -p "$PUB/characters"; cp -r public/characters/. "$PUB/characters/"; fi
 # the whole-body character plates (git-ignored: fetch-sources.sh + make-plates.py), the calendar pages shown in the phone (git-ignored), CC0 accent sounds
 if [ -d public/v9/plates ]; then mkdir -p "$PUB/v9"; rm -rf "$PUB/v9/plates"; cp -r public/v9/plates "$PUB/v9/"; else echo "warning: public/v9/plates is missing (run scripts/fetch-sources.sh): characters will not draw" >&2; fi
+# the real PixelLab layers (owner's phone screenshots, git-ignored: scripts/make-pixellab-frames.py) for the phone
+if [ -d public/captures ]; then mkdir -p "$PUB/captures"; cp -r public/captures/. "$PUB/captures/"; fi
 if [ -d public/plp-pages ]; then mkdir -p "$PUB/plp-pages"; cp public/plp-pages/*.jpg "$PUB/plp-pages/"; fi
 if [ -n "${PROOF_SECS:-}" ]; then
-  PF="$OUT/proof.mp4"; FPS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/remotion-props.json','utf8')).assembly.fps)")
-  NF=$(( PROOF_SECS * FPS )); mkdir -p "$OUT/chunks"
-  npx remotion render "${COMP:-RivalryStage}" "$OUT/chunks/proof.part.mp4" --props="$OUT/remotion-props.json" --public-dir="$PUB" --muted --crf="${CRF:-28}" --scale="${SCALE:-0.6666666666666666}" --frames="0-$(( NF - 1 ))"
-  ffmpeg -y -loglevel error -i "$OUT/chunks/proof.part.mp4" -i "$AUDIO" -map 0:v -map 1:a -t "$PROOF_SECS" -c:v copy -c:a aac -b:a 128k -ar "$AUDIO_HZ" -movflags +faststart "$PF"
+  FROM="${PROOF_FROM:-0}"; PF="$OUT/proof.mp4"; [ "$FROM" != "0" ] && PF="$OUT/proof_${FROM}s.mp4"
+  FPS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/remotion-props.json','utf8')).assembly.fps)")
+  NF=$(( PROOF_SECS * FPS )); F0=$(( FROM * FPS )); mkdir -p "$OUT/chunks"
+  npx remotion render "${COMP:-RivalryStage}" "$OUT/chunks/proof.part.mp4" --props="$OUT/remotion-props.json" --public-dir="$PUB" --muted --crf="${CRF:-28}" --scale="${SCALE:-0.6666666666666666}" --frames="$F0-$(( F0 + NF - 1 ))"
+  ffmpeg -y -loglevel error -i "$OUT/chunks/proof.part.mp4" -ss "$FROM" -i "$AUDIO" -map 0:v -map 1:a -t "$PROOF_SECS" -c:v copy -c:a aac -b:a 128k -ar "$AUDIO_HZ" -movflags +faststart "$PF"
   ls -la "$PF"; exit 0
 fi
 TOTAL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/remotion-props.json','utf8')).assembly.total_frames)")

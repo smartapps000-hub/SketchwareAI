@@ -21,8 +21,8 @@ try {
   assert(544 <= left.x && 900 <= right.x);
 
   // presence by scene kind
-  assert.deepEqual(d.presentActors('hook', ['A']), ['A', 'B']);
-  assert.deepEqual(d.presentActors('hook', ['A', 'F']), ['A', 'B', 'F']);   // Madam stands on the right, nearest the shop door
+  assert.deepEqual(d.presentActors('hook', ['A']), ['A']);   // v1.7.0: Chitti steps in beside Editor A later
+  assert.deepEqual(d.presentActors('hook', ['A', 'F']), ['A', 'F']);   // Madam stands on the right, nearest the shop door
   assert.deepEqual(d.presentActors('situation', ['A', 'S']), ['A', 'S']);
   assert.deepEqual(d.presentActors('demo', ['S']), ['A', 'B', 'S']);   // v1.6.0: Editor A and Chitti listen at the side while Samba teaches
   assert.deepEqual(d.presentActors('payoff', ['B', 'A', 'S']), ['A', 'B', 'S']);
@@ -100,5 +100,32 @@ try {
   assert.equal(d.pushScale(undefined, 0.5), 1); for (const k of ['cry', 'insult', 'growl', 'aggressive']) { assert(d.pushScale(k, 0) <= 1.01 && d.pushScale(k, 1) > 1.15 && d.pushScale(k, 1) < 1.5, k + ' close-up 1.15-1.5x'); }
   assert(d.pushScale('growl', 0.3) > d.pushScale('insult', 0.3), 'a growl snaps in faster than an insult creeps');
   assert.equal(d.DEMO_LISTENER_SCALE < d.LISTENER_SCALE, true);
-  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds OK');
+
+  // ---- v1.7.0: shop blocking, camera shots, walk-forward, no rotation
+  const sp = d.shopSeats(['A', 'B', 'F']);
+  assert.equal(sp.B - sp.A, d.SHOP_X.PAIR_GAP); assert(sp.B - sp.A < 200, 'Chitti stands right beside Editor A (centres a hand apart)');
+  assert(d.shopSeats(['A']).A === d.SHOP_X.A && d.shopSeats(['A', 'F']).F === d.SHOP_X.F_ALONE);
+  for (const set of [['A'], ['A', 'B'], ['A', 'F'], ['A', 'B', 'F'], ['A', 'B', 'F', 'S'], ['A', 'B', 'S']]) { const o2 = d.shopSeats(set); for (const [k, x] of Object.entries(o2)) assert(x < d.INSERT_X + 220, k + ' stays left of the insert zone (' + x + ')'); }
+  assert(d.INSERT_X >= 1000, 'the chat bubble and the receipt live in the open right-centre');
+  // camera: wide is the identity; a close shot puts the head top at its screen row and the subject at the chosen screen x; blends are straight lines
+  assert.deepEqual(d.shotCam('wide', 500, 500), { s: 1, tx: 0, ty: 0 });
+  const cc = d.shotCam('close', 470, 700); assert(cc.s > 2 && cc.s < 2.4, '85 mm waist-up');
+  assert(Math.abs(cc.s * 470 + cc.tx - 700) < 1e-9 && Math.abs(cc.s * (d.FLOOR_Y - 680) + cc.ty - d.SHOT_HEAD_Y.close) < 1e-9);
+  assert(d.shotCam('two', 548, 820).s > 1.6 && d.shotCam('two', 548, 820).s < d.SHOT_ZOOM.close);
+  const mid = d.blendCam(d.CAM_WIDE, cc, 0.5); assert(Math.abs(mid.s - (1 + cc.s) / 2) < 1e-9 && Math.abs(mid.tx - cc.tx / 2) < 1e-9);
+  const pc = d.pushCam(d.CAM_WIDE, 1, 0.04); assert(Math.abs(pc.s - 1.04) < 1e-9 && Math.abs(960 * pc.s + pc.tx - 960) < 1e-9, 'push-in about the screen centre, 3-5 %');
+  assert(d.pushCam(d.CAM_WIDE, 0, 0.04).s === 1 && d.CAM_EASE_S >= 0.5, 'a camera move is eased over at least half a second: no fast cuts');
+  assert.equal(d.closeScreenX(470), 700); assert.equal(d.closeScreenX(1230), 1180);
+  // walking forward from the counter: depth grows monotonically, feet come down, bounce only while walking, and stops exactly at the seat
+  let lastU = -1, lastScale = 0; for (let t = 0; t <= 2.4; t += 0.05) { const w = d.walkForward(t, 2.4); assert(w.u >= lastU - 1e-12 && w.scale >= lastScale - 1e-12 && w.bob <= 0 && w.bob >= -10.01); lastU = w.u; lastScale = w.scale; }
+  const wk0 = d.walkForward(0, 2.4), wk1 = d.walkForward(2.4, 2.4);
+  assert.equal(wk0.scale, d.WALK_FAR_SCALE); assert.equal(wk1.scale, 1); assert.equal(wk1.lift, 0); assert.equal(wk1.bob, 0); assert(wk1.done && !wk0.done);
+  assert.equal(d.turnSquash(0, 1), 1); assert(d.turnSquash(1.2, 1) < 0.9 && d.turnSquash(1.2, 1) > 0.8); assert.equal(d.turnSquash(2, 1), 1);
+  const pat = d.patMotion(0.1, 0.8, -1); assert(pat.dx <= 0 && pat.dy >= 0); assert(Math.abs(d.patMotion(0.1, 0.8, 1).dx + pat.dx) < 1e-9);
+  assert.equal(d.rimLight(0), undefined); assert(/drop-shadow/.test(d.rimLight(1)));
+  // owner's rule: no character ever rotates. The puppet and the stage may not use a rotate( in code (comments excluded).
+  const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.replace(/(^|\s)\/\/.*$/, '')).join('\n');
+  const puppet = stripComments(fs.readFileSync(path.join(engine, 'RigPuppet.tsx'), 'utf8'));
+  assert(!/rotate\s*\(/.test(puppet) && !/rotate\s*:/.test(puppet), 'RigPuppet must not rotate (cardboard-cutout sway)');
+  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation OK');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

@@ -35,7 +35,6 @@ export const OrderChat: React.FC<Box> = ({ frame, start, end, fps, x, y }) => {
           </div>
         );
       })}
-      <div style={{ fontFamily: FONT.mono, fontSize: 11, letterSpacing: 1.2, color: 'rgba(17,17,20,0.4)', marginTop: 4 }}>ILLUSTRATIVE CHAT · MADE UP FOR THIS VIDEO</div>
     </div>
   );
 };
@@ -63,7 +62,6 @@ export const ThermalReceipt: React.FC<Box> = ({ frame, start, end, fps, x, y }) 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: 22 }}><span>TOTAL</span><span style={{ color: '#B42318' }}>Rs 2,000</span></div>
           <div style={{ marginTop: 14, fontSize: 12, color: BRAND.grey, textAlign: 'center' }}>1 week · pay first</div>
           <div style={{ marginTop: 10, height: 34, background: 'repeating-linear-gradient(90deg, #111114 0 3px, #FFFFFF 3px 5px, #111114 5px 6px, #FFFFFF 6px 9px)' }} />
-          <div style={{ marginTop: 8, fontSize: 10, color: BRAND.grey, textAlign: 'center' }}>ILLUSTRATIVE · MADE UP</div>
         </div>
       </div>
       <svg width={240} height={14} style={{ position: 'absolute', left: 0, top: 10 + H - 1 }}><polygon points={`0,0 ${zig} 240,0`} fill="#FFFFFF" /></svg>
