@@ -1,6 +1,6 @@
 // node engine/autodynamic/tests/test-dialogue-director.cjs   (needs tsc: PATH=$PWD/node_modules/.bin:$PATH)
 // Checks AutoDialogueDirector.gapFor against the golden table the Python assembler writes (engine/rivalry/tests/dialogue-gaps-golden.json),
-// the 60 % interruption rule, and the -80 ms L-cut / +100 ms snap / 280 ms pair / 520 ms punch numbers of the owner's brief.
+// the 60 % interruption rule, and the -80 ms L-cut / +80 ms snap / 120 ms everywhere else of script v1.6.0 (owner: no gaps after a spoken line).
 const fs = require('fs'), path = require('path'), assert = require('node:assert/strict'), os = require('os'), cp = require('child_process');
 const engine = path.resolve(__dirname, '..'), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aitech-dir-'));
 try {
@@ -11,7 +11,7 @@ try {
     const got = m.gapFor(r.prev, r.cur, { pair: r.pair, changed: r.changed });
     assert.equal(got.ms, r.ms, JSON.stringify(r)); assert.equal(got.why, r.why, JSON.stringify(r));
   }
-  assert.deepEqual({ ...m.GAP_MS }, { lcut: -80, snap: 100, pair: 280, punch: 520, same: 220, react: 150, default: 160 });
+  assert.deepEqual({ ...m.GAP_MS }, { lcut: -80, snap: 80, pair: 120, punch: 120, same: 120, react: 120, default: 120 });
   assert.equal(m.INTERRUPT_AT, 0.6);
 
   // a listener who speaks next leans in once 60 % of the current clause has been spoken (only for a quick counter)

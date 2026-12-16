@@ -2,10 +2,11 @@
 // strictly one-line kinetic captions. The React side lives in RivalryStage.tsx and AutoStageParts.tsx; everything here is plain functions
 // so tests/test-stage-director.cjs can check it without a browser.
 export type ActorId = 'A' | 'B' | 'S' | 'F';
-export const SEAT_ORDER: ActorId[] = ['A', 'F', 'B', 'S'];
+export const SEAT_ORDER: ActorId[] = ['A', 'B', 'F', 'S'];
 export const FLOOR_Y = 905;
 export const SPEAKER_SCALE = 1.0;
 export const LISTENER_SCALE = 0.85;
+export const DEMO_LISTENER_SCALE = 0.66;   // three people squeeze into the half the phone leaves free: the two listeners stand smaller
 export const CANVAS = { w: 1920, h: 1080 };
 
 export type Placement = { x: number; scale: number };
@@ -145,7 +146,111 @@ export function presentActors(sceneKind: string, turnActors: string[], enter?: s
   const set = new Set<string>(turnActors.filter((a) => a !== 'H'));
   if (sceneKind === 'hook' || sceneKind === 'payoff' || sceneKind === 'outro') { set.add('A'); set.add('B'); }
   if (sceneKind === 'situation' || sceneKind === 'demo') set.add('A');
+  if (sceneKind === 'demo') set.add('B');   // v1.6.0: during a tutorial Editor A and Chitti listen and react at the side while Samba teaches
   if (sceneKind === 'situation' || sceneKind === 'demo' || sceneKind === 'payoff' || sceneKind === 'outro') set.add('S');
   if (sceneKind === 'hook' && !enter) { /* Samba is not there yet in the first hook scenes */ }
   return SEAT_ORDER.filter((a) => set.has(a));
 }
+
+/* ------------------------------------------------------------------ effects, factory and camera planning (v1.6.0)
+ * Pure functions behind engine/autodynamic/EffectOverlays.tsx, Factory.tsx, Teardown.tsx, Tinycharts.tsx and SeeCodeFlow.tsx. The names of the six
+ * overlays (spotlight, todo, apple-toggles, glass-widgets, orbit, match-cut) and of the diagram / 3D / chart modules (Factory, Teardown, Anatomy,
+ * Tinycharts, SeeCode, Anima) are patterns the owner asked for: every one is an ORIGINAL implementation written for this engine (nothing is copied
+ * from a product or a library of that name). */
+export type EffectKind = 'spotlight' | 'todo' | 'toggles' | 'glass_widgets' | 'orbit' | 'match_cut';
+export const EFFECT_KINDS: EffectKind[] = ['spotlight', 'todo', 'toggles', 'glass_widgets', 'orbit', 'match_cut'];
+
+/** 0..1 ease with a given length in frames (smoothstep). */
+export const easeFrames = (frame: number, from: number, len: number) => ss((frame - from) / Math.max(1, len));
+
+/** Scenes whose rasa is a crisis: the factory's urgent tickets glow red / amber (1 = full crisis, 0 = calm, tickets green). */
+export const CRISIS_RASA: Record<string, number> = { karuna: 0.7, raudra: 1, bhayanaka: 1, bibhatsa: 0.85 };
+export const crisisLevel = (rasa?: string): number => (rasa ? CRISIS_RASA[rasa] ?? 0 : 0);
+
+/** The spotlight: how far the studio is dimmed around the speaker (0..SPOT_DIM). It rises 0.2 s before the line and falls 0.35 s after it, so
+ *  it follows the speaker without a hard cut. Never darker than SPOT_DIM: the off-white studio and the bare caption stay readable. */
+export const SPOT_DIM = 0.3;
+export function spotlightWeight(frame: number, speech: { start: number; end: number }[], fps: number): number {
+  let w = 0;
+  for (const s of speech) w = Math.max(w, easeFrames(frame, s.start - 0.2 * fps, 0.2 * fps) * (1 - easeFrames(frame, s.end, 0.35 * fps)));
+  return w;
+}
+
+/** A live checklist: row i is ticked once its frame has passed; k is the 0..1 progress of the tick's draw-on (0.35 s). */
+export function todoState(starts: number[], frame: number, fps: number): { on: boolean; k: number }[] {
+  return starts.map((f) => ({ on: frame >= f, k: easeFrames(frame, f, 0.35 * fps) }));
+}
+
+/** An iOS-style toggle: knob position 0..1 with a small overshoot (spring-like) over 0.4 s after the switch frame. */
+export function toggleProgress(frame: number, at: number, fps: number): number {
+  const u = (frame - at) / (0.4 * fps);
+  if (u <= 0) return 0;
+  if (u >= 1) return 1;
+  return Math.min(1.06, 1 - Math.pow(1 - u, 3) + 0.06 * Math.sin(Math.PI * u));
+}
+
+/** Items circling a centre (orbit): index i of n at time t seconds; returns screen offset, a 0..1 depth (1 = in front) and a scale. */
+export function orbitPos(i: number, n: number, t: number, rx: number, ry: number, secsPerTurn = 14): { x: number; y: number; depth: number; scale: number } {
+  const a = (2 * Math.PI * i) / n + (2 * Math.PI * t) / secsPerTurn;
+  const depth = (Math.sin(a) + 1) / 2;
+  return { x: Math.cos(a) * rx, y: Math.sin(a) * ry * 0.38 - depth * 6, depth, scale: 0.72 + 0.28 * depth };
+}
+
+/** The match-cut keeps its keyword locked while the picture behind it dissolves. The dissolve is SOFT: never shorter than MATCH_CUT_MIN_S
+ *  (the owner asked for no fast cuts, 16 Dec 2026, which overrides the "fast" of the effect's original brief). Returns the veil opacity 0..1. */
+export const MATCH_CUT_MIN_S = 0.6;
+export function matchCutVeil(frame: number, at: number, fps: number, secs = 1.0): number {
+  const len = Math.max(MATCH_CUT_MIN_S, secs) * fps, u = (frame - at) / len;
+  return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2;
+}
+
+/** Position along a closed polyline at distance d (a worker walking between stations). Returns x, y and the walking direction (+1 / -1 in x). */
+export function pathAt(pts: [number, number][], d: number): { x: number; y: number; dir: number; seg: number } {
+  const n = pts.length; const lens = pts.map((p, i) => Math.hypot(pts[(i + 1) % n][0] - p[0], pts[(i + 1) % n][1] - p[1]));
+  const total = lens.reduce((a, b) => a + b, 0); let r = ((d % total) + total) % total;
+  for (let i = 0; i < n; i++) {
+    if (r <= lens[i]) { const q = pts[(i + 1) % n], p = pts[i], u = lens[i] ? r / lens[i] : 0; return { x: p[0] + (q[0] - p[0]) * u, y: p[1] + (q[1] - p[1]) * u, dir: q[0] >= p[0] ? 1 : -1, seg: i }; }
+    r -= lens[i];
+  }
+  return { x: pts[0][0], y: pts[0][1], dir: 1, seg: 0 };
+}
+
+/** Pulse (0..1) of a glowing job ticket: faster and deeper the higher the crisis level. */
+export const ticketPulse = (t: number, level: number, phase = 0): number => (level <= 0 ? 0 : 0.5 + 0.5 * Math.sin(t * (3.2 + 4.2 * level) + phase)) * level;
+
+/** The three ways Madam scolds (owner, 16 Dec 2026: three different ways, never a date). Each is a body-language plan for her plate and a camera plan. */
+export type ScoldKind = 'insult' | 'growl' | 'aggressive';
+export type ScoldMotion = { lean: number; lunge: number; rot: number; sx: number; sy: number; shakeX: number };
+/** u = seconds since her line started, level = measured loudness 0..1, dir = +1 when Editor A stands to her right. */
+export function scoldMotion(kind: ScoldKind | undefined, u: number, level: number, dir: number): ScoldMotion {
+  const z: ScoldMotion = { lean: 0, lunge: 0, rot: 0, sx: 1, sy: 1, shakeX: 0 };
+  if (!kind) return z;
+  if (kind === 'insult') {   // cold: upright, a slow contemptuous sway like a waved finger, a head-back tilt, a creeping step toward him
+    return { ...z, lean: -2 * dir + Math.sin(u * 1.7) * 2.4, lunge: dir * 26 * ss(u / 5), rot: Math.sin(u * 1.7) * 1.4, sy: 1.012 };
+  }
+  if (kind === 'growl') {    // clipped jabs toward him on every syllable, a low tremble on the first words, a hard bark-lunge at the end
+    const tremble = u < 0.9 ? Math.sin(u * 140) * 1.8 * (1 - u / 0.9) : 0;
+    return { ...z, lean: dir * (3 + 7 * level), lunge: dir * (14 * level), rot: dir * 2.5 * level, sx: 1 + 0.02 * level, sy: 1 - 0.015 * level, shakeX: tremble };
+  }
+  // aggressive: storms in, grows with every sentence, fists of motion, a loud shake
+  const rampUp = ss(u / 2.5);
+  return { lean: dir * (4 + 6 * level) * rampUp, lunge: dir * (30 * rampUp + 22 * level), rot: dir * (1.2 + 2.2 * level), sx: 1 + 0.05 * rampUp + 0.015 * level, sy: 1 + 0.05 * rampUp, shakeX: Math.sin(u * 55) * 3 * level };
+}
+
+/** How Editor A flinches from Madam while she scolds him (a listener reaction, 0..1 = how hard). */
+export const flinch = (kind: ScoldKind | undefined, level: number): number => (kind === 'aggressive' ? 0.6 + 0.4 * level : kind === 'growl' ? 0.35 + 0.3 * level : kind === 'insult' ? 0.15 : 0);
+
+/** Camera push-in (a 75-85 mm close-up feel): scale about the speaker's head. cry / insult creep in slowly, growl snaps in, aggressive lunges. */
+export type PushKind = 'cry' | ScoldKind;
+export function pushScale(kind: PushKind | undefined, u: number): number {
+  if (!kind) return 1;
+  const k = ss(u);
+  switch (kind) {
+    case 'cry': return 1 + 0.34 * k;
+    case 'insult': return 1 + 0.26 * k;
+    case 'growl': return 1 + 0.28 * ss(u * 2.2);
+    case 'aggressive': return 1 + 0.14 * ss(u * 3) + 0.04 * Math.sin(u * 40) * (1 - k * 0.5);
+  }
+}
+/** The seats of a hook scene with Madam: she stands between Editor A and the door (right edge), Chitti on A's other side. */
+export const MADAM_DOOR_X = 1640;

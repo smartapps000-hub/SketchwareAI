@@ -34,21 +34,29 @@ CRISP = 'start speaking on the very first syllable, brisk and natural pace, no s
 CALM = 'calm, confident teacher; crisp short sentences of six to nine words; no breathing lag between sentences'
 
 # ------------------------------------------------------------------ the owner's opening (his words; the rupee amount and the number are spelled as words)
-t('C01-01', 'A', SAD, 'అరేయ్... నా వల్ల కాదురా! ప్రింటింగ్ షాప్‌లో క్లైంట్ అర్జెంట్‌గా ఒక్క రోజులోనే క్యాలెండర్ కావాలంటుండు... నాకు చేయాలంటే వన్ వీక్ పడుతది! '
-                         'బయట వాడిని అడిగితే రెండు వేలు అడుగుతాండు!', style=CRISP + '; panicked, close to tears')
-t('C01-02', 'F', FEM, 'నువ్వేం పీకావు అనుకున్నావ్?! కస్టమర్ అడిగిన క్యాలెండర్ కూడా చేయలేకపోతావు ఏంటి?', 'STRICT')
-t('C01-03', 'A', SAD, 'ఇప్పటికిప్పుడు నేను ఎక్కడ చేసేస్తానురా? నాకు అసలు బుర్ర పని చేయట్లేదు, ఎలా చేయాలో అర్థం కావట్లేదు... నేను ఈ జాబ్ మానేస్తున్నానురా!',
+t('C01-01', 'A', SAD, 'అరేయ్... నా వల్ల కాదురా! ప్రింటింగ్ షాప్‌లో క్లైంట్ కోసం ఇప్పటికే చాలాసార్లు క్యాలెండర్ డిజైన్ చేశాను, ఏదీ కస్టమర్‌కు నచ్చట్లేదు! '
+                         'ఈరోజు లోపు పన్నెండు నెలల క్రిస్టియన్ క్యాలెండర్ కావాలంటుండు... బయట అడిగితే రెండు వేలు అడుగుతాండు!', style=CRISP + '; panicked, close to tears')
+# Madam, first time: she INSULTS him (cold, contemptuous, slow; no dates, no calendar details)
+t('C01-02', 'F', FEM, 'నువ్వు అందుకే పనికొస్తావురా! చెప్పింది వినడానికి కూడా పనికిరావురా నువ్వు! ఇంత చిన్న పని కూడా చేతకాదా నీకు?', 'STRICT',
+  style='cold, contemptuous and mocking; each insult drawn out with a sneer; no shouting; start speaking on the very first syllable')
+t('C01-03', 'A', SAD, 'ఇప్పటికిప్పుడు నేను ఎక్కడ ఎడిట్ చేసేస్తానురా? నాకు బుర్ర పని చేయట్లేదు... నేను జాబ్ మానేస్తున్నానురా!',
   style=CRISP + '; crying, voice breaking')
-t('C01-04', 'B', EMP, 'అరేయ్ ఆగురా, ఎందుకురా అలా ఏడుస్తావు? నాకు ఒకడు తెలిసిన వాడు ఉన్నాడురా — ఆడు నీకు మంచి సొల్యూషన్ ఇస్తాడు!', style=CRISP)
-t('C01-05', 'A', RIV, 'ఎవడైనా ఒక్క రోజులోపు క్యాలెండర్ చేయలేడురా! నువ్వు ఈ సోల్లు వేయకు — ఇప్పటికే మా మేడం నన్ను తిడుతుంది!', style=CRISP + '; irritated and skeptical')
+t('C01-04', 'B', EMP, 'అరేయ్ ఆగురా, ఎందుకురా అలా ఏడుస్తావు? నాకు ఒకడు తెలుసురా, ఆడు రెండే నిమిషాల్లో నీ మొబైల్‌లోనే సొల్యూషన్ ఇస్తాడు!', style=CRISP)
+t('C01-05', 'A', RIV, 'ఎవడైనా ఈరోజు లోపు క్యాలెండర్ చేయలేడురా! నువ్వు ఈ సోల్లు వేయకు, ఇప్పటికే మా మేడం నన్ను తిడుతుంది!', style=CRISP + '; irritated and skeptical')
+# Madam, second time: she SNAPS and GROWLS at him (clipped, low growl through the teeth)
+t('C01-14', 'F', FEM, 'ఏయ్! చెప్పింది చెయ్యి, లేదా విను! ఎందుకు తలతెక్కగా పని చేస్తావు రా?!', 'STRICT',
+  style='snapping and growling through clenched teeth, clipped sharp syllables, a low growl on the first word, then a hard bark on the last')
 t('C01-06', 'B', EMP, 'ఒరేయ్ కాదురా, ఒక్కసారి వినరా... అరేయ్ సాంబా, ఇటు రారా!', style=CRISP)
 t('C01-07', 'S', ANC, 'ఏంటి, ఏమైంది? ఏంటి సమస్య?', style=CALM)
 t('C01-08', 'A', RIV, 'నువ్వు తీసేయ్ వెళ్ళిపో! నీకేం తెలుసు ఎడిటింగ్ గురించి తొక్కు తోలు!', style=CRISP + '; dismissive and sharp')
 t('C01-09', 'B', EMP, 'ఏయ్ ఒక్కసారి వినరా! వాడు వచ్చాడు కదా, ఏం సొల్యూషన్ చెప్తాడో విను!', style=CRISP)
 t('C01-10', 'A', RIV, 'ఏహే చెప్పలేడు ఆడు!', style=CRISP + '; waving it away')
-t('C01-11', 'S', ANC, 'ఏంటి అన్నా, నీకేంటి ప్రాబ్లం చెప్పు — నేను వెంటనే ఒక్క నిమిషంలో తేల్చేస్తా!', style=CALM)
-t('C01-12', 'A', RIV, 'నువ్వు బిల్డప్ ఇవ్వద్దు కానీ... నాకు ఒక్క రోజులోనే క్యాలెండర్ టెంప్లేట్స్ కావాలి, మొత్తం పన్నెండు నెలలవి!', style=CRISP + '; cranky')
-t('C01-13', 'S', ANC, 'ఆ... ఇంతేనా?! ఇది ఎలాగో ఈజీగా మనం మొబైల్ లోనే చేయొచ్చు — అది కూడా ప్రింటింగ్ హై క్వాలిటీలోనే! లైవ్‌లో చూడు!', style=CALM)
+# Madam, third time: AGGRESSIVE, loud, storming in; she makes him listen
+t('C01-15', 'F', FEM, 'ఎవడ్రా అరిచేది?! నా ముందే ఎదురు మాట్లాడతావా?! నోరు మూసుకుని ఆ చెప్పేది విను, లేకపోతే ఇప్పుడే బయటికి గెంటేస్తా!', 'STRICT',
+  style='aggressive and furious, loud, shouting, storming in; the voice rises on every sentence; no pauses between the sentences')
+t('C01-11', 'S', ANC, 'ఏంటి అన్నా, నీకేంటి ప్రాబ్లం చెప్పు, నేను రెండే నిమిషాల్లో తేల్చేస్తా!', style=CALM)
+t('C01-12', 'A', RIV, 'సరే సరే... బిల్డప్ ఇవ్వద్దు కానీ, నాకు ఈరోజు లోపే పన్నెండు నెలల క్యాలెండర్ టెంప్లేట్స్ కావాలి!', style=CRISP + '; cranky but scared')
+t('C01-13', 'S', ANC, 'ఆ... ఇంతేనా?! ఇది ఎలాగో ఈజీగా మనం మొబైల్ లోనే చేయొచ్చు, అది కూడా ప్రింటింగ్ హై క్వాలిటీలోనే! లైవ్‌లో చూడు!', style=CALM)
 
 # ------------------------------------------------------------------ block 2: ZIP -> six PLP files (meme #4 Wrong audition entry)
 t('C02-01', 'A', RIV, 'అరేయ్ జిప్ నొక్కాను, ఏమీ రాలేదు! చూశావా, ఫోన్‌లో అవ్వదని చెప్పానా!', style=CRISP)
@@ -60,7 +68,7 @@ t('C03-02', 'S', ANC, 'ఫైల్ నొక్కితే కాదు, య�
 t('C03-03', 'S', ANC, 'పిక్సెల్ ల్యాబ్ తెరవండి. ప్రాజెక్ట్ ఓపెన్ నొక్కండి. జనవరి ఫిబ్రవరి ఫైల్ ఎంచుకోండి. ఇదే మొదటి పరీక్ష: ప్రాజెక్ట్ ఓపెన్ అయిందా చూడండి.', style=CALM)
 # ------------------------------------------------------------------ block 4: layers panel (Madam interrupts)
 t('C04-01', 'A', RIV, 'ఓపెన్ అయింది! తేదీల మీదే నొక్కి, అక్కడే చర్చి పేరు టైప్ చేసేస్తా!', style=CRISP)
-t('C04-02', 'F', FEM, 'ఆగండి! కాన్వాస్ మీద తేదీలను నొక్కితే అవి కదిలిపోతాయి! ముందు లేయర్స్ ప్యానెల్ తెరవండి!', 'STRICT')
+t('C04-02', 'B', EMP, 'ఆగరా! కాన్వాస్ మీద తేదీలను నొక్కితే అవి కదిలిపోతాయి! ముందు లేయర్స్ ప్యానెల్ తెరువు!', style=CRISP)
 t('C04-03', 'S', ANC, 'లేయర్స్ ప్యానెల్ తెరవండి. ప్రతి లేయర్ పక్కన లాక్ గుర్తు ఉంటుంది. ఆర్ట్‌వర్క్ లేయర్ లాక్ చేయండి. మార్చాల్సిన లేయర్ ప్యానెల్‌లోనే ఎంచుకోండి.', style=CALM)
 # ------------------------------------------------------------------ block 5: names and contact; the dates stay; the signature catchphrase (#17), first time
 t('C05-01', 'A', RIV, 'లాక్ చేసేశా! తేదీలు కదిలితే టీ, సమోసా నా ఖాతాలో — ఓయ్ సాంబా... ఆ... రాసుకోరా!', style='loud, cocky and playful, calling out to a friend to note the bet down')
@@ -69,26 +77,26 @@ t('C05-03', 'S', ANC, 'చర్చి పేరు లేయర్ ఎంచు
 # ------------------------------------------------------------------ block 6: Telugu font, size, readability (meme #94 Invisible ink), reading-reference disclosure
 t('C06-01', 'A', PLAY, 'అక్షరాలు బాక్స్‌లో పట్టలేదు! పసుపు మీద తెలుపు రాస్తే స్టైల్‌గా ఉంటుంది కదా?', style=CRISP)
 t('C06-02', 'S', ANC, 'అది స్టైల్ కాదు, ఇన్విజిబుల్ ఇంక్! ఎవడికీ కనిపించదు. చూడు!', style=CALM)
-t('C06-03', 'S', ANC, 'తెలుగు ఫాంట్ ఎంచుకోండి. సైజు, రంగు మార్చండి. అక్షరాలు బాక్స్‌లో స్పష్టంగా కనిపించాలి. బైబిల్ రీడింగ్స్ కేథలిక్ గ్యాలరీ పట్టిక నుంచి తీసుకున్నవి. '
+t('C06-03', 'S', ANC, 'ఇప్పుడు తెలుగు ఫాంట్‌ను ఎంచుకోండి. సైజు, రంగు మార్చండి. అక్షరాలు బాక్స్‌లో స్పష్టంగా కనిపించాలి. బైబిల్ రీడింగ్స్ కేథలిక్ గ్యాలరీ పట్టిక నుంచి తీసుకున్నవి. '
                          'మూలం షీట్ కింద ఉంది. మీ చర్చి పద్ధతి వేరైతే ప్రింట్ ముందు సరిచూసుకోండి.', style=CALM)
 # ------------------------------------------------------------------ block 7: approved church photo (Madam)
 t('C07-01', 'A', PLAY, 'చర్చి పేరు మార్చేశా! ఫొటో పెడితే తేదీలన్నీ కదిలిపోతాయేమో!', style=CRISP)
-t('C07-02', 'F', FEM, 'ఫొటో తేదీల మీద కూర్చుంటే లెక్కలే తప్పుతాయి! మధ్య బాక్స్‌లో మాత్రమే పెట్టండి!', 'STRICT')
+t('C07-02', 'B', EMP, 'ఆగరా! ఫొటో తేదీల మీద కూర్చుంటే తేదీలు కనిపించవు! మధ్య బాక్స్‌లో మాత్రమే పెట్టు!', style=CRISP)
 t('C07-03', 'S', ANC, 'గ్యాలరీ నుంచి మీ చర్చి ఫొటో ఎంచుకోండి. వాడే హక్కు మీకు ఉండాలి. మధ్య బాక్స్‌లో మాత్రమే పెట్టండి. క్రాప్, రీసైజ్‌తో సరిగ్గా కూర్చోబెట్టండి.', style=CALM)
 # ------------------------------------------------------------------ block 8: duplicate the project, swap the header artwork
 t('C08-01', 'A', PLAY, 'పైన ఆర్ట్‌వర్క్ బాగుంది, కానీ ఇంకో బొమ్మ కావాలంటే మళ్లీ మొత్తం చేయాలా? అయ్యయ్యో!', style=CRISP)
 t('C08-02', 'S', ANC, 'ఆర్ట్‌వర్క్ ఒక్క లేయర్ రా! ముందు కాపీ తీసుకో, అసలు ఫైల్ సేఫ్!', style=CALM)
-t('C08-03', 'S', ANC, 'ప్రాజెక్ట్‌ను కొత్త పేరుతో సేవ్ చేయండి. హెడర్ ఆర్ట్‌వర్క్ లేయర్ లాక్ తీయండి. రెండుకు ఒకటి నిష్పత్తి ఉన్న బొమ్మతో మార్చండి. టైటిల్, సంవత్సరం ఆ బొమ్మలోనే ఉంటాయి, సరైన సంవత్సరం చూసుకోండి.', style=CALM)
+t('C08-03', 'S', ANC, 'ప్రాజెక్ట్‌ను వేరే పేరుతో సేవ్ చేయండి. హెడర్ ఆర్ట్‌వర్క్ లేయర్ లాక్ తీయండి. రెండుకు ఒకటి నిష్పత్తి ఉన్న బొమ్మతో మార్చండి. టైటిల్, సంవత్సరం ఆ బొమ్మలోనే ఉంటాయి, సరైన సంవత్సరం చూసుకోండి.', style=CALM)
 # ------------------------------------------------------------------ block 9: save as project, close, reopen
 t('C09-01', 'A', PLAY, 'అయిపోయింది రా! ఇక ఈ యాప్ మూసేస్తున్నా!', style=CRISP)
 t('C09-02', 'S', ANC, 'ఆగాగు! సేవ్ యాస్ ప్రాజెక్ట్ చేశావా? మూసేసి, తెరిచి చూస్తేనే అసలు పరీక్ష!', style=CALM)
 t('C09-03', 'S', ANC, 'సేవ్ గుర్తు నొక్కండి. సేవ్ యాస్ ప్రాజెక్ట్ ఎంచుకోండి. యాప్ మూసేసి, మళ్లీ తెరిచి, మై ప్రాజెక్ట్స్ నుంచి ఓపెన్ చేయండి. పేరు, ఫొటో, తేదీలు అలాగే ఉన్నాయా? ఇదే మూడో పరీక్ష.', style=CALM)
 # ------------------------------------------------------------------ block 10: PNG export, real pixel size (Madam; meme #96 Zoom equals font)
 t('C10-01', 'A', PLAY, 'నాలుగు రెట్లు జూమ్ చేస్తే చిన్న ఇమేజ్ కూడా ఫోర్ కె అయిపోతుంది కదరా?', style=CRISP)
-t('C10-02', 'F', FEM, 'జూమ్ చేసిన ఫొటోని ప్రింట్ షాపులో వెనక్కి పంపేస్తారు! అసలు కొలతలు చూడండి!', 'STRICT')
-t('C10-03', 'S', ANC, 'సేవ్ యాస్ ఇమేజ్ నొక్కండి. ఫార్మాట్ పి ఎన్ జి ఎంచుకోండి. ఈ షీట్ నాలుగు వేల ఐదు వందల బై ఆరు వేల పిక్సెల్స్. మూడు వందల డి పి ఐ వద్ద పదిహేను బై ఇరవై అంగుళాల ప్రింట్. కొలతలు ఫైల్ ఇన్ఫోలో చూడండి.', style=CALM)
+t('C10-02', 'B', EMP, 'జూమ్ చేసిన ఫొటోని ప్రింట్ షాపులో వెనక్కి పంపేస్తారురా! అసలు కొలతలు చూడు!', style=CRISP)
+t('C10-03', 'S', ANC, 'సేవ్ యాస్ ఇమేజ్ నొక్కండి. ఫార్మాట్ పి ఎన్ జి ఎంచుకోండి. ఈ షీట్ నాలుగు వేల ఐదు వందల బై ఆరు వేల పిక్సెల్స్. మూడు వందల డి పి ఐ వద్ద, పదిహేను బై ఇరవై అంగుళాల ప్రింట్. కొలతలు ఫైల్ ఇన్ఫోలో చూడండి.', style=CALM)
 # ------------------------------------------------------------------ block 11: six designs on one phone (Madam approves)
-t('C11-01', 'F', FEM, 'ఆరు డిజైన్లూ చూసేశాను! ఇవి మన చర్చి కమిటీకి చూపించొచ్చు!', 'STRICT')
+t('C11-01', 'B', EMP, 'ఆరు డిజైన్లూ చూసేశానురా! ఇవి మన చర్చి కమిటీకి చూపించొచ్చు!', style=CRISP)
 t('C11-02', 'A', PLAY, 'ఇప్పుడు ఆరు డిజైన్లూ నా ఫోన్‌లోనే ఉన్నాయి! జాబ్ సేఫ్!', style=CRISP + '; relieved and delighted')
 t('C11-03', 'S', ANC, 'ఆరు షీట్లు. జనవరి ఫిబ్రవరిలో యేసు బాప్తిస్మం. మార్చి ఏప్రిల్‌లో ఖాళీ సమాధి. మే జూన్‌లో పెంతెకొస్తు. జులై ఆగస్టులో మంచి కాపరి. '
                          'సెప్టెంబర్ అక్టోబర్‌లో ప్రార్థన. నవంబర్ డిసెంబర్‌లో క్రిస్మస్. అన్నిటిలో చర్చి పేరు, చిరునామా మీరే పెట్టుకోవచ్చు.', style=CALM)
@@ -143,8 +151,8 @@ def S(id_, beat, kind, dur, editorial, turns, ui=False, stage=None, cap=None, no
 # Silent result holds (seconds). After the voice finishes a phone step the viewer needs a moment to READ the result on the phone; after the last
 # line the end card stays up. These are picture-only holds under the music bed: the measured voice itself is 5:46, the holds bring the cut to
 # about 6:30 (the owner's 6:30-7:00 window); a real phone recording replaces the drawn phone and may change them.
-DEMO_HOLD_S = 3.6
-END_HOLD_S = 7.0
+DEMO_HOLD_S = 0.0    # v1.6.0: no silent holds after a spoken line (owner, 16 Dec 2026: no gaps, no gap cuts, no fast cuts)
+END_HOLD_S = 1.6     # the closing card stays after the last word
 
 
 def ch(text, turn_id, word):
@@ -159,18 +167,25 @@ def tap(turn_id, word, target):
 
 def build():
     # ------------- hook: the owner's 13 turns, split by rasa so the BGM and the stage can change with the emotion (no UI, no tool name)
+    # Madam (F) is in the opening only and comes three times, three different ways: 1 insults him, 2 snaps and growls, 3 storms in aggressively.
+    # Each visit is its own scene so she walks in from the shop door, scolds and walks out; she never says a date or a calendar detail.
     scenes = [
-        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01'}, 'floor': 'shop'},
-          note='Editor A tells the pain: one day, a week of work, a rupee quote from outside (meme card #13 Budget audition after his line)'),
-        S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'flashback': True, 'shake': True, 'cue': 'error_tick'},
-          note='two-second flashback: Madam scolds, error tick, subtle camera shake'),
-        S('S01C', '1C', 'hook', 10, '', ['C01-03'], stage={'rasa': 'bhayanaka'}, note='Editor A cries and says he will quit'),
-        S('S01D', '1D', 'hook', 8, '', ['C01-04'], stage={'rasa': 'shringara'}, note='Friend B comforts him and promises a solution'),
-        S('S01E', '1E', 'hook', 10, '', ['C01-05', 'C01-06'], stage={'rasa': 'raudra'}, note='Editor A snaps; B calls Samba'),
-        S('S01F', '1F', 'hook', 3, '', ['C01-07'], stage={'rasa': 'vira', 'enter': 'S'}, note='Samba (the Creator) walks in from the right and asks what is wrong'),
-        S('S01G', '1G', 'hook', 12, '', ['C01-08', 'C01-09', 'C01-10'], stage={'rasa': 'bibhatsa', 'meme': {'pattern': 18, 'turn': 'C01-08'}, 'cue': 'record_scratch'},
+        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01'}, 'floor': 'shop', 'broll': [{'kind': 'order_chat', 'turn': 'C01-01', 'word': 'ఈరోజు'}, {'kind': 'receipt', 'turn': 'C01-01', 'word': 'రెండు'}]},
+          note='Editor A tells the pain in the print shop: client chat bubbles, the 2,000-rupee thermal receipt'),
+        S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'insult', 'shake': True, 'cue': 'error_tick', 'effects': ['spotlight']},
+          note='Madam walks in and INSULTS him (scolding 1 of 3): spotlight on her, the camera pushes in on Editor A'),
+        S('S01C', '1C', 'hook', 10, '', ['C01-03'], stage={'rasa': 'bhayanaka', 'floor': 'shop', 'effects': ['spotlight']}, note='Editor A cries and says he will quit (spotlight on him, camera push-in)'),
+        S('S01D', '1D', 'hook', 8, '', ['C01-04'], stage={'rasa': 'shringara', 'floor': 'shop'}, note='Friend B (Chitti) comforts him and promises a solution on the mobile'),
+        S('S01E', '1E', 'hook', 6, '', ['C01-05'], stage={'rasa': 'raudra', 'floor': 'shop'}, note='Editor A snaps back'),
+        S('S01E2', '1E2', 'hook', 5, '', ['C01-14'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'growl', 'cue': 'error_tick', 'effects': ['spotlight']},
+          note='Madam SNAPS and GROWLS at him (scolding 2 of 3)'),
+        S('S01E3', '1E3', 'hook', 4, '', ['C01-06'], stage={'rasa': 'shringara', 'floor': 'shop'}, note='B calls Samba'),
+        S('S01F', '1F', 'hook', 3, '', ['C01-07'], stage={'rasa': 'vira', 'enter': 'S', 'floor': 'shop'}, note='Samba (the Creator) walks in from the right and asks what is wrong'),
+        S('S01G', '1G', 'hook', 12, '', ['C01-08', 'C01-09', 'C01-10'], stage={'rasa': 'bibhatsa', 'floor': 'shop', 'meme': {'pattern': 18, 'turn': 'C01-08'}, 'cue': 'record_scratch'},
           note='Editor A dismisses Samba ("fake expert", meme card #18); B pleads; A waves it away'),
-        S('S01H', '1H', 'hook', 18, '', ['C01-11', 'C01-12', 'C01-13'], stage={'rasa': 'vira'}, note='Samba takes the challenge: twelve months of templates in one day, live on a phone'),
+        S('S01G2', '1G2', 'hook', 7, '', ['C01-15'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'aggressive', 'shake': True, 'cue': 'error_tick', 'effects': ['spotlight']},
+          note='Madam storms in AGGRESSIVELY and makes him listen (scolding 3 of 3)'),
+        S('S01H', '1H', 'hook', 18, '', ['C01-11', 'C01-12', 'C01-13'], stage={'rasa': 'vira', 'floor': 'shop', 'effects': ['orbit']}, note='Samba takes the challenge: twelve months of templates in one day, live on a phone'),
     ]
     # ------------- blocks 2-11: A's doubt + the counter (situation), then Samba's live steps (demo)
     seq = [
@@ -204,7 +219,7 @@ def build():
          [tap('C07-03', 'గ్యాలరీ', 'gallery'), tap('C07-03', 'క్రాప్', 'crop')],
          {'view': 'editor', 'zoom': 1.6, 'focus': 'photo'}, ['photo'], [('photo', 'Photo goes in the middle box only')]),
         ('08', ['C08-01', 'C08-02'], 'C08-03', 'Header art', None,
-         [ch('+ Save A Copy', 'C08-03', 'కొత్త'), ch('+ Header Art Layer', 'C08-03', 'హెడర్'), ch('+ 2:1 Picture', 'C08-03', 'రెండుకు')],
+         [ch('+ Save A Copy', 'C08-03', 'వేరే'), ch('+ Header Art Layer', 'C08-03', 'హెడర్'), ch('+ 2:1 Picture', 'C08-03', 'రెండుకు')],
          [tap('C08-03', 'సేవ్', 'save'), tap('C08-03', 'లాక్', 'lock')],
          {'view': 'editor', 'zoom': 1.5, 'focus': 'header', 'panel': 'layers'}, ['header_art'], [('header_art', 'One layer, 2:1 picture. Title and year are inside it')]),
         ('09', ['C09-01', 'C09-02'], 'C09-03', 'Test 3', None,
@@ -223,28 +238,40 @@ def build():
     # the demo rasa follows the block: calm tutorial bed, wonder at the reveals (4K PNG, six sheets)
     demo_rasa = {'10': 'adbhuta', '11': 'adbhuta'}
     situ_rasa = {'02': 'hasya', '03': 'hasya', '04': 'raudra', '05': 'hasya', '06': 'hasya', '07': 'raudra', '08': 'hasya', '09': 'bhayanaka', '10': 'raudra', '11': 'shringara'}
+    # per-block extras: effect overlays and b-roll (all original implementations of the named patterns, engine/autodynamic/EffectOverlays.tsx)
+    demo_extra = {
+        '04': {'effects': ['todo', 'toggles'], 'toggles': [{'label': 'Lock date layers', 'turn': 'C04-03', 'word': 'లాక్'}],
+               'broll': [{'kind': 'exploded_layers', 'turn': 'C04-03', 'word': 'లేయర్స్'}]},
+        '02': {'match_cut': {'turn': 'C02-03', 'word': 'జిప్', 'text': 'ZIP'}},
+        '05': {'effects': ['todo']},
+        '08': {'effects': ['todo']},
+        '09': {'effects': ['todo']},
+        '10': {'effects': ['toggles'], 'toggles': [{'label': '4K Ultra PNG', 'turn': 'C10-03', 'word': 'నాలుగు'}, {'label': '300 DPI', 'turn': 'C10-03', 'word': 'మూడు'}]},
+        '11': {'effects': ['glass_widgets'], 'broll': [{'kind': 'workflow', 'turn': 'C11-03', 'word': 'ఆరు'}]},
+    }
+    situ_extra = {'10': {'broll': [{'kind': 'zoom_split', 'turn': 'C10-01', 'word': 'నాలుగు'}]}}
     for n, sit, demo, title, meme, chips, taps_, phone, highlight, callouts in seq:
-        sstage = {'rasa': situ_rasa[n], 'floor': 'shop'}
+        sstage = {'rasa': situ_rasa[n], **situ_extra.get(n, {})}
         if meme: sstage['meme'] = meme
-        scenes.append(S('S%sS' % n, 'seq' + n, 'situation', 10, title, sit, stage=sstage, note='Situation: the doubt and the counter'))
+        scenes.append(S('S%sS' % n, 'seq' + n, 'situation', 10, title, sit, stage=sstage, note='Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)'))
         scenes.append(S('S%sD' % n, 'seq' + n, 'demo', 14, title, [demo], ui=True,
                         stage={'rasa': demo_rasa.get(n, 'shanta'), 'highlight': highlight, 'chips': chips, 'taps': taps_, 'phone': phone,
                                'callouts': [{'target': a, 'text': b} for a, b in callouts], 'hold_s': DEMO_HOLD_S, **({'cycle_sheets': True} if n == '11' else {}),
-                               **({'broll': [{'kind': 'zoom_split', 'turn': 'C10-03', 'word': 'నాలుగు'}]} if n == '10' else {})},
+                               **demo_extra.get(n, {})},
                         cap=caps[n], note='Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)'))
-    scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'rasa': 'hasya', 'action': 'success', 'celebrate': True, 'cue': 'rimshot', 'broll': [{'kind': 'price_vs_free', 'turn': 'C12-01', 'word': 'రెండు'}]}, note='payoff: the editor who wanted to quit is back (catchphrase, second time)'))
-    scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'rasa': 'shanta', 'hold_s': END_HOLD_S, 'chips': [ch('+ Comment Your Sheet Number', 'C12-04', 'కామెంట్'), ch('+ Next: B&W Panchangam 2027', 'C12-04', 'వచ్చే')]}, note='CTA over the end card (no fake UI)'))
+    scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'rasa': 'hasya', 'floor': 'shop', 'action': 'success', 'celebrate': True, 'cue': 'rimshot', 'effects': ['glass_widgets'], 'broll': [{'kind': 'chart_compare', 'turn': 'C12-01', 'word': 'రెండు'}]}, note='payoff: the editor who wanted to quit is back (catchphrase, second time)'))
+    scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'rasa': 'shanta', 'floor': 'shop', 'hold_s': END_HOLD_S, 'chips': [ch('+ Comment Your Sheet Number', 'C12-04', 'కామెంట్'), ch('+ Next: B&W Panchangam 2027', 'C12-04', 'వచ్చే')]}, note='CTA over the end card (no fake UI)'))
     return {
         'title': 'Telugu Christian Calendar 2027 | Mobile Editing Challenge | 6 Editable PLP Designs',
-        'episode': 'christian-2027-standalone', 'language': 'te', 'fps': 60, 'script_version': '1.5.0',
+        'episode': 'christian-2027-standalone', 'language': 'te', 'fps': 60, 'script_version': '1.6.0',
         'cast': {
             # v1.5.0 cast (owner, 15 Dec 2026). Rigs come from the V9.2 pack's layered 2D puppets (video/public/v9, fetched from the private repo):
             # S = samba (owner's photo puppet), F = ananya, A = editor (expression poses), B = chitti (own AiTechApp head). A missing file leaves a
             # labelled art slot and is listed in the report: nothing is drawn or invented.
             'A': {'rig': 'editor', 'role': 'Editor A, the panicked printing-shop editor (V9 editor poses: crying / irritated / celebrating)'},
-            'B': {'rig': 'chitti', 'role': 'Friend B = Chitti, navy suit, AiTechApp head variant 2'},
+            'B': {'rig': 'chitti', 'role': 'Friend B = Chitti, navy suit, crisp unaltered AiTechApp head logo; comforts A, also the side counter in the tutorial'},
             'S': {'rig': 'samba', 'role': 'Samba = AiTechApp Creator = Charon; the live PixelLab teacher (owner photo puppet; only because the owner asked for it in this video)'},
-            'F': {'rig': 'ananya', 'role': 'Madam: the strict boss (Kore), flashback and committee voice'},
+            'F': {'rig': 'ananya', 'role': 'Madam: the strict boss (Kore); in the opening print-shop scenes only, three scoldings (insult / snap-and-growl / aggressive), never a date'},
         },
         'captures': CAP,
         'rules': ['no software UI or tool logo before the end of the hook (scene S02D is the first UI frame)',

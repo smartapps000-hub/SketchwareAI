@@ -1,6 +1,6 @@
 ---
 name: rivalry-comedy-engine
-description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15. Also holds the Navarasa BGM rule (never synthesize BGM; cleared tracks only; 1.0 s pre-rise; 2-3 % ducking), script v1.5.0 cast and the V9.2 engines: see "Script v1.5.0, Navarasa BGM and the V9.2 engines" and CLAUDE.md section 16.
+description: AiTechApp reusable 150-pattern Telugu rivalry comedy plus real tutorial production. Trigger when writing a video script, audio script, edit plan, Remotion plan, comedy hook, or topic adapter. Every line carries an EMOTION_TAG with an auto-selected Gemini voice and style (Charon is locked for REGULAR_ANCHOR). Episodes open with the 3-beat emotional hook (SAD_HEARTBROKEN -> EMPATHY_SUPPORT -> the real pain), then sequel blocks. Also covers the owner's Character Pack V4 (mascot / developer / head swaps, white-chip captions, private media fetched by fetch-sources.sh): see its section "Character pack V4" and CLAUDE.md section 15. Also holds the Navarasa BGM rule (never synthesize BGM; cleared tracks only; 1.0 s pre-rise; 2-3 % ducking), script v1.5.0 cast and the V9.2 engines: see "Script v1.5.0, Navarasa BGM and the V9.2 engines" and CLAUDE.md section 16; script v1.6.0 (no gaps, Madam opening-only, whole-body plates, effects modules): see "Script v1.6.0" and CLAUDE.md section 17.
 version: 1.5.0-unified-overhaul-navarasa
 ---
 
@@ -2086,3 +2086,14 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - **VOICE_ASSIGNMENT:** A=Puck (COMEDIC_PLAYFUL); B=Charon (REGULAR_ANCHOR); Anchor=Charon (REGULAR_ANCHOR, locked).
 - **STYLE_INSTRUCTIONS:** A: upbeat, playful, confidently mistaken, fast comic timing, a smile in the voice, short comic pause before the funny word. B: calm, precise, professional and friendly, steady tutorial pace, clear emphasis on button and menu names. Cues (optional, one per line): A=[laughs]; B=none.
 - **TOPIC_ADAPTER:** {TOPIC}, {OLD_PAIN}, {SMART_TOOL}, {LIVE_STEP}, {CTA}; substitute used slots only; aliases supported.
+
+
+## Script v1.6.0: no gaps, Madam in the opening only, whole-body plates, effects (owner's directive, 16 Dec 2026; CLAUDE.md section 17)
+
+- Gaps after a spoken line are 80-120 ms (L-cut -80 ms); no scene hold after a demo; no fast cuts (a match-cut is a soft >= 0.6 s dissolve).
+- Madam (`F`, Kore) speaks only in the opening: exactly three turns, three scolds (insult / snap / aggressive), never about dates;
+  `episode.py check` refuses an F turn after the hook and any `DATE_WORDS`. Tutorial counters are Chitti's (B, Achird).
+- Characters are whole-body plates (`make-plates.py`): body language and camera push-in, no drawn mouths, no lip-sync claim.
+- Scene data: `stage.floor 'shop'`, `scold`, `effects`, `toggles`, `match_cut`, `broll` kinds `order_chat receipt exploded_layers workflow
+  chart_compare zoom_split price_vs_free`.
+- A 15 s proof goes to the owner before any full render.

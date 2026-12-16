@@ -33,17 +33,18 @@ TARGET_SPEECH_DB = -21.0   # speech RMS each turn is brought to (a level match, 
 MAX_GAIN_DB = 9.0
 PEAK_LIMIT = 0.89          # about -1 dBFS
 
-# ---- dialogue timing (v1.5.0, owner's "zero breathing lag"): the gap is the silence between one line's measured speech end and the next
-# line's measured speech start, not between files. -80 ms = an L-cut (the comforting line starts while the last word fades), +100 ms = the
-# snap of a counter, 280 ms = the meme pair (patterns.json: B starts A_END + 280 ms), 520 ms = the punch gap at a change of rasa.
+# ---- dialogue timing (v1.6.0, owner's "no gaps, no gap cuts, no fast cuts", 16 Dec 2026): the gap is the silence between one line's measured
+# speech end and the next line's measured speech start, not between files. -80 ms = an L-cut (the comforting line starts while the last word
+# fades), everything else is a crisp 80-120 ms. v1.5.0 had 100 / 160 / 220 / 280 / 520 ms here and silent picture holds after the demos.
 LEAD_IN_MS = 400
-GAP_MS = {'lcut': -80, 'snap': 100, 'pair': 280, 'punch': 520, 'same': 220, 'react': 150, 'default': 160}
+GAP_MS = {'lcut': -80, 'snap': 80, 'pair': 120, 'punch': 120, 'same': 120, 'react': 120, 'default': 120}
 SCENE_LEAD_F = 12          # a scene starts this many frames before its first spoken word (its characters move in first)
 CARD_SECONDS = 1.7         # how long a meme card stays
 TAP_DELAY_MS = 200         # the tap click and ripple land this long after the voice says the instruction word
 CHIP_LEAD_F = 4            # a feature chip pops up this many frames before its word
 CHIP_MAX_S = 6.0
 BROLL_SECONDS = 2.6          # a b-roll card (price vs free, zoom vs real size) stays this long
+BROLL_SECS = {'workflow': 4.2, 'chart_compare': 3.6, 'exploded_layers': 3.4, 'order_chat': 3.2, 'receipt': 3.0}   # longer cards (see engine/autodynamic/EffectPlan)
 EXCLUDED_MEMES = {17, 46, 47, 55, 78, 100}
 
 
@@ -287,9 +288,22 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
                 continue
             f, exact = find_word(t, b.get('word'), fallback=0.4)
             start = max(sc['start_f'], f - 4)
-            rolls.append({'kind': b['kind'], 'start_f': start, 'end_f': min(sc['end_f'], start + int(BROLL_SECONDS * fps)), 'matched_word': exact})
-            add_sfx('ui_whoosh' if b['kind'] == 'zoom_split' else 'ui_pop', ms(start), 300)
+            secs = float(b.get('secs') or BROLL_SECS.get(b['kind'], BROLL_SECONDS))
+            rolls.append({'kind': b['kind'], 'start_f': start, 'end_f': start + int(secs * fps), 'matched_word': exact})
+            add_sfx('ui_whoosh' if b['kind'] in ('zoom_split', 'exploded_layers') else 'ui_pop', ms(start), 300)
         st['broll'] = rolls
+    for key in ('toggles', 'match_cut'):   # effect overlays that fire on a spoken word: apple-toggles ON, the match-cut's locked keyword
+        if st.get(key):
+            items = st[key] if isinstance(st[key], list) else [st[key]]
+            out = []
+            for n, it in enumerate(items):
+                t = by_turn.get(it['turn'])
+                if not t:
+                    continue
+                f, exact = find_word(t, it.get('word'), fallback=0.3 + 0.2 * n)
+                d = dict(it); d['start_f'] = max(sc['start_f'], f - 3); d['matched_word'] = exact
+                out.append(d)
+            st[key] = out if isinstance(st[key], list) else (out[0] if out else None)
     if st.get('taps'):
         taps = []
         for tp in st['taps']:

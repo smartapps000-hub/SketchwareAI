@@ -3,7 +3,7 @@
  "episode": "christian-2027-standalone",
  "language": "te",
  "fps": 60,
- "script_version": "1.5.0",
+ "script_version": "1.6.0",
  "cast": {
   "A": {
    "rig": "editor",
@@ -11,7 +11,7 @@
   },
   "B": {
    "rig": "chitti",
-   "role": "Friend B = Chitti, navy suit, AiTechApp head variant 2"
+   "role": "Friend B = Chitti, navy suit, crisp unaltered AiTechApp head logo; comforts A, also the side counter in the tutorial"
   },
   "S": {
    "rig": "samba",
@@ -19,7 +19,7 @@
   },
   "F": {
    "rig": "ananya",
-   "role": "Madam: the strict boss (Kore), flashback and committee voice"
+   "role": "Madam: the strict boss (Kore); in the opening print-shop scenes only, three scoldings (insult / snap-and-growl / aggressive), never a date"
   }
  },
  "captures": {
@@ -64,9 +64,21 @@
      "pattern": 13,
      "turn": "C01-01"
     },
-    "floor": "shop"
+    "floor": "shop",
+    "broll": [
+     {
+      "kind": "order_chat",
+      "turn": "C01-01",
+      "word": "ఈరోజు"
+     },
+     {
+      "kind": "receipt",
+      "turn": "C01-01",
+      "word": "రెండు"
+     }
+    ]
    },
-   "note": "Editor A tells the pain: one day, a week of work, a rupee quote from outside (meme card #13 Budget audition after his line)"
+   "note": "Editor A tells the pain in the print shop: client chat bubbles, the 2,000-rupee thermal receipt"
   },
   {
    "id": "S01B",
@@ -80,16 +92,21 @@
      "id": "C01-02",
      "actor": "F",
      "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "STRICT"
+     "persona": "STRICT",
+     "style_instructions": "cold, contemptuous and mocking; each insult drawn out with a sneer; no shouting; start speaking on the very first syllable"
     }
    ],
    "stage": {
     "rasa": "raudra",
-    "flashback": true,
+    "floor": "shop",
+    "scold": "insult",
     "shake": true,
-    "cue": "error_tick"
+    "cue": "error_tick",
+    "effects": [
+     "spotlight"
+    ]
    },
-   "note": "two-second flashback: Madam scolds, error tick, subtle camera shake"
+   "note": "Madam walks in and INSULTS him (scolding 1 of 3): spotlight on her, the camera pushes in on Editor A"
   },
   {
    "id": "S01C",
@@ -107,9 +124,13 @@
     }
    ],
    "stage": {
-    "rasa": "bhayanaka"
+    "rasa": "bhayanaka",
+    "floor": "shop",
+    "effects": [
+     "spotlight"
+    ]
    },
-   "note": "Editor A cries and says he will quit"
+   "note": "Editor A cries and says he will quit (spotlight on him, camera push-in)"
   },
   {
    "id": "S01D",
@@ -127,15 +148,16 @@
     }
    ],
    "stage": {
-    "rasa": "shringara"
+    "rasa": "shringara",
+    "floor": "shop"
    },
-   "note": "Friend B comforts him and promises a solution"
+   "note": "Friend B (Chitti) comforts him and promises a solution on the mobile"
   },
   {
    "id": "S01E",
    "beat": "1E",
    "kind": "hook",
-   "duration_sec": 10,
+   "duration_sec": 6,
    "editorial_text": "",
    "ui_on_screen": false,
    "turns": [
@@ -144,7 +166,49 @@
      "actor": "A",
      "emotion_tag": "CHALLENGING_RIVALRY",
      "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; irritated and skeptical"
-    },
+    }
+   ],
+   "stage": {
+    "rasa": "raudra",
+    "floor": "shop"
+   },
+   "note": "Editor A snaps back"
+  },
+  {
+   "id": "S01E2",
+   "beat": "1E2",
+   "kind": "hook",
+   "duration_sec": 5,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-14",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "STRICT",
+     "style_instructions": "snapping and growling through clenched teeth, clipped sharp syllables, a low growl on the first word, then a hard bark on the last"
+    }
+   ],
+   "stage": {
+    "rasa": "raudra",
+    "floor": "shop",
+    "scold": "growl",
+    "cue": "error_tick",
+    "effects": [
+     "spotlight"
+    ]
+   },
+   "note": "Madam SNAPS and GROWLS at him (scolding 2 of 3)"
+  },
+  {
+   "id": "S01E3",
+   "beat": "1E3",
+   "kind": "hook",
+   "duration_sec": 4,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
     {
      "id": "C01-06",
      "actor": "B",
@@ -153,9 +217,10 @@
     }
    ],
    "stage": {
-    "rasa": "raudra"
+    "rasa": "shringara",
+    "floor": "shop"
    },
-   "note": "Editor A snaps; B calls Samba"
+   "note": "B calls Samba"
   },
   {
    "id": "S01F",
@@ -174,7 +239,8 @@
    ],
    "stage": {
     "rasa": "vira",
-    "enter": "S"
+    "enter": "S",
+    "floor": "shop"
    },
    "note": "Samba (the Creator) walks in from the right and asks what is wrong"
   },
@@ -207,6 +273,7 @@
    ],
    "stage": {
     "rasa": "bibhatsa",
+    "floor": "shop",
     "meme": {
      "pattern": 18,
      "turn": "C01-08"
@@ -214,6 +281,34 @@
     "cue": "record_scratch"
    },
    "note": "Editor A dismisses Samba (\"fake expert\", meme card #18); B pleads; A waves it away"
+  },
+  {
+   "id": "S01G2",
+   "beat": "1G2",
+   "kind": "hook",
+   "duration_sec": 7,
+   "editorial_text": "",
+   "ui_on_screen": false,
+   "turns": [
+    {
+     "id": "C01-15",
+     "actor": "F",
+     "emotion_tag": "FEMALE_INTERFERENCE",
+     "persona": "STRICT",
+     "style_instructions": "aggressive and furious, loud, shouting, storming in; the voice rises on every sentence; no pauses between the sentences"
+    }
+   ],
+   "stage": {
+    "rasa": "raudra",
+    "floor": "shop",
+    "scold": "aggressive",
+    "shake": true,
+    "cue": "error_tick",
+    "effects": [
+     "spotlight"
+    ]
+   },
+   "note": "Madam storms in AGGRESSIVELY and makes him listen (scolding 3 of 3)"
   },
   {
    "id": "S01H",
@@ -233,7 +328,7 @@
      "id": "C01-12",
      "actor": "A",
      "emotion_tag": "CHALLENGING_RIVALRY",
-     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; cranky"
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses; cranky but scared"
     },
     {
      "id": "C01-13",
@@ -243,7 +338,11 @@
     }
    ],
    "stage": {
-    "rasa": "vira"
+    "rasa": "vira",
+    "floor": "shop",
+    "effects": [
+     "orbit"
+    ]
    },
    "note": "Samba takes the challenge: twelve months of templates in one day, live on a phone"
   },
@@ -270,13 +369,12 @@
    ],
    "stage": {
     "rasa": "hasya",
-    "floor": "shop",
     "meme": {
      "pattern": 4,
      "turn": "C02-01"
     }
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S02D",
@@ -342,7 +440,12 @@
       "text": "The zip holds 6 sheets: Jan-Feb ... Nov-Dec"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0,
+    "match_cut": {
+     "turn": "C02-03",
+     "word": "జిప్",
+     "text": "ZIP"
+    }
    },
    "capture": "CAP-01",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -370,13 +473,12 @@
    ],
    "stage": {
     "rasa": "hasya",
-    "floor": "shop",
     "meme": {
      "pattern": 9,
      "turn": "C03-01"
     }
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S03D",
@@ -442,7 +544,7 @@
       "text": "Open the .plp from inside the app"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0
    },
    "capture": "CAP-02",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -463,16 +565,15 @@
     },
     {
      "id": "C04-02",
-     "actor": "F",
-     "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "STRICT"
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     }
    ],
    "stage": {
-    "rasa": "raudra",
-    "floor": "shop"
+    "rasa": "raudra"
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S04D",
@@ -544,7 +645,25 @@
       "text": "Header art: lock it if you will not change it"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0,
+    "effects": [
+     "todo",
+     "toggles"
+    ],
+    "toggles": [
+     {
+      "label": "Lock date layers",
+      "turn": "C04-03",
+      "word": "లాక్"
+     }
+    ],
+    "broll": [
+     {
+      "kind": "exploded_layers",
+      "turn": "C04-03",
+      "word": "లేయర్స్"
+     }
+    ]
    },
    "capture": "CAP-03",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -571,10 +690,9 @@
     }
    ],
    "stage": {
-    "rasa": "hasya",
-    "floor": "shop"
+    "rasa": "hasya"
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S05D",
@@ -655,7 +773,10 @@
       "text": "Test 2: dates stay put"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0,
+    "effects": [
+     "todo"
+    ]
    },
    "capture": "CAP-04",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -683,13 +804,12 @@
    ],
    "stage": {
     "rasa": "hasya",
-    "floor": "shop",
     "meme": {
      "pattern": 94,
      "turn": "C06-01"
     }
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S06D",
@@ -757,7 +877,7 @@
       "text": "Reading references come from Catholic Gallery"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0
    },
    "capture": "CAP-05",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -778,16 +898,15 @@
     },
     {
      "id": "C07-02",
-     "actor": "F",
-     "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "STRICT"
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     }
    ],
    "stage": {
-    "rasa": "raudra",
-    "floor": "shop"
+    "rasa": "raudra"
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S07D",
@@ -849,7 +968,7 @@
       "text": "Photo goes in the middle box only"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0
    },
    "capture": "CAP-06",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -876,10 +995,9 @@
     }
    ],
    "stage": {
-    "rasa": "hasya",
-    "floor": "shop"
+    "rasa": "hasya"
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S08D",
@@ -905,7 +1023,7 @@
      {
       "text": "+ Save A Copy",
       "turn": "C08-03",
-      "word": "కొత్త"
+      "word": "వేరే"
      },
      {
       "text": "+ Header Art Layer",
@@ -942,7 +1060,10 @@
       "text": "One layer, 2:1 picture. Title and year are inside it"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0,
+    "effects": [
+     "todo"
+    ]
    },
    "capture": "CAP-07",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -969,10 +1090,9 @@
     }
    ],
    "stage": {
-    "rasa": "bhayanaka",
-    "floor": "shop"
+    "rasa": "bhayanaka"
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S09D",
@@ -1038,7 +1158,10 @@
       "text": "Close the app, reopen, check name, photo and dates"
      }
     ],
-    "hold_s": 3.6
+    "hold_s": 0.0,
+    "effects": [
+     "todo"
+    ]
    },
    "capture": "CAP-08",
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
@@ -1059,20 +1182,26 @@
     },
     {
      "id": "C10-02",
-     "actor": "F",
-     "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "STRICT"
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     }
    ],
    "stage": {
     "rasa": "raudra",
-    "floor": "shop",
+    "broll": [
+     {
+      "kind": "zoom_split",
+      "turn": "C10-01",
+      "word": "నాలుగు"
+     }
+    ],
     "meme": {
      "pattern": 96,
      "turn": "C10-01"
     }
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S10D",
@@ -1139,12 +1268,20 @@
       "text": "The real size is in the file info, not in the zoom"
      }
     ],
-    "hold_s": 3.6,
-    "broll": [
+    "hold_s": 0.0,
+    "effects": [
+     "toggles"
+    ],
+    "toggles": [
      {
-      "kind": "zoom_split",
+      "label": "4K Ultra PNG",
       "turn": "C10-03",
       "word": "నాలుగు"
+     },
+     {
+      "label": "300 DPI",
+      "turn": "C10-03",
+      "word": "మూడు"
      }
     ]
    },
@@ -1161,9 +1298,9 @@
    "turns": [
     {
      "id": "C11-01",
-     "actor": "F",
-     "emotion_tag": "FEMALE_INTERFERENCE",
-     "persona": "STRICT"
+     "actor": "B",
+     "emotion_tag": "EMPATHY_SUPPORT",
+     "style_instructions": "start speaking on the very first syllable, brisk and natural pace, no sighing, no long pauses"
     },
     {
      "id": "C11-02",
@@ -1173,10 +1310,9 @@
     }
    ],
    "stage": {
-    "rasa": "shringara",
-    "floor": "shop"
+    "rasa": "shringara"
    },
-   "note": "Situation: the doubt and the counter"
+   "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
   {
    "id": "S11D",
@@ -1226,8 +1362,18 @@
       "text": "Six sheets: Jan-Feb ... Nov-Dec"
      }
     ],
-    "hold_s": 3.6,
-    "cycle_sheets": true
+    "hold_s": 0.0,
+    "cycle_sheets": true,
+    "effects": [
+     "glass_widgets"
+    ],
+    "broll": [
+     {
+      "kind": "workflow",
+      "turn": "C11-03",
+      "word": "ఆరు"
+     }
+    ]
    },
    "note": "Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)"
   },
@@ -1260,12 +1406,16 @@
    ],
    "stage": {
     "rasa": "hasya",
+    "floor": "shop",
     "action": "success",
     "celebrate": true,
     "cue": "rimshot",
+    "effects": [
+     "glass_widgets"
+    ],
     "broll": [
      {
-      "kind": "price_vs_free",
+      "kind": "chart_compare",
       "turn": "C12-01",
       "word": "రెండు"
      }
@@ -1297,7 +1447,8 @@
    ],
    "stage": {
     "rasa": "shanta",
-    "hold_s": 7.0,
+    "floor": "shop",
+    "hold_s": 1.6,
     "chips": [
      {
       "text": "+ Comment Your Sheet Number",

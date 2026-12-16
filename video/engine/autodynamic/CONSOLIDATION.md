@@ -40,3 +40,18 @@ here, and what is **only** the pack's:
 Run in `video/`: `npm run test:engines`, `npm run test:rivalry`, `npm run typecheck`, `npm run check:text`. The pack's own claim that
 Remotion could not be installed does not apply here (Remotion 4.0.548 renders Video #1). Still not true of this repository either: no 3D
 orbit, no walking, no phoneme lip-sync, no real hand-to-pen grip, no approved Friend B art, no real phone recordings.
+
+
+## v1.6.0 additions (16 Dec 2026): environment, diagram and effect modules
+
+| Piece | State |
+|---|---|
+| `RigPuppet.tsx` | rewritten: whole-body plate puppet (nod, breath, lean, slump, contact shadow, blink); the layered mouths / tears are gone |
+| `Factory.tsx` | oblique 2.5D print-shop backdrop with walking workers and red / amber bottleneck tickets (crisis rasas) |
+| `Teardown.tsx`, `Tinycharts.tsx`, `SeeCodeFlow.tsx`, `ShopCards.tsx` | exploded layers, hand-drawn compare chart, workflow diagram, order chat + thermal receipt |
+| `EffectOverlays.tsx`, `Anima.ts`, `look.ts` | spotlight, to-do, toggles, glass widgets, orbit, match-cut; easing / draw-on / typed-text helpers; brand tokens |
+| `AutoStageDirector.ts` | planning functions for all of the above (pure, tested); `AutoDialogueDirector.ts` gaps 120 ms (owner: no gaps) |
+
+All of it is **original code**: no third-party tool, template or asset was used or copied; the skill names in the brief describe a
+look, not a source. Not true of this repository either: no real 3D (the "3D" is 2.5D layering and CSS transforms), no phoneme lip-sync,
+no facial-expression plates.

@@ -1,12 +1,13 @@
 // Engine 3, AutoDialogueDirector: who talks when, how tight the cuts are, who is about to interrupt.
 //  * gapFor()        the silence between one line's measured speech end and the next line's measured speech start. The numbers are the
 //                    ones assemble.py uses (GAP_MS there); tests/test-dialogue-director.cjs checks both against a golden table written by
-//                    engine/rivalry/tests/test_rivalry.py: -80 ms L-cut for a comforting line, +100 ms snap for a counter, 280 ms for a meme
-//                    pair, 520 ms punch gap at a change of rasa ("zero breathing lag" everywhere else).
+//                    engine/rivalry/tests/test_rivalry.py. Script v1.6.0 (owner: "no gaps after a spoken line, no gap cuts, no fast cuts"): -80 ms L-cut for a
+//                    comforting line, +80 ms snap for a counter, 120 ms everywhere else (meme pair, rasa change, same speaker, reaction);
+//                    nothing is longer than a breath, so the 0.5-1.0 s punch windows of the BGM plan no longer occur.
 //  * listenerState() a listener who speaks next shows an interruption attempt once 60 % of the current clause has been spoken.
 // It reads the assembly's measured frames only; it never decides what is said (the script and the TTS do) and never touches the audio.
 
-export const GAP_MS = { lcut: -80, snap: 100, pair: 280, punch: 520, same: 220, react: 150, default: 160 } as const;
+export const GAP_MS = { lcut: -80, snap: 80, pair: 120, punch: 120, same: 120, react: 120, default: 120 } as const;
 export const INTERRUPT_AT = 0.6;
 
 export type TurnMeta = { actor: string; emotion_tag: string };

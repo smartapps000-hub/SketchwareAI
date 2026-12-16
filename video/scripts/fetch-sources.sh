@@ -49,6 +49,7 @@ if [ -d "$P92" ]; then
   for d in rigs logos reference backgrounds; do rm -rf "$VIDEO/public/v9/$d"; cp -r "$P92/pack/v9/$d" "$VIDEO/public/v9/$d"; done
   cp -p "$P92/pack/v9/rig_pivots.json" "$VIDEO/public/v9/rig_pivots.json"
   mkdir -p "$VIDEO/public/v9/sfx"; cp -p "$P92"/pack/v9/sfx/*.wav "$P92/pack/v9/sfx/sfx-manifest.json" "$VIDEO/public/v9/sfx/"
+  python3 -I "$VIDEO/scripts/make-plates.py" "$VIDEO/public"   # v1.6.0: whole-body plates (public/v9/plates, git-ignored)
   echo "Master Pack V9.2: rigs, logos, reference, backgrounds, CC0 sfx staged in public/v9 (voices and synthesized BGM left out on purpose)"
   python3 -I "$VIDEO/scripts/stage-cc0-sfx.py" || echo "WARNING: stage-cc0-sfx.py failed" >&2
   python3 -I "$VIDEO/scripts/fetch-navarasa-bgm.py" || echo "WARNING: the Navarasa BGM beds could not all be fetched: the mix runs without those beds and says so" >&2

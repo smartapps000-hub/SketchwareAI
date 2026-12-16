@@ -14,6 +14,8 @@ TOOLS = {  # a tool mascot is on screen only while a turn names it (Latin or the
     'PHOTOSHOP': re.compile(r'photoshop|\u0c2b\u0c4b\u0c1f\u0c4b\u0c37\u0c3e\u0c2a\u0c4d', re.I),
 }
 LATIN = re.compile(r'[A-Za-z]')
+BROLL_KINDS = ('price_vs_free', 'zoom_split', 'order_chat', 'receipt', 'exploded_layers', 'workflow', 'chart_compare')
+DATE_WORDS = re.compile('తేదీ|తారీఖు|డేట్|గడువు|క్యాలెండర్|నెలల|ఈరోజు|రోజులో')   # Madam never talks about dates or calendar details
 
 
 def read_turn_file(path):
@@ -100,7 +102,15 @@ def check(timeline, turns, owner, routes):
             hook.append(s)
         if not hook: problems.append('the episode must open with scenes of kind "hook"')
         hook_ids = [t['id'] for s in hook for t in s['turns']]
-        if hook_ids != ['C01-%02d' % n for n in range(1, 14)]: problems.append('the hook must be the owner\'s 13 opening turns C01-01 ... C01-13 in order (got %s)' % hook_ids)
+        # v1.6.0: the owner's 13 opening turns plus Madam's two further scoldings (C01-14 after C01-05, C01-15 after C01-10); C01-02 is her first
+        want = ['C01-01', 'C01-02', 'C01-03', 'C01-04', 'C01-05', 'C01-14', 'C01-06', 'C01-07', 'C01-08', 'C01-09', 'C01-10', 'C01-15', 'C01-11', 'C01-12', 'C01-13']
+        if hook_ids != want: problems.append('the hook must be the opening turns %s in order (got %s)' % (want, hook_ids))
+        f_hook = [t for s in hook for t in s['turns'] if t['actor'] == 'F']
+        if len(f_hook) != 3: problems.append('Madam (F) must scold exactly three times in the opening (got %d)' % len(f_hook))
+        for t in f_hook:
+            if DATE_WORDS.search(turns.get(t['id'], '')): problems.append('%s: Madam scolds only; no date, deadline or calendar talk in her lines' % t['id'])
+        f_late = [t['id'] for s in sc[len(hook):] for t in s['turns'] if t['actor'] == 'F']
+        if f_late: problems.append('Madam (F) is in the opening only; later turns by F: %s' % f_late)
         tags = [t['emotion_tag'] for s in hook for t in s['turns']]
         if not tags or tags[0] != 'SAD_HEARTBROKEN': problems.append('the hook must open with SAD_HEARTBROKEN, got %s' % tags[:1])
         if 'EMPATHY_SUPPORT' not in tags: problems.append('the hook needs an EMPATHY_SUPPORT beat (Friend B comforts)')
@@ -123,7 +133,7 @@ def check(timeline, turns, owner, routes):
             if c['turn'] not in [t['id'] for t in s['turns']]: problems.append('%s: chip "%s" names turn %s outside the scene' % (s['id'], c['text'], c['turn']))
             if re.search(r'[\u0c00-\u0c7f]', c['text']): problems.append('%s: chip "%s" holds Telugu script (write it in English letters)' % (s['id'], c['text']))
         for b in st.get('broll', []):
-            if b['kind'] not in ('price_vs_free', 'zoom_split'): problems.append('%s: unknown b-roll kind %s' % (s['id'], b['kind']))
+            if b['kind'] not in BROLL_KINDS: problems.append('%s: unknown b-roll kind %s' % (s['id'], b['kind']))
             if b['turn'] not in [t['id'] for t in s['turns']]: problems.append('%s: b-roll names turn %s outside the scene' % (s['id'], b['turn']))
     return problems
 

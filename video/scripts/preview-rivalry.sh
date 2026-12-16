@@ -10,7 +10,7 @@
 #      SCALE (default 0.6666666666666666: renders the 1920x1080 stage as 1280x720 for the preview; use 1 for the full-size final),
 #      PROOF_SECS (render only the first N seconds to <folder>/proof.mp4, with that much of the audio, e.g. PROOF_SECS=15).
 # Audio: the BGM + accent mix episode-mix.wav (48 kHz stereo, engine/rivalry/audio_mix.py) when it exists, else the bare voice track.
-# Needs the V9.2 rigs in public/v9 (bash scripts/fetch-sources.sh restores them from the private source repository) and, for the phone,
+# Needs the character plates in public/v9/plates (bash scripts/fetch-sources.sh restores them from the private source repository) and, for the phone,
 # public/plp-pages (made from the owner's .plp files, git-ignored).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -27,8 +27,8 @@ mkdir -p "$PUB/assets"; cp --update=none public/assets/chitti-mascot.png "$PUB/a
 if [ -d "$OUT/captures" ]; then mkdir -p "$PUB/captures"; cp "$OUT/captures/"* "$PUB/captures/"; fi
 # character renders (developer D01-D05, mascot head swaps) named by the cast in assembly.json
 if [ -d public/characters ]; then mkdir -p "$PUB/characters"; cp -r public/characters/. "$PUB/characters/"; fi
-# the V9.2 layered puppets and head logos (git-ignored: fetch-sources.sh), the calendar pages shown in the phone (git-ignored), CC0 accent sounds
-if [ -d public/v9/rigs ]; then mkdir -p "$PUB/v9"; cp -r public/v9/rigs public/v9/logos "$PUB/v9/"; else echo "warning: public/v9/rigs is missing (run scripts/fetch-sources.sh): characters will not draw" >&2; fi
+# the whole-body character plates (git-ignored: fetch-sources.sh + make-plates.py), the calendar pages shown in the phone (git-ignored), CC0 accent sounds
+if [ -d public/v9/plates ]; then mkdir -p "$PUB/v9"; rm -rf "$PUB/v9/plates"; cp -r public/v9/plates "$PUB/v9/"; else echo "warning: public/v9/plates is missing (run scripts/fetch-sources.sh): characters will not draw" >&2; fi
 if [ -d public/plp-pages ]; then mkdir -p "$PUB/plp-pages"; cp public/plp-pages/*.jpg "$PUB/plp-pages/"; fi
 if [ -n "${PROOF_SECS:-}" ]; then
   PF="$OUT/proof.mp4"; FPS=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/remotion-props.json','utf8')).assembly.fps)")

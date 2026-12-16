@@ -22,9 +22,9 @@ try {
 
   // presence by scene kind
   assert.deepEqual(d.presentActors('hook', ['A']), ['A', 'B']);
-  assert.deepEqual(d.presentActors('hook', ['A', 'F']), ['A', 'F', 'B']);
+  assert.deepEqual(d.presentActors('hook', ['A', 'F']), ['A', 'B', 'F']);   // Madam stands on the right, nearest the shop door
   assert.deepEqual(d.presentActors('situation', ['A', 'S']), ['A', 'S']);
-  assert.deepEqual(d.presentActors('demo', ['S']), ['A', 'S']);
+  assert.deepEqual(d.presentActors('demo', ['S']), ['A', 'B', 'S']);   // v1.6.0: Editor A and Chitti listen at the side while Samba teaches
   assert.deepEqual(d.presentActors('payoff', ['B', 'A', 'S']), ['A', 'B', 'S']);
 
   // antics are deterministic and every kind starts and ends at rest
@@ -65,5 +65,40 @@ try {
   assert.equal(d.lineAt(lines, 420, 6), null);
   assert.equal(d.lineAt(lines, 100, 6), lines[0]);
   assert.equal(d.chipTop(0), 190); assert.equal(d.chipTop(2), 398);
-  console.log('stage director: seats, presence, antics, camera, one-line captions OK');
+
+  // ---- v1.6.0 effects, factory and camera planning
+  assert.deepEqual(d.EFFECT_KINDS, ['spotlight', 'todo', 'toggles', 'glass_widgets', 'orbit', 'match_cut']);
+  // crisis scenes glow red / amber, calm scenes are green
+  assert.equal(d.crisisLevel('raudra'), 1); assert.equal(d.crisisLevel('bhayanaka'), 1); assert(d.crisisLevel('karuna') > 0.5); assert.equal(d.crisisLevel('shanta'), 0); assert.equal(d.crisisLevel(undefined), 0);
+  assert.equal(d.ticketPulse(1.2, 0), 0); for (let t = 0; t < 4; t += 0.1) { const p = d.ticketPulse(t, 1); assert(p >= 0 && p <= 1); }
+  // the spotlight follows the speech, never darker than SPOT_DIM, and is off before / long after the line
+  const speech = [{ start: 600, end: 900 }, { start: 1000, end: 1200 }];
+  assert.equal(d.spotlightWeight(100, speech, 60), 0); assert(d.spotlightWeight(700, speech, 60) > 0.99); assert.equal(d.spotlightWeight(1500, speech, 60), 0);
+  assert(d.spotlightWeight(910, speech, 60) > 0 && d.spotlightWeight(910, speech, 60) < 1, 'falls over 0.35 s');
+  assert(d.SPOT_DIM <= 0.3, 'the off-white studio and the caption stay readable');
+  // todo ticks as spoken; toggles slide ON over 0.4 s with a small overshoot
+  const td = d.todoState([100, 200, 300], 250, 60); assert.deepEqual(td.map((x) => x.on), [true, true, false]); assert.equal(td[0].k, 1); assert.equal(td[2].k, 0);
+  assert.equal(d.toggleProgress(50, 100, 60), 0); assert.equal(d.toggleProgress(200, 100, 60), 1);
+  let peak = 0; for (let f = 100; f <= 124; f++) { const v = d.toggleProgress(f, 100, 60); assert(v >= 0 && v <= 1.06); peak = Math.max(peak, v); } assert(peak > 1, 'a little overshoot');
+  // orbit: items spread around the circle; the nearest is the biggest
+  const o = [0, 1, 2, 3, 4].map((i) => d.orbitPos(i, 5, 3.3, 340, 300)); const front = o.reduce((a, b) => (b.depth > a.depth ? b : a));
+  assert(o.every((q) => q.scale <= front.scale + 1e-9) && o.every((q) => q.depth >= 0 && q.depth <= 1));
+  assert.equal(new Set(o.map((q) => q.x.toFixed(2))).size, 5);
+  // match-cut: a SOFT dissolve, never shorter than 0.6 s even when asked for less (no fast cuts), 0 outside it, peak 1 in the middle
+  assert.equal(d.MATCH_CUT_MIN_S, 0.6);
+  assert.equal(d.matchCutVeil(99, 100, 60, 0.1), 0); assert.equal(d.matchCutVeil(137, 100, 60, 0.1), 0);   // 0.1 s asked: 0.6 s given (36 frames), over by frame 136
+  assert(d.matchCutVeil(118, 100, 60, 0.1) > 0.99); let rise = 0; for (let f = 100; f < 118; f++) rise = Math.max(rise, d.matchCutVeil(f + 1, 100, 60, 0.1) - d.matchCutVeil(f, 100, 60, 0.1)); assert(rise < 0.2, 'no step bigger than 20 % per frame: ' + rise);
+  // workers walk a closed loop continuously (no jump) and always face their walking direction
+  const loop = [[0, 0], [300, 0], [300, 100], [0, 100]];
+  let last = d.pathAt(loop, 0); for (let dist = 5; dist < 1700; dist += 5) { const q = d.pathAt(loop, dist); assert(Math.hypot(q.x - last.x, q.y - last.y) < 7, 'continuous at ' + dist); last = q; }
+  assert.equal(d.pathAt(loop, 100).dir, 1); assert.equal(d.pathAt(loop, 700).dir, -1);
+  // Madam's three scoldings are three different motions; flinch grows from insult to aggressive; the camera pushes in differently
+  const mm = ['insult', 'growl', 'aggressive'].map((k) => d.scoldMotion(k, 2.2, 0.8, -1));
+  assert.equal(new Set(mm.map((m) => [m.lean, m.lunge, m.rot, m.shakeX].map((v) => v.toFixed(2)).join('|'))).size, 3, 'three different motions');
+  assert.deepEqual(d.scoldMotion(undefined, 1, 1, 1), { lean: 0, lunge: 0, rot: 0, sx: 1, sy: 1, shakeX: 0 });
+  assert(d.flinch('insult', 0.5) < d.flinch('growl', 0.5) && d.flinch('growl', 0.5) < d.flinch('aggressive', 0.5) && d.flinch(undefined, 1) === 0);
+  assert.equal(d.pushScale(undefined, 0.5), 1); for (const k of ['cry', 'insult', 'growl', 'aggressive']) { assert(d.pushScale(k, 0) <= 1.01 && d.pushScale(k, 1) > 1.15 && d.pushScale(k, 1) < 1.5, k + ' close-up 1.15-1.5x'); }
+  assert(d.pushScale('growl', 0.3) > d.pushScale('insult', 0.3), 'a growl snaps in faster than an insult creeps');
+  assert.equal(d.DEMO_LISTENER_SCALE < d.LISTENER_SCALE, true);
+  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds OK');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

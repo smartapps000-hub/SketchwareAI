@@ -81,13 +81,22 @@ class EpisodeRules(unittest.TestCase):
     def test_the_christian_episode_passes(self):
         self.assertEqual(episode.check(self.tl, self.turns, self.owner, self.routes), [])
 
-    def test_the_hook_is_the_owners_thirteen_lines_and_the_anchor_opens_the_first_ui_scene(self):
+    def test_the_hook_is_the_owners_lines_with_madam_scolding_three_ways_and_the_anchor_opens_the_first_ui_scene(self):
         turns = [t for s in self.tl['scenes'] for t in s['turns']]
-        self.assertEqual([t['id'] for t in turns[:13]], ['C01-%02d' % n for n in range(1, 14)])
-        self.assertEqual([t['actor'] for t in turns[:13]], list('AFABABSABASAS'))
-        self.assertEqual([t['emotion_tag'] for t in turns[:13]], [
-            'SAD_HEARTBROKEN', 'FEMALE_INTERFERENCE', 'SAD_HEARTBROKEN', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY', 'EMPATHY_SUPPORT', 'REGULAR_ANCHOR',
-            'CHALLENGING_RIVALRY', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY', 'REGULAR_ANCHOR', 'CHALLENGING_RIVALRY', 'REGULAR_ANCHOR'])
+        ids = ['C01-01', 'C01-02', 'C01-03', 'C01-04', 'C01-05', 'C01-14', 'C01-06', 'C01-07', 'C01-08', 'C01-09', 'C01-10', 'C01-15', 'C01-11', 'C01-12', 'C01-13']
+        self.assertEqual([t['id'] for t in turns[:15]], ids)
+        self.assertEqual([t['actor'] for t in turns[:15]], list('AFABAFBSABAFSAS'))
+        self.assertEqual([t['emotion_tag'] for t in turns[:15]], [
+            'SAD_HEARTBROKEN', 'FEMALE_INTERFERENCE', 'SAD_HEARTBROKEN', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY', 'FEMALE_INTERFERENCE', 'EMPATHY_SUPPORT',
+            'REGULAR_ANCHOR', 'CHALLENGING_RIVALRY', 'EMPATHY_SUPPORT', 'CHALLENGING_RIVALRY', 'FEMALE_INTERFERENCE', 'REGULAR_ANCHOR', 'CHALLENGING_RIVALRY',
+            'REGULAR_ANCHOR'])
+        # Madam (F) only in the opening, three times, three different ways of scolding, and never about dates
+        f_turns = [t for t in turns if t['actor'] == 'F']
+        self.assertEqual([t['id'] for t in f_turns], ['C01-02', 'C01-14', 'C01-15'])
+        scenes = {s['id']: s for s in self.tl['scenes']}
+        self.assertEqual([scenes[i]['stage']['scold'] for i in ('S01B', 'S01E2', 'S01G2')], ['insult', 'growl', 'aggressive'])
+        for t in f_turns:
+            self.assertIsNone(episode.DATE_WORDS.search(self.turns[t['id']]), t['id'])
         first_ui = next(s for s in self.tl['scenes'] if s['ui_on_screen'])
         self.assertEqual(first_ui['turns'][0]['emotion_tag'], 'REGULAR_ANCHOR')
         self.assertEqual(first_ui['turns'][0]['actor'], 'S')
@@ -110,12 +119,17 @@ class EpisodeRules(unittest.TestCase):
         self.assertEqual(memes, {'S01A': 13, 'S01G': 18, 'S02S': 4, 'S03S': 9, 'S06S': 94, 'S10S': 96})
         for n in memes.values():
             self.assertTrue(n < 100 and n not in (17, 46, 47, 55, 78))
-        self.assertTrue(scenes['S01B']['stage']['flashback'] and scenes['S01B']['stage']['shake'])
+        self.assertTrue(scenes['S01B']['stage']['shake'] and scenes['S01B']['stage']['scold'] == 'insult')
+        self.assertNotIn('flashback', scenes['S01B']['stage'])
         self.assertEqual(scenes['S01F']['stage']['enter'], 'S')
         self.assertEqual({s['stage'].get('hold_s') for s in self.tl['scenes'] if s['kind'] == 'demo'}, {christian_script.DEMO_HOLD_S})
         self.assertEqual(scenes['S12B']['stage']['hold_s'], christian_script.END_HOLD_S)
-        self.assertEqual(scenes['S10D']['stage']['broll'][0]['kind'], 'zoom_split')
-        self.assertEqual(scenes['S12A']['stage']['broll'][0]['kind'], 'price_vs_free')
+        self.assertEqual(scenes['S10S']['stage']['broll'][0]['kind'], 'zoom_split')
+        self.assertEqual(scenes['S12A']['stage']['broll'][0]['kind'], 'chart_compare')
+        self.assertEqual([b['kind'] for b in scenes['S01A']['stage']['broll']], ['order_chat', 'receipt'])
+        self.assertEqual(scenes['S04D']['stage']['broll'][0]['kind'], 'exploded_layers')
+        self.assertEqual(scenes['S11D']['stage']['broll'][0]['kind'], 'workflow')
+        self.assertEqual(scenes['S02D']['stage']['match_cut']['word'], '\u0c1c\u0c3f\u0c2a\u0c4d')
 
     def test_no_bookish_telugu_is_left(self):
         every = ' '.join(self.turns.values())
@@ -137,7 +151,7 @@ class EpisodeRules(unittest.TestCase):
             self.assertEqual(len(sit['turns']), 2, sit['id'])
             self.assertEqual([t['actor'] for t in demo['turns']], ['S'], demo['id'])
             self.assertEqual(sit['kind'], 'situation'); self.assertTrue(demo['ui_on_screen'])
-        self.assertEqual([t['actor'] for t in next(s for s in self.tl['scenes'] if s['id'] == 'S11S')['turns']], ['F', 'A'])   # block 11 opens with Madam
+        self.assertEqual([t['actor'] for t in next(s for s in self.tl['scenes'] if s['id'] == 'S11S')['turns']], ['B', 'A'])   # block 11 opens with Chitti: Madam is only in the opening
 
     def test_the_sign_off_keeps_600_ms_of_silence(self):
         last = [t for s in self.tl['scenes'] for t in s['turns']][-1]
@@ -391,10 +405,12 @@ class Assembly(unittest.TestCase):
         T = lambda actor, tag: {'actor': actor, 'emotion_tag': tag}
         pick = assemble.pick_gap
         self.assertEqual(pick(T('A', 'SAD_HEARTBROKEN'), T('B', 'EMPATHY_SUPPORT'), {'actor': 'B'}, False, False), (-80, 'lcut'))   # an L-cut: the comfort starts early
-        self.assertEqual(pick(T('A', 'CHALLENGING_RIVALRY'), T('S', 'REGULAR_ANCHOR'), {'actor': 'S'}, False, False), (100, 'snap'))
-        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, True, False), (280, 'pair'))
-        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, False, True), (520, 'punch'))
-        self.assertEqual(pick(T('B', 'x'), T('A', 'x'), {'actor': 'A'}, False, False), (150, 'react'))
+        self.assertEqual(pick(T('A', 'CHALLENGING_RIVALRY'), T('S', 'REGULAR_ANCHOR'), {'actor': 'S'}, False, False), (80, 'snap'))
+        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, True, False), (120, 'pair'))
+        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, False, True), (120, 'punch'))
+        self.assertEqual(pick(T('B', 'x'), T('A', 'x'), {'actor': 'A'}, False, False), (120, 'react'))
+        for kind in ('pair', 'punch', 'same', 'react', 'default'):
+            self.assertLessEqual(assemble.GAP_MS[kind], 120, kind)     # owner (v1.6.0): no gaps after a spoken line, no gap cuts, no fast cuts
 
     def test_a_scene_with_a_stage_map_uses_the_layout_map_until_its_capture_exists(self):
         self.tl['scenes'][1]['stage'] = {'highlight': ['page'], 'callouts': [{'target': 'page', 'text': 'x'}]}
