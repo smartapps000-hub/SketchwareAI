@@ -321,3 +321,85 @@ export function patMotion(t: number, level: number, dir: number): { dx: number; 
 }
 /** The warm rim light around the speaker while the spotlight effect runs (CSS drop-shadow; the plate keeps its own pixels). */
 export const rimLight = (w: number): string | undefined => (w > 0.02 ? `drop-shadow(0 0 ${(6 + 10 * w).toFixed(1)}px rgba(255,176,96,${(0.7 * w).toFixed(2)})) drop-shadow(0 0 2px rgba(255,214,150,${(0.8 * w).toFixed(2)}))` : undefined);
+
+/* ===================================================================== v1.8.0: the framed cast (owner, 16 Dec 2026)
+ * Every character is a WAIST-UP picture inside a rounded studio card (a "motion-graphics frame"): no full-body standee on a floor, so no feet, trousers or
+ * floating hands collide with the captions, nobody shrinks next to somebody else, and the PixelLab phone gets the screen. All numbers are design pixels of
+ * a 1920 x 1080 canvas; a card is drawn in a 440 x 640 design box and scaled to its slot. */
+export const CARD = { w: 440, h: 640, bottom: 852, gap: 40, minW: 250 } as const;
+export const CAPTION_FADE_H = 194;   // the bottom 18 % of the frame fades into the light studio colour #F5F5F7 so dark clothes never sit under the captions
+
+/** Width of the cards of a row of n in an area of the given width (all equal; never above 440, never below 250 design px). */
+export function cardWidth(n: number, areaW: number): number {
+  return Math.max(CARD.minW, Math.min(CARD.w, Math.floor((areaW - (n - 1) * CARD.gap) / Math.max(1, n))));
+}
+
+/** The centres of a row of cards, the group centred in `area` ([lo, hi] x), in seat order (reversed for a phone on the left). */
+export function cardRow(present: ActorId[], area: [number, number], reverse = false): { x: Record<string, number>; w: number } {
+  const order = SEAT_ORDER.filter((a) => present.includes(a));
+  if (reverse) order.reverse();
+  const n = order.length;
+  const w = cardWidth(n, area[1] - area[0]);
+  const total = n * w + (n - 1) * CARD.gap;
+  const start = area[0] + (area[1] - area[0] - total) / 2;
+  const x: Record<string, number> = {};
+  order.forEach((a, i) => { x[a] = Math.round(start + w / 2 + i * (w + CARD.gap)); });
+  return { x, w };
+}
+
+/** The x range cards may use: beside the phone, left of the chip column, clear of the chat / receipt inserts, or the whole width. */
+export function cardArea(phone: 'left' | 'right' | null, chips: boolean, inserts: boolean): [number, number] {
+  if (phone === 'left') return [1000, 1860];
+  if (phone === 'right') return [60, 910];
+  if (inserts) return [60, 1150];
+  return chips ? [60, 1290] : [60, 1860];
+}
+
+/** Top edge (design y) of a card of width w. */
+export const cardTop = (w: number) => CARD.bottom - CARD.h * (w / CARD.w);
+
+export type PoseCtx = { start_f: number; tag: string; demo: boolean; celebrate: boolean };
+const CHITTI_POOLS: Record<string, string[]> = {
+  EMPATHY_SUPPORT: ['r02_open_palms', 'lapel'],
+  COMEDIC_PLAYFUL: ['r02_thumbs', 'r02_idea', 'r02_happy'],
+  CHALLENGING_RIVALRY: ['r02_point', 'r02_explain', 'present'],
+  SAD_HEARTBROKEN: ['r02_neutral', 'lapel'],
+  demo: ['phone', 'r02_point', 'present', 'r02_explain'],
+  explain: ['present', 'r02_explain', 'lapel', 'r02_neutral'],
+  celebrate: ['celebrate', 'r02_thumbs', 'r02_happy'],
+};
+/** Which pose cut-out an actor shows from each of his turns on (soft cross-fade between them). Humans have one clean pose each ('neutral'); Chitti cycles a pool
+ * chosen by the line's emotion tag or the scene (demo, finale), never the same pose twice in a row. */
+export function poseTimeline(actor: ActorId, turns: PoseCtx[]): { start_f: number; pose: string }[] {
+  if (actor !== 'B') return [{ start_f: -1e9, pose: 'neutral' }];
+  const out: { start_f: number; pose: string }[] = [{ start_f: -1e9, pose: 'r02_neutral' }];
+  const used: Record<string, number> = {};
+  let last = 'r02_neutral';
+  for (const t of turns) {
+    const poolKey = t.celebrate ? 'celebrate' : CHITTI_POOLS[t.tag] ? t.tag : t.demo ? 'demo' : 'explain';
+    const pool = CHITTI_POOLS[poolKey];
+    let i = (used[poolKey] = (used[poolKey] ?? -1) + 1);
+    let pose = pool[i % pool.length];
+    if (pose === last) { i += 1; used[poolKey] = i; pose = pool[i % pool.length]; }
+    last = pose;
+    out.push({ start_f: t.start_f, pose });
+  }
+  return out;
+}
+
+/** The pose (and the one before it, with the cross-fade progress 0..1) of an actor at `frame`. */
+export function poseAt(tl: { start_f: number; pose: string }[], frame: number, fadeFrames: number): { cur: string; prev: string; u: number } {
+  let i = 0;
+  for (let k = 0; k < tl.length; k++) if (tl[k].start_f <= frame) i = k;
+  const cur = tl[i].pose, prev = tl[Math.max(0, i - 1)].pose;
+  return { cur, prev, u: i === 0 ? 1 : ss((frame - tl[i].start_f) / Math.max(1, fadeFrames)) };
+}
+
+/** The close crop of a human card (1 = waist-up, up to 1.28 = chest-up) for a line: emotional or scolding lines cut in closer, with a soft ease. */
+export function closeCrop(tag: string, scold: boolean, secsSinceTurn: number): number {
+  const emotional = scold || tag === 'SAD_HEARTBROKEN' || tag === 'CHALLENGING_RIVALRY' || tag === 'FEMALE_INTERFERENCE';
+  return 1 + (emotional ? 0.28 : 0) * ss(secsSinceTurn / 0.35);
+}
+
+/** Breathing of a card: 1.00 -> 1.015, slower and a hair deeper while the character speaks. */
+export const breathScale = (t: number, seed: number, speaking: number) => 1 + (0.005 + 0.0025 * speaking) * (1 + Math.sin(t * 1.7 + seed));

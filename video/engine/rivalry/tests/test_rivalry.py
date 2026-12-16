@@ -409,6 +409,8 @@ class Assembly(unittest.TestCase):
         self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, True, False), (120, 'pair'))
         self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, False, True), (120, 'punch'))
         self.assertEqual(pick(T('B', 'x'), T('A', 'x'), {'actor': 'A'}, False, False), (120, 'react'))
+        self.assertEqual(pick(T('A', 'x'), T('F', 'x'), {'actor': 'F'}, False, True, breath=True), (450, 'breath'))        # the four flagged Navarasa transitions
+        self.assertEqual(pick(T('A', 'x'), T('B', 'x'), {'actor': 'B'}, True, False, breath=True), (450, 'breath'))
         for kind in ('pair', 'punch', 'same', 'react', 'default'):
             self.assertLessEqual(assemble.GAP_MS[kind], 120, kind)     # owner (v1.6.0): no gaps after a spoken line, no gap cuts, no fast cuts
 

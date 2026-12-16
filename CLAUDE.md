@@ -1607,3 +1607,36 @@ busts, `explicit_only`) and no clean expression plates exist for the editor, Mad
 - Unchanged and still open: no lip-sync, no facial-expression change (the plates are single poses); the BGM punch-gap swell never fires with
   120 ms gaps; the BGM licence wording and listening are still open; the V4 Drive file is still shared "anyone with the link: editor" and holds
   private photographs (restrict it); `vidIQ` tools and the protected video `M0jnoB1Ovh4` were never touched.
+
+
+---
+
+## 19. Video #1 v1.8.0: framed cast (waist-up studio cards), 450 ms Navarasa breaths, mastered audio, sources.json (owner's three-block directive, 16 Dec 2026, evening upload)
+
+**What was asked and which block governs.** Block 1 (approve proofs, two quick fixes, no cartoon switch, 450 ms breaths, render the full 1080p60 MP4), block 2
+(pivot: every character waist-up inside clean rounded studio cards with multi-pose cuts, readable captions, render directly) and block 3 (take over the branch
+via `video/docs/HANDOFF_FINAL.md`: the file did not exist, it is written now). The later blocks govern where they differ; the cartoon pipeline was **not** built.
+
+- **`engine/autodynamic/CastCard.tsx`** (new, replaces `RigPuppet` in `RivalryStage`): a 440 x 640 design card scaled to its slot, white-to-grey rounded frame,
+  soft shadows, two flat accent shapes, 8 % dot grid, warm glow behind the head, spring entrance (caller), breathing scale 1.00 -> 1.015
+  (`breathScale`), speaker focus ring (orange; red for Madam's scolds), listener dimming (`dim`), translate + scale only (no `rotate(`: tested, comment-stripped).
+  Layout from `AutoStageDirector`: `cardRow` / `cardArea` (phone, chips and insert zones) / `cardTop` / `poseTimeline` / `poseAt` (0.32 s cross-fade) / `closeCrop`.
+- **Fix #1 (Chitti scale):** `HEAD_TARGET` 196 design px in a 440 card (the humans' heads are about 195): the logo head has the same size beside Samba, Madam and
+  Editor A in every shot; wide poses may be cut by the card edge up to 1.16 x the card width. The 2-3 degree head nod was **not** built: "zero rotation" stands
+  (`test-stage-director.cjs`); breathing plus the speaking push replace it.
+- **Fix #2 (captions):** the bottom 18 % of the frame (`CAPTION_FADE_H` 194 px) fades into `#F5F5F7`; the caption ink stays `#111114`.
+- **Poses (`scripts/make-poses.py` -> private `public/v9/poses/`, numbers in the tracked `engine/autodynamic/poseTable.ts`):** Chitti has 15 cut-outs
+  (R01 / R02 / R13 + the concept plate: open palms, lapel, presenting, pointing, phone, explaining, index-fingers-up, thumbs, happy, shrug). The R02 ones are small
+  in the sheet and upscaled once (softer than R13). **Madam, Samba and Editor A have one clean pose each**: `A01_Ananya_Concept.png` ("07 Disagree / Hand Stop")
+  and "D01 Dynamic Poses" named in the directive exist nowhere reachable (private repo, V4 / V9.2 packs, Google Drive searched); the V9.2 rig arms and the editor's
+  variants are unusable. Say so, and ask the owner for those sheets if he wants them: `make-poses.py` + the pose table take them with a box each.
+- **450 ms breaths:** `GAP_MS.breath` = 450 (`assemble.py` `pick_gap(..., breath=)`, `AutoDialogueDirector.gapFor({breath})`, golden / unit tests), used only when the
+  scene's `stage.breath` is true: S01B (Madam's angry entry), S01F (Samba's hero entry), S10D (the 4K reveal), S12A (the finale); it wins over a meme pair. Every other gap
+  stays -80 / 80 / 120 ms. `audio-profile.json` `punch_gap_ms.min` is 400, so the BGM swell fires in these four windows (it never fired with 120 ms gaps).
+- **Loudness:** `scripts/master-audio.sh` (two-pass linear `loudnorm`) masters the mix: measured **-15.0 LUFS integrated, -1.5 dBTP** (raw mix -16.1 LUFS / -1.1 dBFS);
+  `MASTER=1 bash scripts/preview-rivalry.sh ...` muxes the mastered file. **`engine/rivalry/sources.json`** (`python3 -I scripts/build-sources.py`): every BGM bed
+  (Mixkit, URL / licence / sha256), every CC0 accent / Foley cue, the TTS models and voices and the cut's gap kinds, with 0 problems; **nobody has listened** and the
+  Mixkit licence body (a modal) is still to be read by a person.
+- **Delivery rule:** the final MP4 (owner's likeness, his PixelLab screenshots, unverified Mixkit beds) is **never committed** to this public repository: it is sent as a
+  file. Render: `MASTER=1 SCALE=1 CRF=18 CHUNK=2700 bash scripts/preview-rivalry.sh out/preview/christian7` (8 chunks, about 5-6 min each on 4 CPUs), then a final
+  `ffmpeg` encode for size; do not edit `src/` or `engine/autodynamic/*.tsx` while chunks render (each chunk bundles again).

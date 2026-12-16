@@ -7,13 +7,14 @@
 //  * listenerState() a listener who speaks next shows an interruption attempt once 60 % of the current clause has been spoken.
 // It reads the assembly's measured frames only; it never decides what is said (the script and the TTS do) and never touches the audio.
 
-export const GAP_MS = { lcut: -80, snap: 80, pair: 120, punch: 120, same: 120, react: 120, default: 120 } as const;
+export const GAP_MS = { lcut: -80, snap: 80, pair: 120, punch: 120, same: 120, react: 120, default: 120, breath: 450 } as const;
 export const INTERRUPT_AT = 0.6;
 
 export type TurnMeta = { actor: string; emotion_tag: string };
 export type GapKind = keyof typeof GAP_MS;
 
-export function gapFor(prev: TurnMeta, cur: TurnMeta, o: { pair?: boolean; changed?: boolean }): { ms: number; why: GapKind } {
+export function gapFor(prev: TurnMeta, cur: TurnMeta, o: { pair?: boolean; changed?: boolean; breath?: boolean }): { ms: number; why: GapKind } {
+  if (o.breath) return { ms: GAP_MS.breath, why: 'breath' };   // owner, 16 Dec 2026: 450 ms only at the four flagged Navarasa transitions
   if (o.pair) return { ms: GAP_MS.pair, why: 'pair' };
   if (o.changed) return { ms: GAP_MS.punch, why: 'punch' };
   if (cur.emotion_tag === 'EMPATHY_SUPPORT' && prev.actor !== cur.actor) return { ms: GAP_MS.lcut, why: 'lcut' };

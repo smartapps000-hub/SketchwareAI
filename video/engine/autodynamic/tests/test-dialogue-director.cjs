@@ -11,7 +11,9 @@ try {
     const got = m.gapFor(r.prev, r.cur, { pair: r.pair, changed: r.changed });
     assert.equal(got.ms, r.ms, JSON.stringify(r)); assert.equal(got.why, r.why, JSON.stringify(r));
   }
-  assert.deepEqual({ ...m.GAP_MS }, { lcut: -80, snap: 80, pair: 120, punch: 120, same: 120, react: 120, default: 120 });
+  assert.deepEqual({ ...m.GAP_MS }, { lcut: -80, snap: 80, pair: 120, punch: 120, same: 120, react: 120, default: 120, breath: 450 });
+  assert.deepEqual(m.gapFor({ actor: 'A', emotion_tag: 'x' }, { actor: 'F', emotion_tag: 'x' }, { breath: true, changed: true }), { ms: 450, why: 'breath' });
+  assert.deepEqual(m.gapFor({ actor: 'A', emotion_tag: 'x' }, { actor: 'B', emotion_tag: 'x' }, { pair: true, breath: true }), { ms: 450, why: 'breath' });
   assert.equal(m.INTERRUPT_AT, 0.6);
 
   // a listener who speaks next leans in once 60 % of the current clause has been spoken (only for a quick counter)

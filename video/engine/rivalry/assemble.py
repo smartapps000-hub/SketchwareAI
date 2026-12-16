@@ -37,7 +37,8 @@ PEAK_LIMIT = 0.89          # about -1 dBFS
 # speech end and the next line's measured speech start, not between files. -80 ms = an L-cut (the comforting line starts while the last word
 # fades), everything else is a crisp 80-120 ms. v1.5.0 had 100 / 160 / 220 / 280 / 520 ms here and silent picture holds after the demos.
 LEAD_IN_MS = 400
-GAP_MS = {'lcut': -80, 'snap': 80, 'pair': 120, 'punch': 120, 'same': 120, 'react': 120, 'default': 120}
+# 'breath' (owner, 16 Dec 2026): 450 ms, only before a scene the script flags stage.breath (the four major Navarasa transitions); every other gap stays at 80-120 ms
+GAP_MS = {'lcut': -80, 'snap': 80, 'pair': 120, 'punch': 120, 'same': 120, 'react': 120, 'default': 120, 'breath': 450}
 SCENE_LEAD_F = 12          # a scene starts this many frames before its first spoken word (its characters move in first)
 CARD_SECONDS = 1.7         # how long a meme card stays
 TAP_DELAY_MS = 200         # the tap click and ripple land this long after the voice says the instruction word
@@ -82,8 +83,10 @@ def find_capture(cap_dir, cap_id):
     return None
 
 
-def pick_gap(prev, cur, tr, pair, changed):
+def pick_gap(prev, cur, tr, pair, changed, breath=False):
     """(ms, why) of silence between the previous line's speech end and this line's speech start."""
+    if breath:                      # a flagged Navarasa transition wins even over a meme pair: Madam's entry (C01-02) is one
+        return GAP_MS['breath'], 'breath'
     if pair:
         return GAP_MS['pair'], 'pair'
     if changed:
@@ -157,7 +160,7 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
                 why, gms = 'lead-in', LEAD_IN_MS
             else:
                 changed = (k == 0 and rasa is not None and prev_rasa is not None and rasa != prev_rasa)
-                gms, why = pick_gap(prev, m, tr, tr['id'] in paired_b, changed)
+                gms, why = pick_gap(prev, m, tr, tr['id'] in paired_b, changed, breath=(k == 0 and bool((sc.get('stage') or {}).get('breath'))))
                 if k == 0 and hold_ms:
                     gms += hold_ms
                     why = why + '+hold'

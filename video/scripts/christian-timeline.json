@@ -99,6 +99,7 @@
    ],
    "stage": {
     "rasa": "raudra",
+    "breath": true,
     "floor": "shop",
     "scold": "insult",
     "shake": true,
@@ -242,6 +243,7 @@
    ],
    "stage": {
     "rasa": "vira",
+    "breath": true,
     "enter": "S",
     "floor": "shop"
    },
@@ -1272,6 +1274,7 @@
      }
     ],
     "hold_s": 0.0,
+    "breath": true,
     "effects": [
      "toggles"
     ],
@@ -1409,6 +1412,7 @@
    ],
    "stage": {
     "rasa": "hasya",
+    "breath": true,
     "floor": "shop",
     "action": "success",
     "celebrate": true,

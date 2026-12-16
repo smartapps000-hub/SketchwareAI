@@ -127,5 +127,27 @@ try {
   const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map((l) => l.replace(/(^|\s)\/\/.*$/, '')).join('\n');
   const puppet = stripComments(fs.readFileSync(path.join(engine, 'RigPuppet.tsx'), 'utf8'));
   assert(!/rotate\s*\(/.test(puppet) && !/rotate\s*:/.test(puppet), 'RigPuppet must not rotate (cardboard-cutout sway)');
-  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation OK');
+  // v1.8.0: the framed cast (waist-up cards): widths, rows, areas, pose cycling, cross-fades, crops, breathing; no rotation in the card file either
+  assert.equal(d.cardWidth(1, 1800), 440); assert.equal(d.cardWidth(2, 860), 410); assert.equal(d.cardWidth(3, 860), 260); assert.equal(d.cardWidth(4, 800), 250);
+  const row = d.cardRow(['A', 'B', 'S'], [60, 1860]);
+  assert.equal(row.w, 440);
+  assert(row.x.A < row.x.B && row.x.B < row.x.S && row.x.B - row.x.A === row.w + d.CARD.gap);
+  assert(row.x.A - row.w / 2 >= 60 && row.x.S + row.w / 2 <= 1860);
+  const rev = d.cardRow(['A', 'S'], [1000, 1860], true); assert(rev.x.S < rev.x.A, 'phone on the left: the teacher stands nearest the phone');
+  assert.deepEqual(d.cardArea('left', false, false), [1000, 1860]); assert.deepEqual(d.cardArea(null, false, true), [60, 1150]);
+  assert.equal(d.cardTop(440), 852 - 640); assert(d.cardTop(220) > d.cardTop(440));
+  const tlB = d.poseTimeline('B', [
+    { start_f: 100, tag: 'EMPATHY_SUPPORT', demo: false, celebrate: false }, { start_f: 300, tag: 'EMPATHY_SUPPORT', demo: false, celebrate: false },
+    { start_f: 500, tag: 'REGULAR_ANCHOR', demo: true, celebrate: false }, { start_f: 700, tag: 'REGULAR_ANCHOR', demo: true, celebrate: false },
+    { start_f: 900, tag: 'COMEDIC_PLAYFUL', demo: false, celebrate: true }]);
+  for (let i = 1; i < tlB.length; i++) assert.notEqual(tlB[i].pose, tlB[i - 1].pose, 'never the same pose twice in a row');
+  assert.equal(tlB[1].pose, 'r02_open_palms'); assert.equal(tlB[tlB.length - 1].pose, 'celebrate');
+  assert.deepEqual(d.poseTimeline('A', [{ start_f: 5, tag: 'X', demo: false, celebrate: false }]), [{ start_f: -1e9, pose: 'neutral' }]);
+  const pa = d.poseAt(tlB, 150, 20); assert.equal(pa.cur, tlB[1].pose); assert(pa.u > 0.9 && pa.u <= 1);
+  assert(d.poseAt(tlB, 105, 20).u < 0.5); assert.equal(d.poseAt(tlB, 105, 20).prev, 'r02_neutral');
+  assert.equal(d.closeCrop('REGULAR_ANCHOR', false, 2), 1); assert(Math.abs(d.closeCrop('SAD_HEARTBROKEN', false, 2) - 1.28) < 1e-9); assert.equal(d.closeCrop('SAD_HEARTBROKEN', false, 0), 1);
+  for (let t = 0; t < 20; t += 0.37) { const b = d.breathScale(t, 1.3, 1); assert(b >= 1 && b <= 1.0151, 'breathing stays 1.00 -> 1.015'); }
+  const card = stripComments(fs.readFileSync(path.join(engine, 'CastCard.tsx'), 'utf8'));
+  assert(!/rotate\s*\(/.test(card) && !/rotate\s*:/.test(card), 'CastCard must not rotate');
+  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation, v1.8.0 framed cast OK');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

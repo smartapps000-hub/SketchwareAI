@@ -172,7 +172,7 @@ def build():
     scenes = [
         S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01'}, 'floor': 'shop', 'walk': 'A', 'broll': [{'kind': 'order_chat', 'turn': 'C01-01', 'word': 'ఈరోజు'}, {'kind': 'receipt', 'turn': 'C01-01', 'word': 'రెండు'}]},
           note='Editor A tells the pain in the print shop: client chat bubbles, the 2,000-rupee thermal receipt'),
-        S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'insult', 'shake': True, 'cue': 'error_tick', 'effects': ['spotlight']},
+        S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'breath': True, 'floor': 'shop', 'scold': 'insult', 'shake': True, 'cue': 'error_tick', 'effects': ['spotlight']},
           note='Madam walks in and INSULTS him (scolding 1 of 3): spotlight on her, the camera pushes in on Editor A'),
         S('S01C', '1C', 'hook', 10, '', ['C01-03'], stage={'rasa': 'bhayanaka', 'floor': 'shop', 'effects': ['spotlight']}, note='Editor A cries and says he will quit (spotlight on him, camera push-in)'),
         S('S01D', '1D', 'hook', 8, '', ['C01-04'], stage={'rasa': 'shringara', 'floor': 'shop', 'enter': 'B', 'comfort': 'B'}, note='Friend B (Chitti) comforts him and promises a solution on the mobile'),
@@ -180,7 +180,7 @@ def build():
         S('S01E2', '1E2', 'hook', 5, '', ['C01-14'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'growl', 'cue': 'error_tick', 'effects': ['spotlight']},
           note='Madam SNAPS and GROWLS at him (scolding 2 of 3)'),
         S('S01E3', '1E3', 'hook', 4, '', ['C01-06'], stage={'rasa': 'shringara', 'floor': 'shop'}, note='B calls Samba'),
-        S('S01F', '1F', 'hook', 3, '', ['C01-07'], stage={'rasa': 'vira', 'enter': 'S', 'floor': 'shop'}, note='Samba (the Creator) walks in from the right and asks what is wrong'),
+        S('S01F', '1F', 'hook', 3, '', ['C01-07'], stage={'rasa': 'vira', 'breath': True, 'enter': 'S', 'floor': 'shop'}, note='Samba (the Creator) walks in from the right and asks what is wrong'),
         S('S01G', '1G', 'hook', 12, '', ['C01-08', 'C01-09', 'C01-10'], stage={'rasa': 'bibhatsa', 'floor': 'shop', 'meme': {'pattern': 18, 'turn': 'C01-08'}, 'cue': 'record_scratch'},
           note='Editor A dismisses Samba ("fake expert", meme card #18); B pleads; A waves it away'),
         S('S01G2', '1G2', 'hook', 7, '', ['C01-15'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'aggressive', 'shake': True, 'cue': 'error_tick', 'effects': ['spotlight']},
@@ -246,7 +246,7 @@ def build():
         '05': {'effects': ['todo']},
         '08': {'effects': ['todo']},
         '09': {'effects': ['todo']},
-        '10': {'effects': ['toggles'], 'toggles': [{'label': '4K Ultra PNG', 'turn': 'C10-03', 'word': 'నాలుగు'}, {'label': '300 DPI', 'turn': 'C10-03', 'word': 'మూడు'}]},
+        '10': {'breath': True, 'effects': ['toggles'], 'toggles': [{'label': '4K Ultra PNG', 'turn': 'C10-03', 'word': 'నాలుగు'}, {'label': '300 DPI', 'turn': 'C10-03', 'word': 'మూడు'}]},
         '11': {'effects': ['glass_widgets'], 'broll': [{'kind': 'workflow', 'turn': 'C11-03', 'word': 'ఆరు'}]},
     }
     situ_extra = {'10': {'broll': [{'kind': 'zoom_split', 'turn': 'C10-01', 'word': 'నాలుగు'}]}}
@@ -259,7 +259,7 @@ def build():
                                'callouts': [{'target': a, 'text': b} for a, b in callouts], 'hold_s': DEMO_HOLD_S, **({'cycle_sheets': True} if n == '11' else {}),
                                **demo_extra.get(n, {})},
                         cap=caps[n], note='Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)'))
-    scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'rasa': 'hasya', 'floor': 'shop', 'action': 'success', 'celebrate': True, 'cue': 'rimshot', 'effects': ['glass_widgets'], 'broll': [{'kind': 'chart_compare', 'turn': 'C12-01', 'word': 'రెండు'}]}, note='payoff: the editor who wanted to quit is back (catchphrase, second time)'))
+    scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'rasa': 'hasya', 'breath': True, 'floor': 'shop', 'action': 'success', 'celebrate': True, 'cue': 'rimshot', 'effects': ['glass_widgets'], 'broll': [{'kind': 'chart_compare', 'turn': 'C12-01', 'word': 'రెండు'}]}, note='payoff: the editor who wanted to quit is back (catchphrase, second time)'))
     scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'rasa': 'shanta', 'floor': 'shop', 'hold_s': END_HOLD_S, 'chips': [ch('+ Comment Your Sheet Number', 'C12-04', 'కామెంట్'), ch('+ Next: B&W Panchangam 2027', 'C12-04', 'వచ్చే')]}, note='CTA over the end card (no fake UI)'))
     return {
         'title': 'Telugu Christian Calendar 2027 | Mobile Editing Challenge | 6 Editable PLP Designs',

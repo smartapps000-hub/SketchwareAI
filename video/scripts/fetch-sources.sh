@@ -50,6 +50,7 @@ if [ -d "$P92" ]; then
   cp -p "$P92/pack/v9/rig_pivots.json" "$VIDEO/public/v9/rig_pivots.json"
   mkdir -p "$VIDEO/public/v9/sfx"; cp -p "$P92"/pack/v9/sfx/*.wav "$P92/pack/v9/sfx/sfx-manifest.json" "$VIDEO/public/v9/sfx/"
   python3 -I "$VIDEO/scripts/make-plates.py" "$VIDEO/public"   # v1.6.0: whole-body plates (public/v9/plates, git-ignored)
+  [ -d "$PACK/references" ] && python3 -I "$VIDEO/scripts/make-poses.py" "$PACK" "$VIDEO/public"   # v1.8.0: waist-up pose cut-outs of the framed cast (public/v9/poses, git-ignored)
   # v1.7.0: the owner's real PixelLab phone screenshots become the layers of the tutorial phone (public/captures/pixellab, git-ignored)
   PL="$SRC/sources/references/pixellab-ui-steps"
   if [ -d "$PL/full_1080x2400" ]; then python3 -I "$VIDEO/scripts/make-pixellab-frames.py" "$PL" "$VIDEO/public"; else echo "note: $PL is missing: the phone falls back to a blank screen"; fi

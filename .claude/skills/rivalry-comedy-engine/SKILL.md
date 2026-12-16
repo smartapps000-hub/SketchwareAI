@@ -2108,3 +2108,12 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - Foley: Openverse CC0 only (`stage-openverse-foley.py`, `foley-sources.json`, provenance in `sfx-manifest.json`); never synthetic beeps for cloth / paper /
   taps / receipt / whoosh / pop; say plainly that nobody has listened. `real-sfx` is local-only (no licence), Earshot is a meter only.
 - Three proof windows (00:00, 00:15, 00:32); the full MP4 only after the owner approves.
+
+
+## Script v1.8.0 notes (16 Dec 2026): framed cast, 450 ms breaths, mastering
+
+- Characters are waist-up cut-outs inside studio cards (`video/engine/autodynamic/CastCard.tsx`, layout in `AutoStageDirector.cardRow`): Chitti has real multi-pose cuts,
+  Madam / Samba / Editor A one clean pose each (the "07 Disagree / Hand Stop" and "D01 Dynamic Poses" sheets do not exist anywhere reachable). Still no rotation, no lip-sync.
+- `stage.breath: true` on a scene = a 450 ms gap before its first line (`GAP_MS.breath`; S01B, S01F, S10D, S12A only); every other gap stays -80 / 80 / 120 ms, and the BGM swell fires in those four windows.
+- Final audio: `MASTER=1` in `scripts/preview-rivalry.sh` runs `scripts/master-audio.sh` (-15 LUFS, -1.5 dBTP). `python3 -I scripts/build-sources.py` rewrites `engine/rivalry/sources.json` (licence audit, 0 problems required).
+- The finished MP4 is never committed (likeness, private screenshots, unverified Mixkit licence): see `video/docs/HANDOFF_FINAL.md`.

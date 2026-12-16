@@ -22,6 +22,8 @@ cp --update=none public/fonts/*.woff2 "$PUB/fonts/" 2>/dev/null || true
 cp "$OUT/episode-voice.wav" "$PUB/"
 AUDIO="$OUT/episode-voice.wav"; AUDIO_HZ=24000
 if [ -s "$OUT/episode-mix.wav" ]; then cp "$OUT/episode-mix.wav" "$PUB/"; AUDIO="$OUT/episode-mix.wav"; AUDIO_HZ=48000; fi
+# MASTER=1: the final delivery is mastered to -15 LUFS / -1.5 dBTP (scripts/master-audio.sh) before it is muxed
+if [ "${MASTER:-0}" = 1 ] && [ -s "$OUT/episode-mix.wav" ]; then bash "$(dirname "$0")/master-audio.sh" "$OUT/episode-mix.wav" "$OUT/episode-master.wav"; AUDIO="$OUT/episode-master.wav"; fi
 if [ -d "$OUT/stills" ]; then mkdir -p "$PUB/stills"; cp "$OUT/stills/"* "$PUB/stills/"; fi
 # artwork named by the cast (assets/...) and phone captures (captures/...) are copied beside the voice track
 mkdir -p "$PUB/assets"; cp --update=none public/assets/chitti-mascot.png "$PUB/assets/" 2>/dev/null || true
@@ -32,6 +34,8 @@ if [ -d public/characters ]; then mkdir -p "$PUB/characters"; cp -r public/chara
 if [ -d public/v9/plates ]; then mkdir -p "$PUB/v9"; rm -rf "$PUB/v9/plates"; cp -r public/v9/plates "$PUB/v9/"; else echo "warning: public/v9/plates is missing (run scripts/fetch-sources.sh): characters will not draw" >&2; fi
 # the real PixelLab layers (owner's phone screenshots, git-ignored: scripts/make-pixellab-frames.py) for the phone
 if [ -d public/captures ]; then mkdir -p "$PUB/captures"; cp -r public/captures/. "$PUB/captures/"; fi
+# the waist-up pose cut-outs of the framed cast (git-ignored: scripts/make-poses.py)
+if [ -d public/v9/poses ]; then mkdir -p "$PUB/v9"; rm -rf "$PUB/v9/poses"; cp -r public/v9/poses "$PUB/v9/"; else echo "warning: public/v9/poses is missing (run scripts/make-poses.py): the cards will be empty" >&2; fi
 if [ -d public/plp-pages ]; then mkdir -p "$PUB/plp-pages"; cp public/plp-pages/*.jpg "$PUB/plp-pages/"; fi
 if [ -n "${PROOF_SECS:-}" ]; then
   FROM="${PROOF_FROM:-0}"; PF="$OUT/proof.mp4"; [ "$FROM" != "0" ] && PF="$OUT/proof_${FROM}s.mp4"
