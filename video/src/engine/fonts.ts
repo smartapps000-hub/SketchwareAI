@@ -33,6 +33,9 @@ export const fontsReady = Promise.all([
   ...(["500", "700", "800"] as const).map((weight) =>
     loadFont({ family: F.ui, url: staticFile(`fonts/plus-jakarta-sans-latin-${weight}-normal.woff2`), weight }),
   ),
+  ...(["700", "800"] as const).map((weight) =>
+    loadFont({ family: F.te, url: staticFile(`fonts/noto-sans-telugu-telugu-${weight}-normal.woff2`), weight }),
+  ),
   ...(["500", "700"] as const).map((weight) =>
     loadFont({ family: F.uiTech, url: staticFile(`fonts/space-grotesk-latin-${weight}-normal.woff2`), weight }),
   ),

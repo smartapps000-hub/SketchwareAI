@@ -403,3 +403,82 @@ export function closeCrop(tag: string, scold: boolean, secsSinceTurn: number): n
 
 /** Breathing of a card: 1.00 -> 1.015, slower and a hair deeper while the character speaks. */
 export const breathScale = (t: number, seed: number, speaking: number) => 1 + (0.005 + 0.0025 * speaking) * (1 + Math.sin(t * 1.7 + seed));
+
+/* ===================================================================== v1.9.0: ambient cast + the six-sheet showcase (owner's "final hard-fail production build", 17 Dec 2026)
+ * HARD RULE 1: no box, card, border, frame, drop shadow or focus ring around Editor A, Chitti, Madam or Samba. They are compact, subtle ambient silhouettes on the
+ * BACKGROUND layer: the active speaker at opacity 0.30 (never above 0.32), silent listeners at 0.16 (never above 0.18), smooth fades, a soft feathered bottom edge
+ * into the studio colour, a slight desaturation / warm-white blend, no hard cut-out edges, no rotation. Everything the viewer reads (the presentation sheets, the
+ * phone, chat bubble, receipt, Teardown, Tinycharts, white chips, meme pills, the bare captions) sits ABOVE them (Z below).
+ * HARD RULE 2: all six real 2027 Christian sheets in the opening: a large hero that cycles, a slow preview strip, a 3 x 2 floating fan. */
+export const AMBIENT = { speaker: 0.30, listener: 0.16, max: 0.32, silentMax: 0.18, height: 430, bottom: 1000, slot: 400, feather: 0.5 } as const;
+/** Layer order of RivalryStage (a higher z is drawn over a lower one): the characters are the lowest thing on the stage except the studio itself. */
+export const Z = { studio: 0, shop: 1, cast: 2, floorFade: 20, foreground: 30, flash: 40 } as const;
+
+const c01 = (v: number) => Math.min(1, Math.max(0, v));
+/** Opacity of an ambient actor: `speak` 0..1 is the smooth "is talking" weight, `appear` 0..1 the arrival / departure fade. Never above AMBIENT.speaker while speaking and never above
+ * AMBIENT.listener when silent: a smooth blend of the two (tests sweep the whole range). */
+export const ambientOpacity = (speak: number, appear = 1): number => c01(appear) * (AMBIENT.listener + (AMBIENT.speaker - AMBIENT.listener) * c01(speak));
+
+/** Centres of a row of ambient actors in `area` ([lo, hi] x): even slots (never wider than AMBIENT.slot), seat order, reversed when the phone is on the left. */
+export function ambientRow(present: ActorId[], area: [number, number], reverse = false): Record<string, number> {
+  const order = SEAT_ORDER.filter((a) => present.includes(a));
+  if (reverse) order.reverse();
+  const n = Math.max(1, order.length);
+  const slot = Math.min(AMBIENT.slot, (area[1] - area[0]) / n);
+  const start = area[0] + (area[1] - area[0] - slot * n) / 2;
+  const x: Record<string, number> = {};
+  order.forEach((a, i) => { x[a] = Math.round(start + slot / 2 + i * slot); });
+  return x;
+}
+
+/** Where the ambient cast stands, given the showcase mode of the scene: beside the hero sheet (right of it), split to the two sides of the fan, anywhere under the strip. */
+export function ambientPositions(present: ActorId[], mode: string | undefined, phone: 'left' | 'right' | null, chips: boolean, inserts: boolean): Record<string, number> {
+  if (mode === 'fan') {
+    const order = SEAT_ORDER.filter((a) => present.includes(a));
+    const nl = Math.ceil(order.length / 2);
+    return { ...ambientRow(order.slice(0, nl), [40, 560]), ...ambientRow(order.slice(nl), [1360, 1880]) };
+  }
+  if (mode === 'hero') return ambientRow(present, [980, 1860]);
+  // the seat order never flips (v1.8.0 reversed it for a phone on the left, so the actors crossed each other between scenes; two translucent figures passing through each other
+  // read as a ghost). Everyone only slides sideways.
+  return ambientRow(present, cardArea(phone, chips, inserts), false);
+}
+
+export const SHEET_COUNT = 6;
+export const SHEET_RATIO = 3 / 4;   // the pages are 960 x 1280
+/** Titles under the sheets (the owner's list, 17 Dec 2026). */
+export const SHEET_TITLES = ['1/6 · Jan–Feb · Baptism', '2/6 · Mar–Apr · Empty Tomb', '3/6 · May–Jun · Pentecost', '4/6 · Jul–Aug · Good Shepherd', '5/6 · Sep–Oct · Prayer', '6/6 · Nov–Dec · Christmas'];
+/** Design pixels of the three showcase modes. Everything starts below y 214 so the meme pill (y 26-200) is never touched, and ends above y 900 so the bare captions (y 916+) are clear. */
+export const SHEET_BOX = {
+  hero: { cx: 600, y: 214, h: 684 },
+  strip: { y: 232, h: 330, gap: 34, speed: 70 },                       // speed in px per second: slow
+  fan: { cx: 960, y: 214, h: 322, gapX: 34, gapY: 22, cols: 3 },
+} as const;
+export const HERO_FADE_S = 0.45;
+export const HERO_DIM = 0.78;       // opacity of the hero sheet while the chat bubble / receipt animate in ("dimming slightly"; a brightness drop of 12 % goes with it)
+
+export const sheetW = (h: number) => h * SHEET_RATIO;
+
+/** Hero: the state of sheet k. It slides in over HERO_FADE_S from its pop frame and, once the next sheet pops, slides out over the same time (a cross-slide: both are on screen for
+ * 0.45 s). `pops` are the frames (from assemble.py) each sheet starts at. visible = false outside [pops[k], next pop + fade]. */
+export function heroSheet(frame: number, pops: number[], k: number, fps: number): { visible: boolean; enter: number; leave: number } {
+  const fade = HERO_FADE_S * fps;
+  const next = k + 1 < pops.length ? pops[k + 1] : Infinity;
+  const visible = frame >= pops[k] && frame <= next + fade;
+  return { visible, enter: ss((frame - pops[k]) / fade), leave: next === Infinity ? 0 : ss((frame - next) / fade) };
+}
+/** 0..1 dimming of the hero sheet: eases in over 0.3 s at the start of each window, out over 0.3 s at its end. */
+export function heroDim(frame: number, windows: { start_f: number; end_f: number }[], fps: number): number {
+  let d = 0;
+  for (const w of windows) d = Math.max(d, ss((frame - w.start_f) / (0.3 * fps)) * (1 - ss((frame - (w.end_f - 0.3 * fps)) / (0.3 * fps))));
+  return d;
+}
+/** Strip: the leftward scroll in px since the run started (one continuous move across every scene of the run). */
+export const stripOffset = (frame: number, start: number, fps: number): number => Math.max(0, (frame - start) / fps) * SHEET_BOX.strip.speed;
+/** Fan: the position of sheet i in the 3 x 2 grid (centre of the sheet) and its pop progress 0..1 (a spring-like overshoot is added by the caller). */
+export function fanCell(i: number): { cx: number; cy: number; w: number; h: number } {
+  const f = SHEET_BOX.fan, w = sheetW(f.h), col = i % f.cols, row = Math.floor(i / f.cols);
+  const total = f.cols * w + (f.cols - 1) * f.gapX;
+  return { cx: f.cx - total / 2 + w / 2 + col * (w + f.gapX), cy: f.y + f.h / 2 + row * (f.h + f.gapY), w, h: f.h };
+}
+export const fanPop = (frame: number, pop: number, fps: number): number => ss((frame - pop) / (0.42 * fps));

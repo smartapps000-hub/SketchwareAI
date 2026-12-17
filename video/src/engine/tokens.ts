@@ -38,6 +38,7 @@ export const F = {
   ui: "UiJakarta",
   uiTech: "UiGrotesk",
   mono: "EngineMono",
+  te: "NotoTelugu",   // v1.9.0: Noto Sans Telugu (OFL), only for the five Telugu meme labels (owner, 17 Dec 2026)
 } as const;
 
 /** Scale contrast: setup words 1.0x Regular, focal keywords 1.35-1.75x Bold. */

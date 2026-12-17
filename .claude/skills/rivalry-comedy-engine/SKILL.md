@@ -2117,3 +2117,10 @@ Every numbered item below has all five required fields. The reusable JSON is der
 - `stage.breath: true` on a scene = a 450 ms gap before its first line (`GAP_MS.breath`; S01B, S01F, S10D, S12A only); every other gap stays -80 / 80 / 120 ms, and the BGM swell fires in those four windows.
 - Final audio: `MASTER=1` in `scripts/preview-rivalry.sh` runs `scripts/master-audio.sh` (-15 LUFS, -1.5 dBTP). `python3 -I scripts/build-sources.py` rewrites `engine/rivalry/sources.json` (licence audit, 0 problems required).
 - The finished MP4 is never committed (likeness, private screenshots, unverified Mixkit licence): see `video/docs/HANDOFF_FINAL.md`.
+
+## Video #1 v1.9.0 FINAL LOCK (17 Dec 2026): background-only cast, six sheets, fail-closed gates
+
+CLAUDE.md section 20 is the rule set. Short form: characters are ambient background actors only (`AmbientActor.tsx`: no box / card / ring / shadow; speaker opacity 0.30 cap 0.32, silent
+listeners 0.16 cap 0.18; below the foreground layer), the opening shows the six real 2027 Christian sheets (hero, strip, 3 x 2 fan), in-turn pauses >= 400 ms are cut to 300 ms
+(`tighten_pauses.py`, tts-v5 -> tts-v6), and nothing is delivered unless `video/scripts/final-gates.py` prints PASS for all seven gates (it exits 1 otherwise). A line the
+transcriber reads as English (`verify` marks `[EN: ...]`) is rewritten with a Telugu word and regenerated on the same model (C11-02 "జాబ్ సేఫ్" -> "ఉద్యోగం భద్రం").

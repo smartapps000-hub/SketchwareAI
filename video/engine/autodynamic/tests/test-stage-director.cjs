@@ -147,7 +147,57 @@ try {
   assert(d.poseAt(tlB, 105, 20).u < 0.5); assert.equal(d.poseAt(tlB, 105, 20).prev, 'r02_neutral');
   assert.equal(d.closeCrop('REGULAR_ANCHOR', false, 2), 1); assert(Math.abs(d.closeCrop('SAD_HEARTBROKEN', false, 2) - 1.28) < 1e-9); assert.equal(d.closeCrop('SAD_HEARTBROKEN', false, 0), 1);
   for (let t = 0; t < 20; t += 0.37) { const b = d.breathScale(t, 1.3, 1); assert(b >= 1 && b <= 1.0151, 'breathing stays 1.00 -> 1.015'); }
-  const card = stripComments(fs.readFileSync(path.join(engine, 'CastCard.tsx'), 'utf8'));
-  assert(!/rotate\s*\(/.test(card) && !/rotate\s*:/.test(card), 'CastCard must not rotate');
-  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation, v1.8.0 framed cast OK');
+  // ---- v1.9.0 (owner's final hard-fail build, 17 Dec 2026): ambient cast, six-sheet showcase, chart / teardown holds
+  assert(!fs.existsSync(path.join(engine, 'CastCard.tsx')), 'the v1.8.0 card component is gone');
+  // Hard Rule 1: opacity. speaker 0.30 (never above 0.32), silent listener 0.16 (never above 0.18), smooth, monotonic
+  assert.equal(d.AMBIENT.speaker, 0.30); assert.equal(d.AMBIENT.listener, 0.16); assert.equal(d.AMBIENT.max, 0.32); assert.equal(d.AMBIENT.silentMax, 0.18);
+  let prevOp = -1;
+  for (let sp = 0; sp <= 1.0001; sp += 0.05) {
+    const o = d.ambientOpacity(sp, 1); assert(o >= prevOp - 1e-12 && o <= d.AMBIENT.max + 1e-12, 'speaker opacity ' + o); prevOp = o;
+    for (let ap = 0; ap <= 1.0001; ap += 0.1) assert(d.ambientOpacity(sp, ap) <= d.AMBIENT.max + 1e-12 && d.ambientOpacity(sp, ap) >= 0);
+  }
+  assert(Math.abs(d.ambientOpacity(1, 1) - 0.30) < 1e-12 && Math.abs(d.ambientOpacity(0, 1) - 0.16) < 1e-12 && d.ambientOpacity(0, 1) <= d.AMBIENT.silentMax);
+  assert.equal(d.ambientOpacity(1, 0), 0, 'an actor who has left is invisible'); assert(d.ambientOpacity(5, 5) <= d.AMBIENT.max, 'out-of-range inputs are clamped');
+  // layer order: the cast is the lowest thing above the studio and the shop; the floor fade and every foreground element are above it
+  assert(d.Z.studio < d.Z.shop && d.Z.shop < d.Z.cast && d.Z.cast < d.Z.floorFade && d.Z.floorFade < d.Z.foreground && d.Z.foreground < d.Z.flash);
+  // seats never flip (a flip made two translucent figures cross each other between scenes = a ghost), the fan splits the cast to the two sides, the hero keeps them right of the sheet
+  const amb = d.ambientRow(['A', 'B', 'S'], [60, 1860]); assert(amb.A < amb.B && amb.B < amb.S && amb.B - amb.A === 400);
+  const ph = d.ambientPositions(['A', 'B', 'S'], undefined, 'left', false, false); assert(ph.A < ph.B && ph.B < ph.S, 'phone on the left: the order stays A, B, S');
+  const fan = d.ambientPositions(['A', 'B', 'S'], 'fan', null, false, false); assert(fan.A < 560 && fan.B < 560 && fan.S > 1360, 'fan: Editor A and Chitti left of the grid, Samba right of it');
+  const hero = d.ambientPositions(['A'], 'hero', null, false, true); assert(hero.A > 980 + 100, 'hero: the cast stands right of the sheet');
+  // Hard Rule 2: the showcase geometry. Meme pill band y 24-200 above, caption band y 916+ below: nothing in between may leave [214, 900]
+  const hb = d.SHEET_BOX.hero; assert(hb.y >= 214 && hb.y + hb.h <= 900 && hb.cx - d.sheetW(hb.h) / 2 > 0);
+  const sb = d.SHEET_BOX.strip; assert(sb.y >= 214 && sb.y + sb.h <= 900 && sb.speed <= 90, 'slow strip below the meme pill');
+  for (let i = 0; i < d.SHEET_COUNT; i++) { const c = d.fanCell(i); assert(c.cy - c.h / 2 >= 214 && c.cy + c.h / 2 <= 900 && c.cx - c.w / 2 >= 0 && c.cx + c.w / 2 <= 1920); }
+  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { const a = d.fanCell(i), b = d.fanCell(j); assert(Math.abs(a.cx - b.cx) >= a.w || Math.abs(a.cy - b.cy) >= a.h, 'fan cells never overlap'); }
+  assert.equal(d.SHEET_TITLES.length, 6);
+  const pops = [0, 100, 200, 300, 400, 500];
+  assert(d.heroSheet(50, pops, 0, 60).visible && !d.heroSheet(50, pops, 1, 60).visible && d.heroSheet(110, pops, 0, 60).visible, 'cross-slide: both sheets are up for 0.45 s');
+  assert(!d.heroSheet(140, pops, 0, 60).visible, 'the old sheet is gone after the slide'); assert(d.heroSheet(900, pops, 5, 60).visible && d.heroSheet(900, pops, 5, 60).leave === 0, 'the last sheet stays');
+  assert(d.heroDim(5, [{ start_f: 100, end_f: 300 }], 60) === 0 && d.heroDim(200, [{ start_f: 100, end_f: 300 }], 60) === 1 && d.heroDim(300, [{ start_f: 100, end_f: 300 }], 60) < 0.05);
+  assert(d.HERO_DIM >= 0.7, 'dimming is slight'); assert.equal(d.stripOffset(0, 0, 60), 0); assert.equal(d.stripOffset(120, 0, 60), 2 * d.SHEET_BOX.strip.speed);
+  assert(d.fanPop(10, 20, 60) === 0 && d.fanPop(200, 20, 60) === 1);
+  // the code: the ambient actor and the stage
+  const amc = stripComments(fs.readFileSync(path.join(engine, 'AmbientActor.tsx'), 'utf8'));
+  for (const bad of ['border', 'boxShadow', 'borderRadius', 'outline', 'drop-shadow', 'dropShadow', 'rotate', '\\bring\\b', '\\bframe\\b']) assert(!new RegExp(bad, 'i').test(amc), 'AmbientActor must not contain "' + bad + '"');
+  assert(/maskImage/.test(amc) && /AMBIENT\.max/.test(amc), 'feathered mask and the opacity ceiling');
+  const stage = fs.readFileSync(path.join(engine, '..', '..', 'src', 'engine', 'RivalryStage.tsx'), 'utf8');
+  assert(/AmbientActor/.test(stage) && !/CastCard|RigPuppet|AutoActorRig|SpotlightVeil|OrbitPreviews/.test(stripComments(stage)), 'the stage draws only ambient actors, no card / spotlight / orbit');
+  assert(/zIndex: Dir\.Z\.cast/.test(stage) && /zIndex: Dir\.Z\.foreground/.test(stage) && /zIndex: Dir\.Z\.floorFade/.test(stage), 'cast, floor fade and foreground sit on their own layers');
+  assert(stage.indexOf('data-layer="cast"') < stage.indexOf('data-layer="foreground"'), 'the cast layer is written (and drawn) before the foreground layer');
+  assert(!/ILLUSTRATIVE|DRAFT PREVIEW/.test(stage) && !/ILLUSTRATIVE/.test(fs.readFileSync(path.join(engine, '..', '..', 'src', 'engine', 'PixelPhone.tsx'), 'utf8')), 'no debug tags on the frames');
+  // chart and teardown holds, read from the source (their TSX needs the Remotion runtime)
+  const tc = fs.readFileSync(path.join(engine, 'Tinycharts.tsx'), 'utf8'), num = (n) => Number(new RegExp('export const ' + n + ' = ([0-9.]+)').exec(tc)[1]);
+  const doneS = num('CHART_START_S') + (2 - 1) * num('CHART_GROUP_STEP_S') + num('CHART_ARROW_LAG_S') + num('CHART_ARROW_S');
+  const asm = fs.readFileSync(path.join(engine, '..', 'rivalry', 'assemble.py'), 'utf8');
+  const bro = (k) => Number(new RegExp("'" + k + "': ([0-9.]+)").exec(asm.split('BROLL_SECS = ')[1])[1]);
+  assert(num('CHART_HOLD_MIN_S') >= 1.5 && bro('chart_compare') >= doneS + 1.5 + num('CHART_LEAVE_S'), 'the finished chart ("2 Mins" whole) holds at least 1.5 s before it leaves');
+  const tdSrc = fs.readFileSync(path.join(engine, 'Teardown.tsx'), 'utf8');
+  assert(bro('exploded_layers') - Number(/TEARDOWN_FOLD_S = ([0-9.]+)/.exec(tdSrc)[1]) - Number(/TEARDOWN_APART_AT_S = ([0-9.+ ]+);/.exec(tdSrc)[1].split('+').reduce((x, y) => x + Number(y), 0)) >= 3.0 - 1e-9, 'the pulled-apart layers hold about 3.0 s');
+  // v1.9.0 final lock: workers of the print-shop backdrop never walk behind an ambient actor; the workflow card is tall enough for its two text lines
+  const facSrc = fs.readFileSync(path.join(engine, 'Factory.tsx'), 'utf8'), flowSrc = fs.readFileSync(path.join(engine, 'SeeCodeFlow.tsx'), 'utf8');
+  assert(/workerVisibility\(w\.p\.x, avoid, avoidHalf\)/.test(facSrc) && /avoid=\{shopAvoid\}/.test(stage), 'the factory workers fade out near every ambient actor (Factory avoid / RivalryStage shopAvoid)');
+  const cardH = /cy = (\d+), cardH = Math\.max\((\d+), h - cy - (\d+)\)/.exec(flowSrc);
+  assert(cardH && Math.max(Number(cardH[2]), 150 - Number(cardH[1]) - Number(cardH[3])) >= 80, 'the workflow card (h 150) is at least 80 px tall: label 25 px + sub line 15 px fit inside the outline');
+  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation, v1.8.0 framed cast, v1.9.0 ambient cast / six-sheet showcase / chart + teardown holds OK');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }

@@ -1,5 +1,10 @@
 // Rivalry / tutorial episode stage, v2 (owner's "unified master overhaul", 15 Dec 2026). Driven by engine/rivalry/assemble.py's assembly.json.
 //
+// v1.9.0 (owner's "final hard-fail production build", 17 Dec 2026): the cast is AMBIENT (engine/autodynamic/AmbientActor.tsx): no card, border, frame, shadow or focus ring; the
+// speaker at opacity 0.30, silent listeners at 0.16, on the BACKGROUND layer (z below every foreground element: AutoStageDirector.Z). The foreground is the presentation: the six real
+// calendar sheets (SheetShowcase: hero / strip / fan), phone, chat bubble, receipt, Teardown, Tinycharts, white chips, meme pills (Telugu labels) and the bare captions. The
+// v1.8.0 cards (CastCard.tsx), the spotlight veil and the orbit preview are no longer drawn (the orbit leaked the Build / Blocks tiles).
+//
 //  * Studio: off-white #F5F5F7, 56 px dot grid, 224 px "+" crosses, ONE glowing yellow "+" crosshair drifting node to node, a faint floor shade.
 //  * Captions: BARE kinetic text (no card, no pill), strictly ONE line at a time, word-synced to the measured audio: base words #222 medium,
 //    the key words of the line #111114 bold and larger with a scale-up on the beat.
@@ -24,14 +29,15 @@ import { Audio } from "@remotion/media";
 import "./fonts";
 import { C, F } from "./tokens";
 import { clamp01, drift, easeInOutCubic, easeOutExpo, HEAVY, sp, UI } from "./motion";
-import { PhoneBody, PhoneScreen, PHONE_NOTE, PHONE_PX, PHONE_SCALE, type PhoneCfg, type SlotInfo, type TapInfo } from "./PixelPhone";
-import { CastCard } from "../../engine/autodynamic/CastCard";
+import { PhoneBody, PhoneScreen, PHONE_PX, PHONE_SCALE, type PhoneCfg, type SlotInfo, type TapInfo } from "./PixelPhone";
+import { AmbientActor } from "../../engine/autodynamic/AmbientActor";
+import { SheetShowcase, type SheetRun } from "../../engine/autodynamic/SheetShowcase";
 import { Factory } from "../../engine/autodynamic/Factory";
 import { ExplodedLayers } from "../../engine/autodynamic/Teardown";
 import { CompareChart } from "../../engine/autodynamic/Tinycharts";
 import { WorkflowDiagram } from "../../engine/autodynamic/SeeCodeFlow";
 import { OrderChat, ThermalReceipt } from "../../engine/autodynamic/ShopCards";
-import { AppleToggles, GlassWidgets, MatchCutVeil, OrbitPreviews, SpotlightVeil, TodoList } from "../../engine/autodynamic/EffectOverlays";
+import { AppleToggles, GlassWidgets, MatchCutVeil, TodoList } from "../../engine/autodynamic/EffectOverlays";
 import * as Dir from "../../engine/autodynamic/AutoStageDirector";
 import type { PPhrase } from "./RivalryPreview";
 
@@ -45,7 +51,7 @@ export type STurn = {
   speech_start_f: number; speech_end_f: number; mouth?: string; gap_kind?: string; model?: string;
 };
 export type SChip = { text: string; start_f: number; end_f: number; index: number };
-export type SMeme = { pattern: number; title: string; category?: string; turn: string; start_f: number; end_f: number; fx?: Dir.CamFx[] };
+export type SMeme = { pattern: number; title: string; label?: string; category?: string; turn: string; start_f: number; end_f: number; fx?: Dir.CamFx[] };
 export type SBroll = { kind: "price_vs_free" | "zoom_split" | "order_chat" | "receipt" | "exploded_layers" | "workflow" | "chart_compare"; start_f: number; end_f: number };
 export type SToggle = { label: string; turn: string; word?: string; start_f: number };
 export type SMatchCut = { text: string; turn: string; word?: string; start_f: number };
@@ -57,6 +63,7 @@ export type StageInfo = {
   comfort?: string;                                       // v1.7.0: the actor who stands beside Editor A with a hand on his shoulder
   walk?: string;                                          // v1.7.0: this actor walks forward from the counter during the first seconds of the scene
   cam?: { kind: Dir.ShotKind; focus?: string };            // v1.7.0: shot override (otherwise planned from the scene: scolds / crying = close, comfort = two-shot)
+  sheets?: "hero" | "strip" | "fan";                        // v1.9.0: which showcase mode of the six calendar sheets this scene belongs to (planned into sheet_runs)
 };
 export type SShot =
   | { kind: "rig_placeholder" | "rig"; note?: string }
@@ -74,6 +81,7 @@ export type CastEntry = { rig?: string | null; role?: string; head?: string };
 export type StageAssembly = {
   title: string; episode: string; mode: string; fps: number; width: number; height: number; total_frames: number;
   scenes: SScene[]; voice_track?: { file: string }; mix_track?: { file: string }; cast?: Record<string, CastEntry>; plp?: PlpInfo | null;
+  sheet_runs?: SheetRun[];
 };
 export type StageProps = { assembly: StageAssembly | null };
 
@@ -269,12 +277,15 @@ const MemeCard: React.FC<{ m: SMeme; frame: number; fps: number }> = ({ m, frame
   if (u < 0 || frame > m.end_f + 10) return null;
   const p = sp(u, UI);
   const out = 1 - clamp01((frame - m.end_f) / 10);
+  // v1.9.0: the label is a short Telugu line (script, Noto Sans Telugu, OFL) in a pill that sits in the top band (y 24-190), clear of the sheets (y 214+) and the captions
   return (
-    <div style={{ position: "absolute", left: 960 - 330, top: 38, width: 660, display: "flex", alignItems: "center", gap: 22, padding: "16px 30px 16px 22px", borderRadius: 30, background: "#FFFFFF", border: "1.5px solid rgba(17,17,20,0.09)", boxShadow: "0 22px 44px -16px rgba(17,17,20,0.36), 0 6px 14px rgba(17,17,20,0.12)", opacity: clamp01(u / 0.1) * out, scale: `${0.6 + 0.4 * p}`, rotate: `${-3 + (1 - p) * -6}deg`, transformOrigin: "50% 60%" }}>
-      <MemeIcon pattern={m.pattern} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 19, letterSpacing: 3.2, color: C.accent }}>MEME REACTION #{m.pattern}</div>
-        <div style={{ fontFamily: F.ui, fontWeight: 800, fontSize: 46, letterSpacing: -1, color: INK, lineHeight: 1.04 }}>{m.title}</div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: 24, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "14px 32px 14px 22px", maxWidth: 1240, borderRadius: 30, background: "#FFFFFF", border: "1.5px solid rgba(17,17,20,0.09)", boxShadow: "0 22px 44px -16px rgba(17,17,20,0.36), 0 6px 14px rgba(17,17,20,0.12)", opacity: clamp01(u / 0.1) * out, scale: `${0.6 + 0.4 * p}`, rotate: `${-2 + (1 - p) * -6}deg`, transformOrigin: "50% 60%" }}>
+        <MemeIcon pattern={m.pattern} />
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 880 }}>
+          <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 18, letterSpacing: 3.2, color: C.accent }}>MEME REACTION #{m.pattern}</div>
+          <div style={{ fontFamily: `${F.te}, ${F.ui}, "DejaVu Sans", sans-serif`, fontWeight: 800, fontSize: 40, letterSpacing: 0, color: INK, lineHeight: 1.34 }}>{m.label ?? m.title}</div>
+        </div>
       </div>
     </div>
   );
@@ -331,10 +342,10 @@ const BrollCard: React.FC<{ b: SBroll; frame: number; fps: number; x: number; w:
   );
 };
 
-/* ------------------------------------------------------------------ the cast on the open floor */
+/* ------------------------------------------------------------------ the cast: ambient silhouettes on the background layer */
 
 type ActorId = Dir.ActorId;
-type Plan = { present: ActorId[]; x: Record<string, number>; phone: "left" | "right" | null; cw: number };
+type Plan = { present: ActorId[]; x: Record<string, number>; phone: "left" | "right" | null };
 
 const planScenes = (a: StageAssembly): Plan[] => {
   const entered = new Set<string>();
@@ -347,27 +358,24 @@ const planScenes = (a: StageAssembly): Plan[] => {
     const present = Dir.SEAT_ORDER.filter((x) => set.has(x));
     const phone = s.kind === "demo" && s.ui_on_screen ? (s.stage?.phone_side ?? "left") : null;
     const chips = !phone && (s.stage?.chips?.length ?? 0) > 0;
-    // v1.8.0: the cast is a row of waist-up cards; the chat bubble and the receipt need the upper right of the opening scene free
+    // the chat bubble and the receipt need the upper right of the opening scene free
     const inserts = !phone && (s.stage?.broll ?? []).some((b) => b.kind === "order_chat" || b.kind === "receipt");
-    const row = Dir.cardRow(present, Dir.cardArea(phone, chips, inserts), phone === "left");
-    const x = row.x;
-    return { present, x, phone, cw: row.w };
+    return { present, x: Dir.ambientPositions(present, s.stage?.sheets, phone, chips, inserts), phone };
   });
 };
 
-type Look = { tint?: string; opacity: number };
 /** The turn being spoken at `frame` (or, between turns of one scene, the one that just ended). */
 const speakerOf = (scene: SScene, frame: number): STurn | undefined => scene.turns.find((tr) => frame >= tr.start_f && frame < tr.end_f) ?? [...scene.turns].reverse().find((tr) => tr.start_f <= frame);
 
-const CARD_ENTER_S = 0.9;
+const ENTER_S = 0.9;
 const POSE_FADE_S = 0.32;   // a pose change is a soft cross-fade, never a hard cut
 
-/** One character as a waist-up card (v1.8.0). Position: glides between scenes, slides in from its side when it arrives (Editor A from the left, the others from
- * the right, Madam's aggressive entry in 0.55 s), slides out when it leaves. Look: the speaker gets the focus ring, listeners are dimmed by the spotlight. */
+/** One character as an ambient silhouette (v1.9.0). Position: glides between scenes, slides in from its side when it arrives, slides out when it leaves. Opacity: smooth
+ * between the listener value (0.16) and the speaker value (0.30), synced to the measured voice (Dir.ambientOpacity); nothing else may raise it. */
 const ActorView: React.FC<{
   actor: ActorId; scene: SScene; si: number; plans: Plan[]; frame: number; fps: number; poses: Record<string, { start_f: number; pose: string }[]>;
-  turnNow: STurn | undefined; byActor: Record<string, STurn[]>; look: Look; dim: number; rim: number;
-}> = ({ actor, scene, si, plans, frame, fps, poses, turnNow, byActor, look, dim, rim }) => {
+  turnNow: STurn | undefined; byActor: Record<string, STurn[]>;
+}> = ({ actor, scene, si, plans, frame, fps, poses, turnNow, byActor }) => {
   const t = frame / fps;
   const plan = plans[si];
   const prev = si > 0 ? plans[si - 1] : null;
@@ -376,19 +384,19 @@ const ActorView: React.FC<{
   const sf = frame - scene.start_f;
   const glide = Dir.ss(sf / 36);
   const st = scene.stage ?? {};
-  const W = plan.cw;
+  const W = Dir.AMBIENT.slot;
   let x: number;
   if (curX !== undefined) {
     if (prevX !== undefined || si === 0) {
-      // the first scene: Editor A slides in from the left edge (he walks in to the print shop counter), a spring-like ease
-      if (si === 0 && st.walk === actor) x = lerp(-W, curX, Dir.ss(sf / (CARD_ENTER_S * fps * 1.6)));
+      // the first scene: Editor A slides in from the left edge (he walks in to the print shop counter)
+      if (si === 0 && st.walk === actor) x = lerp(-W, curX, Dir.ss(sf / (ENTER_S * fps * 1.6)));
       else x = lerp(prevX ?? curX, curX, glide);
     } else {
       // somebody arriving: from the edge they will stand nearest to (Editor A from the left, everyone else from the right)
       const others = Object.entries(plan.x).filter(([k]) => k !== actor).map(([, v]) => v);
       const fromRight = actor !== "A" && (others.length ? curX >= Math.min(...others) : true);
       const from = fromRight ? 1920 + W : -W;
-      const secs = st.scold === "aggressive" && actor === "F" ? 0.55 : CARD_ENTER_S;
+      const secs = st.scold === "aggressive" && actor === "F" ? 0.55 : ENTER_S;
       x = lerp(from, curX, Dir.ss(sf / (secs * fps)));
     }
   } else {
@@ -396,18 +404,16 @@ const ActorView: React.FC<{
     x = lerp(from, from < 960 ? -W : 1920 + W, Dir.ss(sf / 36));
   }
 
-  // who speaks: smooth 0..1
+  // who speaks: smooth 0..1 (it eases in 8 frames before the first word and out over 10 frames after the last)
   const turns = byActor[actor] ?? [];
   let w = 0;
   for (const tr of turns) w = Math.max(w, Dir.ss((frame - (tr.speech_start_f - 8)) / 8) * (1 - Dir.ss((frame - (tr.speech_end_f - 2)) / 10)));
   const speakingTurn = turns.find((tr) => frame >= tr.start_f && frame < tr.end_f && frame <= tr.speech_end_f + 4);
   const level = speakingTurn ? Math.pow(speakingTurn.envelope[frame - speakingTurn.start_f] ?? 0, 0.55) : 0;
-  const latest = [...turns].reverse().find((tr) => tr.start_f <= frame) ?? turns[0];
-  const tag = (speakingTurn ?? latest)?.emotion_tag ?? "";
   const here = speakerOf(scene, frame);
   const scolding = !!st.scold && here?.actor === "F";
 
-  // listeners' antics (Tom and Jerry nudge / slip / jump) as translations of the whole card; the finale's hops; Madam's scold; Editor A's flinch and sobs
+  // listeners' antics (Tom and Jerry nudge / slip / jump) and the finale's hops: translations and scales only
   let pose: Dir.Pose = Dir.NEUTRAL;
   if (speakingTurn === undefined && turnNow && turnNow.actor !== actor && curX !== undefined && !scolding) {
     const plan2 = Dir.planAntic(scene.id, actor, turnNow.id);
@@ -421,32 +427,27 @@ const ActorView: React.FC<{
     pose = { dx: pose.dx, dy: pose.dy + j.dy * k * 0.6, rot: 0, sx: lerp(1, j.sx, k), sy: lerp(1, j.sy, k) };
   }
   let extraDx = 0, extraDy = 0, extraSx = 1, extraSy = 1;
-  const rigIsEditor = actor === "A";
-  if (tag === "SAD_HEARTBROKEN" && rigIsEditor) { extraDx += Math.sin(t * 13.5) * (1.6 + level * 2.4); extraDy += 6 + Math.sin(t * 2.2) * 1.5; extraSy *= 0.99; }
+  const tag = (speakingTurn ?? [...turns].reverse().find((tr) => tr.start_f <= frame) ?? turns[0])?.emotion_tag ?? "";
+  if (tag === "SAD_HEARTBROKEN" && actor === "A") { extraDx += Math.sin(t * 13.5) * (1.6 + level * 2.4); extraDy += 6 + Math.sin(t * 2.2) * 1.5; extraSy *= 0.99; }
   if (st.scold && scene.turns.length) {
     const sp0 = here?.speech_start_f ?? scene.start_f;
-    const toward = 1;
     if (actor === "F" && speakingTurn) {
-      const m = Dir.scoldMotion(st.scold, (frame - sp0) / fps, level, toward);
+      const m = Dir.scoldMotion(st.scold, (frame - sp0) / fps, level, 1);
       extraDx += m.lunge * 0.5 + m.shakeX + m.lean * 2; extraSx *= m.sx; extraSy *= m.sy;
     } else if (actor === "A" && curX !== undefined && here?.actor === "F") {
       const f = Dir.flinch(st.scold, Math.pow(here.envelope[frame - here.start_f] ?? 0, 0.55)) * Dir.ss((frame - here.speech_start_f + 10) / 12);
       extraDx += -16 * f + Math.sin(t * 38) * 1.4 * f; extraSy *= 1 - 0.03 * f;
     }
   }
-  const opacity = (curX === undefined ? 1 - Dir.ss((sf - 22) / 14) : 1) * look.opacity;
+  const appear = curX === undefined ? 1 - Dir.ss((sf - 22) / 14) : 1;
 
   // pose cut-out (Chitti cycles his poses; humans keep their one clean pose), soft cross-fade at each new line
   const tl = poses[actor] ?? [{ start_f: -1e9, pose: "neutral" }];
   const pa = Dir.poseAt(tl, frame, Math.round(POSE_FADE_S * fps));
-  // a human cuts in closer on an emotional line
-  const closeK = actor === "B" ? 1 : speakingTurn ? Dir.closeCrop(tag, scolding, (frame - speakingTurn.start_f) / fps) : 1;
-  // the card of the speaker is a touch larger than a listener's (never a shrunken partner: 1.00 vs 0.965)
-  const sizeK = lerp(0.965, 1, w);
   return (
-    <CastCard
-      actor={actor} x={x} w={W} top={Dir.cardTop(W)} pose={pa} closeK={closeK} focus={Math.max(w, rim)} danger={scolding && actor === "F" ? 1 : 0} dim={dim > 0.01 && w < 0.5 ? dim : 0}
-      breath={Dir.breathScale(t, hash(actor) % 7, w) * sizeK} dx={pose.dx + extraDx} dy={pose.dy + extraDy - (speakingTurn ? level * 4 : 0)} sx={pose.sx * extraSx} sy={pose.sy * extraSy} opacity={opacity} level={level}
+    <AmbientActor
+      actor={actor} x={x} pose={pa} opacity={Dir.ambientOpacity(w, appear)}
+      breath={Dir.breathScale(t, hash(actor) % 7, w)} dx={pose.dx + extraDx} dy={pose.dy + extraDy - (speakingTurn ? level * 3 : 0)} sx={pose.sx * extraSx} sy={pose.sy * extraSy}
     />
   );
 };
@@ -512,6 +513,8 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   let callIdx = -1;
   callouts.forEach((_, k) => { if (frame >= calloutAt(k)) callIdx = k; });
   const fx = new Set(st.effects ?? []);
+  // v1.9.0: the workflow diagram owns the top band while it is up, so the callout card waits (it used to run under the diagram)
+  const workflowOn = brolls.some((b) => b.kind === "workflow" && frame >= b.start_f && frame <= b.end_f + 12);
 
   // bare captions: ONE line at a time, in the area the phone and the chips leave free
   const capArea = side === "left" ? { x: 560, w: 1300 } : side === "right" ? { x: 60, w: 1290 } : chips.length ? { x: 100, w: 1180 } : { x: 120, w: 1680 };
@@ -530,45 +533,43 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   // who is drawn: this scene's cast, plus the actors of the scene before while they walk out
   const drawn: ActorId[] = [...plan.present];
   if (prevPlan && sf < 40) prevPlan.present.forEach((x) => { if (!drawn.includes(x)) drawn.push(x); });
-  const look: Look = { opacity: 1 };
 
   // the shop floor: visible in the opening and the closing scenes, a soft 0.6 s fade at each end
   const prevScene = si > 0 ? a.scenes[si - 1] : undefined;
   const shopK = shopOf(scene) ? (prevScene && !shopOf(prevScene) ? Dir.ss(sf / (0.6 * fps)) : 1) : prevScene && shopOf(prevScene) ? 1 - Dir.ss(sf / (0.6 * fps)) : 0;
   const shopRasa = shopOf(scene) ? st.rasa : prevScene?.stage?.rasa;
 
-  // spotlight: the studio dims around the active speaker
-  const spoken = scene.turns.map((x) => ({ start: x.speech_start_f, end: x.speech_end_f }));
-  const spotW = fx.has("spotlight") ? Dir.spotlightWeight(frame, spoken, fps) : 0;
-  const spk = speakerOf(scene, frame);
-  const spotX = spk ? plan.x[spk.actor] ?? 960 : 960;
-
   const audioFile = a.mix_track?.file ?? a.voice_track?.file;
   const shot = scene.shot;
   const sceneChips = chips.map((c) => ({ text: c.text, start_f: c.start_f, end_f: c.end_f }));
-  const cardMid = Dir.cardTop(plan.cw) + (Dir.CARD.h * plan.cw / Dir.CARD.w) / 2;
+  const sheetRuns = a.sheet_runs ?? [];
+  // the workers of the print-shop backdrop never walk behind an ambient actor (this scene's seats, and the last scene's while the actors still glide)
+  const shopAvoid = [...Object.values(plans[si]?.x ?? {}), ...(si > 0 && frame - scene.start_f < 40 ? Object.values(plans[si - 1].x) : [])];
 
   return (
     <AbsoluteFill style={{ fontFamily: F.ui }}>
       {audioFile ? <Audio src={staticFile(audioFile)} /> : null}
-      <StageBackground t={t} />
+      <AbsoluteFill style={{ zIndex: Dir.Z.studio }}><StageBackground t={t} /></AbsoluteFill>
 
-      {/* the world: the print shop and the cast, with the camera push-in on the speaker */}
-      <AbsoluteFill style={{ transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 50%" }}>
-        <AbsoluteFill>
-          {shopK > 0.01 ? <Factory frame={frame} fps={fps} rasa={shopRasa} opacity={shopK} /> : null}
-          {spotW > 0.01 ? <SpotlightVeil w={spotW} cx={spotX} cy={cardMid} /> : null}
-          {drawn.map((ac) => (
-            <ActorView key={ac} actor={ac} scene={scene} si={si} plans={plans} frame={frame} fps={fps} poses={poses} turnNow={turn} byActor={byActor} look={look} dim={spk && spk.actor !== ac ? spotW : 0} rim={spk && spk.actor === ac ? spotW : 0} />
-          ))}
-          {fx.has("orbit") && plan.x.S !== undefined ? <OrbitPreviews frame={frame} fps={fps} sceneStart={scene.start_f} cx={plan.x.S} cy={cardMid - 60} /> : null}
-        </AbsoluteFill>
+      {/* the print shop, a quiet blurred backdrop in the opening and the closing scenes (layer: studio + 1) */}
+      <AbsoluteFill style={{ zIndex: Dir.Z.shop, transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 50%" }}>
+        {shopK > 0.01 ? <Factory frame={frame} fps={fps} rasa={shopRasa} opacity={shopK * 0.35} avoid={shopAvoid} avoidHalf={Dir.AMBIENT.slot * 0.38} /> : null}
       </AbsoluteFill>
 
-      {/* the studio floor: the bottom 18 % fades into the light studio colour, so the bare black captions never sit on dark clothes */}
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Dir.CAPTION_FADE_H, background: "linear-gradient(to top, #F5F5F7 0%, rgba(245,245,247,0.94) 42%, rgba(245,245,247,0) 100%)" }} />
+      {/* the cast: AMBIENT silhouettes on the BACKGROUND layer (zIndex below the floor fade and every foreground element). No box, border, ring or shadow (AmbientActor.tsx). */}
+      <AbsoluteFill data-layer="cast" style={{ zIndex: Dir.Z.cast, transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 50%" }}>
+        {drawn.map((ac) => (
+          <ActorView key={ac} actor={ac} scene={scene} si={si} plans={plans} frame={frame} fps={fps} poses={poses} turnNow={turn} byActor={byActor} />
+        ))}
+      </AbsoluteFill>
 
-      <AbsoluteFill style={{ transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 55%" }}>
+      {/* the studio floor: the bottom 18 % fades into the light studio colour, so the bare black captions never sit on anything dark */}
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: Dir.CAPTION_FADE_H, zIndex: Dir.Z.floorFade, background: "linear-gradient(to top, #F5F5F7 0%, rgba(245,245,247,0.94) 42%, rgba(245,245,247,0) 100%)" }} />
+
+      <AbsoluteFill data-layer="foreground" style={{ zIndex: Dir.Z.foreground, transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 55%" }}>
+        {/* the six calendar sheets (hero / strip / fan): the presentation layer of the opening */}
+        {sheetRuns.filter((r) => frame >= r.start_f - Math.round(0.2 * fps) && frame <= r.end_f + Math.round(0.6 * fps)).map((r) => <SheetShowcase key={`${r.mode}-${r.start_f}`} run={r} frame={frame} fps={fps} />)}
+
         {/* the phone, alternating left / right */}
         {demo && side && sf < D ? (
           <div style={{ position: "absolute", left: phoneX, top: PH_Y, width: PHONE_PX.w, height: PHONE_PX.h }}>
@@ -581,14 +582,11 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
                 )}
               </PhoneBody>
             </div>
-            {shot.kind !== "capture" && st.phone?.view !== "editor" ? (
-              <div style={{ position: "absolute", left: 0, right: 0, top: PHONE_PX.h + 6, textAlign: "center", fontFamily: F.mono, fontSize: 11, letterSpacing: 1.1, color: "rgba(17,17,20,0.42)", opacity: 1 - outP }}>{PHONE_NOTE}</div>
-            ) : null}
           </div>
         ) : null}
 
         {/* side callout card (above the chips), then the white feature chips or, with the todo effect, the same chips as a live checklist */}
-        {demo && callIdx >= 0 ? <CalloutCard key={`${scene.id}-${callIdx}`} n={callIdx + 1} text={callouts[callIdx].text} at={calloutAt(callIdx)} frame={frame} fps={fps} x={col.x} y={52} w={col.w} /> : null}
+        {demo && callIdx >= 0 && !workflowOn ? <CalloutCard key={`${scene.id}-${callIdx}`} n={callIdx + 1} text={callouts[callIdx].text} at={calloutAt(callIdx)} frame={frame} fps={fps} x={col.x} y={52} w={col.w} /> : null}
         {fx.has("todo") && demo ? (
           <TodoList items={sceneChips} frame={frame} fps={fps} sceneStart={scene.start_f} x={col.x} y={160} w={col.w} step={Dir.chipTop(1) - Dir.chipTop(0)} />
         ) : (
@@ -607,7 +605,7 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
           if (b.kind === "order_chat") return <OrderChat key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={Dir.INSERT_X + 120} y={86} />;
           if (b.kind === "receipt") return <ThermalReceipt key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={Dir.INSERT_X + 400} y={120} />;
           if (b.kind === "exploded_layers") return <ExplodedLayers key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={px - 4} y={PH_Y + 40} w={PHONE_PX.w + 8} h={PHONE_PX.h - 120} />;
-          if (b.kind === "workflow") return <WorkflowDiagram key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={bs === "left" ? 570 : 50} y={46} w={1290} h={160} />;
+          if (b.kind === "workflow") return <WorkflowDiagram key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={bs === "left" ? 570 : 50} y={30} w={1290} h={150} />;
           if (b.kind === "chart_compare") return <CompareChart key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={330} y={120} w={1260} h={610} />;
           return <BrollCard key={`${b.kind}-${i}`} b={b} frame={frame} fps={fps} x={bs === "left" ? 1000 : bs === "right" ? 60 : 520} w={880} />;
         })}
@@ -619,7 +617,7 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
         {line ? <CaptionLine key={`${turn?.id}-${line.start_f}`} line={line} frame={frame} fps={fps} x={capArea.x} w={capArea.w} /> : null}
       </AbsoluteFill>
 
-      {cam.flash > 0 ? <AbsoluteFill style={{ background: `rgba(255,255,255,${0.55 * cam.flash})` }} /> : null}
+      {cam.flash > 0 ? <AbsoluteFill style={{ zIndex: Dir.Z.flash, background: `rgba(255,255,255,${0.55 * cam.flash})` }} /> : null}
 
     </AbsoluteFill>
   );

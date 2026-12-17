@@ -84,12 +84,17 @@ const Ticket: React.FC<{ x: number; y: number; label: string; level: number; pul
 /** The order board: real print-shop jobs (never traffic or issue-tracker words). */
 const BOARD = ['Christian calendar x12 · URGENT', 'Wedding cards x200 · PROOFING', 'Visiting cards x500 · PRINTING', 'Flex banner 6 ft · READY', 'Church posters x50 · 1 DAY'];
 
-export type FactoryProps = { frame: number; fps: number; rasa?: string; opacity?: number };
+/** `avoid`: screen x of every ambient actor on the floor; a worker fades out while it walks behind one (a see-through silhouette with a worker's dark legs inside it reads as a smear). */
+export type FactoryProps = { frame: number; fps: number; rasa?: string; opacity?: number; avoid?: number[]; avoidHalf?: number };
+
+/** 1 well away from every actor, 0 inside `half` px of one's centre, smooth in between (80 px). */
+export const workerVisibility = (x: number, avoid: number[], half: number): number =>
+  avoid.reduce((m, c) => Math.min(m, ss((Math.abs(x - c) - half) / 80)), 1);
 
 /** The path the workers loop on (screen coordinates, behind the characters' feet). */
 export const WORKER_LOOP: [number, number][] = [[260, 700], [560, 740], [980, 716], [1420, 756], [1760, 706], [1360, 650], [840, 646], [470, 640]];
 
-export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 }) => {
+export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1, avoid = [], avoidHalf = 150 }) => {
   const t = frame / fps;
   const level = crisisLevel(rasa);
   const calm = 1 - level;
@@ -177,7 +182,7 @@ export const Factory: React.FC<FactoryProps> = ({ frame, fps, rasa, opacity = 1 
 
       <rect x={0} y={0} width={1920} height={1080} fill="url(#fx-warm)" style={{ mixBlendMode: 'multiply' }} />
       {/* the miniature workers, nearest to the viewer drawn last */}
-      {workers.sort((a, b) => a.p.y - b.p.y).map((w) => <Worker key={w.k} x={w.p.x} y={w.p.y} dir={w.p.dir} step={w.step} k={w.k} carry={w.carry} s={w.s} />)}
+      {workers.sort((a, b) => a.p.y - b.p.y).map((w) => { const v = workerVisibility(w.p.x, avoid, avoidHalf); return v < 0.02 ? null : <g key={w.k} opacity={v}><Worker x={w.p.x} y={w.p.y} dir={w.p.dir} step={w.step} k={w.k} carry={w.carry} s={w.s} /></g>; })}
 
     </svg>
   );

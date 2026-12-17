@@ -29,12 +29,11 @@ export const WorkflowDiagram: React.FC<FlowProps> = ({ frame, start, end, fps, x
   const u = (frame - start) / fps, len = (end - start) / fps;
   if (u < -0.05 || u > len + 0.4) return null;
   const enter = smooth(u / 0.3), leave = 1 - smooth((u - (len - 0.45)) / 0.45);
-  const n = steps.length, pad = 40, cardW = (w - pad * 2 - (n - 1) * 56) / n, cardH = h - 112, cy = 72;
+  const n = steps.length, pad = 40, cardW = (w - pad * 2 - (n - 1) * 56) / n, cy = 46, cardH = Math.max(70, h - cy - 16);   // v1.9.0: the card is tall enough for its label and its sub line (h - 112 was 38 px at h 150: the text crossed the outline)
   const active = Math.min(n - 1, Math.floor(clamp((u - 0.5) / Math.max(0.5, len - 1.2)) * n));
   return (
     <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 34, background: '#FFFFFF', border: '1.5px solid rgba(17,17,20,0.09)', boxShadow: '0 24px 48px -16px rgba(17,17,20,0.34), 0 6px 14px rgba(17,17,20,0.12)', overflow: 'hidden', opacity: enter * leave, scale: `${0.92 + 0.08 * enter}`, transformOrigin: '50% 0%' }}>
       <div style={{ position: 'absolute', left: 30, top: 16, fontFamily: FONT.tech, fontWeight: 700, fontSize: 15, letterSpacing: 3.4, color: BRAND.orange }}>{title}</div>
-      <div style={{ position: 'absolute', right: 30, top: 16, fontFamily: FONT.mono, fontSize: 13, letterSpacing: 1.2, color: 'rgba(17,17,20,0.4)' }}>{steps.map((s) => s.id).join(' -> ')}</div>
       <svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>
         {steps.slice(0, -1).map((_, i) => {
           const x0 = pad + i * (cardW + 56) + cardW, x1 = x0 + 56, p = clamp((u - 0.35 - i * 0.35) / 0.4);

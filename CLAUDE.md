@@ -1640,3 +1640,31 @@ via `video/docs/HANDOFF_FINAL.md`: the file did not exist, it is written now). T
 - **Delivery rule:** the final MP4 (owner's likeness, his PixelLab screenshots, unverified Mixkit beds) is **never committed** to this public repository: it is sent as a
   file. Render: `MASTER=1 SCALE=1 CRF=18 CHUNK=2700 bash scripts/preview-rivalry.sh out/preview/christian7` (8 chunks, about 5-6 min each on 4 CPUs), then a final
   `ffmpeg` encode for size; do not edit `src/` or `engine/autodynamic/*.tsx` while chunks render (each chunk bundles again).
+
+
+---
+
+## 20. Video #1 v1.9.0 FINAL LOCK: background-only cast, six-sheet opening, fail-closed gates (owner's "FINAL HARD-FAIL PRODUCTION BUILD", 17 Dec 2026)
+
+**Rule of the build (permanent for this episode series): if any gate fails, the MP4 is not delivered; fix, prove with tests and stills, then deliver one playable MP4.**
+`video/scripts/final-gates.py` is that rule as code (details in `video/docs/HANDOFF_FINAL.md`); it supersedes section 19's framed cast.
+
+- **Characters never get a container again.** `engine/autodynamic/AmbientActor.tsx` replaced `CastCard.tsx` (deleted): no box, card, border, shadow, focus ring, background or `rotate(`;
+  opacity from `AutoStageDirector.ambientOpacity` only (speaker 0.30, hard cap 0.32; silent listeners 0.16, cap 0.18; smooth fades from the voice timestamps), CSS bottom feather
+  mask, `saturate(0.62) sepia(0.10) brightness(1.07) contrast(0.93)`. Z layers `Z = {studio 0, shop 1, cast 2, floorFade 20, foreground 30, flash 40}`: the cast layer
+  is written before and below the foreground (sheets, phone, chips, callouts, memes, inserts, captions). Seat order never flips (a flip made two translucent actors cross = ghost).
+- **Six sheets in the opening** (`SheetShowcase.tsx`, `AutoStageDirector` sheet geometry, `assemble.plan_sheet_runs`): hero 0-17.3 s (dim 0.78 only while the chat bubble / receipt
+  are in), strip 17.3-51.65 s, 3 x 2 fan 51.65-88.9 s, a CC0 `ui_whoosh` / `ui_pop` per sheet entry. Sheets are the owner's real 2027 Christian pages (git-ignored `public/plp-pages`).
+- **Pacing:** `tighten_pauses.py` (in-turn pauses >= 400 ms -> 300 ms; 88 cuts, 24.9 s) brought the cut to 5:28; the four 450 ms rasa breaths are untouched. TTS chain now
+  `tts-v5` (generated) -> `tts-v6` (tightened) -> analysis / captions -> `out/preview/christian9`.
+- **Defects killed:** Orbit and every Build / Blocks tile deleted; Tinycharts finish at 2.0 s and hold 2.15 s (`2 Mins` whole); Teardown holds 3.05 s with a flat legend; meme labels in Telugu
+  script (owner's lines; an exception to "Roman letters only", kept in the script data, not in `src/`; #9's line is mine); the 00:59 record scratch removed; C01-02 "నువ్వు దేనికీ పనికిరావురా!",
+  C01-14 "తలతిక్కగా", C11-02 ends "ఉద్యోగం భద్రం!" (the transcriber read "జాబ్ సేఫ్" as English twice); caption "white kyaalendar" (`captions.py` LEX); `ILLUSTRATIVE UI` notes removed.
+- **Found by looking at the encoded MP4's stills, not by any test:** workers of the shop backdrop showing through a faint actor (`Factory.workerVisibility`), and workflow cards too short for their text
+  (`SeeCodeFlow`). A gate can pass while the picture is wrong: always read the stills.
+- **Gates** (all printed PASS / FAIL, exit code 1 on any FAIL): NO_CHARACTER_BOXES, BG_OPACITY_CAP (frame sweep `scripts/gate/ambient-sweep.cjs`), NO_SKETCHWARE_LEAK (Build / Blocks assets and
+  labels; Chitti's head still carries the Sketchware AI mark as the character), NO_TRUNCATED_TINYCHARTS (`scripts/gate/chart-ssr.cjs`: server-rendered text; negative control reads "2 M"),
+  NO_DEBUG_HUD, AUDIO_GATES, VISUAL_STILLS_CHECK (`scripts/final-stills.py` cuts ten content-anchored stills from the encoded MP4 + one contact sheet; a written inspection per still).
+- **Delivery format:** one MP4, 1920x1080 @ 60, H.264 High **level 4.2** (4.1 cannot carry 1080p60; the owner asked for 4.1 twice: say why once), yuv420p, faststart, AAC 48 kHz stereo,
+  35-45 MB by two-pass ABR; no `.7z / .zip / .bin` beside it. The MP4 is never committed.
+- **Still true:** nobody has listened; the V9.2 tap / chime / tick / pulse / rimshot / scratch accents are synthesized CC0, the rest of the accents are Openverse CC0 recordings; the Mixkit licence body is unread.

@@ -62,10 +62,12 @@
     "rasa": "karuna",
     "meme": {
      "pattern": 13,
-     "turn": "C01-01"
+     "turn": "C01-01",
+     "label_te": "₹2,000 అంట... బ్రెయిన్ హ్యాంగ్!"
     },
     "floor": "shop",
     "walk": "A",
+    "sheets": "hero",
     "broll": [
      {
       "kind": "order_chat",
@@ -104,9 +106,7 @@
     "scold": "insult",
     "shake": true,
     "cue": "error_tick",
-    "effects": [
-     "spotlight"
-    ]
+    "sheets": "strip"
    },
    "note": "Madam walks in and INSULTS him (scolding 1 of 3): spotlight on her, the camera pushes in on Editor A"
   },
@@ -128,11 +128,9 @@
    "stage": {
     "rasa": "bhayanaka",
     "floor": "shop",
-    "effects": [
-     "spotlight"
-    ]
+    "sheets": "strip"
    },
-   "note": "Editor A cries and says he will quit (spotlight on him, camera push-in)"
+   "note": "Editor A cries and says he will quit"
   },
   {
    "id": "S01D",
@@ -153,7 +151,8 @@
     "rasa": "shringara",
     "floor": "shop",
     "enter": "B",
-    "comfort": "B"
+    "comfort": "B",
+    "sheets": "strip"
    },
    "note": "Friend B (Chitti) comforts him and promises a solution on the mobile"
   },
@@ -174,7 +173,8 @@
    ],
    "stage": {
     "rasa": "raudra",
-    "floor": "shop"
+    "floor": "shop",
+    "sheets": "strip"
    },
    "note": "Editor A snaps back"
   },
@@ -199,9 +199,7 @@
     "floor": "shop",
     "scold": "growl",
     "cue": "error_tick",
-    "effects": [
-     "spotlight"
-    ]
+    "sheets": "strip"
    },
    "note": "Madam SNAPS and GROWLS at him (scolding 2 of 3)"
   },
@@ -222,7 +220,8 @@
    ],
    "stage": {
     "rasa": "shringara",
-    "floor": "shop"
+    "floor": "shop",
+    "sheets": "strip"
    },
    "note": "B calls Samba"
   },
@@ -245,7 +244,8 @@
     "rasa": "vira",
     "breath": true,
     "enter": "S",
-    "floor": "shop"
+    "floor": "shop",
+    "sheets": "fan"
    },
    "note": "Samba (the Creator) walks in from the right and asks what is wrong"
   },
@@ -281,9 +281,10 @@
     "floor": "shop",
     "meme": {
      "pattern": 18,
-     "turn": "C01-08"
+     "turn": "C01-08",
+     "label_te": "ముందు ఒక్క లేయర్ సెలెక్ట్ చెయ్ మాస్టారూ!"
     },
-    "cue": "record_scratch"
+    "sheets": "fan"
    },
    "note": "Editor A dismisses Samba (\"fake expert\", meme card #18); B pleads; A waves it away"
   },
@@ -309,9 +310,7 @@
     "scold": "aggressive",
     "shake": true,
     "cue": "error_tick",
-    "effects": [
-     "spotlight"
-    ]
+    "sheets": "fan"
    },
    "note": "Madam storms in AGGRESSIVELY and makes him listen (scolding 3 of 3)"
   },
@@ -345,9 +344,7 @@
    "stage": {
     "rasa": "vira",
     "floor": "shop",
-    "effects": [
-     "orbit"
-    ]
+    "sheets": "fan"
    },
    "note": "Samba takes the challenge: twelve months of templates in one day, live on a phone"
   },
@@ -376,7 +373,8 @@
     "rasa": "hasya",
     "meme": {
      "pattern": 4,
-     "turn": "C02-01"
+     "turn": "C02-01",
+     "label_te": "ముందు ZArchiver లో Extract చెయ్!"
     }
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
@@ -480,7 +478,8 @@
     "rasa": "hasya",
     "meme": {
      "pattern": 9,
-     "turn": "C03-01"
+     "turn": "C03-01",
+     "label_te": "అరె... ఇది నిజమేనా?!"
     }
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
@@ -811,7 +810,8 @@
     "rasa": "hasya",
     "meme": {
      "pattern": 94,
-     "turn": "C06-01"
+     "turn": "C06-01",
+     "label_te": "పసుపు మీద తెలుపు... ఎవరికీ కనిపించదు!"
     }
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
@@ -1203,7 +1203,8 @@
     ],
     "meme": {
      "pattern": 96,
-     "turn": "C10-01"
+     "turn": "C10-01",
+     "label_te": "జూమ్ చేస్తే 4K రాదు! Ultra PNG సేవ్ చెయ్!"
     }
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"

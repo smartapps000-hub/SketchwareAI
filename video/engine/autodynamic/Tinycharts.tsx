@@ -20,6 +20,20 @@ export const PRICE_TIME: ChartGroup[] = [
 
 const BAR_W = 150, BAR_H = 250;
 
+/** v1.9.0 timings (owner's hard rule: "2 Mins" must render whole, the finished chart holds at least 1.5 s before it leaves, 17 Dec 2026). Seconds from the chart's start. */
+export const CHART_GROUP_STEP_S = 0.5;     // the second group starts this long after the first
+export const CHART_START_S = 0.35;         // the first bar starts after the card is in
+export const CHART_BAR_S = 0.6;            // a bar grows and its value is typed out in this time (was 0.9 s: the value could still read "2 Mi" when the card left)
+export const CHART_BAR_LAG_S = 0.35;       // the second bar of a group starts this long after the first
+export const CHART_ARROW_LAG_S = 0.75;     // the hand-drawn arrow starts this long after its group
+export const CHART_ARROW_S = 0.4;
+export const CHART_HOLD_MIN_S = 1.5;       // the finished chart stays at least this long
+export const CHART_LEAVE_S = 0.45;
+/** Seconds from the start at which every bar, value and arrow of `groups` groups is complete. */
+export const chartDoneS = (groups: number): number => CHART_START_S + (groups - 1) * CHART_GROUP_STEP_S + CHART_ARROW_LAG_S + CHART_ARROW_S;
+/** The shortest card length (seconds) that lets the finished chart hold CHART_HOLD_MIN_S before it leaves. */
+export const chartMinLenS = (groups: number): number => chartDoneS(groups) + CHART_HOLD_MIN_S + CHART_LEAVE_S;
+
 const SketchBar: React.FC<{ b: Bar; u: number; x: number; baseY: number; seed: number }> = ({ b, u, x, baseY, seed }) => {
   const hgt = Math.max(14, BAR_H * b.ratio) * smooth(u);
   const top = baseY - hgt;
@@ -40,15 +54,15 @@ export type ChartProps = { frame: number; start: number; end: number; fps: numbe
 export const CompareChart: React.FC<ChartProps> = ({ frame, start, end, fps, x, y, w, h, groups = PRICE_TIME }) => {
   const u = (frame - start) / fps, len = (end - start) / fps;
   if (u < -0.05 || u > len + 0.4) return null;
-  const enter = smooth(u / 0.3), leave = 1 - smooth((u - (len - 0.45)) / 0.45);
+  const enter = smooth(u / 0.3), leave = 1 - smooth((u - (len - CHART_LEAVE_S)) / CHART_LEAVE_S);
   const colW = w / groups.length;
   return (
     <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: 34, background: '#FFFFFF', border: '1.5px solid rgba(17,17,20,0.09)', boxShadow: '0 24px 48px -16px rgba(17,17,20,0.34), 0 6px 14px rgba(17,17,20,0.12)', overflow: 'hidden', opacity: enter * leave, scale: `${0.9 + 0.1 * enter}` }}>
       <svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>
         {groups.map((g, gi) => {
           const gx = gi * colW, baseY = h - 96;
-          const t0 = 0.35 + gi * 0.5;
-          const p0 = clamp((u - t0) / 0.9), p1 = clamp((u - t0 - 0.55) / 0.9);
+          const t0 = CHART_START_S + gi * CHART_GROUP_STEP_S;
+          const p0 = clamp((u - t0) / CHART_BAR_S), p1 = clamp((u - t0 - CHART_BAR_LAG_S) / CHART_BAR_S);
           const ax = gx + colW * 0.5 - BAR_W - 38, bx = gx + colW * 0.5 + 38;
           return (
             <g key={gi}>
@@ -60,12 +74,11 @@ export const CompareChart: React.FC<ChartProps> = ({ frame, start, end, fps, x, 
               <text x={ax + BAR_W / 2} y={baseY - BAR_H * g.bars[0].ratio * smooth(p0) - 18} textAnchor="middle" fontFamily={FONT.ui} fontWeight={800} fontSize={40} fill={g.bars[0].ink} style={{ opacity: clamp(p0 * 2) }}>{typed(g.bars[0].value, p0)}</text>
               <text x={bx + BAR_W / 2} y={baseY - Math.max(14, BAR_H * g.bars[1].ratio) * smooth(p1) - 18} textAnchor="middle" fontFamily={FONT.ui} fontWeight={800} fontSize={40} fill={g.bars[1].ink} style={{ opacity: clamp(p1 * 2), transform: `scale(${0.85 + 0.15 * pop(p1)})`, transformOrigin: `${bx + BAR_W / 2}px ${baseY}px` }}>{typed(g.bars[1].value, p1)}</text>
               {/* a hand-drawn arrow from the tall bar to the tiny one */}
-              <path d={sketchPath([[ax + BAR_W + 4, baseY - BAR_H * 0.78], [ax + BAR_W + 26, baseY - BAR_H * 0.9], [bx - 6, baseY - BAR_H * 0.55]], 3, gi * 3 + 9)} fill="none" stroke={BRAND.orange} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" style={drawOn(150, clamp((u - t0 - 1.1) / 0.5))} />
+              <path d={sketchPath([[ax + BAR_W + 4, baseY - BAR_H * 0.78], [ax + BAR_W + 26, baseY - BAR_H * 0.9], [bx - 6, baseY - BAR_H * 0.55]], 3, gi * 3 + 9)} fill="none" stroke={BRAND.orange} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" style={drawOn(150, clamp((u - t0 - CHART_ARROW_LAG_S) / CHART_ARROW_S))} />
             </g>
           );
         })}
       </svg>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 14, textAlign: 'center', fontFamily: FONT.mono, fontSize: 12, letterSpacing: 1.4, color: 'rgba(17,17,20,0.4)' }}>ILLUSTRATIVE COMPARISON · NOT A QUOTE FROM ANY SHOP</div>
     </div>
   );
 };

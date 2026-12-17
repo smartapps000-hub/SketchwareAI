@@ -83,6 +83,7 @@ LEX = [
     (re.compile('డి[\\s\u00a0]+పి[\\s\u00a0]+ఐ'), 'DPI'),
     (re.compile('ఏ[\\s\u00a0]+ఐ[\\s\u00a0]+టెక్[\\s\u00a0]+యాప్'), 'AI Tech App'),
     (re.compile('ఫోర్[\\s\u00a0]+కె'), '4K'),
+    (re.compile('వైట్'), 'white'),       # owner, 17 Dec 2026: "white kyaalendar", not "vait kyaalendar"
 ]
 
 

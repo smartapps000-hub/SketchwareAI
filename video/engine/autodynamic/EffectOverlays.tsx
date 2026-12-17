@@ -3,13 +3,13 @@
 //   todo           a live checklist beside Samba: the steps tick green as he says them (the white feature chips, with a tick box)
 //   apple-toggles  mobile switches that slide ON when the narration names the setting (grid-layer lock, 4K Ultra export)
 //   glass-widgets  floating frosted-glass summary pills with a gentle drift
-//   orbit          calendar / app previews circling the presenter during an intro
+//   (orbit removed in v1.9.0: its tiles named the app's Build / Blocks, which this episode must never show)
 //   match-cut      the keyword stays locked in place while the picture behind it dissolves: a SOFT dissolve (>= 0.6 s), because the owner asked
 //                  for no fast cuts (16 Dec 2026), which overrides the "fast" of the effect's original brief
 // All timing is closed-form in the frame; the planning numbers live in AutoStageDirector.ts (tested).
 import React from 'react';
 import { Img, staticFile } from 'remotion';
-import { MATCH_CUT_MIN_S, SPOT_DIM, matchCutVeil, orbitPos, todoState, toggleProgress } from './AutoStageDirector';
+import { MATCH_CUT_MIN_S, SPOT_DIM, matchCutVeil, todoState, toggleProgress } from './AutoStageDirector';
 import { clamp, pop, smooth, stagger } from './Anima';
 import { BRAND, FONT } from './look';
 
@@ -75,33 +75,6 @@ export const GlassWidgets: React.FC<{ texts: string[]; frame: number; fps: numbe
           </div>
         );
       })}
-    </>
-  );
-};
-
-export type OrbitCard = { kind: 'page' | 'tile'; src?: string; label: string; tint: string };
-export const ORBIT_CARDS: OrbitCard[] = [
-  { kind: 'page', src: 'plp-pages/christian_01.jpg', label: 'Jan-Feb', tint: BRAND.orange },
-  { kind: 'tile', label: 'Blocks', tint: '#5E8BC9' },
-  { kind: 'page', src: 'plp-pages/christian_04.jpg', label: 'Jul-Aug', tint: BRAND.gold },
-  { kind: 'tile', label: 'Build', tint: BRAND.green },
-  { kind: 'page', src: 'plp-pages/christian_06.jpg', label: 'Nov-Dec', tint: '#E56F6F' },
-];
-export const OrbitPreviews: React.FC<{ frame: number; fps: number; sceneStart: number; cx: number; cy: number; rx?: number; ry?: number; cards?: OrbitCard[] }> = ({ frame, fps, sceneStart, cx, cy, rx = 340, ry = 300, cards = ORBIT_CARDS }) => {
-  const t = frame / fps, k = smooth((frame - sceneStart) / (0.6 * fps));
-  const placed = cards.map((c, i) => ({ c, ...orbitPos(i, cards.length, t, rx, ry) })).sort((a, b) => a.depth - b.depth);
-  return (
-    <>
-      {placed.map(({ c, x, y, depth, scale }) => (
-        <div key={c.label} style={{ position: 'absolute', left: cx + x - 52, top: cy + y - 70, width: 104, height: 140, opacity: k * (0.55 + 0.45 * depth), scale: `${scale * (0.8 + 0.2 * k)}`, rotate: `${Math.sin(t + x) * 4}deg`, borderRadius: 12, background: '#FFFFFF', border: `3px solid ${c.tint}`, boxShadow: `0 ${8 + 10 * depth}px ${16 + 14 * depth}px rgba(17,17,20,${0.12 + 0.12 * depth})`, overflow: 'hidden' }}>
-          {c.kind === 'page' && c.src ? <Img src={staticFile(c.src)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} /> : (
-            <div style={{ width: '100%', height: '100%', background: `linear-gradient(160deg, ${c.tint}33, #FFFFFF)`, display: 'grid', placeItems: 'center' }}>
-              <div style={{ width: 46, height: 46, borderRadius: 14, background: c.tint }} />
-            </div>
-          )}
-          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '3px 0', textAlign: 'center', background: 'rgba(255,255,255,0.92)', fontFamily: FONT.ui, fontWeight: 800, fontSize: 15, color: BRAND.ink }}>{c.label}</div>
-        </div>
-      ))}
     </>
   );
 };

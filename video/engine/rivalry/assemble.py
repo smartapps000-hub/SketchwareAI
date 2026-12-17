@@ -45,7 +45,9 @@ TAP_DELAY_MS = 200         # the tap click and ripple land this long after the v
 CHIP_LEAD_F = 4            # a feature chip pops up this many frames before its word
 CHIP_MAX_S = 6.0
 BROLL_SECONDS = 2.6          # a b-roll card (price vs free, zoom vs real size) stays this long
-BROLL_SECS = {'workflow': 4.2, 'chart_compare': 3.6, 'exploded_layers': 3.4, 'order_chat': 3.2, 'receipt': 3.0}   # longer cards (see engine/autodynamic/EffectPlan)
+# longer cards (see engine/autodynamic/EffectPlan). v1.9.0 (owner, 17 Dec 2026): the pull-apart view holds its exploded state about 3.0 s (0.4 s in + 1.1 s apart + 3.0 s hold + 0.55 s
+# fold = 5.05 s), the price / time chart holds the finished chart (every value typed out, "2 Mins" whole) at least 1.5 s before it leaves (see CHART_* in Tinycharts.tsx)
+BROLL_SECS = {'workflow': 4.2, 'chart_compare': 4.6, 'exploded_layers': 5.1, 'order_chat': 3.2, 'receipt': 3.0}
 EXCLUDED_MEMES = {17, 46, 47, 55, 78, 100}
 
 
@@ -230,6 +232,7 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
                 shot = {'kind': 'capture_placeholder', 'capture': cid, 'describe': roman.romanize(text), 'describe_source': text}
         sc['shot'] = shot
         plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx)
+    sheet_runs = plan_sheet_runs(scenes, fps, sfx_manifest, sfx_root, sfx)
     # the phone alternates sides from beat to beat
     side = 'left'
     for sc in scenes:
@@ -251,10 +254,56 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
            'total_frames': total, 'total_seconds': round(total / fps, 3), 'sample_rate': rate_out,
            'captions_alignment': (captions or {}).get('alignment'), 'rig_ready': rig_ready,
            'unresolved_scenes': [s['id'] for s in unresolved], 'scenes': scenes,
-           'cast': cast, 'characters_missing': [{'actor': a_, 'what': w_, 'file': f_} for a_, w_, f_ in missing_art], 'plp': plp,
+           'sheet_runs': sheet_runs, 'cast': cast, 'characters_missing': [{'actor': a_, 'what': w_, 'file': f_} for a_, w_, f_ in missing_art], 'plp': plp,
            'sfx_cues': sorted(sfx, key=lambda c: c['time_ms']), 'dialogue_gaps': gaps,
            'models_used': sorted({t['model'] for t in flat if t.get('model')})}
     return asm, track, problems
+
+
+SHEETS_N = 6                 # the six real 2027 Christian calendar sheets (public/plp-pages/christian_01..06.jpg)
+FAN_LEAD_S = 0.25            # the fan: the first sheet pops this long after the run starts ...
+FAN_STAGGER_S = 0.30         # ... and every next one this much later (a UI pop locked to each entry)
+
+
+def plan_sheet_runs(scenes, fps, sfx_manifest, sfx_root, sfx):
+    """v1.9.0 (owner, 17 Dec 2026, "Hard Rule 2"): the opening shows all six sheets in three modes, one run per stretch of consecutive scenes that name the
+    same stage.sheets mode: 'hero' = one large sheet at a time, cycling through all six (each gets an equal share of the run, a slide-in whoosh on each entry;
+    the sheet dims slightly while the chat bubble and the receipt animate in), 'strip' = a slow horizontal preview strip, 'fan' = a 3 x 2 floating grid,
+    sheets popping in one after another (a pop on each). Returns [{mode, start_f, end_f, scenes, pops, dim}] for the stage and puts the sounds in `sfx`."""
+    def add_sfx(cue_id, t_ms, dur_ms):
+        path = cue_engine.license_gate(cue_id, sfx_manifest, sfx_root) if sfx_root else None
+        sfx.append({'cue_id': cue_id, 'time_ms': int(t_ms), 'duration_ms': dur_ms, 'asset': path, 'enabled': bool(path)})
+
+    runs = []
+    for sc in scenes:
+        mode = (sc.get('stage') or {}).get('sheets')
+        if not mode:
+            continue
+        if runs and runs[-1]['mode'] == mode and runs[-1]['end_f'] == sc['start_f']:
+            runs[-1]['end_f'] = sc['end_f']; runs[-1]['scenes'].append(sc['id'])
+        else:
+            runs.append({'mode': mode, 'start_f': sc['start_f'], 'end_f': sc['end_f'], 'scenes': [sc['id']], 'pops': [], 'dim': []})
+    ms = lambda f: f * 1000.0 / fps
+    for r in runs:
+        length = r['end_f'] - r['start_f']
+        if r['mode'] == 'hero':
+            per = length / float(SHEETS_N)
+            r['pops'] = [r['start_f'] + int(round(k * per)) for k in range(SHEETS_N)]
+            for f in r['pops']:
+                add_sfx('ui_whoosh', ms(f), 550)
+            for sc in scenes:
+                if sc['id'] in r['scenes']:
+                    for b in (sc.get('stage') or {}).get('broll') or []:
+                        if b['kind'] in ('order_chat', 'receipt'):
+                            r['dim'].append({'start_f': b['start_f'], 'end_f': b['end_f']})
+        elif r['mode'] == 'strip':
+            r['pops'] = [r['start_f']]
+            add_sfx('ui_whoosh', ms(r['start_f']), 550)
+        elif r['mode'] == 'fan':
+            r['pops'] = [r['start_f'] + int(round((FAN_LEAD_S + k * FAN_STAGGER_S) * fps)) for k in range(SHEETS_N)]
+            for f in r['pops']:
+                add_sfx('ui_pop', ms(f), 320)
+    return runs
 
 
 def plan_stage_chips(sc, by_turn, fps):
@@ -281,6 +330,7 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
     if st.get('chips'):
         st['chips'] = plan_stage_chips(sc, by_turn, fps)
         for c in st['chips']:
+            add_sfx('ui_pop', ms(c['start_f']), 320)                     # v1.9.0: a CC0 pop locked to the frame each white chip appears
             if '4K' in c['text']:
                 add_sfx('success_chime', ms(c['start_f']) + 120, 700)   # sparkle chime on the 4K reveal
     if st.get('broll'):
@@ -321,7 +371,12 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
             tap_f = f + int(round(TAP_DELAY_MS * fps / 1000.0))
             taps.append({'target': tp['target'], 'word_f': f, 'tap_f': tap_f, 'matched_word': exact})
             add_sfx('touch_tap' if len(taps) % 2 else 'touch_tap_b', ms(tap_f), 240)   # v1.7.0: a recorded fingertip tap, two takes alternating
+            if tp['target'] in ('layers', 'row'):                                       # v1.9.0: the layers list scrolls: two soft ticks after the tap
+                add_sfx('touch_tap_b', ms(tap_f) + 260, 200)
+                add_sfx('touch_tap', ms(tap_f) + 520, 200)
         st['taps'] = taps
+        if (st.get('phone') or {}).get('zoom', 1.0) > 1.0:                              # v1.9.0: the phone view zooms in on the page: a soft whoosh locked to it
+            add_sfx('ui_whoosh', ms(sc['start_f']) + 450, 550)
     # v1.7.0 Foley (real recorded CC0 cloth, Openverse): Editor A's walk forward, someone stepping in, the comforting hand, a scolding lean
     spk = [t for t in sc['turns']]
     if st.get('walk'):
@@ -372,7 +427,7 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
                     fx.append({'kind': c['cue_id'], 'f': int(round(c['time_ms'] * fps / 1000.0)), 'dur_f': max(2, int(round(c['duration_ms'] * fps / 1000.0)))})
                 elif c['enabled']:
                     sfx.append({'cue_id': c['cue_id'], 'time_ms': int(c['time_ms']), 'duration_ms': int(c['duration_ms']), 'asset': c['asset'], 'enabled': True})
-            st['meme'] = {'pattern': meme['pattern'], 'title': pat['title'], 'category': pat['category'], 'turn': meme['turn'],
+            st['meme'] = {'pattern': meme['pattern'], 'title': pat['title'], 'label': meme.get('label_te') or pat['title'], 'category': pat['category'], 'turn': meme['turn'],
                           'start_f': int(round(a_end * fps / 1000.0)), 'end_f': int(round(a_end * fps / 1000.0)) + int(CARD_SECONDS * fps), 'fx': fx,
                           'cues': [{'cue_id': c['cue_id'], 'time_ms': int(c['time_ms']), 'enabled': c['enabled']} for c in cues]}
 

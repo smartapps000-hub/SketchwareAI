@@ -238,5 +238,4 @@ export const PhoneBody: React.FC<{ children: React.ReactNode }> = ({ children })
   </div>
 );
 
-export const PHONE_NOTE = "ILLUSTRATIVE UI";   // v1.7.0: shown only under the code-drawn views (file list, project grid); the editor is the real PixelLab interface
 export { C };
