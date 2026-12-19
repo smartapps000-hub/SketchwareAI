@@ -1694,3 +1694,25 @@ via `video/docs/HANDOFF_FINAL.md`: the file did not exist, it is written now). T
   A container restart kills a running render: restart `preview-rivalry.sh` (finished chunks are kept).
 - **Not done / honest limits:** nobody has listened (voices, BGM, SFX are machine-checked); `verify` flags C02-03, C06-02, C08-03, C10-03, C12-05 for low coverage with tails >= 0.88 (the transcriber spells the app's English labels in Latin);
   no YouTube Data API OAuth exists in this environment (the vidIQ connector can upload but spends credits: ask first); the video was **not** scheduled by Claude: `video/docs/youtube-christian-2027.md` holds the paste-ready metadata.
+
+
+---
+
+## 22. MASTER RULE (owner's word, 19 Dec 2026): 4K output, direct cloud-to-vidIQ upload, complete metadata. Permanent for ALL current and future videos
+
+The owner works only on a phone. He approved spending vidIQ credits for this (19 Dec 2026) and ordered it saved here; it stays in force until he withdraws it in words.
+
+1. **4K is mandatory for every final YouTube upload:** `3840x2160`, H.264 (or a compatible MP4), `yuv420p`, `-movflags +faststart`, AAC 48 kHz stereo, loudness -14 to -16 LUFS, true peak <= -1.0 dBTP.
+   - Render natively: Remotion `SCALE=2` on the 1920x1080 composition (`SCALE=2 bash scripts/preview-rivalry.sh <folder>`), so vectors, dot grid, captions and shapes are drawn at 3840x2160. Say honestly which inputs (phone screenshots, character plates, calendar pages) are upscaled bitmaps and which are native.
+   - Benchmark 10 s first (`PROOF_SECS=10 PROOF_FROM=<heavy scene> SCALE=2`). If the ETA threatens the owner's deadline, drop the **frame rate** (4K 30 fps), never the resolution below 4K, and report it.
+   - H.264 level: 3840x2160 at 30 fps needs High@L5.1, at 60 fps **L5.2** (L5.1 allows about 30 fps at that size). Say so once, as with the L4.2 note for 1080p60.
+   - ONE unsplit `.mp4`, never `.7z` / `.zip` / `.bin` parts. The MP4 is never committed (owner's likeness, private screenshots).
+2. **Direct cloud-to-vidIQ upload.** Never ask him to download or re-upload a multi-GB file. As soon as the render passes the automated checks (`ffprobe`: 3840x2160, fps, codec, audio present, duration; loudness / true peak), upload from the cloud workspace through vidIQ to his YouTube channel.
+   - Path (verified 19 Dec 2026): `vidiq_social_account_list` (platform YOUTUBE, `canPublish`) -> `vidiq_video_upload` with `localFile` (MP4 up to 4000 MB; the call returns a shell command that PUTs the file to `storage.googleapis.com`, which the session proxy allows; run it, then call again with `uploadId`) -> `vidiq_social_post_draft_create` (a YOUTUBE destination with `title`, `text` = description, `tags`, `categoryId`, `privacyStatus: "private"`, `publishAt`, `thumbnailImageId`) -> show the draft -> `vidiq_social_post_publish` with the draft's `revision` -> `vidiq_social_post_status` until it completes. YouTube posts cost 0 credits through this path; `vidiq_update_video` (5 credits) edits an upload afterwards, `vidiq_update_video_thumbnail` (5 credits) replaces the thumbnail.
+   - Honesty gate: if vidIQ refuses the file, hits a size / auth / API limit or cannot read the cloud file, report the exact error, the file path and size and the credits left. Never pretend an upload happened.
+   - Never touch the live video `M0jnoB1Ovh4` (no edit, no thumbnail, no comment).
+3. **No blank uploads.** Every upload carries all of: (1) **Title**; (2) **Description** with exact `M:SS` chapters (first chapter `0:00`, each at least 10 s, at least three), the download link and the **hashtags**; (3) **Hashtags** inside the description (for the christian calendar: `#TeluguChristianCalendar #Calendar2027 #SketchwareAI #AiTechApp #PixelLab #TeluguTutorials`); (4) **Tags** (YouTube allows 30 tags and 500 characters together, no `<` or `>`) from the video's `docs/youtube-<slug>.md`; (5) **Thumbnail** (JPEG / PNG / GIF, at most 2 MB; only channels YouTube has verified can set a custom one, a refused thumbnail does not fail the upload: report it).
+   - Never leave a literal `{FREE_LINK}` (or any placeholder) in a live or scheduled description. Use the verified public link if one is documented in the repository; otherwise `https://aitechapp.in`. Never a private pack, Drive or master-ZIP link.
+   - Telugu (`te`) is the language and "not made for kids" the setting; vidIQ's draft has no field for either, so the report says they stay at the channel default and the owner checks them in Studio. `containsSyntheticMedia` is the creator's answer (AI voices over photo-based characters): never fill it in for him; ask him to answer it in Studio.
+4. **Schedule** as the owner states it (for video #1: `privacyStatus: "private"`, `publishAt: 2026-12-19T17:35:00+05:30` = 12:05 UTC). A `publishAt` must be at least one minute ahead.
+5. **Report** (short, phone-friendly): the YouTube video id and Studio link (and that `M0jnoB1Ovh4` was untouched), the `ffprobe` specs, the scheduled time, the exact title / hashtags / tag count / link used, vidIQ credits spent and left, the commit of this rule.
