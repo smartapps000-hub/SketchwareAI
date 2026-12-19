@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Cut the ten verification stills out of the FINAL MP4 and build the one 10-panel contact sheet (owner's v1.9.0 hard rule 4: VISUAL_STILLS_CHECK).
+"""Cut the ten verification stills out of the FINAL MP4 and build the one 10-panel contact sheet (owner's v1.9.0 hard rule 4: VISUAL_STILLS_CHECK; v2.0.0 anchors: the 18 Dec 2026 micro-polish moments).
 
-    python3 scripts/final-stills.py --assembly out/preview/christian9/assembly.json --video <final.mp4> --out out/final-v1.9.0/stills --sheet <contact.jpg>
+    python3 scripts/final-stills.py --assembly out/preview/christian10/assembly.json --video <final.mp4> --out out/final-v2.0.0/stills --sheet <contact.jpg>
 
 The ten anchors are CONTENT anchors: the directive named timestamps of the v1.8.0 cut (00:05, 00:21, 00:49, 00:59, 01:25, 02:21, 04:05, 04:58,
 05:15, 05:43); v1.9.0 is shorter, so every anchor is looked up in assembly.json by what it must show (a turn, a word, a b-roll window) and the
@@ -16,35 +16,30 @@ from pathlib import Path
 
 
 def anchors(asm):
+    """v2.0.0: the nine moments of the owner's 18 Dec 2026 micro-polish directive (00:17, 00:54, 01:36, 02:05, 03:36, 04:13, 04:34, 05:05, 05:22) plus one situation-scene fill."""
     fps = asm['fps']
     turns = {t['id']: t for sc in asm['scenes'] for t in sc['turns']}
+    scenes = {sc['id']: sc for sc in asm['scenes']}
+    memes = {(sc['stage'].get('meme') or {}).get('pattern'): sc['stage']['meme'] for sc in asm['scenes'] if sc['stage'].get('meme')}
     broll = {}
     for sc in asm['scenes']:
         for b in (sc['stage'].get('broll') or []):
             broll.setdefault(b['kind'], []).append(b)
-
-    def word(turn, roman, nth=0):
-        ws = [w for p in turns[turn]['phrases'] for w in p['words']]
-        hits = [i for i, w in enumerate(ws) if w['roman'].lower() == roman]
-        i = hits[nth]
-        return ws, i
-
-    ws, i = word('C12-04', 'white')
-    after = ws[i + 1] if i + 1 < len(ws) else ws[i]
-    ws14, j = word('C01-14', 'talatikkagaa')
-    meme13 = next(sc['stage']['meme'] for sc in asm['scenes'] if (sc['stage'].get('meme') or {}).get('pattern') == 13)
-    meme18 = next(sc['stage']['meme'] for sc in asm['scenes'] if (sc['stage'].get('meme') or {}).get('pattern') == 18)
+    tap = lambda sid, target: next(t for t in scenes[sid]['stage']['taps'] if t['target'] == target)
+    badge = lambda kind: next(b for b in asm['finale']['badges'] if b['kind'] == kind)
+    zb, dw = scenes['S02S']['stage']['zip_burst'], scenes['S04S']['stage']['date_warn']
+    s09 = scenes['S09S']
     return [
-        ('s01_hero_sheets', 5.0, '00:05', 'opening hero: crisp calendar sheet, ambient actors'),
-        ('s02_madam_insult_meme13', meme13['start_f'] / fps + 1.45, '00:21', 'Madam "nuvvu denikee panikiraavuraa!" + meme #13 pill'),
-        ('s03_talatikkagaa', ws14[j]['start_f'] / fps + 0.2, '00:49', '"talatikkagaa" caption, strip of six sheets'),
-        ('s04_meme18_fan', meme18['start_f'] / fps + 0.6, '00:59', 'meme #18 pill over the six-sheet fan, no accent sound before it'),
-        ('s05_fan_no_orbit', 80.0, '01:25', 'six-sheet fan, no orbit / no Sketchware leak'),
-        ('s06_layers_pull_apart', broll['exploded_layers'][0]['start_f'] / fps + 3.4, '02:21', 'PULL-APART VIEW: five layer names readable'),
-        ('s07_s09_transition', 232.0, '04:05', 'S09 crossfade, no ghost actors'),
-        ('s08_workflow', broll['workflow'][0]['start_f'] / fps + 2.5, '04:58', 'whole-workflow diagram, no callout collision'),
-        ('s09_chart_2_mins', broll['chart_compare'][0]['start_f'] / fps + 2.6, '05:15', 'Tinycharts finished: "2 Mins" whole'),
-        ('s10_white_kyaalendar', after['start_f'] / fps + 0.25, '05:43', 'caption "white kyaalendar"'),
+        ('s01_meme13_clear_of_header', memes[13]['start_f'] / fps + 1.0, '00:17', 'meme #13 pill: only the Telugu punchline, clear of the PRINT SHOP header'),
+        ('s02_c01_08_no_laugh', turns['C01-08']['speech_start_f'] / fps + 0.3, '00:54', 'start of "nuvvu teesey vellipo!" (the bibhatsa sting that sounded like a laugh is gone)'),
+        ('s03_zip_burst', zb['open_f'] / fps + 0.7, '01:36', 'ZIP box burst: six .plp file cards fly out'),
+        ('s04_date_lock', dw['ok_f'] / fps + 0.6, '02:05', 'sample date box snaps to a green lock, Layers panel first'),
+        ('s05_layers_header_lock', tap('S08D', 'lock2')['tap_f'] / fps + 0.7, '03:36', 'Layers panel with the Header artwork row and its lock highlighted (no save-as popup)'),
+        ('s06_png_dialog_crisp', tap('S10D', 'png')['tap_f'] / fps + 0.8, '04:13', 'PNG save-as dialog alone, one crisp swap (no "transppggncys")'),
+        ('s07_workflow_built', broll['workflow'][0]['start_f'] / fps + 4.0, '04:34', 'THE WHOLE WORKFLOW fully built and still on screen'),
+        ('s08_finale_link', badge('link')['start_f'] / fps + 1.4, '05:05', 'end screen: six-sheet grid + the free-link badge'),
+        ('s09_finale_next', badge('next')['start_f'] / fps + 1.4, '05:22', 'end screen: comment badge + next-video teaser card'),
+        ('s10_situation_fill', (s09['start_f'] + s09['end_f']) / 2 / fps, 'extra', 'a situation scene (S09S): the phone, a hint ring and chips instead of an empty dot grid'),
     ]
 
 

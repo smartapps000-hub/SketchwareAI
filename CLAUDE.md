@@ -1668,3 +1668,29 @@ via `video/docs/HANDOFF_FINAL.md`: the file did not exist, it is written now). T
 - **Delivery format:** one MP4, 1920x1080 @ 60, H.264 High **level 4.2** (4.1 cannot carry 1080p60; the owner asked for 4.1 twice: say why once), yuv420p, faststart, AAC 48 kHz stereo,
   35-45 MB by two-pass ABR; no `.7z / .zip / .bin` beside it. The MP4 is never committed.
 - **Still true:** nobody has listened; the V9.2 tap / chime / tick / pulse / rimshot / scratch accents are synthesized CC0, the rest of the accents are Openverse CC0 recordings; the Mixkit licence body is unread.
+
+
+---
+
+## 21. Video #1 v2.0.0 RELEASE: micro-polish, engagement fill, finale end screen (owner's directive, 18 Dec 2026; schedule 19 Dec 2026, 5:35 PM IST)
+
+**Result:** 5:17.4 (19,045 frames), one MP4 (1920x1080 @ 60, H.264 High L4.2, AAC 48 kHz stereo, 39.6 MB, -15.0 LUFS, -1.30 dBTP), nine fail-closed gates PASS
+(`video/scripts/final-gates.py` gained `NO_EMPTY_FOREGROUND` and `V2_POLISH`; runtime window now 5:10-5:20). The MP4 is never committed (owner's likeness, private screenshots).
+
+- **Fixes (all by cue / scene identity, not by timestamp):** (1) the "laugh" at 00:54 was the **bibhatsa rasa sting** (`audio_mix.py` puts a Mixkit "Lose" hit 0.15 s before scene S01G):
+  `stage.no_sting` on S01G skips it (`mix_report.stings == []`, the gate checks no sting within 3 s of C01-08); (2) meme pills show only the Telugu punchline (no `MEME REACTION #n`),
+  are 82 px tall (`MEME_PILL`, bottom edge < y 140, tested) and centred in the area the phone leaves free (`memeAreaOf`); (3) S08D no longer opens the save-as popup: the Layers panel shows,
+  the **Header artwork row** is highlighted (`ROW2`) and its lock opens on the `lock2` tap (the popup belongs to S09D); (4) the jpg / png save-as dialogs **swap instantly**
+  (`showJpg` / `showPng`, never both: the old cross-fade printed "transppggncys"); (5) C01-15 "గెంటేస్తా" re-rolled with a style note until 4 of 4 transcription votes read the hard G
+  (ASR is noisy on this word: only an ear decides); (6) the order-chat card types in 0.22 s per bubble (URGENT line complete 0.6 s after the card starts), the workflow card is 6.8 s (about 4.5 s built).
+- **No empty dot grid:** every situation scene (S02S...S11S) carries `stage.preroll`: the NEXT demo's phone (same side, same view) is on screen from the scene's first frame, the demo that
+  follows keeps it (`heldFromPreroll`, no second slide-in), plus word-locked **hints** (`hint()` in `christian_script.py`: `ring` = pulsing ring on a control, `warn` / `ok` / `info` = coloured boxes
+  on page regions `REGION` or on the layers row), chips, and a CC0 `ui_pop` / `touch_tap` / `error_tick` / `success_chime` on each state change (`assemble.py plan_stage`). Longest foreground-free stretch: 1.9 s.
+- **Micro-graphics** (`engine/autodynamic/MicroGraphics.tsx`, Latin text only): `ZipBurst` (S02S: locked ZIP box, padlock rattles on "తాళం", lid bursts into six `.plp` cards on "తీయాలో"),
+  `DateWarn` (S04S: sample date box wobbles red on "తేదీల", snaps to a green lock on "ముందు").
+- **Finale** (`engine/autodynamic/EndScreen.tsx`, `plan_finale`): 31.7 s end screen, six sheets pop into a 3x2 grid (centred, gliding left when the first badge arrives), three Telugu badges locked
+  to C12-04 ("డిస్క్రిప్షన్‌లో ఉచిత లింక్", "నచ్చిన షీట్ నంబర్ కామెంట్ చేయండి (1–6)", "Next: సంప్రదాయ B&W పంచాంగం 2027"); the Telugu strings live in `christian_script.py`, never in `src/` or the new modules.
+- **Chain:** tts-v5 (C01-15 re-rolled) -> `tighten_pauses.py --min-ms 300 --target-ms 220` -> tts-v7 -> assemble `out/preview/christian10` -> chunks -> `out/final-v2.0.0/encode.sh` (level 4.2 because 1080p60 does not fit 4.1; the owner asked for 4.1 again: say why once).
+  A container restart kills a running render: restart `preview-rivalry.sh` (finished chunks are kept).
+- **Not done / honest limits:** nobody has listened (voices, BGM, SFX are machine-checked); `verify` flags C02-03, C06-02, C08-03, C10-03, C12-05 for low coverage with tails >= 0.88 (the transcriber spells the app's English labels in Latin);
+  no YouTube Data API OAuth exists in this environment (the vidIQ connector can upload but spends credits: ask first); the video was **not** scheduled by Claude: `video/docs/youtube-christian-2027.md` holds the paste-ready metadata.

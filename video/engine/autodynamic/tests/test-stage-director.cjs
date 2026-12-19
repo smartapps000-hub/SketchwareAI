@@ -199,5 +199,27 @@ try {
   assert(/workerVisibility\(w\.p\.x, avoid, avoidHalf\)/.test(facSrc) && /avoid=\{shopAvoid\}/.test(stage), 'the factory workers fade out near every ambient actor (Factory avoid / RivalryStage shopAvoid)');
   const cardH = /cy = (\d+), cardH = Math\.max\((\d+), h - cy - (\d+)\)/.exec(flowSrc);
   assert(cardH && Math.max(Number(cardH[2]), 150 - Number(cardH[1]) - Number(cardH[3])) >= 80, 'the workflow card (h 150) is at least 80 px tall: label 25 px + sub line 15 px fit inside the outline');
-  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation, v1.8.0 framed cast, v1.9.0 ambient cast / six-sheet showcase / chart + teardown holds OK');
+  // v2.0.0 (owner's micro-polish, 18 Dec 2026)
+  const phoneSrc = stripComments(fs.readFileSync(path.join(engine, '..', '..', 'src', 'engine', 'PixelPhone.tsx'), 'utf8')), stageNc = stripComments(stage);
+  assert(!/MEME REACTION/.test(stageNc), 'the robotic "MEME REACTION #n" prefix is gone from every meme pill');
+  const mp = /MEME_PILL = \{ top: (\d+), icon: (\d+), padY: (\d+) \}/.exec(stage); assert(mp, 'MEME_PILL geometry is exported');
+  assert(Number(mp[1]) + Number(mp[2]) + 2 * Number(mp[3]) + 14 <= 140, 'the meme pill ends above y 140 (the print shop sign is at y 177+): it never touches the PRINT SHOP header');
+  assert(/area=\{memeAreaOf\(m\)\}/.test(stage) && /x: 560, w: 1300/.test(stage), 'the pill is centred in the area the phone leaves free');
+  assert(!/jpgK \* \(1 - pngK\)/.test(phoneSrc) && /showPng = dialogs && has\("png"\)/.test(phoneSrc) && /showJpg = dialogs && has\("saveas"\) && !showPng/.test(phoneSrc), 'jpg and png dialogs swap instantly (never both on the screen: "transppggncys")');
+  assert(/lock2/.test(phoneSrc) && /ROW2/.test(phoneSrc), 'the layers panel highlights the header-artwork row and opens its lock');
+  assert(/preroll/.test(stage) && /heldFromPreroll/.test(stage) && /prerollNext/.test(stage), 'a situation scene keeps the next demo phone on screen (no empty dot grid)');
+  const ent = fs.readFileSync(path.join(engine, 'EndScreen.tsx'), 'utf8'), fin = /grid: \{ x: (\d+), y: (\d+), cellW: (\d+), cellH: (\d+), gapX: (\d+), gapY: (\d+), cols: (\d+) \}/.exec(ent);
+  assert(fin && Number(fin[2]) + 2 * Number(fin[4]) + Number(fin[6]) <= 900, 'the end-screen grid stays above the caption band (y 916+)');
+  assert(Number(fin[1]) + 3 * Number(fin[3]) + 2 * Number(fin[5]) < 1060, 'the end-screen grid never reaches the badge column (x 1060+)');
+  assert(!/[\u0C00-\u0C7F]/.test(ent) && !/[\u0C00-\u0C7F]/.test(fs.readFileSync(path.join(engine, 'MicroGraphics.tsx'), 'utf8')), 'the new modules draw only Latin text; every Telugu string comes from the script data');
+  const wf = Number(/'workflow': ([0-9.]+)/.exec(asm.split('BROLL_SECS = ')[1])[1]);
+  assert(wf >= 6.5, 'THE WHOLE WORKFLOW holds about 4.5 s once its four cards are built (owner: was about 2 s)');
+  const chatSrc = fs.readFileSync(path.join(engine, 'ShopCards.tsx'), 'utf8');
+  assert(CHAT_OK(chatSrc), 'the URGENT chat bubble is complete within 0.7 s of the card start');
+  console.log('stage director: seats, presence, antics, camera, one-line captions, v1.6.0 effects / factory / scolds, v1.7.0 blocking / shots / walk / no rotation, v1.8.0 framed cast, v1.9.0 ambient cast / six-sheet showcase / chart + teardown holds, v2.0.0 meme pill / instant dialog swap / preroll phone / end screen OK');
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+
+function CHAT_OK(src) {   // message i (0-based) of the three finishes typing at delay + i x gap + type seconds
+  const g = (n) => Number(new RegExp(n + ' = ([0-9.]+)').exec(src)[1]);
+  return g('CHAT_DELAY') + 1 * g('CHAT_GAP') + g('CHAT_TYPE') <= 0.7 && g('CHAT_DELAY') + 2 * g('CHAT_GAP') + g('CHAT_TYPE') <= 1.0;
+}

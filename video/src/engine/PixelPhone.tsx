@@ -20,6 +20,8 @@ export const PHONE_SCALE = 930 / PHONE_BOX.h;
 export const PHONE_PX = { w: PHONE_BOX.w * PHONE_SCALE, h: 930 };
 
 export type TapInfo = { target: string; word_f: number; tap_f: number };
+/** v2.0.0: a visual-only hint locked to a spoken word. `ring` = a pulsing ring on a control (HOT), `warn` / `ok` / `info` = a red wobbling / green / orange box on a region of the page (REGION) or, for `row2`, on the header-artwork row of the layers panel. */
+export type HintInfo = { target: string; kind: "ring" | "warn" | "ok" | "info"; start_f: number; end_f: number };
 export type PhoneCfg = { view: "files" | "editor" | "sheets"; zoom?: number; focus?: string; panel?: string; info?: boolean };
 export type SlotInfo = { role: string; x: number; y: number; size: number; chars: number };
 
@@ -28,6 +30,7 @@ const HOT: Record<string, [number, number]> = {
   // the home-screen folder (ZArchiver icon; PixelLab's is APP_PL), the code-drawn file list, and the REAL PixelLab toolbar / tray / tool bar (x 0.3704 of the 1080 px screenshots)
   app: [160, 329], zip: [170, 236], extract: [210, 372], open: [46, 678], file: [178, 678], layers: [346, 122], lock: [156, 167], row: [96, 256], keyboard: [200, 700],
   font: [118, 772], color: [200, 772], gallery: [54, 76], crop: [281, 772], save: [128, 76], saveas: [193, 159], png: [141, 607],
+  lock2: [157, 253],   // v2.0.0: the lock of the HEADER ARTWORK row (the second row of the real layers panel: the picture thumbnail), not the transparent first layer
 };
 const APP_PL: [number, number] = [237, 329];   // the PixelLab icon in the same home-screen folder
 const K = 400 / 1080;                          // screenshot px -> screen px
@@ -35,6 +38,17 @@ const CANVAS = { top: 386 * K, bot: 1728 * K };  // the real canvas rows between
 const PL = (f: string) => staticFile(`captures/pixellab/${f}`);
 const FOCUS: Record<string, [number, number]> = { center: [0.5, 0.52], photo: [0.5, 0.55], header: [0.5, 0.22], top: [0.5, 0.3] };
 const PAGE = { w: 366, h: 488 };   // the page at zoom 1 (3:4), filling the real canvas
+/** Regions of the calendar page as fractions [x, y, w, h] of the 960 x 1280 sheet (read from christian_01.jpg): header art, the two months' dates, the centre box (church name and details), the footer name. */
+const REGION: Record<string, [number, number, number, number][]> = {
+  header: [[0.02, 0.07, 0.96, 0.36]],
+  dates: [[0.06, 0.48, 0.35, 0.38], [0.6, 0.48, 0.33, 0.38]],
+  center: [[0.4, 0.49, 0.2, 0.36]],
+  footer: [[0.12, 0.87, 0.76, 0.07]],
+};
+const HINT_COLOR = { warn: "#E5484D", ok: "#16A34A", info: "#FF7900" } as const;
+/** The 2nd row of the real layers panel (the header-artwork picture), as fractions of the 592 x 1590 screenshot. */
+const ROW2 = { x: 17 / 592, y: 234 / 1590, w: 563 / 592, h: 210 / 1590 };
+const LOCK2 = { x: 374 / 592, y: 238 / 1590, w: 100 / 592, h: 98 / 1590 };
 const MONTHS = ["Jan - Feb", "Mar - Apr", "May - Jun", "Jul - Aug", "Sep - Oct", "Nov - Dec"];
 
 const Icon: React.FC<{ d: string; size?: number; color?: string; stroke?: number; fill?: string }> = ({ d, size = 26, color = "#F5F5F7", stroke = 2.2, fill = "none" }) => (
@@ -81,7 +95,7 @@ const LAYER_ROWS: [string, string, boolean][] = [
   ["Reading note", "text", false], ["Source line", "text", false], ["27", "date · Jan", false], ["26", "date · Jan", false], ["25", "date · Jan", false], ["24", "date · Jan", false],
 ];
 
-export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number; end: number; taps: TapInfo[]; slots?: SlotInfo[]; container?: { w: number; h: number } }> = ({ cfg, frame, start, end, taps, slots, container }) => {
+export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number; end: number; taps: TapInfo[]; hints?: HintInfo[]; slots?: SlotInfo[]; container?: { w: number; h: number } }> = ({ cfg, frame, start, end, taps, hints = [], slots, container }) => {
   const done = taps.filter((t) => frame >= t.tap_f);
   const has = (name: string) => done.some((t) => t.target === name);
   const since = (name: string) => { const t = done.find((x) => x.target === name); return t ? frame - t.tap_f : -1; };
@@ -162,8 +176,12 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
     const homeFirst = taps.some((t) => t.target === "app") && !has("app");   // the home-screen folder shows until the app is opened
     const showHome = homeFirst || (taps.some((t) => t.target === "app") && frame < start + 4);
     const dialogs = !!cfg.info && u <= 0.62;
-    const jpgK = dialogs && has("saveas") ? clamp01(since("saveas") / 8) : 0;
-    const pngK = dialogs && has("png") ? clamp01(since("png") / 8) : 0;
+    // v2.0.0: the format dialogs SWAP instantly (the v1.9.0 cross-fade laid "jpg (no transparency)" over "png" and printed doubled letters, "transppggncys"): at most ONE dialog picture is
+    // ever on the screen, the png card replaces the jpg card on the very frame of the tap
+    const showPng = dialogs && has("png");
+    const showJpg = dialogs && has("saveas") && !showPng;
+    const jpgK = showJpg ? clamp01(since("saveas") / 8) : 0;
+    const pngK = showPng ? 1 : 0;
     const menuK = !cfg.info && has("save") && !has("saveas") ? easeOutExpo(since("save") / 10) : 0;
     const dlgW = 986 * K, dlgL = 47 * K;
     body = (
@@ -173,14 +191,38 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
             <Img src={page(1)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
             {sel ? <div style={{ position: "absolute", left: `${sel.x * 100}%`, top: `${sel.y * 100}%`, width: `${sel.w * 100}%`, height: `${sel.h * 100}%`, border: "2px dashed #FF7900", background: "rgba(255,121,0,0.10)", borderRadius: 3 }} /> : null}
             {has("lock") ? <div style={{ position: "absolute", left: "2%", top: "13%", width: "96%", height: "27%", border: "2.5px solid #FFC247", background: "rgba(255,194,71,0.12)", borderRadius: 3 }} /> : null}
+            {hints.filter((h): h is HintInfo & { kind: "warn" | "ok" | "info" } => h.kind !== "ring" && !!REGION[h.target] && frame >= h.start_f && frame < h.end_f).map((h, n) => {
+              const a = clamp01((frame - h.start_f) / 6) * (1 - clamp01((frame - (h.end_f - 8)) / 8));
+              const wob = h.kind === "warn" ? Math.sin((frame - h.start_f) * 0.85) * 3.2 * (1 - clamp01((frame - h.start_f) / 150)) + Math.sin((frame - h.start_f) * 0.85) * 1.2 : 0;
+              const col = HINT_COLOR[h.kind];
+              return REGION[h.target].map((r, k) => (
+                <div key={`${n}-${k}`} style={{ position: "absolute", left: `${r[0] * 100}%`, top: `${r[1] * 100}%`, width: `${r[2] * 100}%`, height: `${r[3] * 100}%`, border: `3px ${h.kind === "info" ? "dashed" : "solid"} ${col}`, background: `${col}22`, borderRadius: 6, opacity: a, translate: `${wob}px 0px`, boxShadow: h.kind === "ok" ? "0 0 0 3px rgba(22,163,74,0.18)" : undefined }}>
+                  {h.kind === "ok" && k === 0 ? <div style={{ position: "absolute", right: 4, top: 4, width: 30, height: 30, borderRadius: 15, background: "#16A34A", display: "grid", placeItems: "center" }}><Icon d={I.lock} size={18} stroke={2.6} /></div> : null}
+                </div>
+              ));
+            })}
           </div>
         </div>
         <Img src={PL("chrome.png")} style={{ position: "absolute", left: 0, top: 0, width: PSCREEN.w, height: PSCREEN.h }} />
-        {panelU > 0.01 ? <Img src={PL("layers_panel.png")} style={{ position: "absolute", left: -(1 - panelU) * 230, top: 396 * K, width: 592 * K, height: 1590 * K, boxShadow: "6px 0 18px rgba(0,0,0,0.35)" }} /> : null}
+        {panelU > 0.01 ? (
+          <div style={{ position: "absolute", left: -(1 - panelU) * 230, top: 396 * K, width: 592 * K, height: 1590 * K, boxShadow: "6px 0 18px rgba(0,0,0,0.35)" }}>
+            <Img src={PL("layers_panel.png")} style={{ width: "100%", height: "100%", display: "block" }} />
+            {hints.filter((h) => h.target === "row2" && frame >= h.start_f && frame < h.end_f).map((h, n) => {
+              const a = clamp01((frame - h.start_f) / 6) * (1 - clamp01((frame - (h.end_f - 8)) / 8));
+              const pulse = 0.65 + 0.35 * Math.sin((frame - h.start_f) * 0.28);
+              return <div key={n} style={{ position: "absolute", left: `${ROW2.x * 100}%`, top: `${ROW2.y * 100}%`, width: `${ROW2.w * 100}%`, height: `${ROW2.h * 100}%`, border: "3.5px solid #FF7900", borderRadius: 6, background: "rgba(255,121,0,0.10)", boxShadow: `0 0 ${10 + 12 * pulse}px rgba(255,121,0,${0.5 * pulse})`, opacity: a }} />;
+            })}
+            {has("lock2") ? (
+              <div style={{ position: "absolute", left: `${LOCK2.x * 100}%`, top: `${LOCK2.y * 100}%`, width: `${LOCK2.w * 100}%`, height: `${LOCK2.h * 100}%`, background: "#F4F4F4", display: "grid", placeItems: "center", border: "3px solid #FF7900", borderRadius: 6, scale: `${0.7 + 0.3 * easeOutExpo(since("lock2") / 8)}` }}>
+                <Icon d={I.unlock} size={30} color="#FF7900" stroke={3} />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
         {menuK > 0.01 ? <Img src={PL("menu_save.png")} style={{ position: "absolute", left: 284 * K, top: 262 * K, width: 482 * K, height: 216 * K, opacity: menuK, scale: `${0.85 + 0.15 * menuK}`, transformOrigin: "20% 0%", boxShadow: "0 8px 18px rgba(0,0,0,0.35)" }} /> : null}
-        {jpgK > 0 || pngK > 0 ? <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)" }} /> : null}
-        {jpgK > 0 ? <Img src={PL("dlg_jpg.png")} style={{ position: "absolute", left: dlgL, top: 445 * K, width: dlgW, height: 1390 * K, opacity: jpgK * (1 - pngK) }} /> : null}
-        {pngK > 0 ? <Img src={PL("dlg_png.png")} style={{ position: "absolute", left: dlgL, top: 545 * K, width: dlgW, height: 1190 * K, opacity: pngK }} /> : null}
+        {showJpg || showPng ? <div style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.5)" }} /> : null}
+        {showJpg ? <Img src={PL("dlg_jpg.png")} style={{ position: "absolute", left: dlgL, top: 445 * K, width: dlgW, height: 1390 * K, opacity: jpgK }} /> : null}
+        {showPng ? <Img src={PL("dlg_png.png")} style={{ position: "absolute", left: dlgL, top: 545 * K, width: dlgW, height: 1190 * K }} /> : null}
         {has("keyboard") ? (
           <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 250, background: "#232328", borderTop: "1px solid rgba(255,255,255,0.1)", opacity: clamp01(since("keyboard") / 6) }}>
             <div style={{ margin: 12, padding: "10px 14px", borderRadius: 12, background: "#141416", fontFamily: F.ui, fontWeight: 600, fontSize: 18, color: "#F5F5F7" }}>Mee Church Peru<span style={{ opacity: Math.floor(frame / 15) % 2 }}>|</span></div>
@@ -199,6 +241,21 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
       </>
     );
   }
+
+  // v2.0.0 ring hints: a pulsing ring on a control (visual only; the taps above are the real presses)
+  const rings = hints.filter((h) => h.kind === "ring" && frame >= h.start_f && frame < h.end_f).map((h, n) => {
+    const hot = h.target === "app" && cfg.view === "editor" ? APP_PL : HOT[h.target];
+    if (!hot) return null;
+    const k = frame - h.start_f;
+    const a = clamp01(k / 6) * (1 - clamp01((frame - (h.end_f - 8)) / 8));
+    const pulse = (k % 48) / 48;
+    return (
+      <React.Fragment key={`ring${n}`}>
+        <div style={{ position: "absolute", left: hot[0] - 26, top: hot[1] - 26, width: 52, height: 52, borderRadius: 999, border: "5px solid #FF7900", background: "rgba(255,194,71,0.30)", opacity: a, boxShadow: "0 0 22px rgba(255,121,0,0.7)" }} />
+        <div style={{ position: "absolute", left: hot[0] - 26 - pulse * 26, top: hot[1] - 26 - pulse * 26, width: 52 + pulse * 52, height: 52 + pulse * 52, borderRadius: 999, border: "4px solid rgba(255,121,0,0.95)", opacity: a * (1 - pulse) }} />
+      </React.Fragment>
+    );
+  });
 
   // fingertip: travels from one hotspot to the next, presses at tap_f
   let finger: React.ReactNode = null;
@@ -225,6 +282,7 @@ export const PhoneScreen: React.FC<{ cfg: PhoneCfg; frame: number; start: number
   return (
     <div style={{ position: "absolute", inset: 0, background: "#0B0B0D", overflow: "hidden", fontFamily: F.ui }}>
       {body}
+      {rings}
       {finger}
     </div>
   );

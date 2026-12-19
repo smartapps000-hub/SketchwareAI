@@ -3,7 +3,7 @@
  "episode": "christian-2027-standalone",
  "language": "te",
  "fps": 60,
- "script_version": "1.6.0",
+ "script_version": "2.0.0",
  "cast": {
   "A": {
    "rig": "editor",
@@ -32,6 +32,31 @@
   "CAP-07": "Save as project under a new name (the copy), unlock the header artwork layer, replace it with a 2:1 picture. The title and year are inside the picture; end with the new header in place.",
   "CAP-08": "Tap Save, Save as project, close the app completely, reopen it, open the project from My projects: name, photo and dates are as you left them (Test 3).",
   "CAP-09": "Save as image, format PNG, then open the exported file's own info screen in the gallery or file manager so the real pixel size (4500 x 6000) is readable on screen."
+ },
+ "finale": {
+  "after_broll": "chart_compare",
+  "min_turn": "C12-02",
+  "heading": "6 EDITABLE SHEETS · 12 MONTHS · 2027",
+  "badges": [
+   {
+    "kind": "link",
+    "turn": "C12-04",
+    "word": "డిస్క్రిప్షన్",
+    "text": "డిస్క్రిప్షన్‌లో ఉచిత లింక్"
+   },
+   {
+    "kind": "comment",
+    "turn": "C12-04",
+    "word": "నచ్చిన",
+    "text": "నచ్చిన షీట్ నంబర్ కామెంట్ చేయండి (1–6)"
+   },
+   {
+    "kind": "next",
+    "turn": "C12-04",
+    "word": "వచ్చే",
+    "text": "Next: సంప్రదాయ B&W పంచాంగం 2027"
+   }
+  ]
  },
  "rules": [
   "no software UI or tool logo before the end of the hook (scene S02D is the first UI frame)",
@@ -72,7 +97,8 @@
      {
       "kind": "order_chat",
       "turn": "C01-01",
-      "word": "ఈరోజు"
+      "word": "ఈరోజు",
+      "lead_s": 0.55
      },
      {
       "kind": "receipt",
@@ -278,6 +304,7 @@
    ],
    "stage": {
     "rasa": "bibhatsa",
+    "no_sting": true,
     "floor": "shop",
     "meme": {
      "pattern": 18,
@@ -301,7 +328,7 @@
      "actor": "F",
      "emotion_tag": "FEMALE_INTERFERENCE",
      "persona": "STRICT",
-     "style_instructions": "aggressive and furious, loud, shouting, storming in; the voice rises on every sentence; no pauses between the sentences"
+     "style_instructions": "aggressive and furious, loud, shouting, storming in; the voice rises on every sentence; no pauses between the sentences, except one short beat before the last word; say the very last word గెంటేస్తా slowly and sharply, with a clearly voiced hard G at its start (gen-tay-s-taa), never dropping the first consonant"
     }
    ],
    "stage": {
@@ -371,6 +398,39 @@
    ],
    "stage": {
     "rasa": "hasya",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ Tap ZIP = Nothing?",
+      "turn": "C02-01",
+      "word": "జిప్"
+     },
+     {
+      "text": "+ ZIP = Locked Box",
+      "turn": "C02-02",
+      "word": "జిప్"
+     },
+     {
+      "text": "+ Extract = The Key",
+      "turn": "C02-02",
+      "word": "ఎలా"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C02-01",
+      "word": "జిప్",
+      "target": "app",
+      "kind": "ring",
+      "secs": 2.4
+     }
+    ],
+    "zip_burst": {
+     "turn": "C02-02",
+     "word": "జిప్",
+     "lock_word": "తాళం",
+     "open_word": "తీయాలో"
+    },
     "meme": {
      "pattern": 4,
      "turn": "C02-01",
@@ -476,6 +536,33 @@
    ],
    "stage": {
     "rasa": "hasya",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ 6 PLP Files Ready",
+      "turn": "C03-01",
+      "word": "ఆరు"
+     },
+     {
+      "text": "+ Tap File = Not Enough",
+      "turn": "C03-02",
+      "word": "ఫైల్"
+     },
+     {
+      "text": "+ Open Inside The App",
+      "turn": "C03-02",
+      "word": "యాప్"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C03-02",
+      "word": "యాప్",
+      "target": "app",
+      "kind": "ring",
+      "secs": 3.0
+     }
+    ],
     "meme": {
      "pattern": 9,
      "turn": "C03-01",
@@ -575,7 +662,37 @@
     }
    ],
    "stage": {
-    "rasa": "raudra"
+    "rasa": "raudra",
+    "preroll": true,
+    "date_warn": {
+     "turn": "C04-01",
+     "word": "తేదీల",
+     "ok_turn": "C04-02",
+     "ok_word": "ముందు"
+    },
+    "hints": [
+     {
+      "turn": "C04-01",
+      "word": "తేదీల",
+      "target": "dates",
+      "kind": "warn",
+      "secs": 3.2
+     },
+     {
+      "turn": "C04-02",
+      "word": "ముందు",
+      "target": "dates",
+      "kind": "ok",
+      "secs": 3.0
+     },
+     {
+      "turn": "C04-02",
+      "word": "లేయర్స్",
+      "target": "layers",
+      "kind": "ring",
+      "secs": 2.4
+     }
+    ]
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
@@ -694,7 +811,48 @@
     }
    ],
    "stage": {
-    "rasa": "hasya"
+    "rasa": "hasya",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ Header Art Locked",
+      "turn": "C05-01",
+      "word": "లాక్"
+     },
+     {
+      "text": "+ The Bet: Dates Stay",
+      "turn": "C05-01",
+      "word": "టీ"
+     },
+     {
+      "text": "+ One Name = One Layer",
+      "turn": "C05-02",
+      "word": "ఒక్కో"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C05-01",
+      "word": "లాక్",
+      "target": "header",
+      "kind": "ok",
+      "secs": 2.6
+     },
+     {
+      "turn": "C05-01",
+      "word": "తేదీలు",
+      "target": "dates",
+      "kind": "info",
+      "secs": 3.0
+     },
+     {
+      "turn": "C05-02",
+      "word": "ఒక్కో",
+      "target": "center",
+      "kind": "info",
+      "secs": 2.8
+     }
+    ]
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
@@ -808,6 +966,40 @@
    ],
    "stage": {
     "rasa": "hasya",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ Text Too Long For The Box",
+      "turn": "C06-01",
+      "word": "అక్షరాలు"
+     },
+     {
+      "text": "+ White On Yellow",
+      "turn": "C06-01",
+      "word": "పసుపు"
+     },
+     {
+      "text": "+ Invisible Ink!",
+      "turn": "C06-02",
+      "word": "ఇన్విజిబుల్"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C06-01",
+      "word": "అక్షరాలు",
+      "target": "center",
+      "kind": "warn",
+      "secs": 3.0
+     },
+     {
+      "turn": "C06-02",
+      "word": "ఇన్విజిబుల్",
+      "target": "center",
+      "kind": "warn",
+      "secs": 2.6
+     }
+    ],
     "meme": {
      "pattern": 94,
      "turn": "C06-01",
@@ -909,7 +1101,41 @@
     }
    ],
    "stage": {
-    "rasa": "raudra"
+    "rasa": "raudra",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ Church Name Changed",
+      "turn": "C07-01",
+      "word": "చర్చి"
+     },
+     {
+      "text": "+ Photo Over Dates = Hidden",
+      "turn": "C07-02",
+      "word": "ఫొటో"
+     },
+     {
+      "text": "+ Middle Box Only",
+      "turn": "C07-02",
+      "word": "మధ్య"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C07-01",
+      "word": "తేదీలన్నీ",
+      "target": "dates",
+      "kind": "warn",
+      "secs": 3.0
+     },
+     {
+      "turn": "C07-02",
+      "word": "మధ్య",
+      "target": "center",
+      "kind": "ok",
+      "secs": 3.0
+     }
+    ]
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
@@ -1000,7 +1226,41 @@
     }
    ],
    "stage": {
-    "rasa": "hasya"
+    "rasa": "hasya",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ New Picture = Redo Everything?",
+      "turn": "C08-01",
+      "word": "ఇంకో"
+     },
+     {
+      "text": "+ Art = One Layer",
+      "turn": "C08-02",
+      "word": "ఒక్క"
+     },
+     {
+      "text": "+ Copy First, Original Safe",
+      "turn": "C08-02",
+      "word": "కాపీ"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C08-01",
+      "word": "ఆర్ట్",
+      "target": "header",
+      "kind": "info",
+      "secs": 3.0
+     },
+     {
+      "turn": "C08-02",
+      "word": "ఒక్క",
+      "target": "header",
+      "kind": "ok",
+      "secs": 3.0
+     }
+    ]
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
@@ -1044,13 +1304,8 @@
     "taps": [
      {
       "turn": "C08-03",
-      "word": "సేవ్",
-      "target": "save"
-     },
-     {
-      "turn": "C08-03",
       "word": "లాక్",
-      "target": "lock"
+      "target": "lock2"
      }
     ],
     "phone": {
@@ -1068,6 +1323,22 @@
     "hold_s": 0.0,
     "effects": [
      "todo"
+    ],
+    "hints": [
+     {
+      "turn": "C08-03",
+      "word": "సేవ్",
+      "target": "save",
+      "kind": "ring",
+      "secs": 1.6
+     },
+     {
+      "turn": "C08-03",
+      "word": "హెడర్",
+      "target": "row2",
+      "kind": "info",
+      "secs": 3.4
+     }
     ]
    },
    "capture": "CAP-07",
@@ -1095,7 +1366,34 @@
     }
    ],
    "stage": {
-    "rasa": "bhayanaka"
+    "rasa": "bhayanaka",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ Done! Close The App?",
+      "turn": "C09-01",
+      "word": "యాప్"
+     },
+     {
+      "text": "+ Save As Project First",
+      "turn": "C09-02",
+      "word": "సేవ్"
+     },
+     {
+      "text": "+ Close, Reopen = The Test",
+      "turn": "C09-02",
+      "word": "మూసేసి"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C09-02",
+      "word": "సేవ్",
+      "target": "save",
+      "kind": "ring",
+      "secs": 3.0
+     }
+    ]
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
@@ -1194,11 +1492,38 @@
    ],
    "stage": {
     "rasa": "raudra",
+    "preroll": true,
     "broll": [
      {
       "kind": "zoom_split",
       "turn": "C10-01",
       "word": "నాలుగు"
+     }
+    ],
+    "chips": [
+     {
+      "text": "+ Zoom Is Not Real Pixels",
+      "turn": "C10-02",
+      "word": "జూమ్"
+     },
+     {
+      "text": "+ Print Shop Sends It Back",
+      "turn": "C10-02",
+      "word": "వెనక్కి"
+     },
+     {
+      "text": "+ Check The Real Size",
+      "turn": "C10-02",
+      "word": "కొలతలు"
+     }
+    ],
+    "hints": [
+     {
+      "turn": "C10-02",
+      "word": "కొలతలు",
+      "target": "save",
+      "kind": "ring",
+      "secs": 2.6
      }
     ],
     "meme": {
@@ -1317,7 +1642,25 @@
     }
    ],
    "stage": {
-    "rasa": "shringara"
+    "rasa": "shringara",
+    "preroll": true,
+    "chips": [
+     {
+      "text": "+ All 6 Designs Done",
+      "turn": "C11-01",
+      "word": "ఆరు"
+     },
+     {
+      "text": "+ Show The Church Committee",
+      "turn": "C11-01",
+      "word": "కమిటీ"
+     },
+     {
+      "text": "+ Job Safe!",
+      "turn": "C11-02",
+      "word": "ఉద్యోగం"
+     }
+    ]
    },
    "note": "Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)"
   },
@@ -1456,21 +1799,9 @@
    "stage": {
     "rasa": "shanta",
     "floor": "shop",
-    "hold_s": 1.6,
-    "chips": [
-     {
-      "text": "+ Comment Your Sheet Number",
-      "turn": "C12-04",
-      "word": "కామెంట్"
-     },
-     {
-      "text": "+ Next: B&W Panchangam 2027",
-      "turn": "C12-04",
-      "word": "వచ్చే"
-     }
-    ]
+    "hold_s": 1.6
    },
-   "note": "CTA over the end card (no fake UI)"
+   "note": "CTA over the end card (no fake UI): the finished six-sheet grid and the three Telugu badges are the top-level `finale`"
   }
  ]
 }

@@ -453,8 +453,8 @@
   "note": "machine-checked only (length, tail level, a transcription round trip); no person has listened"
  },
  "cut": {
-  "frames": 19695,
-  "seconds": 328.25,
+  "frames": 19045,
+  "seconds": 317.42,
   "gaps": {
    "lead-in": 1,
    "breath": 4,

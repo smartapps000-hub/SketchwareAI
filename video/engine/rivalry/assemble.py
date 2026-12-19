@@ -47,7 +47,8 @@ CHIP_MAX_S = 6.0
 BROLL_SECONDS = 2.6          # a b-roll card (price vs free, zoom vs real size) stays this long
 # longer cards (see engine/autodynamic/EffectPlan). v1.9.0 (owner, 17 Dec 2026): the pull-apart view holds its exploded state about 3.0 s (0.4 s in + 1.1 s apart + 3.0 s hold + 0.55 s
 # fold = 5.05 s), the price / time chart holds the finished chart (every value typed out, "2 Mins" whole) at least 1.5 s before it leaves (see CHART_* in Tinycharts.tsx)
-BROLL_SECS = {'workflow': 4.2, 'chart_compare': 4.6, 'exploded_layers': 5.1, 'order_chat': 3.2, 'receipt': 3.0}
+# v2.0.0 (owner, 18 Dec 2026): THE WHOLE WORKFLOW holds its finished diagram about 4.5 s (the cards need 1.8 s to build: 6.8 s in all); the client chat now types in 0.9 s and stays up 4.0 s
+BROLL_SECS = {'workflow': 6.8, 'chart_compare': 4.6, 'exploded_layers': 5.1, 'order_chat': 4.0, 'receipt': 3.0}
 EXCLUDED_MEMES = {17, 46, 47, 55, 78, 100}
 
 
@@ -233,6 +234,7 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
         sc['shot'] = shot
         plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx)
     sheet_runs = plan_sheet_runs(scenes, fps, sfx_manifest, sfx_root, sfx)
+    finale = plan_finale(timeline, scenes, by_turn, fps, sfx_manifest, sfx_root, sfx)
     # the phone alternates sides from beat to beat
     side = 'left'
     for sc in scenes:
@@ -254,7 +256,7 @@ def build(timeline, manifest, analysis, captions, fps, width, height, mode, cap_
            'total_frames': total, 'total_seconds': round(total / fps, 3), 'sample_rate': rate_out,
            'captions_alignment': (captions or {}).get('alignment'), 'rig_ready': rig_ready,
            'unresolved_scenes': [s['id'] for s in unresolved], 'scenes': scenes,
-           'sheet_runs': sheet_runs, 'cast': cast, 'characters_missing': [{'actor': a_, 'what': w_, 'file': f_} for a_, w_, f_ in missing_art], 'plp': plp,
+           'sheet_runs': sheet_runs, 'finale': finale, 'cast': cast, 'characters_missing': [{'actor': a_, 'what': w_, 'file': f_} for a_, w_, f_ in missing_art], 'plp': plp,
            'sfx_cues': sorted(sfx, key=lambda c: c['time_ms']), 'dialogue_gaps': gaps,
            'models_used': sorted({t['model'] for t in flat if t.get('model')})}
     return asm, track, problems
@@ -340,7 +342,7 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
             if not t:
                 continue
             f, exact = find_word(t, b.get('word'), fallback=0.4)
-            start = max(sc['start_f'], f - 4)
+            start = max(sc['start_f'], f - 4 - int(round(float(b.get('lead_s') or 0) * fps)))   # lead_s: the card starts earlier so that its text is complete when the word is spoken
             secs = float(b.get('secs') or BROLL_SECS.get(b['kind'], BROLL_SECONDS))
             rolls.append({'kind': b['kind'], 'start_f': start, 'end_f': start + int(secs * fps), 'matched_word': exact})
             if b['kind'] == 'receipt':
@@ -377,6 +379,58 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
         st['taps'] = taps
         if (st.get('phone') or {}).get('zoom', 1.0) > 1.0:                              # v1.9.0: the phone view zooms in on the page: a soft whoosh locked to it
             add_sfx('ui_whoosh', ms(sc['start_f']) + 450, 550)
+    # v2.0.0 phone hints (visual only: a pulsing ring on a control, a red / green / orange box on a region of the page), locked to the spoken word, each with a CC0 UI sound
+    if st.get('hints'):
+        hs = []
+        for n, h in enumerate(st['hints']):
+            t = by_turn.get(h['turn'])
+            if not t:
+                continue
+            f, exact = find_word(t, h.get('word'), fallback=0.3 + 0.1 * n)
+            start = max(sc['start_f'], f - 3)
+            end = min(sc['end_f'], start + int(round(float(h.get('secs') or 2.2) * fps)))
+            hs.append({'target': h['target'], 'kind': h.get('kind', 'ring'), 'start_f': start, 'end_f': end, 'matched_word': exact})
+            kind = h.get('kind', 'ring')
+            if kind == 'warn':
+                add_sfx('error_tick', ms(start), 300)
+            elif kind == 'ok':
+                add_sfx('success_chime', ms(start), 520)
+            elif kind == 'info':
+                add_sfx('ui_pop', ms(start), 320)
+            else:
+                add_sfx('touch_tap' if n % 2 == 0 else 'touch_tap_b', ms(start), 240)
+        st['hints'] = hs
+    zb = st.get('zip_burst')
+    if zb:   # block 2: the locked ZIP box appears on "zip", the padlock rattles on "lock", the lid bursts into six .plp cards on "open"
+        t = by_turn.get(zb['turn'])
+        if t:
+            f0, _ = find_word(t, zb['word'], fallback=0.05)
+            fl, _ = find_word(t, zb['lock_word'], fallback=0.3)
+            fo, _ = find_word(t, zb['open_word'], fallback=0.7)
+            start = max(sc['start_f'], f0 - 4)
+            fl = max(start + 6, fl); fo = max(fl + 18, fo)
+            st['zip_burst'] = {'start_f': start, 'lock_f': fl, 'open_f': fo, 'end_f': sc['end_f']}
+            add_sfx('ui_pop', ms(start), 320)
+            add_sfx('touch_tap', ms(fl), 240); add_sfx('touch_tap_b', ms(fl) + 170, 240)
+            add_sfx('ui_whoosh', ms(fo) - 40, 550)
+            for k in range(6):
+                add_sfx('ui_pop', ms(fo) + 120 + k * 110, 320)
+        else:
+            st.pop('zip_burst', None)
+    dw = st.get('date_warn')
+    if dw:   # block 4: a sample date box wobbles red on "dates", snaps to a green lock on "first (open the layers panel)"
+        t = by_turn.get(dw['turn']); t2 = by_turn.get(dw['ok_turn'])
+        if t and t2:
+            fw, _ = find_word(t, dw['word'], fallback=0.3)
+            fk, _ = find_word(t2, dw['ok_word'], fallback=0.1)
+            start = max(sc['start_f'], fw - 4)
+            fk = max(start + 30, fk)
+            st['date_warn'] = {'start_f': start, 'warn_f': max(start, fw), 'ok_f': fk, 'end_f': sc['end_f']}
+            add_sfx('ui_pop', ms(start), 320)
+            add_sfx('error_tick', ms(max(start, fw)) + 60, 300)
+            add_sfx('success_chime', ms(fk) + 60, 520)
+        else:
+            st.pop('date_warn', None)
     # v1.7.0 Foley (real recorded CC0 cloth, Openverse): Editor A's walk forward, someone stepping in, the comforting hand, a scolding lean
     spk = [t for t in sc['turns']]
     if st.get('walk'):
@@ -430,6 +484,44 @@ def plan_stage(sc, by_turn, flat, fps, patterns, sfx_manifest, sfx_root, sfx):
             st['meme'] = {'pattern': meme['pattern'], 'title': pat['title'], 'label': meme.get('label_te') or pat['title'], 'category': pat['category'], 'turn': meme['turn'],
                           'start_f': int(round(a_end * fps / 1000.0)), 'end_f': int(round(a_end * fps / 1000.0)) + int(CARD_SECONDS * fps), 'fx': fx,
                           'cues': [{'cue_id': c['cue_id'], 'time_ms': int(c['time_ms']), 'enabled': c['enabled']} for c in cues]}
+
+
+def plan_finale(timeline, scenes, by_turn, fps, sfx_manifest, sfx_root, sfx):
+    """v2.0.0 (owner, 18 Dec 2026): the end screen. The six finished sheets pop into a 3 x 2 grid (a CC0 pop each) right after the price / time chart leaves, and the three Telugu
+    call-to-action badges (`link`, `comment`, `next`) pop on the words of C12-04 that name them. Returns {start_f, end_f, pops, heading, badges:[{kind, text, start_f}]} or None."""
+    spec = timeline.get('finale')
+    if not spec or not scenes:
+        return None
+    def add_sfx(cue_id, t_ms, dur_ms):
+        path = cue_engine.license_gate(cue_id, sfx_manifest, sfx_root) if sfx_root else None
+        sfx.append({'cue_id': cue_id, 'time_ms': int(t_ms), 'duration_ms': dur_ms, 'asset': path, 'enabled': bool(path)})
+    ms = lambda f: f * 1000.0 / fps
+    total = scenes[-1]['end_f']
+    start = 0
+    for sc in scenes:
+        for b in (sc['stage'].get('broll') or []):
+            if b['kind'] == spec.get('after_broll'):
+                start = max(start, b['end_f'])
+    mt = by_turn.get(spec.get('min_turn') or '')
+    if mt:
+        start = max(start, mt['speech_start_f'] - 6)
+    if not start:
+        return None
+    pops = [start + int(round((0.25 + 0.30 * k) * fps)) for k in range(SHEETS_N)]
+    for f in pops:
+        add_sfx('ui_pop', ms(f), 320)
+    badges = []
+    for n, b in enumerate(spec.get('badges') or []):
+        t = by_turn.get(b['turn'])
+        if not t:
+            continue
+        f, exact = find_word(t, b.get('word'), fallback=0.2 + 0.3 * n)
+        f = max(pops[-1] + int(0.2 * fps), f - 4)
+        badges.append({'kind': b['kind'], 'text': b['text'], 'start_f': f, 'matched_word': exact})
+        add_sfx('ui_whoosh' if b['kind'] == 'next' else 'ui_pop', ms(f), 550 if b['kind'] == 'next' else 320)
+        if b['kind'] == 'link':
+            add_sfx('success_chime', ms(f) + 120, 520)
+    return {'start_f': start, 'end_f': total, 'pops': pops, 'heading': spec.get('heading', ''), 'badges': badges}
 
 
 def resolve_characters(cast, char_dir):

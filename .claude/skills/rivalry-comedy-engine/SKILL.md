@@ -2124,3 +2124,10 @@ CLAUDE.md section 20 is the rule set. Short form: characters are ambient backgro
 listeners 0.16 cap 0.18; below the foreground layer), the opening shows the six real 2027 Christian sheets (hero, strip, 3 x 2 fan), in-turn pauses >= 400 ms are cut to 300 ms
 (`tighten_pauses.py`, tts-v5 -> tts-v6), and nothing is delivered unless `video/scripts/final-gates.py` prints PASS for all seven gates (it exits 1 otherwise). A line the
 transcriber reads as English (`verify` marks `[EN: ...]`) is rewritten with a Telugu word and regenerated on the same model (C11-02 "జాబ్ సేఫ్" -> "ఉద్యోగం భద్రం").
+
+
+## Video #1 v2.0.0 (18 Dec 2026): micro-polish and finale
+
+CLAUDE.md section 21 is the rule set. Short form: a rasa **sting** can sound like a laugh (it is a Mixkit hit placed 0.15 s before a scene): remove it with `stage.no_sting`, not by timestamp;
+situation scenes keep the next demo's phone on screen (`stage.preroll`) with word-locked `hints`, `zip_burst`, `date_warn`; the last 31.7 s is the 6-sheet end screen with three Telugu badges
+(`finale` in the script, `EndScreen.tsx`); meme pills carry only the Telugu punchline; nine gates (`final-gates.py`) must all PASS before delivery.

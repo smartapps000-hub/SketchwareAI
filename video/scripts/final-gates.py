@@ -14,6 +14,8 @@ the delivery checks of AUDIO_GATES fail, and with no stills the visual gate fail
   5 NO_DEBUG_HUD          no DRAFT PREVIEW, turn id or ILLUSTRATIVE tag in the sources the stage imports or in any on-screen text of the assembly
   6 AUDIO_GATES           tsc, test:rivalry, test:engines, gemini-api tests, episode.py check, captions / SFX / TTS facts, and (with --final) the delivery file: ffprobe, loudness, size
   7 VISUAL_STILLS_CHECK   ten stills and one contact sheet exist, are readable images, and carry the operator's written inspection of each
+  8 NO_EMPTY_FOREGROUND   (v2.0.0) no stretch longer than 3.0 s without a foreground element (sheets, phone, b-roll, chip, meme, micro-graphic, end screen)
+  9 V2_POLISH             (v2.0.0) the 18 Dec 2026 fixes: no sting under C01-08, no "MEME REACTION" prefix, instant jpg / png swap, Madam's last word, workflow hold, end screen with three badges
 """
 import argparse, json, os, re, subprocess, sys
 from pathlib import Path
@@ -205,8 +207,13 @@ def g6(asm, timeline, manifest, final, tl_path, manifest_path):
     comedy = {'vinyl_record_scratch', 'rimshot', 'wrong_buzzer', 'error_tick', 'dramatic_pulse'}
     near = [(c['cue_id'], c['time_ms']) for c in asm['sfx_cues'] if t08 - 3000 <= c['time_ms'] <= t08 + 200 and c['cue_id'] in comedy]
     onset = [(c['cue_id'], c['time_ms']) for c in asm['sfx_cues'] if t08 - 500 <= c['time_ms'] <= t08 + 100]
-    sfx_ok = not near and not onset
-    parts.append('00:59 laugh/scratch %s (C01-08 starts %.2f s; comedy cues within 3 s before it: %s; any cue in the 0.5 s before it: %s)' % ('removed' if sfx_ok else 'STILL THERE', t08 / 1000, near or 'none', onset or 'none'))
+    # v2.0.0: the "laugh" the owner heard at 00:54 was the bibhatsa STING (a Mixkit "Lose" bed hit) audio_mix.py puts 0.15 s before the scene S01G: no sting may sit within 3 s of C01-08
+    stings = (asm.get('mix_report') or {}).get('stings') or []
+    near_sting = [(s_.get('rasa'), s_.get('scene'), s_.get('time_s')) for s_ in stings if abs(s_.get('time_s', 0) * 1000 - t08) <= 3000]
+    s01g = next((sc for sc in asm['scenes'] if sc['id'] == 'S01G'), None)
+    sfx_ok = not near and not onset and not near_sting and bool(s01g and s01g['stage'].get('no_sting'))
+    parts.append('00:54 laugh (the bibhatsa sting) %s (C01-08 starts %.2f s; comedy cues within 3 s before it: %s; any cue in the 0.5 s before it: %s; stings within 3 s of it: %s; S01G no_sting: %s)'
+                 % ('removed' if sfx_ok else 'STILL THERE', t08 / 1000, near or 'none', onset or 'none', near_sting or 'none', bool(s01g and s01g['stage'].get('no_sting'))))
     ok = ok and sfx_ok
     # TTS facts: one model; the producer's own leak check, and every turn the machine flagged is cleared only by a full transcription pass
     models = sorted({m.get('model') for m in manifest})
@@ -228,8 +235,8 @@ def g6(asm, timeline, manifest, final, tl_path, manifest_path):
     ok = ok and tts_ok
     # runtime
     secs = asm['total_frames'] / asm['fps']
-    run_ok = 325.0 <= secs <= 335.0
-    parts.append('runtime %d:%02d (%.1f s, target 5:25-5:35) %s' % (secs // 60, secs % 60, secs, 'ok' if run_ok else 'OUT OF RANGE'))
+    run_ok = 310.0 <= secs <= 321.0
+    parts.append('runtime %d:%02d (%.1f s, target 5:10-5:20) %s' % (secs // 60, secs % 60, secs, 'ok' if run_ok else 'OUT OF RANGE'))
     ok = ok and run_ok
     # delivery file
     if final:
@@ -290,6 +297,87 @@ def g7(stills, sheet, inspection):
     gate('VISUAL_STILLS_CHECK', not issues, '%d stills, sheet %s, %d written inspections | %s' % (len(pngs), sheet, len(notes), issues or 'all present and inspected'))
 
 
+# ----------------------------------------------------------------------------------------------------------------------------- 8
+def g8(asm):
+    """No stretch of the picture longer than 3.0 s without a foreground element: the union of every presentation item's frame range, the longest hole."""
+    fps, total = asm['fps'], asm['total_frames']
+    iv = [(r['start_f'], r['end_f']) for r in asm.get('sheet_runs') or []]
+    for sc in asm['scenes']:
+        st = sc['stage']
+        if sc['kind'] == 'demo' and sc.get('ui_on_screen'):
+            iv.append((sc['start_f'], sc['end_f']))
+        if st.get('preroll'):
+            iv.append((sc['start_f'], sc['end_f']))
+        iv += [(b['start_f'], b['end_f'] + 12) for b in st.get('broll') or []]
+        if st.get('meme'):
+            iv.append((st['meme']['start_f'], st['meme']['end_f']))
+        iv += [(c['start_f'], c['end_f']) for c in st.get('chips') or []]
+        for k in ('zip_burst', 'date_warn'):
+            if st.get(k):
+                iv.append((st[k]['start_f'], st[k]['end_f']))
+    if asm.get('finale'):
+        iv.append((asm['finale']['start_f'], asm['finale']['end_f']))
+    iv.sort()
+    holes, cur = [], 0
+    for s_, e_ in iv:
+        if s_ > cur:
+            holes.append((cur, s_))
+        cur = max(cur, e_)
+    if cur < total:
+        holes.append((cur, total))
+    worst = max(holes, key=lambda h: h[1] - h[0]) if holes else (0, 0)
+    secs = (worst[1] - worst[0]) / fps
+    pre = [sc['id'] for sc in asm['scenes'] if sc['kind'] == 'situation' and not sc['stage'].get('preroll')]
+    gate('NO_EMPTY_FOREGROUND', secs <= 3.0 and not pre, 'longest empty stretch %.2f s (%.1f-%.1f s), limit 3.0 s | %d holes | situation scenes without the preroll phone: %s' % (secs, worst[0] / fps, worst[1] / fps, len(holes), pre or 'none'))
+
+
+# ----------------------------------------------------------------------------------------------------------------------------- 9
+def g9(asm, manifest):
+    issues, facts = [], []
+    texts = {m['id']: m['text'] for m in manifest}
+    stage = strip_comments(read(ROOT / 'src/engine/RivalryStage.tsx')); phone = strip_comments(read(ROOT / 'src/engine/PixelPhone.tsx'))
+    if 'MEME REACTION' in stage:
+        issues.append('"MEME REACTION" prefix still drawn')
+    for sc in asm['scenes']:
+        m = sc['stage'].get('meme')
+        if m and re.search(r'MEME REACTION|#\d+\s*$', m.get('label') or ''):
+            issues.append('meme label %r carries a prefix' % m.get('label'))
+    facts.append('meme pills carry only the Telugu punchline')
+    if 'jpgK * (1 - pngK)' in phone or 'showPng = dialogs && has("png")' not in phone:
+        issues.append('jpg / png dialogs are not an instant swap')
+    facts.append('jpg -> png is an instant swap')
+    t15 = texts.get('C01-15', '')
+    if not t15.rstrip('!. ').endswith('గెంటేస్తా'):
+        issues.append('C01-15 does not end with గెంటేస్తా: %r' % t15[-24:])
+    facts.append('C01-15 ends "గెంటేస్తా"')
+    wf = next((b for sc in asm['scenes'] for b in sc['stage'].get('broll') or [] if b['kind'] == 'workflow'), None)
+    if not wf or (wf['end_f'] - wf['start_f']) / asm['fps'] < 6.5:
+        issues.append('the workflow card is shorter than 6.5 s (it needs about 4.5 s after it is built)')
+    else:
+        facts.append('workflow card %.1f s (built after about 1.8 s: holds about %.1f s)' % ((wf['end_f'] - wf['start_f']) / asm['fps'], (wf['end_f'] - wf['start_f']) / asm['fps'] - 1.8 - 0.45))
+    chat = next((b for sc in asm['scenes'] for b in sc['stage'].get('broll') or [] if b['kind'] == 'order_chat'), None)
+    if not chat or (chat['end_f'] - chat['start_f']) / asm['fps'] < 3.0:
+        issues.append('the order chat card is missing or shorter than 3 s')
+    s08 = next(sc for sc in asm['scenes'] if sc['id'] == 'S08D')
+    targets = [t['target'] for t in s08['stage'].get('taps') or []]
+    if 'save' in targets or 'saveas' in targets or 'lock2' not in targets:
+        issues.append('S08D still opens the save-as popup or misses the header-lock tap: %s' % targets)
+    facts.append('S08D shows the Layers panel and the header lock (taps %s)' % targets)
+    fin = asm.get('finale')
+    kinds = sorted(b['kind'] for b in (fin or {}).get('badges') or [])
+    if not fin or kinds != ['comment', 'link', 'next'] or len(fin.get('pops') or []) != 6:
+        issues.append('the end screen needs six sheet pops and the three badges (got %s)' % kinds)
+    else:
+        facts.append('end screen %.1f s, 6 pops, badges %s' % ((fin['end_f'] - fin['start_f']) / asm['fps'], kinds))
+    zb = next((sc['stage'].get('zip_burst') for sc in asm['scenes'] if sc['stage'].get('zip_burst')), None)
+    dw = next((sc['stage'].get('date_warn') for sc in asm['scenes'] if sc['stage'].get('date_warn')), None)
+    if not zb or not (zb['start_f'] < zb['lock_f'] < zb['open_f'] < zb['end_f']) or not dw or not (dw['start_f'] <= dw['warn_f'] < dw['ok_f'] < dw['end_f']):
+        issues.append('zip_burst / date_warn timings missing or out of order: %s %s' % (zb, dw))
+    else:
+        facts.append('zip_burst %.2f/%.2f/%.2f s, date_warn %.2f/%.2f s' % (zb['start_f'] / asm['fps'], zb['lock_f'] / asm['fps'], zb['open_f'] / asm['fps'], dw['warn_f'] / asm['fps'], dw['ok_f'] / asm['fps']))
+    gate('V2_POLISH', not issues, '%s | %s' % ('; '.join(facts), issues or 'no problems'))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--assembly', required=True); ap.add_argument('--manifest', required=True)
@@ -300,7 +388,7 @@ def main():
     asm = json.loads(read(a.assembly)); timeline = json.loads(read(a.timeline)); manifest = json.loads(read(a.manifest))
     for name, fn in (('NO_CHARACTER_BOXES', lambda: g1()), ('BG_OPACITY_CAP', lambda: g2(a.assembly)), ('NO_SKETCHWARE_LEAK', lambda: g3(asm, timeline)),
                      ('NO_TRUNCATED_TINYCHARTS', lambda: g4(asm)), ('NO_DEBUG_HUD', lambda: g5(asm)), ('AUDIO_GATES', lambda: g6(asm, timeline, manifest, a.final, a.timeline, a.manifest)),
-                     ('VISUAL_STILLS_CHECK', lambda: g7(a.stills, a.sheet, a.inspection))):
+                     ('VISUAL_STILLS_CHECK', lambda: g7(a.stills, a.sheet, a.inspection)), ('NO_EMPTY_FOREGROUND', lambda: g8(asm)), ('V2_POLISH', lambda: g9(asm, manifest))):
         try:
             fn()
         except Exception as e:   # fail closed

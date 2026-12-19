@@ -52,8 +52,9 @@ t('C01-08', 'A', RIV, 'నువ్వు తీసేయ్ వెళ్ళి�
 t('C01-09', 'B', EMP, 'ఏయ్ ఒక్కసారి వినరా! వాడు వచ్చాడు కదా, ఏం సొల్యూషన్ చెప్తాడో విను!', style=CRISP)
 t('C01-10', 'A', RIV, 'ఏహే చెప్పలేడు ఆడు!', style=CRISP + '; waving it away')
 # Madam, third time: AGGRESSIVE, loud, storming in; she makes him listen
-t('C01-15', 'F', FEM, 'ఎవడ్రా అరిచేది?! నా ముందే ఎదురు మాట్లాడతావా?! నోరు మూసుకుని ఆ చెప్పేది విను, లేకపోతే ఇప్పుడే బయటికి గెంటేస్తా!', 'STRICT',
-  style='aggressive and furious, loud, shouting, storming in; the voice rises on every sentence; no pauses between the sentences')
+t('C01-15', 'F', FEM, 'ఎవడ్రా అరిచేది?! నా ముందే ఎదురు మాట్లాడతావా?! నోరు మూసుకుని ఆ చెప్పేది విను, లేకపోతే ఇప్పుడే బయటికి... గెంటేస్తా!', 'STRICT',
+  style='aggressive and furious, loud, shouting, storming in; the voice rises on every sentence; no pauses between the sentences, except one short beat before the last word; '
+        'say the very last word గెంటేస్తా slowly and sharply, with a clearly voiced hard G at its start (gen-tay-s-taa), never dropping the first consonant')
 t('C01-11', 'S', ANC, 'ఏంటి అన్నా, నీకేంటి ప్రాబ్లం చెప్పు, నేను రెండే నిమిషాల్లో తేల్చేస్తా!', style=CALM)
 t('C01-12', 'A', RIV, 'సరే సరే... బిల్డప్ ఇవ్వద్దు కానీ, నాకు ఈరోజు లోపే పన్నెండు నెలల క్యాలెండర్ టెంప్లేట్స్ కావాలి!', style=CRISP + '; cranky but scared')
 t('C01-13', 'S', ANC, 'ఆ... ఇంతేనా?! ఇది ఎలాగో ఈజీగా మనం మొబైల్ లోనే చేయొచ్చు, అది కూడా ప్రింటింగ్ హై క్వాలిటీలోనే! లైవ్‌లో చూడు!', style=CALM)
@@ -165,12 +166,18 @@ def tap(turn_id, word, target):
     return {'turn': turn_id, 'word': word, 'target': target}
 
 
+def hint(turn_id, word, target, kind='ring', secs=2.2):
+    """v2.0.0 (owner, 18 Dec 2026, "no empty dot-grid"): a visual-only hint on the phone, no popup: `ring` = a pulsing ring on a control (PixelPhone HOT target), `warn` / `ok` / `info` =
+    a red wobbling / green / orange box on a region of the page (PixelPhone REGION target). It starts on the spoken `word` and stays `secs` seconds."""
+    return {'turn': turn_id, 'word': word, 'target': target, 'kind': kind, 'secs': secs}
+
+
 def build():
     # ------------- hook: the owner's 13 turns, split by rasa so the BGM and the stage can change with the emotion (no UI, no tool name)
     # Madam (F) is in the opening only and comes three times, three different ways: 1 insults him, 2 snaps and growls, 3 storms in aggressively.
     # Each visit is its own scene so she walks in from the shop door, scolds and walks out; she never says a date or a calendar detail.
     scenes = [
-        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01', 'label_te': '₹2,000 అంట... బ్రెయిన్ హ్యాంగ్!'}, 'floor': 'shop', 'walk': 'A', 'sheets': 'hero', 'broll': [{'kind': 'order_chat', 'turn': 'C01-01', 'word': 'ఈరోజు'}, {'kind': 'receipt', 'turn': 'C01-01', 'word': 'రెండు'}]},
+        S('S01A', '1A', 'hook', 16, '', ['C01-01'], stage={'rasa': 'karuna', 'meme': {'pattern': 13, 'turn': 'C01-01', 'label_te': '₹2,000 అంట... బ్రెయిన్ హ్యాంగ్!'}, 'floor': 'shop', 'walk': 'A', 'sheets': 'hero', 'broll': [{'kind': 'order_chat', 'turn': 'C01-01', 'word': 'ఈరోజు', 'lead_s': 0.55}, {'kind': 'receipt', 'turn': 'C01-01', 'word': 'రెండు'}]},
           note='Editor A tells the pain in the print shop: client chat bubbles, the 2,000-rupee thermal receipt'),
         S('S01B', '1B', 'hook', 5, '', ['C01-02'], stage={'rasa': 'raudra', 'breath': True, 'floor': 'shop', 'scold': 'insult', 'shake': True, 'cue': 'error_tick', 'sheets': 'strip'},
           note='Madam walks in and INSULTS him (scolding 1 of 3): spotlight on her, the camera pushes in on Editor A'),
@@ -181,7 +188,7 @@ def build():
           note='Madam SNAPS and GROWLS at him (scolding 2 of 3)'),
         S('S01E3', '1E3', 'hook', 4, '', ['C01-06'], stage={'rasa': 'shringara', 'floor': 'shop', 'sheets': 'strip'}, note='B calls Samba'),
         S('S01F', '1F', 'hook', 3, '', ['C01-07'], stage={'rasa': 'vira', 'breath': True, 'enter': 'S', 'floor': 'shop', 'sheets': 'fan'}, note='Samba (the Creator) walks in from the right and asks what is wrong'),
-        S('S01G', '1G', 'hook', 12, '', ['C01-08', 'C01-09', 'C01-10'], stage={'rasa': 'bibhatsa', 'floor': 'shop', 'meme': {'pattern': 18, 'turn': 'C01-08', 'label_te': 'ముందు ఒక్క లేయర్ సెలెక్ట్ చెయ్ మాస్టారూ!'}, 'sheets': 'fan'},
+        S('S01G', '1G', 'hook', 12, '', ['C01-08', 'C01-09', 'C01-10'], stage={'rasa': 'bibhatsa', 'no_sting': True, 'floor': 'shop', 'meme': {'pattern': 18, 'turn': 'C01-08', 'label_te': 'ముందు ఒక్క లేయర్ సెలెక్ట్ చెయ్ మాస్టారూ!'}, 'sheets': 'fan'},
           note='Editor A dismisses Samba ("fake expert", meme card #18); B pleads; A waves it away'),
         S('S01G2', '1G2', 'hook', 7, '', ['C01-15'], stage={'rasa': 'raudra', 'floor': 'shop', 'scold': 'aggressive', 'shake': True, 'cue': 'error_tick', 'sheets': 'fan'},
           note='Madam storms in AGGRESSIVELY and makes him listen (scolding 3 of 3)'),
@@ -220,7 +227,7 @@ def build():
          {'view': 'editor', 'zoom': 1.6, 'focus': 'photo'}, ['photo'], [('photo', 'Photo goes in the middle box only')]),
         ('08', ['C08-01', 'C08-02'], 'C08-03', 'Header art', None,
          [ch('+ Save A Copy', 'C08-03', 'వేరే'), ch('+ Header Art Layer', 'C08-03', 'హెడర్'), ch('+ 2:1 Picture', 'C08-03', 'రెండుకు')],
-         [tap('C08-03', 'సేవ్', 'save'), tap('C08-03', 'లాక్', 'lock')],
+         [tap('C08-03', 'లాక్', 'lock2')],
          {'view': 'editor', 'zoom': 1.5, 'focus': 'header', 'panel': 'layers'}, ['header_art'], [('header_art', 'One layer, 2:1 picture. Title and year are inside it')]),
         ('09', ['C09-01', 'C09-02'], 'C09-03', 'Test 3', None,
          [ch('+ Save As Project', 'C09-03', 'సేవ్'), ch('+ Close + Reopen', 'C09-03', 'మూసేసి'), ch('+ Test 3: Same As Before', 'C09-03', 'మూడో')],
@@ -244,14 +251,39 @@ def build():
                'broll': [{'kind': 'exploded_layers', 'turn': 'C04-03', 'word': 'లేయర్స్'}]},
         '02': {'match_cut': {'turn': 'C02-03', 'word': 'జిప్', 'text': 'ZIP'}},
         '05': {'effects': ['todo']},
-        '08': {'effects': ['todo']},
+        '08': {'effects': ['todo'], 'hints': [hint('C08-03', 'సేవ్', 'save', 'ring', 1.6), hint('C08-03', 'హెడర్', 'row2', 'info', 3.4)]},
         '09': {'effects': ['todo']},
         '10': {'breath': True, 'effects': ['toggles'], 'toggles': [{'label': '4K Ultra PNG', 'turn': 'C10-03', 'word': 'నాలుగు'}, {'label': '300 DPI', 'turn': 'C10-03', 'word': 'మూడు'}]},
         '11': {'effects': ['glass_widgets'], 'broll': [{'kind': 'workflow', 'turn': 'C11-03', 'word': 'ఆరు'}]},
     }
-    situ_extra = {'10': {'broll': [{'kind': 'zoom_split', 'turn': 'C10-01', 'word': 'నాలుగు'}]}}
+    # v2.0.0 (owner, 18 Dec 2026, "never leave the foreground empty for more than 2-3 seconds"): every situation scene keeps the NEXT demo's phone on the screen (`preroll`: the phone
+    # slides in at the scene's start and the demo continues on it), with white chips and phone hints locked to the spoken words (each is a CC0 UI sound), and, in blocks 2 and 4, the two
+    # micro-graphics the owner asked for (a locked ZIP box that bursts into six .plp cards; a red wobbling date box that snaps to a green lock).
+    situ_extra = {
+        '02': {'chips': [ch('+ Tap ZIP = Nothing?', 'C02-01', 'జిప్'), ch('+ ZIP = Locked Box', 'C02-02', 'జిప్'), ch('+ Extract = The Key', 'C02-02', 'ఎలా')],
+               'hints': [hint('C02-01', 'జిప్', 'app', 'ring', 2.4)],
+               'zip_burst': {'turn': 'C02-02', 'word': 'జిప్', 'lock_word': 'తాళం', 'open_word': 'తీయాలో'}},
+        '03': {'chips': [ch('+ 6 PLP Files Ready', 'C03-01', 'ఆరు'), ch('+ Tap File = Not Enough', 'C03-02', 'ఫైల్'), ch('+ Open Inside The App', 'C03-02', 'యాప్')],
+               'hints': [hint('C03-02', 'యాప్', 'app', 'ring', 3.0)]},
+        '04': {'date_warn': {'turn': 'C04-01', 'word': 'తేదీల', 'ok_turn': 'C04-02', 'ok_word': 'ముందు'},
+               'hints': [hint('C04-01', 'తేదీల', 'dates', 'warn', 3.2), hint('C04-02', 'ముందు', 'dates', 'ok', 3.0), hint('C04-02', 'లేయర్స్', 'layers', 'ring', 2.4)]},
+        '05': {'chips': [ch('+ Header Art Locked', 'C05-01', 'లాక్'), ch('+ The Bet: Dates Stay', 'C05-01', 'టీ'), ch('+ One Name = One Layer', 'C05-02', 'ఒక్కో')],
+               'hints': [hint('C05-01', 'లాక్', 'header', 'ok', 2.6), hint('C05-01', 'తేదీలు', 'dates', 'info', 3.0), hint('C05-02', 'ఒక్కో', 'center', 'info', 2.8)]},
+        '06': {'chips': [ch('+ Text Too Long For The Box', 'C06-01', 'అక్షరాలు'), ch('+ White On Yellow', 'C06-01', 'పసుపు'), ch('+ Invisible Ink!', 'C06-02', 'ఇన్విజిబుల్')],
+               'hints': [hint('C06-01', 'అక్షరాలు', 'center', 'warn', 3.0), hint('C06-02', 'ఇన్విజిబుల్', 'center', 'warn', 2.6)]},
+        '07': {'chips': [ch('+ Church Name Changed', 'C07-01', 'చర్చి'), ch('+ Photo Over Dates = Hidden', 'C07-02', 'ఫొటో'), ch('+ Middle Box Only', 'C07-02', 'మధ్య')],
+               'hints': [hint('C07-01', 'తేదీలన్నీ', 'dates', 'warn', 3.0), hint('C07-02', 'మధ్య', 'center', 'ok', 3.0)]},
+        '08': {'chips': [ch('+ New Picture = Redo Everything?', 'C08-01', 'ఇంకో'), ch('+ Art = One Layer', 'C08-02', 'ఒక్క'), ch('+ Copy First, Original Safe', 'C08-02', 'కాపీ')],
+               'hints': [hint('C08-01', 'ఆర్ట్', 'header', 'info', 3.0), hint('C08-02', 'ఒక్క', 'header', 'ok', 3.0)]},
+        '09': {'chips': [ch('+ Done! Close The App?', 'C09-01', 'యాప్'), ch('+ Save As Project First', 'C09-02', 'సేవ్'), ch('+ Close, Reopen = The Test', 'C09-02', 'మూసేసి')],
+               'hints': [hint('C09-02', 'సేవ్', 'save', 'ring', 3.0)]},
+        '10': {'broll': [{'kind': 'zoom_split', 'turn': 'C10-01', 'word': 'నాలుగు'}],
+               'chips': [ch('+ Zoom Is Not Real Pixels', 'C10-02', 'జూమ్'), ch('+ Print Shop Sends It Back', 'C10-02', 'వెనక్కి'), ch('+ Check The Real Size', 'C10-02', 'కొలతలు')],
+               'hints': [hint('C10-02', 'కొలతలు', 'save', 'ring', 2.6)]},
+        '11': {'chips': [ch('+ All 6 Designs Done', 'C11-01', 'ఆరు'), ch('+ Show The Church Committee', 'C11-01', 'కమిటీ'), ch('+ Job Safe!', 'C11-02', 'ఉద్యోగం')]},
+    }
     for n, sit, demo, title, meme, chips, taps_, phone, highlight, callouts in seq:
-        sstage = {'rasa': situ_rasa[n], **situ_extra.get(n, {})}
+        sstage = {'rasa': situ_rasa[n], 'preroll': True, **situ_extra.get(n, {})}
         if meme: sstage['meme'] = meme
         scenes.append(S('S%sS' % n, 'seq' + n, 'situation', 10, title, sit, stage=sstage, note='Situation: the doubt and the counter (Chitti or Samba; Madam is only in the opening)'))
         scenes.append(S('S%sD' % n, 'seq' + n, 'demo', 14, title, [demo], ui=True,
@@ -260,10 +292,10 @@ def build():
                                **demo_extra.get(n, {})},
                         cap=caps[n], note='Option demo: Samba over the phone (the real clip once recorded, until then the full calendar page drawn from the supplied files)'))
     scenes.append(S('S12A', 'payoff', 'payoff', 12, '', ['C12-01', 'C12-02', 'C12-03'], stage={'rasa': 'hasya', 'breath': True, 'floor': 'shop', 'action': 'success', 'celebrate': True, 'cue': 'rimshot', 'effects': ['glass_widgets'], 'broll': [{'kind': 'chart_compare', 'turn': 'C12-01', 'word': 'రెండు'}]}, note='payoff: the editor who wanted to quit is back (catchphrase, second time)'))
-    scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'rasa': 'shanta', 'floor': 'shop', 'hold_s': END_HOLD_S, 'chips': [ch('+ Comment Your Sheet Number', 'C12-04', 'కామెంట్'), ch('+ Next: B&W Panchangam 2027', 'C12-04', 'వచ్చే')]}, note='CTA over the end card (no fake UI)'))
+    scenes.append(S('S12B', 'outro', 'outro', 24, 'Next: B&W Panchangam 2027', ['C12-04', 'C12-05'], stage={'rasa': 'shanta', 'floor': 'shop', 'hold_s': END_HOLD_S}, note='CTA over the end card (no fake UI): the finished six-sheet grid and the three Telugu badges are the top-level `finale`'))
     return {
         'title': 'Telugu Christian Calendar 2027 | Mobile Editing Challenge | 6 Editable PLP Designs',
-        'episode': 'christian-2027-standalone', 'language': 'te', 'fps': 60, 'script_version': '1.6.0',
+        'episode': 'christian-2027-standalone', 'language': 'te', 'fps': 60, 'script_version': '2.0.0',
         'cast': {
             # v1.5.0 cast (owner, 15 Dec 2026). Rigs come from the V9.2 pack's layered 2D puppets (video/public/v9, fetched from the private repo):
             # S = samba (owner's photo puppet), F = ananya, A = editor (expression poses), B = chitti (own AiTechApp head). A missing file leaves a
@@ -274,6 +306,16 @@ def build():
             'F': {'rig': 'ananya', 'role': 'Madam: the strict boss (Kore); in the opening print-shop scenes only, three scoldings (insult / snap-and-growl / aggressive), never a date'},
         },
         'captures': CAP,
+        # v2.0.0 (owner, 18 Dec 2026): the 33-second end screen. The six finished sheets in a 3 x 2 grid pop in right after the price / time chart, and the three Telugu call-to-action badges
+        # (these strings are script data, an exception to "Roman letters only" like the Telugu meme labels; src/ holds none of them) pop on the words that name them in C12-04.
+        'finale': {
+            'after_broll': 'chart_compare', 'min_turn': 'C12-02', 'heading': '6 EDITABLE SHEETS · 12 MONTHS · 2027',
+            'badges': [
+                {'kind': 'link', 'turn': 'C12-04', 'word': 'డిస్క్రిప్షన్', 'text': 'డిస్క్రిప్షన్‌లో ఉచిత లింక్'},
+                {'kind': 'comment', 'turn': 'C12-04', 'word': 'నచ్చిన', 'text': 'నచ్చిన షీట్ నంబర్ కామెంట్ చేయండి (1–6)'},
+                {'kind': 'next', 'turn': 'C12-04', 'word': 'వచ్చే', 'text': 'Next: సంప్రదాయ B&W పంచాంగం 2027'},
+            ],
+        },
         'rules': ['no software UI or tool logo before the end of the hook (scene S02D is the first UI frame)',
                   'jokes only about the software and the workflow, never about worship, people or beliefs',
                   'no ripped film / TV audio; no voice imitation; the #17 catchphrase "ఓయ్ సాంబా... ఆ... రాసుకోరా!" is voiced by our own TTS, twice (the bet in block 5, the settled bet in the payoff)',

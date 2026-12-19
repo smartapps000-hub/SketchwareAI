@@ -5,9 +5,9 @@ import { clamp, pop, smooth, stagger, typed } from './Anima';
 import { BRAND, FONT } from './look';
 
 type Box = { frame: number; start: number; end: number; fps: number; x: number; y: number };
-const windowOf = (frame: number, start: number, end: number, fps: number) => {
+const windowOf = (frame: number, start: number, end: number, fps: number, fadeIn = 0.3) => {
   const u = (frame - start) / fps, len = (end - start) / fps;
-  return { u, len, vis: u >= -0.05 && u <= len + 0.4, k: smooth(u / 0.3) * (1 - smooth((u - (len - 0.45)) / 0.45)) };
+  return { u, len, vis: u >= -0.05 && u <= len + 0.4, k: smooth(u / fadeIn) * (1 - smooth((u - (len - 0.45)) / 0.45)) };
 };
 
 const CHAT = [
@@ -16,8 +16,11 @@ const CHAT = [
   { who: 'shop', text: 'Outside quote: Rs 2,000', color: '#FFF1D6', ink: '#7A4A00' },
 ];
 
+// v2.0.0 (owner: the URGENT bubble must be readable at once): the card fades in over 0.12 s, the three bubbles follow 0.30 s apart and type in 0.22 s, so
+// "URGENT: I need it today!" is complete about 0.6 s after the card starts (assemble.py starts the card 0.55 s before the spoken word "today")
+const CHAT_DELAY = 0.08, CHAT_GAP = 0.3, CHAT_TYPE = 0.22;
 export const OrderChat: React.FC<Box> = ({ frame, start, end, fps, x, y }) => {
-  const { u, vis, k } = windowOf(frame, start, end, fps);
+  const { u, vis, k } = windowOf(frame, start, end, fps, 0.12);
   if (!vis) return null;
   return (
     <div style={{ position: 'absolute', left: x, top: y, width: 540, padding: '18px 20px 22px', borderRadius: 30, background: '#F0F0F3', border: '1.5px solid rgba(17,17,20,0.09)', boxShadow: '0 24px 48px -16px rgba(17,17,20,0.34), 0 6px 14px rgba(17,17,20,0.12)', opacity: k, scale: `${0.9 + 0.1 * k}`, transformOrigin: '50% 0%' }}>
@@ -27,8 +30,8 @@ export const OrderChat: React.FC<Box> = ({ frame, start, end, fps, x, y }) => {
         <div style={{ marginLeft: 'auto', padding: '4px 12px', borderRadius: 999, background: '#E5484D', color: '#FFFFFF', fontFamily: FONT.tech, fontWeight: 700, fontSize: 14, letterSpacing: 2 }}>URGENT</div>
       </div>
       {CHAT.map((m, i) => {
-        const p = pop(stagger(frame, start + 0.25 * fps, i, 0.55 * fps, 0.4 * fps));
-        const typing = clamp((u - 0.25 - i * 0.55) / 0.4);
+        const p = pop(stagger(frame, start + CHAT_DELAY * fps, i, CHAT_GAP * fps, CHAT_TYPE * fps));
+        const typing = clamp((u - CHAT_DELAY - i * CHAT_GAP) / CHAT_TYPE);
         return (
           <div key={i} style={{ display: 'flex', justifyContent: m.who === 'shop' ? 'flex-end' : 'flex-start', marginBottom: 8, opacity: clamp(p * 2), transform: `translateY(${(1 - p) * 14}px) scale(${0.9 + 0.1 * p})`, transformOrigin: m.who === 'shop' ? '100% 100%' : '0% 100%' }}>
             <div style={{ maxWidth: 420, padding: '10px 16px', borderRadius: 20, background: m.color, color: m.ink, fontFamily: FONT.ui, fontWeight: 700, fontSize: 22, lineHeight: 1.18, boxShadow: '0 2px 6px rgba(17,17,20,0.08)' }}>{typed(m.text, typing)}</div>

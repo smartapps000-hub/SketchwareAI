@@ -194,6 +194,8 @@ def render(asm, voice_wav, out_wav, manifest, bgm_root, sfx_cues, profile=None, 
     for sc in asm['scenes']:
         r = (sc.get('stage') or {}).get('rasa')
         tr = bgm['tracks'].get(r) if r else None
+        if (sc.get('stage') or {}).get('no_sting'):   # v2.0.0: a scene may switch its sting off (the 'Lose' sound at 00:54 read as a laugh)
+            continue
         if tr and tr.get('kind') == 'sting' and (Path(bgm_root) / tr['file']).is_file():
             clip = normalise(decode(Path(bgm_root) / tr['file']), profile['track_rms_dbfs'])
             t0 = sc['start_f'] / asm['fps'] - 0.15

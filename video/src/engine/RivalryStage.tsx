@@ -29,7 +29,7 @@ import { Audio } from "@remotion/media";
 import "./fonts";
 import { C, F } from "./tokens";
 import { clamp01, drift, easeInOutCubic, easeOutExpo, HEAVY, sp, UI } from "./motion";
-import { PhoneBody, PhoneScreen, PHONE_PX, PHONE_SCALE, type PhoneCfg, type SlotInfo, type TapInfo } from "./PixelPhone";
+import { PhoneBody, PhoneScreen, PHONE_PX, PHONE_SCALE, type HintInfo, type PhoneCfg, type SlotInfo, type TapInfo } from "./PixelPhone";
 import { AmbientActor } from "../../engine/autodynamic/AmbientActor";
 import { SheetShowcase, type SheetRun } from "../../engine/autodynamic/SheetShowcase";
 import { Factory } from "../../engine/autodynamic/Factory";
@@ -37,6 +37,8 @@ import { ExplodedLayers } from "../../engine/autodynamic/Teardown";
 import { CompareChart } from "../../engine/autodynamic/Tinycharts";
 import { WorkflowDiagram } from "../../engine/autodynamic/SeeCodeFlow";
 import { OrderChat, ThermalReceipt } from "../../engine/autodynamic/ShopCards";
+import { DateWarn, ZipBurst, type DateWarnInfo, type ZipBurstInfo } from "../../engine/autodynamic/MicroGraphics";
+import { EndScreen, type Finale } from "../../engine/autodynamic/EndScreen";
 import { AppleToggles, GlassWidgets, MatchCutVeil, TodoList } from "../../engine/autodynamic/EffectOverlays";
 import * as Dir from "../../engine/autodynamic/AutoStageDirector";
 import type { PPhrase } from "./RivalryPreview";
@@ -64,6 +66,11 @@ export type StageInfo = {
   walk?: string;                                          // v1.7.0: this actor walks forward from the counter during the first seconds of the scene
   cam?: { kind: Dir.ShotKind; focus?: string };            // v1.7.0: shot override (otherwise planned from the scene: scolds / crying = close, comfort = two-shot)
   sheets?: "hero" | "strip" | "fan";                        // v1.9.0: which showcase mode of the six calendar sheets this scene belongs to (planned into sheet_runs)
+  preroll?: boolean;                                        // v2.0.0: a situation scene keeps the NEXT demo's phone on screen from its first frame (no empty dot grid while the problem is told)
+  hints?: HintInfo[];                                       // v2.0.0: rings / warn / ok / info boxes on the phone, each locked to a spoken word
+  zip_burst?: ZipBurstInfo;                                 // v2.0.0: S02S micro-graphic (locked ZIP box bursting into six .plp cards)
+  date_warn?: DateWarnInfo;                                 // v2.0.0: S04S micro-graphic (red wobbling date box snapping to a green lock)
+  no_sting?: boolean;                                       // v2.0.0: no rasa sting under this scene (audio_mix.py; the v1.9.0 bibhatsa sting was heard as a laugh at 00:54)
 };
 export type SShot =
   | { kind: "rig_placeholder" | "rig"; note?: string }
@@ -82,6 +89,7 @@ export type StageAssembly = {
   title: string; episode: string; mode: string; fps: number; width: number; height: number; total_frames: number;
   scenes: SScene[]; voice_track?: { file: string }; mix_track?: { file: string }; cast?: Record<string, CastEntry>; plp?: PlpInfo | null;
   sheet_runs?: SheetRun[];
+  finale?: Finale | null;                                    // v2.0.0: the 6-sheet end screen with the three call-to-action badges (assemble.py plan_finale)
 };
 export type StageProps = { assembly: StageAssembly | null };
 
@@ -249,7 +257,7 @@ const CalloutCard: React.FC<{ n: number; text: string; at: number; frame: number
 
 /* ------------------------------------------------------------------ meme and b-roll cards (original pictograms; no third-party clips) */
 
-const MemeIcon: React.FC<{ pattern: number }> = ({ pattern }) => {
+const MemeIcon: React.FC<{ pattern: number; size?: number }> = ({ pattern, size = 118 }) => {
   const ink = INK, gold = C.accentGold, deep = C.goldDeep;
   const body = (() => {
     switch (pattern) {
@@ -269,23 +277,23 @@ const MemeIcon: React.FC<{ pattern: number }> = ({ pattern }) => {
         return <path d="M50 8 L61 38 L92 38 L67 57 L77 88 L50 69 L23 88 L33 57 L8 38 L39 38Z" fill={gold} stroke={deep} strokeWidth="4" strokeLinejoin="round" />;
     }
   })();
-  return <svg width={118} height={118} viewBox="0 0 100 100" style={{ overflow: "visible" }}>{body}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 100 100" style={{ overflow: "visible" }}>{body}</svg>;
 };
 
-const MemeCard: React.FC<{ m: SMeme; frame: number; fps: number }> = ({ m, frame, fps }) => {
+/** v2.0.0 (owner, 18 Dec 2026): the pill shows ONLY the Telugu punchline (the robotic "MEME REACTION #n" prefix is gone), is 22 % shorter (it ended at y 170 and touched the print
+ * shop's "PRINT SHOP" sign at 00:17) and is centred in the area the phone leaves free (`area`), never over the phone. Its bottom edge stays above y 140 (tested). */
+export const MEME_PILL = { top: 16, icon: 82, padY: 11 } as const;
+const MemeCard: React.FC<{ m: SMeme; frame: number; fps: number; area: { x: number; w: number } }> = ({ m, frame, fps, area }) => {
   const u = (frame - m.start_f) / fps;
   if (u < 0 || frame > m.end_f + 10) return null;
   const p = sp(u, UI);
   const out = 1 - clamp01((frame - m.end_f) / 10);
-  // v1.9.0: the label is a short Telugu line (script, Noto Sans Telugu, OFL) in a pill that sits in the top band (y 24-190), clear of the sheets (y 214+) and the captions
+  // the label is a short Telugu line (script, Noto Sans Telugu, OFL) in a pill that sits in the top band, clear of the sheets (y 214+), the phone and the captions
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: 24, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 22, padding: "14px 32px 14px 22px", maxWidth: 1240, borderRadius: 30, background: "#FFFFFF", border: "1.5px solid rgba(17,17,20,0.09)", boxShadow: "0 22px 44px -16px rgba(17,17,20,0.36), 0 6px 14px rgba(17,17,20,0.12)", opacity: clamp01(u / 0.1) * out, scale: `${0.6 + 0.4 * p}`, rotate: `${-2 + (1 - p) * -6}deg`, transformOrigin: "50% 60%" }}>
-        <MemeIcon pattern={m.pattern} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 880 }}>
-          <div style={{ fontFamily: F.uiTech, fontWeight: 700, fontSize: 18, letterSpacing: 3.2, color: C.accent }}>MEME REACTION #{m.pattern}</div>
-          <div style={{ fontFamily: `${F.te}, ${F.ui}, "DejaVu Sans", sans-serif`, fontWeight: 800, fontSize: 40, letterSpacing: 0, color: INK, lineHeight: 1.34 }}>{m.label ?? m.title}</div>
-        </div>
+    <div data-meme-pill="1" style={{ position: "absolute", left: area.x, width: area.w, top: MEME_PILL.top, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, padding: `${MEME_PILL.padY}px 30px ${MEME_PILL.padY}px 20px`, maxWidth: area.w - 40, borderRadius: 28, background: "#FFFFFF", border: "1.5px solid rgba(17,17,20,0.09)", boxShadow: "0 18px 38px -16px rgba(17,17,20,0.36), 0 5px 12px rgba(17,17,20,0.12)", opacity: clamp01(u / 0.1) * out, scale: `${0.6 + 0.4 * p}`, rotate: `${-1.5 + (1 - p) * -6}deg`, transformOrigin: "50% 60%" }}>
+        <MemeIcon pattern={m.pattern} size={MEME_PILL.icon} />
+        <div style={{ fontFamily: `${F.te}, ${F.ui}, "DejaVu Sans", sans-serif`, fontWeight: 800, fontSize: 38, letterSpacing: 0, color: INK, lineHeight: 1.3 }}>{m.label ?? m.title}</div>
       </div>
     </div>
   );
@@ -356,7 +364,10 @@ const planScenes = (a: StageAssembly): Plan[] => {
     // an actor who has walked in stays on the floor through the story scenes that follow
     if (s.kind === "hook") entered.forEach((e) => set.add(e));
     const present = Dir.SEAT_ORDER.filter((x) => set.has(x));
-    const phone = s.kind === "demo" && s.ui_on_screen ? (s.stage?.phone_side ?? "left") : null;
+    // v2.0.0: a situation scene with `preroll` keeps the NEXT demo's phone on its side from its first frame (the cast stands where the demo will put it, so nothing jumps at the cut)
+    const nxt = a.scenes[a.scenes.indexOf(s) + 1];
+    const phone = s.kind === "demo" && s.ui_on_screen ? (s.stage?.phone_side ?? "left")
+      : s.stage?.preroll && nxt?.kind === "demo" && nxt.ui_on_screen ? (nxt.stage?.phone_side ?? "left") : null;
     const chips = !phone && (s.stage?.chips?.length ?? 0) > 0;
     // the chat bubble and the receipt need the upper right of the opening scene free
     const inserts = !phone && (s.stage?.broll ?? []).some((b) => b.kind === "order_chat" || b.kind === "receipt");
@@ -489,6 +500,7 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   const turn = findIn(scene.turns, frame);
   const plan = plans[si];
   const prevPlan = si > 0 ? plans[si - 1] : null;
+  const prevScene = si > 0 ? a.scenes[si - 1] : undefined;
   const st = scene.stage ?? {};
   const sf = frame - scene.start_f;
 
@@ -498,10 +510,14 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   // phone: only in demo scenes, alternating sides; slides in at the start and out at the end
   const demo = scene.kind === "demo" && scene.ui_on_screen;
   const side = plan.phone;
-  const inP = sp(sf / fps, HEAVY);
-  const outP = easeInOutCubic((frame - (scene.end_f - 22)) / 22);
+  // v2.0.0: a preroll situation scene shows the next demo's phone; the demo that follows keeps it where it is (no second slide-in) and slides it out at its own end
+  const nextScene = a.scenes[si + 1];
+  const prerollNext = !!st.preroll && nextScene?.kind === "demo" && !!nextScene.ui_on_screen ? nextScene : null;
+  const phoneScene = demo ? scene : prerollNext;
+  const heldFromPreroll = demo && !!prevScene?.stage?.preroll && prevPlan?.phone === side;
+  const inP = heldFromPreroll ? 1 : sp(sf / fps, HEAVY);
+  const outP = demo ? easeInOutCubic((frame - (scene.end_f - 22)) / 22) : 0;
   const phoneX = side === "left" ? 96 - (1 - inP) * 620 - outP * 620 : 1920 - 96 - PHONE_PX.w + (1 - inP) * 620 + outP * 620;
-  const taps = st.taps ?? [];
   const plp = a.plp ?? null;
 
   // chips and callouts live in the column the phone leaves free
@@ -535,10 +551,17 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
   if (prevPlan && sf < 40) prevPlan.present.forEach((x) => { if (!drawn.includes(x)) drawn.push(x); });
 
   // the shop floor: visible in the opening and the closing scenes, a soft 0.6 s fade at each end
-  const prevScene = si > 0 ? a.scenes[si - 1] : undefined;
   const shopK = shopOf(scene) ? (prevScene && !shopOf(prevScene) ? Dir.ss(sf / (0.6 * fps)) : 1) : prevScene && shopOf(prevScene) ? 1 - Dir.ss(sf / (0.6 * fps)) : 0;
   const shopRasa = shopOf(scene) ? st.rasa : prevScene?.stage?.rasa;
 
+  // the area a meme pill is centred in: what the phone of its scene leaves free
+  const memeAreaOf = (m: SMeme): { x: number; w: number } => {
+    const i = a.scenes.findIndex((x) => m.start_f >= x.start_f && m.start_f < x.end_f);
+    const ph = i >= 0 ? plans[i].phone : null;
+    return ph === "left" ? { x: 560, w: 1300 } : ph === "right" ? { x: 60, w: 1290 } : { x: 0, w: 1920 };
+  };
+  // the end screen quiets the print-shop backdrop (its "PRINT SHOP" sign sits right of the heading)
+  const finaleK = a.finale ? Dir.ss((frame - a.finale.start_f) / (0.5 * fps)) : 0;
   const audioFile = a.mix_track?.file ?? a.voice_track?.file;
   const shot = scene.shot;
   const sceneChips = chips.map((c) => ({ text: c.text, start_f: c.start_f, end_f: c.end_f }));
@@ -553,7 +576,7 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
 
       {/* the print shop, a quiet blurred backdrop in the opening and the closing scenes (layer: studio + 1) */}
       <AbsoluteFill style={{ zIndex: Dir.Z.shop, transform: `translate(${cam.dx}px, ${cam.dy}px) scale(${cam.scale})`, transformOrigin: "50% 50%" }}>
-        {shopK > 0.01 ? <Factory frame={frame} fps={fps} rasa={shopRasa} opacity={shopK * 0.35} avoid={shopAvoid} avoidHalf={Dir.AMBIENT.slot * 0.38} /> : null}
+        {shopK > 0.01 ? <Factory frame={frame} fps={fps} rasa={shopRasa} opacity={shopK * 0.35 * (1 - 0.6 * finaleK)} avoid={shopAvoid} avoidHalf={Dir.AMBIENT.slot * 0.38} /> : null}
       </AbsoluteFill>
 
       {/* the cast: AMBIENT silhouettes on the BACKGROUND layer (zIndex below the floor fade and every foreground element). No box, border, ring or shadow (AmbientActor.tsx). */}
@@ -571,14 +594,14 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
         {sheetRuns.filter((r) => frame >= r.start_f - Math.round(0.2 * fps) && frame <= r.end_f + Math.round(0.6 * fps)).map((r) => <SheetShowcase key={`${r.mode}-${r.start_f}`} run={r} frame={frame} fps={fps} />)}
 
         {/* the phone, alternating left / right */}
-        {demo && side && sf < D ? (
-          <div style={{ position: "absolute", left: phoneX, top: PH_Y, width: PHONE_PX.w, height: PHONE_PX.h }}>
+        {phoneScene && side && sf < D ? (
+          <div data-phone={demo ? "demo" : "preroll"} style={{ position: "absolute", left: phoneX, top: PH_Y, width: PHONE_PX.w, height: PHONE_PX.h }}>
             <div style={{ width: PHONE_PX.w / PHONE_SCALE, height: PHONE_PX.h / PHONE_SCALE, transformOrigin: "0 0", transform: `scale(${PHONE_SCALE})`, translate: `0px ${drift(t, "ph", 3)}px` }}>
               <PhoneBody>
-                {shot.kind === "capture" ? (
-                  <OffthreadVideo src={staticFile(shot.file)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                {phoneScene.shot.kind === "capture" ? (
+                  <OffthreadVideo src={staticFile(phoneScene.shot.file)} muted style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                 ) : (
-                  <PhoneScreen cfg={st.phone ?? { view: "editor" }} frame={frame} start={scene.start_f} end={scene.end_f} taps={taps} slots={plp?.slots} container={plp?.container} />
+                  <PhoneScreen cfg={phoneScene.stage?.phone ?? { view: "editor" }} frame={frame} start={phoneScene.start_f} end={phoneScene.end_f} taps={phoneScene.stage?.taps ?? []} hints={st.hints ?? []} slots={plp?.slots} container={plp?.container} />
                 )}
               </PhoneBody>
             </div>
@@ -598,7 +621,7 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
         ) : null}
 
         {/* meme and b-roll cards */}
-        {memes.filter((m) => frame >= m.start_f && frame <= m.end_f + 10).map((m) => <MemeCard key={m.turn} m={m} frame={frame} fps={fps} />)}
+        {memes.filter((m) => frame >= m.start_f && frame <= m.end_f + 10).map((m) => <MemeCard key={m.turn} m={m} frame={frame} fps={fps} area={memeAreaOf(m)} />)}
         {brolls.filter((b) => frame >= b.start_f && frame <= b.end_f + 12).map((b, i) => {
           const bs = plans[b.si].phone;
           const px = bs === "left" ? 96 : 1920 - 96 - PHONE_PX.w;
@@ -609,6 +632,11 @@ export const RivalryStage: React.FC<StageProps> = ({ assembly }) => {
           if (b.kind === "chart_compare") return <CompareChart key={`${b.kind}-${i}`} frame={frame} start={b.start_f} end={b.end_f} fps={fps} x={330} y={120} w={1260} h={610} />;
           return <BrollCard key={`${b.kind}-${i}`} b={b} frame={frame} fps={fps} x={bs === "left" ? 1000 : bs === "right" ? 60 : 520} w={880} />;
         })}
+
+        {/* v2.0.0 micro-graphics of the situation scenes and the 6-sheet end screen */}
+        {st.zip_burst ? <ZipBurst info={st.zip_burst} frame={frame} fps={fps} /> : null}
+        {st.date_warn ? <DateWarn info={st.date_warn} frame={frame} fps={fps} /> : null}
+        {a.finale ? <EndScreen finale={a.finale} frame={frame} fps={fps} /> : null}
 
         {/* match-cut: the keyword stays locked while the scene dissolves softly behind it */}
         {st.match_cut ? <MatchCutVeil text={st.match_cut.text} at={st.match_cut.start_f} frame={frame} fps={fps} x={960} y={470} /> : null}
