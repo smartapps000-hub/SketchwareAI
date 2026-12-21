@@ -14,3 +14,9 @@ public/assets/sfx/derived/
 references
 # The private SFX library, linked by scripts/fetch-sources.sh
 sources-sfx
+
+# Secrets (permanent rule, 21 Dec 2026): API keys and every other secret file are never tracked
+.env
+*.env
+gemini_keys.env
+secrets/
