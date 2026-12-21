@@ -1,0 +1,154 @@
+{
+  "_note": "Single source of truth for the 10 s hook v3: CalendarHook.tsx reads it for the picture and scripts/calendar-hook-audio-v3.py for the sound (a sound never starts before its visual). v3: five hard cuts in the first 5 s (A 0-0.9, B 0.9-1.9, C 1.9-2.9, D 2.9-3.9, E 3.9-5.0 s), shot 4 = 5.0-6.8 s, shot 5 = 6.8-8.4 s, shot 6 = 8.4-10.0 s.",
+  "fps": 30,
+  "total": 300,
+  "cuts": [
+    0,
+    27,
+    57,
+    87,
+    117,
+    150
+  ],
+  "shots": [
+    [
+      0,
+      27
+    ],
+    [
+      27,
+      57
+    ],
+    [
+      57,
+      87
+    ],
+    [
+      87,
+      117
+    ],
+    [
+      117,
+      150
+    ],
+    [
+      150,
+      208
+    ],
+    [
+      208,
+      252
+    ],
+    [
+      252,
+      300
+    ]
+  ],
+  "whip": [
+    138,
+    154
+  ],
+  "phoneIn": [
+    208,
+    216
+  ],
+  "tap": 219,
+  "zoom": [
+    223,
+    240
+  ],
+  "proofBadge": 230,
+  "pullBack": [
+    244,
+    252
+  ],
+  "cascadeLaunch": [
+    252,
+    267.4
+  ],
+  "cascadeIntervals": [
+    2.2,
+    2.0,
+    1.85,
+    1.7,
+    1.55,
+    1.4,
+    1.25,
+    1.1,
+    0.95,
+    0.8,
+    0.6
+  ],
+  "silence": [
+    275.4,
+    280.8
+  ],
+  "lock": 281,
+  "glintSweep": [
+    281,
+    300
+  ],
+  "sheen": [
+    229,
+    245
+  ],
+  "glintCut": [
+    27,
+    57,
+    0.8
+  ],
+  "sheenA": [
+    2,
+    24
+  ],
+  "sheenC": [
+    60,
+    84
+  ],
+  "asm": {
+    "steps": [
+      [
+        150,
+        156.6
+      ],
+      [
+        154.5,
+        161.4
+      ],
+      [
+        159,
+        167.4
+      ],
+      [
+        164.4,
+        173.4
+      ],
+      [
+        168,
+        177.6
+      ],
+      [
+        173.4,
+        181.5
+      ],
+      [
+        177,
+        186.6
+      ]
+    ],
+    "lock": 186.6,
+    "callouts": [
+      183.2,
+      185.6,
+      188.0
+    ],
+    "sheen": [
+      193,
+      207
+    ],
+    "card": [
+      150,
+      155
+    ]
+  }
+}

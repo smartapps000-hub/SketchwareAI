@@ -1,0 +1,2713 @@
+{
+"fps": 30,
+"total": 14716,
+"total_s": 490.52,
+"teaser": 300,
+"turns": [
+{
+"id": "T01-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 10.2,
+"dur": 8.271,
+"t1": 18.471,
+"f0": 306,
+"f1": 554,
+"measured": false,
+"est": 8.271,
+"vo": null,
+"cap": [
+[
+306,
+317,
+"are"
+],
+[
+317,
+367,
+"rendu vela iravai edu"
+],
+[
+367,
+411,
+"kyaalendar kosam googullo"
+],
+[
+411,
+444,
+"photo dorikindi"
+],
+[
+444,
+471,
+"kraap chesi mana"
+],
+[
+471,
+505,
+"peru athikisthe"
+],
+[
+505,
+554,
+"dijain phataaphat redee kadaa"
+]
+]
+},
+{
+"id": "T01-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 18.751,
+"dur": 10.43,
+"t1": 29.181,
+"f0": 563,
+"f1": 875,
+"measured": false,
+"est": 10.43,
+"vo": null,
+"cap": [
+[
+563,
+580,
+"oy saambaa"
+],
+[
+580,
+586,
+"aa"
+],
+[
+586,
+610,
+"raasukoraa"
+],
+[
+610,
+651,
+"daanni kraaping antaaru"
+],
+[
+651,
+681,
+"editing kaadu"
+],
+[
+681,
+728,
+"phon joom chesthe aksharaalu"
+],
+[
+728,
+763,
+"pagaladam khaayam"
+],
+[
+763,
+834,
+"idigo ade kyaalendarlo nerugaa"
+],
+[
+834,
+875,
+"peru maarchi choopisthaa"
+]
+]
+},
+{
+"id": "T01-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 30.161,
+"dur": 8.029,
+"t1": 38.19,
+"f0": 905,
+"f1": 1146,
+"measured": false,
+"est": 8.029,
+"vo": null,
+"cap": [
+[
+905,
+945,
+"eeroju moodu laiv"
+],
+[
+945,
+965,
+"raundlu tekst"
+],
+[
+965,
+978,
+"grid laak"
+],
+[
+978,
+1005,
+"phainal eksport"
+],
+[
+1005,
+1039,
+"kaburlu kaadu"
+],
+[
+1039,
+1099,
+"riyal proophtho edi nijangaa"
+],
+[
+1099,
+1146,
+"panichesthundo chooddaam"
+]
+]
+},
+{
+"id": "T02-01",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 38.59,
+"dur": 21.801,
+"t1": 60.391,
+"f0": 1158,
+"f1": 1812,
+"measured": false,
+"est": 21.801,
+"vo": null,
+"cap": [
+[
+1158,
+1211,
+"mana illalo rojoo choose"
+],
+[
+1211,
+1258,
+"pannendu nelala blaak and"
+],
+[
+1258,
+1305,
+"vait sampradaaya thelugu"
+],
+[
+1305,
+1358,
+"kyaalendarnu mee sontha peru"
+],
+[
+1358,
+1376,
+"shaap peru"
+],
+[
+1376,
+1441,
+"logotho thayaaru chesukovadam"
+],
+[
+1441,
+1476,
+"ee veediyo lakshyam"
+],
+[
+1476,
+1535,
+"oka vaipu saadhaarana imej"
+],
+[
+1535,
+1588,
+"inko vaipu leyarlu unna"
+],
+[
+1588,
+1641,
+"phullee editabul piksel lyaab"
+],
+[
+1641,
+1676,
+"praajekt rendoo oke"
+],
+[
+1676,
+1706,
+"joomlo choopisthaam"
+],
+[
+1706,
+1770,
+"daunlod vivaraalu modatinunche"
+],
+[
+1770,
+1812,
+"diskripshanlo untaayi"
+]
+]
+},
+{
+"id": "T02-02",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 60.791,
+"dur": 4.029,
+"t1": 64.82,
+"f0": 1824,
+"f1": 1945,
+"measured": false,
+"est": 4.029,
+"vo": null,
+"cap": [
+[
+1824,
+1836,
+"abbo"
+],
+[
+1836,
+1881,
+"phul kaanphidensgaa unnaav"
+],
+[
+1881,
+1919,
+"munde vinnarnu phiks"
+],
+[
+1919,
+1945,
+"cheseshaavaa"
+]
+]
+},
+{
+"id": "T02-03",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 65.1,
+"dur": 4.374,
+"t1": 69.474,
+"f0": 1953,
+"f1": 2084,
+"measured": false,
+"est": 4.374,
+"vo": null,
+"cap": [
+[
+1953,
+1978,
+"rilaaks guroo"
+],
+[
+1978,
+2003,
+"phiksing ledu"
+],
+[
+2003,
+2040,
+"moodu raundloo laivlo"
+],
+[
+2040,
+2053,
+"cheddaam"
+],
+[
+2053,
+2084,
+"thelchesukundaam"
+]
+]
+},
+{
+"id": "T03-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 70.424,
+"dur": 5.638,
+"t1": 76.062,
+"f0": 2113,
+"f1": 2282,
+"measured": false,
+"est": 5.638,
+"vo": null,
+"cap": [
+[
+2113,
+2152,
+"jip phail daunlod ayindi"
+],
+[
+2152,
+2197,
+"kaanee piksel lyaablo selekt"
+],
+[
+2197,
+2242,
+"chesthunte open kaanu po"
+],
+[
+2242,
+2282,
+"ani mondikesthondi"
+]
+]
+},
+{
+"id": "T03-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 76.342,
+"dur": 9.747,
+"t1": 86.089,
+"f0": 2290,
+"f1": 2583,
+"measured": false,
+"est": 9.747,
+"vo": null,
+"cap": [
+[
+2290,
+2331,
+"sootkes thaalam theeyakundaa"
+],
+[
+2331,
+2393,
+"lopala battalu adigithe elaa"
+],
+[
+2393,
+2419,
+"vasthaayi guroo"
+],
+[
+2419,
+2465,
+"mundu jed aarkaivarlo jipni"
+],
+[
+2465,
+2501,
+"ekstraakt cheyyi manaku"
+],
+[
+2501,
+2557,
+"kaavaalsindi lopalunna pielpi"
+],
+[
+2557,
+2562,
+"phail"
+],
+[
+2562,
+2583,
+"sootkes kaadu"
+]
+]
+},
+{
+"id": "T03-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 87.069,
+"dur": 29.167,
+"t1": 116.236,
+"f0": 2612,
+"f1": 3487,
+"measured": false,
+"est": 29.167,
+"vo": null,
+"cap": [
+[
+2612,
+2671,
+"jed aarkaivarlo daunlod ayina"
+],
+[
+2671,
+2706,
+"jip phailnu therichi"
+],
+[
+2706,
+2741,
+"ippudu skreen meeda"
+],
+[
+2741,
+2788,
+"kanipisthunna paasvardtho"
+],
+[
+2788,
+2818,
+"ekstraakt cheyandi"
+],
+[
+2818,
+2870,
+"janavari nunchi disembar"
+],
+[
+2870,
+2923,
+"varaku ververu pielpi"
+],
+[
+2923,
+2964,
+"phaillu kanipisthaayi"
+],
+[
+2964,
+3011,
+"piksel lyaab therichi menoo"
+],
+[
+3011,
+3058,
+"nunchi praajekt open chese"
+],
+[
+3058,
+3117,
+"aapshan enchukuni janavari"
+],
+[
+3117,
+3146,
+"phail theesukondi"
+],
+[
+3146,
+3188,
+"mee yaap vershanlo menoo"
+],
+[
+3188,
+3240,
+"peru maarithe kanipinche"
+],
+[
+3240,
+3293,
+"aapshanne anusarinchandi"
+],
+[
+3293,
+3346,
+"open ayyaaka poorthi pejee"
+],
+[
+3346,
+3370,
+"nela peru"
+],
+[
+3370,
+3417,
+"aksharaalu choosi mundu"
+],
+[
+3417,
+3458,
+"koththa perutho kaapee"
+],
+[
+3458,
+3487,
+"sev chesukondi"
+]
+]
+},
+{
+"id": "T04-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 116.636,
+"dur": 6.06,
+"t1": 122.696,
+"f0": 3499,
+"f1": 3681,
+"measured": false,
+"est": 6.06,
+"vo": null,
+"cap": [
+[
+3499,
+3539,
+"naa imej meeda koodaa"
+],
+[
+3539,
+3590,
+"janavari okati nambar"
+],
+[
+3590,
+3618,
+"merusthondigaa"
+],
+[
+3618,
+3664,
+"tach chesi kalar maarchesthaa"
+],
+[
+3664,
+3681,
+"choodanaa"
+]
+]
+},
+{
+"id": "T04-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 123.196,
+"dur": 6.464,
+"t1": 129.66,
+"f0": 3696,
+"f1": 3890,
+"measured": false,
+"est": 6.464,
+"vo": null,
+"cap": [
+[
+3696,
+3746,
+"tach chesthe akkada photone"
+],
+[
+3746,
+3785,
+"kaduluthundi baasoo"
+],
+[
+3785,
+3807,
+"nambar kaadu"
+],
+[
+3807,
+3840,
+"leyars open cheyyi"
+],
+[
+3840,
+3890,
+"appude maajik thelusthundi"
+]
+]
+},
+{
+"id": "T04-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 130.62,
+"dur": 23.967,
+"t1": 154.587,
+"f0": 3919,
+"f1": 4638,
+"measured": false,
+"est": 23.967,
+"vo": null,
+"cap": [
+[
+3919,
+3966,
+"leyars pyaanel open chesi"
+],
+[
+3966,
+4008,
+"oka thedee nambarnu"
+],
+[
+4008,
+4037,
+"selekt cheyandi"
+],
+[
+4037,
+4091,
+"det viluva maarchadam kaadu"
+],
+[
+4091,
+4133,
+"test kosam kalar ledaa"
+],
+[
+4133,
+4180,
+"phaant saiju thaathkaalikangaa"
+],
+[
+4180,
+4222,
+"maarchi andoo cheyandi"
+],
+[
+4222,
+4228,
+"grid"
+],
+[
+4228,
+4239,
+"heddar"
+],
+[
+4239,
+4299,
+"paurnami amaavaasya gurthulu"
+],
+[
+4299,
+4346,
+"thithi ledaa nakshathram tekst"
+],
+[
+4346,
+4400,
+"annee vidividigaa selekt"
+],
+[
+4400,
+4459,
+"avuthaayo parisheelinchandi"
+],
+[
+4459,
+4495,
+"panchaanga tekst maarpu"
+],
+[
+4495,
+4548,
+"avasaram ayithe moola"
+],
+[
+4548,
+4602,
+"panchaangantho saripolchina"
+],
+[
+4602,
+4638,
+"tharvaathe maarchandi"
+]
+]
+},
+{
+"id": "T05-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 154.987,
+"dur": 5.635,
+"t1": 160.622,
+"f0": 4650,
+"f1": 4819,
+"measured": false,
+"est": 5.635,
+"vo": null,
+"cap": [
+[
+4650,
+4662,
+"ammo"
+],
+[
+4662,
+4704,
+"peru maarchabothe grid"
+],
+[
+4704,
+4740,
+"baaks jaaripoyindi"
+],
+[
+4740,
+4782,
+"kyaalendar moththam jigjaag"
+],
+[
+4782,
+4819,
+"ayipoyindenti"
+]
+]
+},
+{
+"id": "T05-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 160.902,
+"dur": 5.985,
+"t1": 166.887,
+"f0": 4827,
+"f1": 5007,
+"measured": false,
+"est": 5.985,
+"vo": null,
+"cap": [
+[
+4827,
+4871,
+"peru maarchadaaniki grid"
+],
+[
+4871,
+4909,
+"enduku kadapaali"
+],
+[
+4909,
+4936,
+"laak aapshan undo"
+],
+[
+4936,
+4958,
+"mundu choodu"
+],
+[
+4958,
+4996,
+"thappu maarpaithe andoo"
+],
+[
+4996,
+5007,
+"cheyyi"
+]
+]
+},
+{
+"id": "T05-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 167.837,
+"dur": 23.989,
+"t1": 191.826,
+"f0": 5035,
+"f1": 5755,
+"measured": false,
+"est": 23.989,
+"vo": null,
+"cap": [
+[
+5035,
+5041,
+"grid"
+],
+[
+5041,
+5053,
+"bordar"
+],
+[
+5053,
+5107,
+"byaakgraundlanu porapaatuna"
+],
+[
+5107,
+5167,
+"kadalakundaa unchadaaniki"
+],
+[
+5167,
+5203,
+"leyars pyaanello laak"
+],
+[
+5203,
+5233,
+"aapshan vaadandi"
+],
+[
+5233,
+5275,
+"aa laak gurthu nijangaa"
+],
+[
+5275,
+5329,
+"panichesthundo doopliketlo"
+],
+[
+5329,
+5353,
+"test cheyandi"
+],
+[
+5353,
+5407,
+"kastam peru leyar maathrame"
+],
+[
+5407,
+5449,
+"anlaak chesi sentarlo"
+],
+[
+5449,
+5467,
+"unchandi"
+],
+[
+5467,
+5515,
+"taap bordarku aksharaalu"
+],
+[
+5515,
+5563,
+"thagalakundaa chinna gyaap"
+],
+[
+5563,
+5611,
+"rendu vaipulaa samaana"
+],
+[
+5611,
+5635,
+"spes unchandi"
+],
+[
+5635,
+5689,
+"thappugaa leyar enchukunte"
+],
+[
+5689,
+5725,
+"andoo chesi mallee"
+],
+[
+5725,
+5755,
+"prayathninchandi"
+]
+]
+},
+{
+"id": "T06-01",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 192.226,
+"dur": 24.709,
+"t1": 216.935,
+"f0": 5767,
+"f1": 6508,
+"measured": false,
+"est": 24.709,
+"vo": null,
+"cap": [
+[
+5767,
+5822,
+"kyaalendar kevalam andangaa"
+],
+[
+5822,
+5866,
+"undatam saripodu"
+],
+[
+5866,
+5878,
+"thedee"
+],
+[
+5878,
+5890,
+"vaaram"
+],
+[
+5890,
+5903,
+"thithi"
+],
+[
+5903,
+5921,
+"nakshathram"
+],
+[
+5921,
+5934,
+"varjyam"
+],
+[
+5934,
+6002,
+"pandugala vivaraalu sariggaa"
+],
+[
+6002,
+6020,
+"undaali"
+],
+[
+6020,
+6100,
+"udaaharanaku janavari okati"
+],
+[
+6100,
+6125,
+"shukravaaram"
+],
+[
+6125,
+6181,
+"janavari muppai okati"
+],
+[
+6181,
+6205,
+"aadivaaram"
+],
+[
+6205,
+6249,
+"gridlo vaati sthaanaalu"
+],
+[
+6249,
+6261,
+"chooddaam"
+],
+[
+6261,
+6304,
+"panchaanga samayaalu"
+],
+[
+6304,
+6335,
+"praanthaanni batti"
+],
+[
+6335,
+6360,
+"maaravachchu"
+],
+[
+6360,
+6428,
+"kaabatti upayoginche mundu mee"
+],
+[
+6428,
+6477,
+"praantha moola panchaangantho"
+],
+[
+6477,
+6508,
+"nirdhaarinchandi"
+]
+]
+},
+{
+"id": "T06-02",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 217.335,
+"dur": 5.836,
+"t1": 223.171,
+"f0": 6520,
+"f1": 6695,
+"measured": false,
+"est": 5.836,
+"vo": null,
+"cap": [
+[
+6520,
+6531,
+"abbaa"
+],
+[
+6531,
+6589,
+"aadivaaram badulu somavaaram"
+],
+[
+6589,
+6653,
+"pettukunte selavu inkokka roju"
+],
+[
+6653,
+6695,
+"ekstraa vasthundemo kadaa"
+]
+]
+},
+{
+"id": "T06-03",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 223.451,
+"dur": 2.322,
+"t1": 225.773,
+"f0": 6704,
+"f1": 6773,
+"measured": false,
+"est": 2.322,
+"vo": null,
+"cap": [
+[
+6704,
+6735,
+"dijain maarchochchu"
+],
+[
+6735,
+6773,
+"roju maathram kaadu"
+]
+]
+},
+{
+"id": "T06-04",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 226.733,
+"dur": 4.786,
+"t1": 231.519,
+"f0": 6802,
+"f1": 6946,
+"measured": false,
+"est": 4.786,
+"vo": null,
+"cap": [
+[
+6802,
+6862,
+"thedeela kramam kadalakundaa"
+],
+[
+6862,
+6910,
+"unchi dijainnu maathrame"
+],
+[
+6910,
+6946,
+"kastamaij cheyandi"
+]
+]
+},
+{
+"id": "T06-05",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 231.919,
+"dur": 21.623,
+"t1": 253.542,
+"f0": 6958,
+"f1": 7606,
+"measured": false,
+"est": 21.623,
+"vo": null,
+"cap": [
+[
+6958,
+6975,
+"chinna brek"
+],
+[
+6975,
+7017,
+"meeku ee tredishanal"
+],
+[
+7017,
+7070,
+"kyaalendarlo e nela dijain"
+],
+[
+7070,
+7105,
+"ekkuva nachchindo"
+],
+[
+7105,
+7164,
+"leka emainaa sandeham unnaa"
+],
+[
+7164,
+7217,
+"ippude kaamentlo cheppandi"
+],
+[
+7217,
+7276,
+"alaage manam chesina rendu"
+],
+[
+7276,
+7335,
+"vela iravai edu kristiyan"
+],
+[
+7335,
+7394,
+"kyaalendar veediyo koodaa mana"
+],
+[
+7394,
+7453,
+"chhaanello undi ippude paina"
+],
+[
+7453,
+7494,
+"ai kaardlo paduthundi"
+],
+[
+7494,
+7541,
+"kinda diskripshanlo koodaa"
+],
+[
+7541,
+7565,
+"link untundi"
+],
+[
+7565,
+7606,
+"thappakundaa choodandi"
+]
+]
+},
+{
+"id": "T07-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 253.942,
+"dur": 5.439,
+"t1": 259.381,
+"f0": 7618,
+"f1": 7781,
+"measured": false,
+"est": 5.439,
+"vo": null,
+"cap": [
+[
+7618,
+7636,
+"shaap peru"
+],
+[
+7636,
+7648,
+"logo"
+],
+[
+7648,
+7661,
+"adras"
+],
+[
+7661,
+7703,
+"phon nambar annee oke"
+],
+[
+7703,
+7745,
+"pedda lainlo raasesthe"
+],
+[
+7745,
+7781,
+"kastamars okenaa"
+]
+]
+},
+{
+"id": "T07-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 259.661,
+"dur": 8.764,
+"t1": 268.425,
+"f0": 7790,
+"f1": 8053,
+"measured": false,
+"est": 8.764,
+"vo": null,
+"cap": [
+[
+7790,
+7834,
+"adi braanding kaadu baasoo"
+],
+[
+7834,
+7872,
+"plaatphaam meeda aagani"
+],
+[
+7872,
+7916,
+"podavaati railubandi"
+],
+[
+7916,
+7943,
+"peru peddagaa"
+],
+[
+7943,
+7971,
+"logo pakkana"
+],
+[
+7971,
+8025,
+"vivaraalu kinda neetgaa pettu"
+],
+[
+8025,
+8053,
+"idigo choodu"
+]
+]
+},
+{
+"id": "T07-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 269.405,
+"dur": 28.989,
+"t1": 298.394,
+"f0": 8082,
+"f1": 8952,
+"measured": false,
+"est": 28.989,
+"vo": null,
+"cap": [
+[
+8082,
+8123,
+"heddar tekst leyar selekt"
+],
+[
+8123,
+8159,
+"chesi mee shaap ledaa"
+],
+[
+8159,
+8211,
+"sanstha perunu taip cheyandi"
+],
+[
+8211,
+8258,
+"anek thelugu ledaa mee"
+],
+[
+8258,
+8294,
+"vadda laisens unna"
+],
+[
+8294,
+8352,
+"chadavagalige thelugu phaant"
+],
+[
+8352,
+8376,
+"enchukondi"
+],
+[
+8376,
+8423,
+"saiju maarchinappudu taap"
+],
+[
+8423,
+8429,
+"lain"
+],
+[
+8429,
+8488,
+"pakka maarjinlu gamaninchandi"
+],
+[
+8488,
+8529,
+"paatha logo sthaananlo"
+],
+[
+8529,
+8570,
+"gyaalaree nunchi meeku"
+],
+[
+8570,
+8640,
+"anumathi unna logonu saraina"
+],
+[
+8640,
+8687,
+"parimaananlo amarchi"
+],
+[
+8687,
+8740,
+"kinda chinnagaa chirunaamaa"
+],
+[
+8740,
+8793,
+"mariyu phon nambar pettandi"
+],
+[
+8793,
+8840,
+"kalar maarchaalante mundu"
+],
+[
+8840,
+8887,
+"chinna tekst ledaa bordarpai"
+],
+[
+8887,
+8928,
+"trai cheyandi print kosam"
+],
+[
+8928,
+8952,
+"kaantraast mukhyam"
+]
+]
+},
+{
+"id": "T08-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 298.794,
+"dur": 6.036,
+"t1": 304.83,
+"f0": 8964,
+"f1": 9145,
+"measured": false,
+"est": 6.036,
+"vo": null,
+"cap": [
+[
+8964,
+8997,
+"phail perulo phor ke"
+],
+[
+8997,
+9030,
+"ani taip chesesthe"
+],
+[
+9030,
+9052,
+"chaalu kadaa"
+],
+[
+9052,
+9079,
+"printing shaap vaallu"
+],
+[
+9079,
+9123,
+"migathaadi mejik chesi"
+],
+[
+9123,
+9145,
+"ichchesthaaru"
+]
+]
+},
+{
+"id": "T08-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 305.11,
+"dur": 2.322,
+"t1": 307.432,
+"f0": 9153,
+"f1": 9223,
+"measured": false,
+"est": 2.322,
+"vo": null,
+"cap": [
+[
+9153,
+9198,
+"phail kolathalu cheppu"
+],
+[
+9198,
+9223,
+"taitil kaadu"
+]
+]
+},
+{
+"id": "T08-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 308.392,
+"dur": 30.083,
+"t1": 338.475,
+"f0": 9252,
+"f1": 10154,
+"measured": false,
+"est": 30.083,
+"vo": null,
+"cap": [
+[
+9252,
+9311,
+"vaal kyaalendar kosam padihenu"
+],
+[
+9311,
+9359,
+"bai iravai angulaalu"
+],
+[
+9359,
+9406,
+"moodu vandala di.pi.ai"
+],
+[
+9406,
+9466,
+"lakshyangaa naalugu vela aidu"
+],
+[
+9466,
+9513,
+"vandala bai aaru vela"
+],
+[
+9513,
+9549,
+"piksels avasaram"
+],
+[
+9549,
+9590,
+"mobaillo smoothgaa edit"
+],
+[
+9590,
+9644,
+"avvadaaniki praajekt varking"
+],
+[
+9644,
+9685,
+"kyaanvaas laitgaa untundi"
+],
+[
+9685,
+9727,
+"pedda saijulo eksport"
+],
+[
+9727,
+9780,
+"chesinantha maathraana moola"
+],
+[
+9780,
+9846,
+"chithra vivaraalu aatometikgaa"
+],
+[
+9846,
+9869,
+"peragavu"
+],
+[
+9869,
+9917,
+"sev chesetappudu mee yaap"
+],
+[
+9917,
+9970,
+"saport chese hai-rejalyooshan"
+],
+[
+9970,
+10030,
+"kolathalanu chek chesukondi"
+],
+[
+10030,
+10053,
+"e phor lo phit"
+],
+[
+10053,
+10101,
+"cheyaalante maarjinlatho"
+],
+[
+10101,
+10119,
+"unchandi"
+],
+[
+10119,
+10154,
+"saagadeeyakandi"
+]
+]
+},
+{
+"id": "T09-01",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 338.875,
+"dur": 23.496,
+"t1": 362.371,
+"f0": 10166,
+"f1": 10871,
+"measured": false,
+"est": 23.496,
+"vo": null,
+"cap": [
+[
+10166,
+10203,
+"ippudu raund moodu"
+],
+[
+10203,
+10252,
+"mundugaa praajektnu koththa"
+],
+[
+10252,
+10295,
+"perutho sev cheyandi"
+],
+[
+10295,
+10350,
+"mallee open chesi maarchina"
+],
+[
+10350,
+10369,
+"braand peru"
+],
+[
+10369,
+10430,
+"thedeela amarika sarigaa"
+],
+[
+10430,
+10460,
+"undo choodandi"
+],
+[
+10460,
+10516,
+"imejgaa sher cheyaalante sev"
+],
+[
+10516,
+10552,
+"yaaj imej ledaa mee"
+],
+[
+10552,
+10608,
+"vershanlo unna eksport aapshan"
+],
+[
+10608,
+10675,
+"upayoginchi pi.en.ji ledaa hai"
+],
+[
+10675,
+10706,
+"kvaalitee phaarmaat"
+],
+[
+10706,
+10730,
+"enchukondi"
+],
+[
+10730,
+10785,
+"phail menejarlo sev ayina"
+],
+[
+10785,
+10847,
+"imejnu therichi aksharaalu"
+],
+[
+10847,
+10871,
+"chek cheyandi"
+]
+]
+},
+{
+"id": "T09-02",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 362.771,
+"dur": 5.255,
+"t1": 368.026,
+"f0": 10883,
+"f1": 11041,
+"measured": false,
+"est": 5.255,
+"vo": null,
+"cap": [
+[
+10883,
+10917,
+"taimar pettukunnaa"
+],
+[
+10917,
+10973,
+"aravai sekanlalo kyaalendar"
+],
+[
+10973,
+11007,
+"eksport chesi rikaard"
+],
+[
+11007,
+11041,
+"baddalu kottesthaa"
+]
+]
+},
+{
+"id": "T09-03",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 368.306,
+"dur": 4.462,
+"t1": 372.768,
+"f0": 11049,
+"f1": 11183,
+"measured": false,
+"est": 4.462,
+"vo": null,
+"cap": [
+[
+11049,
+11099,
+"asalu entha taim pattindo"
+],
+[
+11099,
+11127,
+"ade choopinchu"
+],
+[
+11127,
+11183,
+"thondaralo thappu raakoodadu"
+]
+]
+},
+{
+"id": "T10-01",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 373.708,
+"dur": 29.803,
+"t1": 403.511,
+"f0": 11211,
+"f1": 12105,
+"measured": false,
+"est": 29.803,
+"vo": null,
+"cap": [
+[
+11211,
+11261,
+"ippudu moththam pannendu"
+],
+[
+11261,
+11322,
+"nelalanu okasaari chooddaam"
+],
+[
+11322,
+11347,
+"janavari"
+],
+[
+11347,
+11372,
+"phibravari"
+],
+[
+11372,
+11384,
+"maarchi"
+],
+[
+11384,
+11396,
+"epril"
+],
+[
+11396,
+11402,
+"me"
+],
+[
+11402,
+11409,
+"joon"
+],
+[
+11409,
+11452,
+"tharvaatha joolai nunchi"
+],
+[
+11452,
+11489,
+"disembar varaku"
+],
+[
+11489,
+11513,
+"ee blaak and vait"
+],
+[
+11513,
+11563,
+"phaarmaatlo pedda thedeelu"
+],
+[
+11563,
+11594,
+"vaaraala kramam"
+],
+[
+11594,
+11637,
+"sampradaaya panchaangam"
+],
+[
+11637,
+11674,
+"pradhaanamainavi"
+],
+[
+11674,
+11723,
+"mee sanstha peru maarchinaa"
+],
+[
+11723,
+11785,
+"nelavaaree vivaraala sthaanam"
+],
+[
+11785,
+11822,
+"alaage unchandi"
+],
+[
+11822,
+11883,
+"meeru edit chesina kyaalendar"
+],
+[
+11883,
+11939,
+"paatha namoonaa rendintinee"
+],
+[
+11939,
+11982,
+"print mundu oke joomlo"
+],
+[
+11982,
+12044,
+"choosi edi chadavadaaniki"
+],
+[
+12044,
+12105,
+"saukaryangaa undo enchukondi"
+]
+]
+},
+{
+"id": "T10-02",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 403.911,
+"dur": 4.61,
+"t1": 408.521,
+"f0": 12117,
+"f1": 12256,
+"measured": false,
+"est": 4.61,
+"vo": null,
+"cap": [
+[
+12117,
+12129,
+"are"
+],
+[
+12129,
+12186,
+"rangulu lekapoyinaa blaak and"
+],
+[
+12186,
+12233,
+"vaitlo koodaa intha richgaa"
+],
+[
+12233,
+12256,
+"krispgaa undaa"
+]
+]
+},
+{
+"id": "T10-03",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 408.801,
+"dur": 5.955,
+"t1": 414.756,
+"f0": 12264,
+"f1": 12443,
+"measured": false,
+"est": 5.955,
+"vo": null,
+"cap": [
+[
+12264,
+12301,
+"ade kadaa hai-kaantraast"
+],
+[
+12301,
+12311,
+"majaa"
+],
+[
+12311,
+12359,
+"maree hangula kante dooram"
+],
+[
+12359,
+12395,
+"nunchi koodaa takkuna"
+],
+[
+12395,
+12443,
+"chadavagalagadame king"
+]
+]
+},
+{
+"id": "T11-01",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 415.156,
+"dur": 34.394,
+"t1": 449.55,
+"f0": 12455,
+"f1": 13486,
+"measured": false,
+"est": 34.394,
+"vo": null,
+"cap": [
+[
+12455,
+12479,
+"chinna reekyaap"
+],
+[
+12479,
+12533,
+"modata jed aarkaivarlo jip"
+],
+[
+12533,
+12575,
+"ekstraakt cheyandi mallee"
+],
+[
+12575,
+12623,
+"marchipokundaa jip paasvard"
+],
+[
+12623,
+12671,
+"rendosaari ippude skreen"
+],
+[
+12671,
+12713,
+"meeda kanipisthondi"
+],
+[
+12713,
+12743,
+"not chesukondi"
+],
+[
+12743,
+12803,
+"tharvaatha pielpi open chesi"
+],
+[
+12803,
+12839,
+"kaapee sev cheyandi"
+],
+[
+12839,
+12851,
+"peru"
+],
+[
+12851,
+12863,
+"logo"
+],
+[
+12863,
+12911,
+"rangulu maarchetappudu"
+],
+[
+12911,
+12929,
+"thedeelu"
+],
+[
+12929,
+12989,
+"grid kadalakundaa choosukondi"
+],
+[
+12989,
+13043,
+"chivaragaa praajekt sev chesi"
+],
+[
+13043,
+13085,
+"mallee open chesi print"
+],
+[
+13085,
+13133,
+"saijuku thagina eksport"
+],
+[
+13133,
+13157,
+"chek cheyandi"
+],
+[
+13157,
+13205,
+"samasya vasthe skreenshaatlo"
+],
+[
+13205,
+13253,
+"vyakthigatha vivaraalu"
+],
+[
+13253,
+13307,
+"kanipinchakundaa chesi e"
+],
+[
+13307,
+13361,
+"steplo aagipoyaaro kaament"
+],
+[
+13361,
+13379,
+"cheyandi"
+],
+[
+13379,
+13445,
+"daunlod vivaraalu modatinunche"
+],
+[
+13445,
+13486,
+"diskripshanlo untaayi"
+]
+]
+},
+{
+"id": "T11-02",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 449.95,
+"dur": 4.719,
+"t1": 454.669,
+"f0": 13498,
+"f1": 13640,
+"measured": false,
+"est": 4.719,
+"vo": null,
+"cap": [
+[
+13498,
+13530,
+"ante phail link kosam"
+],
+[
+13530,
+13577,
+"veediyo chivaridaakaa skrol"
+],
+[
+13577,
+13630,
+"chesi vethukkovaalsina pani"
+],
+[
+13630,
+13640,
+"ledaa"
+]
+]
+},
+{
+"id": "T11-03",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 454.949,
+"dur": 4.791,
+"t1": 459.74,
+"f0": 13648,
+"f1": 13792,
+"measured": false,
+"est": 4.791,
+"vo": null,
+"cap": [
+[
+13648,
+13689,
+"assalu ledu guroo"
+],
+[
+13689,
+13735,
+"link munde redee veediyo"
+],
+[
+13735,
+13775,
+"maathram mis avvakundaa"
+],
+[
+13775,
+13792,
+"nerchuko"
+]
+]
+},
+{
+"id": "T12-01",
+"spk": "A",
+"voice": "Puck",
+"tag": "COMEDIC_PLAYFUL",
+"pan": -0.12,
+"t0": 460.14,
+"dur": 4.942,
+"t1": 465.082,
+"f0": 13804,
+"f1": 13952,
+"measured": false,
+"est": 4.942,
+"vo": null,
+"cap": [
+[
+13804,
+13844,
+"moodu raundloo bhalegaa"
+],
+[
+13844,
+13867,
+"ayipoyaay"
+],
+[
+13867,
+13918,
+"asalu eeroju bangaaru"
+],
+[
+13918,
+13952,
+"trophee evariki"
+]
+]
+},
+{
+"id": "T12-02",
+"spk": "B",
+"voice": "Fenrir",
+"tag": "CHALLENGING_RIVALRY",
+"pan": 0.12,
+"t0": 465.362,
+"dur": 5.07,
+"t1": 470.432,
+"f0": 13961,
+"f1": 14113,
+"measured": false,
+"est": 5.07,
+"vo": null,
+"cap": [
+[
+13961,
+13983,
+"naakoo kaadu"
+],
+[
+13983,
+14023,
+"neekoo kaadu sonthangaa"
+],
+[
+14023,
+14045,
+"peru maarchi"
+],
+[
+14045,
+14085,
+"kleengaa sev chesukunna"
+],
+[
+14085,
+14113,
+"mana vyooyarke"
+]
+]
+},
+{
+"id": "T12-03",
+"spk": "H",
+"voice": "Charon",
+"tag": "REGULAR_ANCHOR",
+"pan": 0.0,
+"t0": 470.512,
+"dur": 18.81,
+"t1": 489.322,
+"f0": 14115,
+"f1": 14680,
+"measured": false,
+"est": 18.81,
+"vo": null,
+"cap": [
+[
+14115,
+14159,
+"meeku ee sampradaaya"
+],
+[
+14159,
+14227,
+"kyaalendar upayogapadithe mee"
+],
+[
+14227,
+14264,
+"phonlo trai cheyandi"
+],
+[
+14264,
+14314,
+"e pheechar baagaa nachchindo"
+],
+[
+14314,
+14351,
+"kaamentlo cheppandi"
+],
+[
+14351,
+14388,
+"kristiyan kyaalendar"
+],
+[
+14388,
+14438,
+"tyutoriyal koodaa mana"
+],
+[
+14438,
+14469,
+"chhaanello undi"
+],
+[
+14469,
+14512,
+"thappakundaa choodandi"
+],
+[
+14512,
+14562,
+"mee andarikee noothana"
+],
+[
+14562,
+14618,
+"sanvathsara shubhaakaankshalu"
+],
+[
+14618,
+14649,
+"mee eaitek yaap"
+],
+[
+14649,
+14661,
+"jai hind"
+],
+[
+14661,
+14680,
+"jai bhaarath"
+]
+]
+}
+],
+"groups": [
+{
+"id": "T01",
+"f0": 306,
+"f1": 1146
+},
+{
+"id": "T02",
+"f0": 1158,
+"f1": 2084
+},
+{
+"id": "T03",
+"f0": 2113,
+"f1": 3487
+},
+{
+"id": "T04",
+"f0": 3499,
+"f1": 4638
+},
+{
+"id": "T05",
+"f0": 4650,
+"f1": 5755
+},
+{
+"id": "T06",
+"f0": 5767,
+"f1": 7606
+},
+{
+"id": "T07",
+"f0": 7618,
+"f1": 8952
+},
+{
+"id": "T08",
+"f0": 8964,
+"f1": 10154
+},
+{
+"id": "T09",
+"f0": 10166,
+"f1": 11183
+},
+{
+"id": "T10",
+"f0": 11211,
+"f1": 12443
+},
+{
+"id": "T11",
+"f0": 12455,
+"f1": 13792
+},
+{
+"id": "T12",
+"f0": 13804,
+"f1": 14680
+}
+],
+"sfx": [
+{
+"t": 18.471,
+"name": "vinyl_record_scratch",
+"max": 0.13,
+"pan": -0.12,
+"turn": "T01-01",
+"rel": "A_END"
+},
+{
+"t": 29.221,
+"name": "pen_scribble",
+"max": 0.22,
+"pan": 0.12,
+"turn": "T01-02",
+"rel": "B_END"
+},
+{
+"t": 64.87,
+"name": "wrong_buzzer",
+"max": 0.14,
+"pan": -0.12,
+"turn": "T02-02",
+"rel": "A_END"
+},
+{
+"t": 69.554,
+"name": "ui_pop",
+"max": 0.14,
+"pan": 0.12,
+"turn": "T02-03",
+"rel": "B_END"
+},
+{
+"t": 76.062,
+"name": "vinyl_record_scratch",
+"max": 0.17,
+"pan": -0.12,
+"turn": "T03-01",
+"rel": "A_END"
+},
+{
+"t": 86.159,
+"name": "ui_whoosh",
+"max": 0.16,
+"pan": 0.12,
+"turn": "T03-02",
+"rel": "B_END"
+},
+{
+"t": 129.72,
+"name": "rimshot",
+"max": 0.16,
+"pan": 0.12,
+"turn": "T04-02",
+"rel": "B_END"
+},
+{
+"t": 160.622,
+"name": "wrong_buzzer",
+"max": 0.18,
+"pan": -0.12,
+"turn": "T05-01",
+"rel": "A_END"
+},
+{
+"t": 166.957,
+"name": "ui_pop",
+"max": 0.12,
+"pan": 0.12,
+"turn": "T05-02",
+"rel": "B_END"
+},
+{
+"t": 225.823,
+"name": "rimshot",
+"max": 0.18,
+"pan": 0.12,
+"turn": "T06-03",
+"rel": "B_END"
+},
+{
+"t": 259.381,
+"name": "vinyl_record_scratch",
+"max": 0.13,
+"pan": -0.12,
+"turn": "T07-01",
+"rel": "A_END"
+},
+{
+"t": 268.465,
+"name": "pen_scribble",
+"max": 0.22,
+"pan": 0.12,
+"turn": "T07-02",
+"rel": "B_END"
+},
+{
+"t": 307.482,
+"name": "rimshot",
+"max": 0.18,
+"pan": 0.12,
+"turn": "T08-02",
+"rel": "B_END"
+},
+{
+"t": 368.076,
+"name": "ui_pop",
+"max": 0.1,
+"pan": -0.12,
+"turn": "T09-02",
+"rel": "A_END"
+},
+{
+"t": 372.828,
+"name": "ui_pop",
+"max": 0.1,
+"pan": 0.12,
+"turn": "T09-03",
+"rel": "B_END"
+},
+{
+"t": 465.132,
+"name": "ui_pop",
+"max": 0.09,
+"pan": -0.12,
+"turn": "T12-01",
+"rel": "A_END"
+}
+],
+"react": [
+{
+"f0": 884,
+"f1": 905,
+"turn": "T01-02",
+"who": "A"
+},
+{
+"f0": 2092,
+"f1": 2113,
+"turn": "T02-03",
+"who": "A"
+},
+{
+"f0": 2591,
+"f1": 2612,
+"turn": "T03-02",
+"who": "A"
+},
+{
+"f0": 3898,
+"f1": 3919,
+"turn": "T04-02",
+"who": "A"
+},
+{
+"f0": 5014,
+"f1": 5035,
+"turn": "T05-02",
+"who": "A"
+},
+{
+"f0": 6781,
+"f1": 6802,
+"turn": "T06-03",
+"who": "A"
+},
+{
+"f0": 8061,
+"f1": 8082,
+"turn": "T07-02",
+"who": "A"
+},
+{
+"f0": 9231,
+"f1": 9252,
+"turn": "T08-02",
+"who": "A"
+},
+{
+"f0": 11190,
+"f1": 11211,
+"turn": "T09-03",
+"who": "A"
+},
+{
+"f0": 14115,
+"f1": 14136,
+"turn": "T12-02",
+"who": "A"
+}
+],
+"snaps": [
+{
+"t": 122.696,
+"dur": 0.16,
+"turn": "T04-01"
+},
+{
+"t": 223.251,
+"dur": 0.16,
+"turn": "T06-02"
+},
+{
+"t": 304.91,
+"dur": 0.16,
+"turn": "T08-01"
+}
+],
+"pw": [
+{
+"badge": "PASSWORD 1/2",
+"turn": "T03-03",
+"f0": 2696,
+"f1": 2846,
+"phrase_f0": 2706
+},
+{
+"badge": "PASSWORD 2/2",
+"turn": "T11-01",
+"f0": 12594,
+"f1": 12744,
+"phrase_f0": 12605
+}
+],
+"icard": {
+"turn": "T06-05",
+"turn_start_s": 231.919,
+"turn_start_mmss": "03:51",
+"phrase_s": 247.45,
+"phrase_mmss": "04:07",
+"f0": 7385,
+"f1": 7618
+},
+"short_window": {
+"from_s": 116.6,
+"to_s": 191.8,
+"len_s": 75.2
+},
+"midpoint_s": 245.3,
+"measured": 0,
+"n": 38
+}

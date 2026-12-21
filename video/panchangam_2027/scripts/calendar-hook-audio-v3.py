@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""v3 sound for the 10 s sensory hook: a light CC0 commercial bed + sharp full-bandwidth "tak" accents on the cuts + a real cinema boom at the lock.
+REAL CC0 recordings only (zero synthesized cues, nothing generated).
+
+  python3 -I scripts/calendar-hook-audio-v3.py <fs dir (raw/*.mp3 + fetched*.json)> <hookTimeline.json> <out dir>
+
+What changed from v2 (owner's audit of v2: "muddy"): the 700-900 Hz low-passed air bed and the 2.2 kHz scraping paper are gone. A music loop (CC0) runs 0 - 9.18 s
+time-aligned so its beats sit on the cuts; every cut gets a camera-shutter / page-snap tick + a full-bandwidth micro-whoosh (high-passed only, up to 8-12 kHz);
+the soft glass pops, the muted tap and the silky fan sweep stay; 0.18 s of exact digital silence (9.18-9.36 s); the lock is a real cinema boom + a real
+impact + a metallic glint, not a repitched tom.
+What may happen to a recording: cut a window, fade it, filter, plain varispeed (a sampler's playback rate), a short early-reflection room (delayed copies of
+the SAME recording), a gain curve. Level convention: every cue is peak-normalised AFTER its filter to 0 dBFS, then gain_db (= its peak level in the pre-master);
+the master = ONE linear gain to the loudness target + a true-peak limiter. Nobody has listened: levels are machine-measured.
+"""
+import hashlib, json, re, subprocess, sys, csv
+from pathlib import Path
+import numpy as np
+from scipy.signal import butter, sosfilt
+
+FS, TLJ, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]); OUT.mkdir(parents=True, exist_ok=True)
+SR, FPS, DUR = 48000, 30, 10.0
+N = int(SR * DUR)
+TARGET_LUFS = -15.0
+TL = json.loads(TLJ.read_text())
+META = {}
+for f in ('fetched.json', 'fetched2.json', 'fetched3.json'):
+    META.update({int(k): v for k, v in json.loads((FS / f).read_text()).items()})
+META[333428] = dict(id=333428, user='brandondelehoy', title='UI Series: Hollow pop by brandondelehoy', page='https://freesound.org/people/brandondelehoy/sounds/333428/',
+                    preview='https://cdn.freesound.org/previews/333/333428_4682121-hq.mp3', cc0_on_page=True, licence_links=['creativecommons.org/publicdomain/zero/1.0'])
+_h = (FS / 'raw' / '333428.mp3').read_bytes()
+META[333428].update(sha256=hashlib.sha256(_h).hexdigest(), bytes=len(_h), preview_dur_s=round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(FS / 'raw' / '333428.mp3')], capture_output=True, text=True).stdout.strip()), 3))
+for _k, _m in META.items():
+    if 'user' not in _m: _m['user'] = _m['title'].rsplit(' by ', 1)[-1]
+    if not _m.get('page'): _m['page'] = f'https://freesound.org/s/{_k}/'
+db = lambda x: 10 ** (x / 20)
+def fr(f): return f / FPS
+def title(sid): return META[sid]['title'].rsplit(' by ', 1)[0]
+
+def load(sid):
+    p = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(FS / 'raw' / f'{sid}.mp3'), '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
+    return np.frombuffer(p.stdout, dtype=np.float32).reshape(-1, 2).astype(np.float64)
+def cut(x, start, dur): return x[int(start * SR): int((start + dur) * SR)].copy()
+def norm(x, peak=1.0): m = np.abs(x).max(); return x * (peak / m) if m > 0 else x
+def fades(x, fin, fout):
+    a, b = max(1, int(fin * SR)), max(1, int(fout * SR)); x = x.copy()
+    x[:a] *= (0.5 - 0.5 * np.cos(np.pi * np.linspace(0, 1, a)))[:, None]; x[-b:] *= (0.5 + 0.5 * np.cos(np.pi * np.linspace(0, 1, b)))[:, None]; return x
+def lp(x, fc, order=4): return sosfilt(butter(order, fc, 'low', fs=SR, output='sos'), x, axis=0)
+def hp(x, fc, order=2): return sosfilt(butter(order, fc, 'high', fs=SR, output='sos'), x, axis=0)
+def varispeed(x, r0, r1, dur_out):
+    """sampler-style playback-rate change: the source is read at rate r0 -> r1 (1.0 = original speed and pitch) for dur_out seconds"""
+    n = int(dur_out * SR); r = r0 + (r1 - r0) * (np.arange(n) / max(1, n - 1)); idx = np.cumsum(r) - r[0]
+    ok = idx < len(x) - 1
+    out = np.zeros((n, 2)); i0 = np.clip(idx.astype(int), 0, len(x) - 2); fr_ = (idx - i0)[:, None]
+    out = x[i0] * (1 - fr_) + x[i0 + 1] * fr_
+    out[~ok] = 0; return out
+def early_room(x, taps=((0.011, 0.35), (0.023, 0.25), (0.037, 0.16), (0.053, 0.10)), tail_lp=1800):
+    """a few delayed copies of the same recording (<= 60 ms), low-passed: a small soft room, no noise"""
+    pad = int(0.07 * SR); y = np.concatenate([x, np.zeros((pad, 2))])
+    out = y.copy()
+    for d, g in taps: k = int(d * SR); out[k:] += g * y[:len(y) - k]
+    return lp(out, tail_lp, 2)
+def onset(x, thr_db=-24):
+    e = np.abs(x).max(axis=1); return int(np.argmax(e > e.max() * db(thr_db)))
+def peak_at(x, win=0.02):
+    n = int(win * SR); e = np.sqrt(np.convolve((x ** 2).mean(axis=1), np.ones(n) / n, 'same')); return int(np.argmax(e))
+def loop_to(x, n, xf=0.12):
+    xf = int(xf * SR); out = x.copy()
+    while len(out) < n + SR:
+        out = np.concatenate([out[:-xf], out[-xf:] * np.linspace(1, 0, xf)[:, None] + x[:xf] * np.linspace(0, 1, xf)[:, None], x[xf:]])
+    return out[:n]
+
+mix = np.zeros((N, 2)); cues = []; used = {}; smix = {k: np.zeros((N, 2)) for k in ('bed', 'tak', 'paper', 'ui', 'hit')}
+def put(x, t0, gain_db, cue, sids, why, eq, reverb='none', varisp='none', fin=0.002, fout=0.03, align='start', window=None, stem='ui', frame_visual=None, min_t=None, norm_first=True):
+    """x: the processed cut (peak-normalised here after filtering unless norm_first is False); t0: seconds of the picture event; align shifts the cut so that
+    its first audible sample ('onset', -24 dB under its own peak) or its loudest point ('peak') lands on t0. min_t: nothing may sound before this time."""
+    sids = [sids] if isinstance(sids, int) else list(sids)
+    x = fades(x, fin, fout)
+    if norm_first: x = norm(x)
+    x = x * db(gain_db)
+    off = {'start': 0, 'onset': onset(x), 'peak': peak_at(x)}[align]
+    i0 = int(round(t0 * SR)) - off
+    if min_t is not None and i0 < int(round(min_t * SR)):
+        cutn = int(round(min_t * SR)) - i0; x = x[cutn:]; i0 += cutn; off = max(0, off - cutn)
+    i0c = max(0, i0)
+    if i0 < 0: x = x[-i0:]
+    j1 = min(N, i0c + len(x))
+    if i0c < N: mix[i0c:j1] += x[:j1 - i0c]; smix[stem][i0c:j1] += x[:j1 - i0c]
+    for s in sids: used[s] = True
+    cues.append(dict(t=round(i0c / SR + off / SR, 4), frame=round((i0c + off) / SR * FPS, 2), start_s=round(i0c / SR, 4), dur_s=round(len(x) / SR, 3), gain_db=gain_db, cue=cue,
+                     source_id=sids if len(sids) > 1 else sids[0], source=' + '.join(f"{title(s)} ({META[s]['user']}, Freesound {s}, CC0)" for s in sids),
+                     eq_filter=eq, reverb=reverb, varispeed=varisp, gated_by=why, synthesized=False, window_s=window, stem=stem, visual_frame=frame_visual,
+                     sound_not_before_visual=(frame_visual is None) or (i0c / SR + off / SR >= frame_visual / FPS - 0.0005)))
+
+
+fr = lambda f: f / FPS
+def title(sid): return META[sid]['title'].rsplit(' by ', 1)[0]
+def stereo_pan(x, p):
+    """constant-power pan, p in [-1 (L) .. +1 (R)]"""
+    a = (p + 1) * np.pi / 4; y = x.copy(); y[:, 0] *= np.cos(a) * np.sqrt(2); y[:, 1] *= np.sin(a) * np.sqrt(2); return y
+def pan_sweep(x, p0, p1):
+    n = len(x); p = np.linspace(p0, p1, n); a = (p + 1) * np.pi / 4; y = x.copy(); y[:, 0] *= np.cos(a) * np.sqrt(2); y[:, 1] *= np.sin(a) * np.sqrt(2); return y
+def mono(x): m = x.mean(axis=1, keepdims=True); return np.repeat(m, 2, axis=1)
+
+s0, s1 = TL['silence'][0] / FPS, TL['silence'][1] / FPS            # 9.18 .. 9.36
+t_lock = TL['lock'] / FPS                                           # 9.3667
+CUT_T = [fr(f) for f in TL['cuts'][1:5]]                            # 0.9 / 1.9 / 2.9 / 3.9 s
+t_axis = np.arange(N) / SR
+
+# ---------------------------------------------------------------- 1. the bed: a CC0 corporate-style music loop, beats on the cuts (120 bpm, beat every 0.5000 s, beat phase 0.480 s in the file)
+SRC_PHASE, SRC_P = 0.480, 0.5000
+OUT_BEAT0 = CUT_T[0] % SRC_P                                          # 0.9 mod 0.5 = 0.4: a beat lands on every cut (0.9, 1.9, 2.9, 3.9) and on 0.4
+SRC_START = 16.0 + ((SRC_PHASE - OUT_BEAT0) % SRC_P) + 0.5 * 1         # 16.58 s: inside the file's brighter second section (centroid ~0.8-1 kHz, 4 % above 3 kHz), 1.5 beats after the section starts
+bed = cut(load(713517), SRC_START, 9.6)
+bed = hp(bed, 55, 2)                                                  # tidy the sub only; the top is NOT filtered (the 3-8 kHz piano / guitar sparkle stays)
+fade_out = np.where(t_axis < s0 - 0.03, 1.0, np.clip((s0 - t_axis) / 0.03, 0, 1))      # 30 ms ease into the micro-silence (9.15 -> 9.18 s)
+bed = np.concatenate([bed, np.zeros((max(0, N - len(bed)), 2))])[:N]
+fade_in = np.clip(t_axis / 0.02, 0, 1)
+BED_DB = -21.0                                                        # owner: -22 .. -20 dB
+put(norm(bed) * (fade_in * fade_out)[:, None], 0.0, BED_DB, 'music_bed', 713517,
+    f'continuous 0 - 9.18 s; beats of the loop (0.5000 s) land on 0.4 s and on every cut 0.9 / 1.9 / 2.9 / 3.9 s; file read from {SRC_START:.2f} s; 20 ms fade-in, 30 ms fade-out into the micro-silence',
+    'high-pass 55 Hz (2nd order) only; no low-pass', fin=0.0, fout=0.0, stem='bed', window=[round(SRC_START, 3), round(SRC_START + 9.18, 3)], frame_visual=0, norm_first=False)
+
+# ---------------------------------------------------------------- 2. the "tak" accents on the cuts: shutter / snap tick + a full-bandwidth micro-whoosh (high-passed only)
+def tick(sid, w0, w1, hpf, rate=1.0):
+    x = cut(load(sid), w0, w1 - w0)
+    if rate != 1.0: x = varispeed(x, rate, rate, (w1 - w0) / rate)
+    return norm(hp(x, hpf, 2))
+def swish(sid, w0, w1, hpf, rate=1.0, lpf=None):
+    x = cut(load(sid), w0, w1 - w0)
+    if rate != 1.0: x = varispeed(x, rate, rate, (w1 - w0) / rate)
+    x = hp(x, hpf, 2)
+    if lpf: x = lp(x, lpf, 4)
+    return norm(x)
+SH1, SH2 = load(271010), load(376205)
+shut_a = norm(hp(cut(SH1, 0.60, 0.40), 400, 2))        # the shutter click (onset 0.714 s in the source: 51 % of its energy 3-8 kHz, 37 % 8-16 kHz)
+shut_b = norm(hp(cut(SH2, 0.85, 0.40), 400, 2))        # jdaniel1999 shutter, onset 0.977 s
+fl_snap = norm(hp(cut(load(178056), 0.0, 0.45), 500, 2))   # folder snapped shut: page-snap thud + crack
+
+def cue_cut(i, t, tick_x, tick_src, tick_why, tick_gain, sw_x, sw_src, sw_gain, pan0, pan1, name):
+    put(tick_x, t, tick_gain, f'tak_{name}_tick', tick_src, f'cut {i} (frame {TL["cuts"][i]}): the tick lands exactly on the first frame of the new shot', tick_why, align='onset', fin=0.0005, fout=0.05, stem='tak',
+        window=None, frame_visual=TL['cuts'][i], min_t=t)
+    sw = pan_sweep(sw_x, pan0, pan1)
+    put(sw, t, sw_gain, f'tak_{name}_whoosh', sw_src, f'micro-whoosh under the cut {i}, panned {pan0:+.1f} -> {pan1:+.1f}', 'high-pass only (full bandwidth to the source ceiling)', align='onset', fin=0.004, fout=0.12, stem='tak',
+        window=None, frame_visual=TL['cuts'][i], min_t=t)
+
+# cut B (0.9 s, camera RIGHT -> LEFT): shutter + the Qvantor swish R -> L
+cue_cut(1, CUT_T[0], shut_a, 271010, 'high-pass 400 Hz', -16.0, swish(877976, 0.04, 0.62, 250), 877976, -19.0, +0.8, -0.8, 'b')
+# cut C (1.9 s): the folder-snap crack = a page snap, + ironcross whoosh L -> R
+cue_cut(2, CUT_T[1], fl_snap, 178056, 'high-pass 500 Hz (the thump + crack of a folder snapped shut)', -16.0, swish(582896, 0.0, 0.50, 300), 582896, -19.0, -0.8, +0.8, 'c')
+# cut D (2.9 s, camera back out to the side): the second shutter + FartCTO's short whoosh R -> L
+cue_cut(3, CUT_T[2], shut_b, 376205, 'high-pass 400 Hz', -16.0, swish(789840, 0.0, 0.50, 350), 789840, -19.5, +0.7, -0.7, 'd')
+# cut E (3.9 s, the full reveal): shutter again (x1.08 faster) + the swish L -> R slightly softer
+cue_cut(4, CUT_T[3], norm(hp(varispeed(cut(SH1, 0.60, 0.40), 1.08, 1.08, 0.40 / 1.08), 400, 2)), 271010, 'high-pass 400 Hz; playback rate 1.08', -17.0, swish(877976, 0.04, 0.62, 250, 0.92), 877976, -20.0, -0.7, +0.7, 'e')
+# a gentle swish with the first frame's macro slide (cut A, 0.0 - 0.9 s, camera L -> R): motion from frame 0 means sound from frame 0
+put(pan_sweep(swish(877976, 0.04, 0.80, 400, 0.8, 9000), -0.7, +0.7), 0.0, -25.0, 'macro_slide_air', 877976, 'cut A: the macro slide across the Telugu type (frames 0-27)', 'high-pass 400 Hz, low-pass 9 kHz; playback rate 0.8',
+    align='start', fin=0.02, fout=0.2, stem='tak', window=None, frame_visual=0, varisp='playback rate 0.8')
+
+# ---------------------------------------------------------------- 3. whip-pan (frame 138-154): the Qvantor swish slowed, high-passed, panned
+wp = norm(hp(varispeed(cut(load(877976), 0.0, 0.85), 0.7, 0.7, 0.85 / 0.7), 250, 2))
+put(pan_sweep(wp, -0.9, +0.9), fr((TL['whip'][0] + TL['whip'][1]) / 2), -14.0, 'whip_pan_whoosh', 877976, f'whip-pan translate (frames {TL["whip"][0]}-{TL["whip"][1]})', 'high-pass 250 Hz; playback rate 0.7 (pitch x0.7)', align='peak', fin=0.01, fout=0.2, stem='tak',
+    window=[0.0, 0.85], frame_visual=TL['whip'][0], min_t=fr(TL['whip'][0]), varisp='playback rate 0.7')
+
+# ---------------------------------------------------------------- 4. three soft rounded glass pops on the badges (kept from v2: the owner liked them)
+pop = cut(load(333428), 0.0, 0.34)
+for i, (rate, b) in enumerate(zip((1.0, 1.07, 0.93), TL['badges'])):
+    p = varispeed(pop, rate, rate, 0.34 / rate)
+    p = early_room(norm(lp(hp(p, 90, 2), 2600, 4)), tail_lp=2600)
+    put(p, fr(b + 2), -19.5, f'badge_pop_{i + 1}', 333428, f'badge {i + 1} lands, frame {b + 2}', 'high-pass 90 Hz, low-pass 2.6 kHz (4th order)',
+        'early reflections at 11 / 23 / 37 / 53 ms (0.35 / 0.25 / 0.16 / 0.10), low-passed 2.6 kHz, tail <= 60 ms', f'playback rate {rate} (pitch x{rate})', align='onset', fin=0.002, fout=0.12, stem='ui', window=[0.0, 0.34], frame_visual=b + 2)
+
+# ---------------------------------------------------------------- 5. phone glides in
+ph = norm(lp(hp(cut(load(733891), 0.5, 0.75), 120, 2), 3200, 4))
+put(ph, fr((TL['phoneIn'][0] + TL['phoneIn'][1]) / 2), -21.0, 'phone_glide_air', 733891, f'phone slides in (frames {TL["phoneIn"][0]}-{TL["phoneIn"][1]})', 'high-pass 120 Hz, low-pass 3.2 kHz (4th order)',
+    align='peak', fin=0.12, fout=0.3, stem='ui', window=[0.5, 1.25], frame_visual=TL['phoneIn'][0], min_t=fr(TL['phoneIn'][0]))
+
+# ---------------------------------------------------------------- 6. the finger-tap on the Layers icon: the crisp muted tap (kept)
+tp = norm(lp(hp(cut(load(496456), 0.84, 0.30), 60, 2), 3500, 4))
+put(tp, fr(TL['tap']), -18.5, 'finger_tap_muted', 496456, f'tap ring on the Layers icon, frame {TL["tap"]}', 'high-pass 60 Hz, low-pass 3.5 kHz (4th order)', align='onset', fin=0.002, fout=0.1, stem='ui', window=[0.84, 1.14], frame_visual=TL['tap'])
+
+# ---------------------------------------------------------------- 7. 4K pill pop + zoom / sheen sweep
+pop4k = early_room(norm(lp(hp(varispeed(cut(load(333428), 0.0, 0.34), 1.12, 1.12, 0.34 / 1.12), 90, 2), 2600, 4)), tail_lp=2600)
+put(pop4k, fr(TL['proofBadge'] + 1), -20.0, 'proof_pill_pop', 333428, f'the 15x20" 4K pill lands, frame {TL["proofBadge"] + 1}', 'high-pass 90 Hz, low-pass 2.6 kHz; playback rate 1.12', align='onset', fin=0.002, fout=0.12, stem='ui', window=[0.0, 0.34],
+    frame_visual=TL['proofBadge'] + 1, varisp='playback rate 1.12')
+sheen_mid = (TL['sheen'][0] + TL['sheen'][1]) / 2
+sw = norm(lp(hp(cut(load(391448), 9.55, 0.95), 120, 2), 6500, 4))
+put(sw, fr(sheen_mid), -20.0, 'zoom_sheen_sweep', 391448, f'zoom-through and the diagonal sheen (frames {TL["sheen"][0]}-{TL["sheen"][1]})', 'high-pass 120 Hz, low-pass 6.5 kHz (4th order)',
+    align='peak', fin=0.18, fout=0.3, stem='ui', window=[9.55, 10.5], frame_visual=TL['zoom'][0], min_t=fr(TL['zoom'][0]))
+
+# ---------------------------------------------------------------- 8. the 12-sheet cascade: a silky accelerating fan sweep (kept from v2, a little brighter)
+c0, c1 = fr(TL['cascadeLaunch'][0]), s0 - 0.015
+cd = c1 - c0
+glide = varispeed(norm(lp(hp(cut(load(560352), 0.25, 1.9), 200, 2), 8000, 4)), 0.85, 1.7, cd)
+k = np.linspace(0, 1, len(glide))
+env = (np.sin(np.pi * np.clip(k / 0.9, 0, 1) ** 1.6 * 0.5) ** 2) * np.where(k > 0.8, 0.5 + 0.5 * np.cos(np.pi * np.clip((k - 0.8) / 0.2, 0, 1)), 1.0)
+env = np.clip(env, 0, 1) * (0.25 + 0.75 * k ** 1.2)
+put(glide * env[:, None], c0, -19.5, 'cascade_silky_sweep', 560352, f'sheets 1-12 swing out (frames {TL["cascadeLaunch"][0]}-{TL["silence"][0]:.0f}); gain rises with the launch rate and fades to zero 15 ms before the silence', 'high-pass 200 Hz, low-pass 8 kHz (4th order)',
+    varisp='playback rate 0.85 -> 1.7 over the cue (accelerating)', fin=0.0, fout=0.0, align='start', stem='paper', window=[0.25, 2.15], frame_visual=TL['cascadeLaunch'][0], norm_first=False)
+fan = norm(lp(hp(cut(load(391448), 0.30, 0.85), 150, 2), 7000, 4))
+put(fan, c0 + 0.34, -22.0, 'cascade_fan_air', 391448, 'a gentle fan of air under the sweep', 'high-pass 150 Hz, low-pass 7 kHz (4th order)', align='peak', fin=0.1, fout=0.25, stem='paper', window=[0.30, 1.15], frame_visual=TL['cascadeLaunch'][0], min_t=c0)
+
+# ---------------------------------------------------------------- 9. the lock (frame 281, 9.3667 s): a real impact + a real cinema boom + a crack layer, then a delicate metallic glint, carried to 10.00 s
+imp = load(660770)
+punch = norm(hp(cut(imp, 0.012, 0.40), 60, 2))
+put(punch, t_lock, -17.0, 'lock_impact_punch', 660770, f'punch lock, frame {TL["lock"]}: a real impact hit', 'high-pass 60 Hz (the hit is full bandwidth)', align='onset', fin=0.001, fout=0.18, stem='hit', window=[0.012, 0.412], frame_visual=TL['lock'], min_t=t_lock)
+boom = norm(hp(cut(load(255111), 0.0, 1.5), 22, 2))
+put(boom, t_lock, -18.0, 'lock_cinema_boom', 255111, f'the cinema boom at the lock, frame {TL["lock"]} (73 % of its energy 20-60 Hz, 25 % 60-120 Hz)', 'high-pass 22 Hz (2nd order) only', align='onset', fin=0.001, fout=0.35, stem='hit', window=[0.0, 1.5], frame_visual=TL['lock'], min_t=t_lock)
+crack = norm(hp(cut(load(178056), 0.0, 0.30), 80, 2))
+put(crack, t_lock, -22.0, 'lock_crack_layer', 178056, 'a crack on the hit so it reads on a phone speaker, frame ' + str(TL['lock']), 'high-pass 80 Hz (2nd order)', align='onset', fin=0.0005, fout=0.12, stem='hit', window=[0.0, 0.30], frame_visual=TL['lock'], min_t=t_lock)
+tk = norm(hp(cut(load(858793), 0.0, 0.18), 1500, 2))
+put(tk, t_lock + 0.085, -17.0, 'lock_glint_tick', 858793, 'the delicate metallic glint tick as the specular band crosses the numerals', 'high-pass 1.5 kHz (2nd order)', align='onset', fin=0.0005, fout=0.09, stem='ui', window=[0.0, 0.18], frame_visual=TL['lock'] + 2.5, min_t=t_lock + 0.085)
+sh = norm(hp(cut(load(361704), 0.45, 0.65), 1200, 2))
+put(sh, t_lock + 0.12, -21.0, 'lock_glint_shimmer', 361704, 'a short glass shimmer slice along the sweep (0.45 s into the source, 77 % of its energy 3-8 kHz), faded out by 10.00 s', 'high-pass 1.2 kHz (2nd order); 0.12 s fade-in, 0.3 s fade-out', fin=0.12, fout=0.30, stem='ui', window=[0.45, 1.10], frame_visual=TL['lock'] + 3.6, min_t=t_lock + 0.12)
+
+# ---------------------------------------------------------------- the micro-silence (hard gate, 2 ms ramps) then a 40 ms fade at 10.0 s
+gate = np.ones(N)
+i0, i1 = int(s0 * SR), int(s1 * SR); r = int(0.002 * SR)
+gate[i0:i1] = 0; gate[i0 - r:i0] = np.linspace(1, 0, r); gate[i1:i1 + r] = np.linspace(0, 1, r)
+gate = np.minimum(gate, np.concatenate([np.ones(N - int(0.04 * SR)), np.linspace(1, 0, int(0.04 * SR))]))
+mix *= gate[:, None]
+
+def write_wav(path, x): Path(path).write_bytes(subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_s24le', '-f', 'wav', '-'], input=x.astype(np.float32).tobytes(), capture_output=True, check=True).stdout)
+def lufs(path):
+    o = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-i', str(path), '-af', 'ebur128=peak=true', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', o)[-1]); LRA = float(re.findall(r'LRA:\s+(-?[\d.]+) LU', o)[-1]); tp = float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', o)[-1])
+    return I, LRA, tp
+write_wav(OUT / 'hook_premaster.wav', mix)
+I0, _, _ = lufs(OUT / 'hook_premaster.wav')
+gain = TARGET_LUFS - I0
+for attempt in range(5):
+    cmd = f'volume={gain:.2f}dB,alimiter=limit=0.70:attack=3:release=80:level=disabled'
+    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-y', '-i', str(OUT / 'hook_premaster.wav'), '-af', cmd, '-c:a', 'pcm_s24le', str(OUT / 'hook_master.wav')], check=True)
+    I1, LRA1, TP1 = lufs(OUT / 'hook_master.wav')
+    if abs(I1 - TARGET_LUFS) < 0.25 and TP1 <= -1.5: break
+    gain += (TARGET_LUFS - I1)
+stem_lufs = {}
+for st, arr in smix.items():
+    write_wav(OUT / f'stem_{st}.wav', arr * gate[:, None] * db(gain))
+    stem_lufs[st] = round(lufs(OUT / f'stem_{st}.wav')[0], 2)
+mw = subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(OUT / 'hook_master.wav'), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+mm = np.frombuffer(mw, dtype=np.float32).reshape(-1, 2)
+gap_peak = float(np.abs(mm[int((s0 + 0.003) * SR): int(s1 * SR)]).max())
+_g = np.abs(mm).max(axis=1) > 0
+_a0 = int(s0 * SR)
+while _a0 < len(mm) and _g[_a0]: _a0 += 1
+_a1 = _a0
+while _a1 < len(mm) and not _g[_a1]: _a1 += 1
+exact_zero_s = [round(_a0 / SR, 4), round(_a1 / SR, 4)]
+# limiter work on the thump: premaster peak at the lock vs master peak
+j0, j1 = int(t_lock * SR), int((t_lock + 0.25) * SR)
+pre = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-i', str(OUT / 'hook_premaster.wav'), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout, dtype=np.float32).reshape(-1, 2)
+lim_reduction_db = round(float(20 * np.log10(np.abs(pre[j0:j1]).max() * db(gain) / max(1e-9, np.abs(mm[j0:j1]).max()))), 2)
+# brightness: share of the master's energy above 3 kHz, per second (v1 comparison is in the delivery note)
+def hf_share(sig):
+    X = np.abs(np.fft.rfft(sig.mean(axis=1) * np.hanning(len(sig))))**2; f = np.fft.rfftfreq(len(sig), 1 / SR); return round(float(X[f > 3000].sum() / max(1e-12, X.sum())) * 100, 3)
+hf_per_s = [hf_share(mm[i * SR:(i + 1) * SR]) for i in range(10)]
+hf_total = hf_share(mm)
+spec_centroid = float(((np.fft.rfftfreq(len(mm), 1 / SR) * np.abs(np.fft.rfft(mm.mean(axis=1) * np.hanning(len(mm)))) ** 2).sum()) / (np.abs(np.fft.rfft(mm.mean(axis=1) * np.hanning(len(mm)))) ** 2).sum())
+summary = dict(
+    duration_s=DUR, sample_rate=SR, synthesized_cues=0, cue_count=len(cues), sources_used=sorted(used),
+    level_convention='each cue is peak-normalised AFTER its filter to 0 dBFS, then gain_db (= its peak level in the pre-master mix); the master = ONE linear gain to the loudness target + a true-peak limiter (limit 0.70 linear = -3.1 dBFS sample peak). ',
+    loudness_target_lufs=TARGET_LUFS, premaster_lufs=round(I0, 2), master_gain_db=round(gain, 2), master_lufs=I1, master_lra=LRA1, master_true_peak_dbtp=TP1,
+    limiter_reduction_on_the_lock_hit_db=lim_reduction_db,
+    music_bed_peak_db_in_premaster=BED_DB,
+    stem_integrated_lufs_at_master_gain=stem_lufs,
+    micro_silence_s=[round(s0, 3), round(s1, 3)], micro_silence_peak_in_master_after_2ms_ramp=gap_peak, micro_silence_exact_digital_zero_s=exact_zero_s,
+    lock_frame=TL['lock'], lock_time_s=round(t_lock, 4), first_cue_not_before_visual=all(c['sound_not_before_visual'] for c in cues),
+    master_energy_above_3khz_percent_total=hf_total, master_energy_above_3khz_percent_per_second=hf_per_s, master_spectral_centroid_hz=round(spec_centroid, 0),
+    note='Nobody has listened: machine-measured only. Freesound previews are 128 kbps mp3 (the lossless originals need a login). The boom (255111) and the impact (660770) are real recordings, played unpitched; the bed is a real CC0 music loop (not synthesized).',
+)
+(OUT / 'sfx_cue_log.json').write_text(json.dumps(dict(summary=summary, cues=sorted(cues, key=lambda c: c['t'])), indent=1, ensure_ascii=False, default=lambda o: o.item() if hasattr(o, 'item') else str(o)))
+man = []
+for sid in sorted(used):
+    m = META[sid]
+    uses = [c for c in cues if (c['source_id'] == sid or (isinstance(c['source_id'], list) and sid in c['source_id']))]
+    man.append(dict(id=sid, title=title(sid), creator=m['user'], page=m['page'], preview_url=m['preview'], licence='CC0 1.0 (the sound page links https://creativecommons.org/publicdomain/zero/1.0/)',
+                    licence_checked_on_page=bool(m.get('cc0_on_page')), duration_of_preview_s=m['preview_dur_s'], sha256_preview_mp3=m['sha256'], bytes=m['bytes'], synthesized=False,
+                    used_for=sorted({c['cue'] for c in uses}), windows_and_filters=[dict(cue=c['cue'], window_s=c['window_s'], eq_filter=c['eq_filter'], reverb=c['reverb'], varispeed=c['varispeed'], gain_db=c['gain_db']) for c in uses]))
+(OUT / 'sfx_manifest.json').write_text(json.dumps(dict(note='Real recordings only. Freesound HQ previews (128 kbps mp3) fetched from the CDN; licence read on each sound page. The lossless originals need a Freesound login and were not used.', sources=man), indent=1, ensure_ascii=False))
+print(json.dumps(summary, indent=1))
