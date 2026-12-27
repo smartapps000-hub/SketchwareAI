@@ -1410,3 +1410,13 @@ Every release candidate must pass all automated test lanes prior to pushing:
 - **Fixture 922:** ESCPOS hardware & peripheral library integration.
 - **Fixture 908:** Material 3 save, hint verification, and clean build.
 - **Ten-Project Open/Save Lane:** Verify zero corruption when batch opening and saving existing projects.
+
+## AiTechApp channel playbook (kept in a private repository)
+
+For anything about the owner's YouTube channel (ఏఐటెక్ యాప్ / AiTechApp, aitechapp.in): research, topics, video ideas,
+scripts, titles, thumbnails, analytics or publishing, first use the `aitechapp-channel` skill. If it is not installed,
+read `.claude/skills/aitechapp-channel/SKILL.md` in the owner's private repository `smartapps000-hub/Telugu-voice-apk`,
+branch `video-project-sources` (attach it with add_repo).
+
+- Call the brand "ఏఐటెక్ యాప్" (aitechapp.in); say "తెలుగు DTP ఫాంట్లు" instead of third-party font brand names.
+- Channel data and research results go only to that private repository, never to this public one.
